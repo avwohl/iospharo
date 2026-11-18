@@ -171,6 +171,23 @@ sqInt sqAcceptSSL(sqInt handle, char *srcBuf, sqInt srcLen, char *dstBuf, sqInt 
         return SQSSL_INVALID_STATE;
     if (ssl->state == SQSSL_UNUSED) {
         ssl->state = SQSSL_ACCEPTING;
+        if (ssl->certName && *ssl->certName) {
+            /* Zodiac: certificateName is the full path of a .pem file with the
+               certificate and its private key.  The SSL object exists since
+               sqCreateSSL, before certName was set, so the files go on the SSL
+               object and not on the context. */
+            if (SSL_use_certificate_chain_file(ssl->ssl, ssl->certName) <= 0
+                || SSL_use_PrivateKey_file(ssl->ssl, ssl->certName, SSL_FILETYPE_PEM) <= 0
+                || SSL_check_private_key(ssl->ssl) <= 0) {
+                if (ssl->loglevel > 0) {
+                    char eb[256]; ERR_error_string_n(ERR_peek_last_error(), eb, sizeof eb);
+                    fprintf(stderr, "SqueakSSL: certificate file %s: %s\n", ssl->certName, eb);
+                }
+                ERR_clear_error();
+                ssl->state = SQSSL_UNUSED;
+                return SQSSL_GENERIC_ERROR;
+            }
+        }
         SSL_set_accept_state(ssl->ssl);
     }
     if (srcLen > 0) BIO_write(ssl->bioIn, srcBuf, (int)srcLen);
