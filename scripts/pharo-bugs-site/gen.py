@@ -285,12 +285,16 @@ def striptail(name):
     return re.sub(r"^20-|^\d+-|^source-", "", name).replace("-", " ")
 
 
-def tags(k):
-    return (
-        str(len(sources[k])) + " patch" + ("" if len(sources[k]) == 1 else "es")
-        if sources[k]
-        else "Record"
-    )
+def archive_label(k):
+    project = {"pharo": "Pharo image", "pharo-vm": "Pharo VM"}.get(k, repo(k))
+    contents = []
+    count = len(sources[k])
+    if count:
+        contents.append("1 patch" if count == 1 else f"{count} patches")
+    if recipe(k):
+        contents.append("Smalltalk file-in")
+    description = " and ".join(contents) or "test report only"
+    return f"{project} — {description} (.tar.gz)"
 
 
 def case_rows(d):
@@ -425,10 +429,13 @@ def stats(*pairs):
     )
 
 
-def download(k, pre="", button=False):
-    return anchor(
-        pre + archives[k]["path"], "Download .tar.gz" if button else "tar.gz", button
-    )
+def download(k, *, on_report=False, button=False):
+    # Keep the published filenames in sync with the checksum manifest.
+    label = archive_label(k)
+    path = archives[k]["path"]
+    if on_report:
+        return anchor("../" + path, "Download " + label, button)
+    return anchor(path, label)
 
 
 def tier(k):
@@ -551,8 +558,8 @@ def render():
     )
     proj += (
         '<div class="actions">'
-        + anchor("archives/manifest.tsv", "Download manifest", True)
-        + anchor("archives/SHA256SUMS", "Checksums")
+        + anchor("archives/manifest.tsv", "Download archive manifest (.tsv)", True)
+        + anchor("archives/SHA256SUMS", "Archive checksums (SHA-256)")
         + anchor("methods.html", "How to read the evidence")
         + "</div>"
     )
@@ -583,15 +590,10 @@ def render():
             + "</small>"
             for slug in links[k]
         )
-        t = (
-            " · ".join([tags(k)] + (["image draft"] if recipe(k) else []))
-            if sources[k]
-            else tier(k)
-        )
         idx.append(
             [
                 anchor(url(k), name) + reports,
-                E(t) + "<small>" + E(linkref(k)[:12]) + "</small>",
+                code(linkref(k)[:12]),
                 download(k) + "<small>" + str(archives[k]["bytes"]) + " bytes</small>",
             ]
         )
@@ -600,7 +602,7 @@ def render():
         "Find a repository or change",
         kind=("All archive types", ["Git patches", "Image draft", "Evidence only"]),
     ) + table(
-        ["Project and reports", "Contents and source", "Archive"], idx, True, fields
+        ["Project and reports", "Source revision", "Download"], idx, True, fields
     )
     page("projects.html", "Project archives", proj)
     packpage = title(
@@ -647,7 +649,7 @@ def render():
                 + label
                 + "<small>"
                 + E(rowstatus(k))
-                + " · "
+                + "</small><small>"
                 + download(k)
                 + "</small>"
             ]
@@ -679,7 +681,7 @@ def render():
         ),
     )
     packpage += (
-        anchor("package-results.tsv", "Download package results")
+        anchor("package-results.tsv", "Download package test results (.tsv)")
         + filters(
             "Search all packages",
             outcome=(
@@ -802,10 +804,7 @@ def render():
                     )
             content += (
                 "<h3>Proposed change</h3><p>"
-                + anchor(
-                    "../" + archives[d["repo"]]["path"],
-                    "Download " + repo(d["repo"]) + " (.tar.gz)",
-                )
+                + download(d["repo"], on_report=True)
                 + " and open "
                 + code("changes/" + d["id"] + "/PROPOSAL.md")
                 + " and the adjacent "
@@ -897,8 +896,7 @@ def render():
                 + "</h3>"
                 + para(codeid, "muted")
                 + '<div class="actions">'
-                + download(k, "../", True)
-                + E(tier(k))
+                + download(k, on_report=True, button=True)
                 + "</div>"
                 + para("SHA-256  " + archives[k]["sha"], "sum")
             )
@@ -939,11 +937,11 @@ def render():
     )
     t += "<h2>Full image runs</h2>" + table(labels, summary)
     t += (
-        anchor("suite-results.tsv", "Suite totals")
+        anchor("suite-results.tsv", "Full suite totals (.tsv)")
         + " · "
-        + anchor("selector-results.tsv", "Selected class and selector counts")
+        + anchor("selector-results.tsv", "Selected class and selector counts (.tsv)")
         + " · "
-        + anchor("package-results.tsv", "Package results")
+        + anchor("package-results.tsv", "Package test results (.tsv)")
     )
     t += para(
         "Build 257 of Pharo 15 (0428306) ran on an Apple M4 under macOS. The first two sweeps used stock ARM64 Cog v12.0.8-beta (58b42c943). The comparator adds a fake Morphic display for headless operation. The prepared copy adds guarded image changes, including changes to tests. A guard can skip a replacement. An expected failure or skip is never counted as a pass."
