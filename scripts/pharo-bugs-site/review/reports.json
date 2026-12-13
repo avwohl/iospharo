@@ -352,6 +352,12 @@
     "tag": "Paired tests",
     "note": "Browsing an implementor sent on:systemScope: to the class StMethodBrowser, which did not understand the message. The draft adjusts browser navigation and the corresponding test.",
     "fix": "20-NavigationInteractionTest",
+    "upstream": {
+      "pr": 20228,
+      "issue": 20153,
+      "scope": "Partial overlap",
+      "detail": "Both changes use ClyQueryBrowserMorph directly in spawnQueryBrowserOn:withState:. The local draft also changes how Calypso browses implementors and updates the navigation test."
+    },
     "tests": [
       "NavigationInteractionTest>>testBrowseMethodViaImplementorActuallyBrowseTheClass"
     ],
@@ -385,6 +391,12 @@
     "tag": "Paired tests",
     "note": "A nested brace array hit a compiler error reporting that the stack including temporaries was too deep. The draft accounts for nested elements when deciding how to compile large arrays.",
     "fix": "20-OCArrayLiteralTest",
+    "upstream": {
+      "pr": 20132,
+      "issue": 19058,
+      "scope": "Same compiler bug",
+      "detail": "The upstream PR addresses the same “stack including temps is too deep” compiler error for nested dynamic arrays. It computes the stack depth needed for each array. The local draft uses a different estimate."
+    },
     "tests": [
       "OCArrayLiteralTest>>testLiteralArrayLongHavingAnotherArrayLong"
     ],
@@ -1238,6 +1250,12 @@
     "tag": "Combined build",
     "note": "The control failed the simulator assertion about repeated requests for old-space growth in four configurations. The draft adjusts when low space is signalled. This check does not reproduce an operating-system memory exhaustion event.",
     "fix": "spur-low-space-before-limit",
+    "upstream": {
+      "pr": 1175,
+      "issue": 918,
+      "scope": "Same low-space issue",
+      "detail": "Both changes address failed old-space growth in SpurMemoryManager>>sufficientSpaceAfterGC:. The local simulator test checks when the VM signals low space. It does not reproduce the original crash workload."
+    },
     "tests": []
   },
   "cog-newfileplugin-checks-of-the-buffer-and-of-the-handles": {

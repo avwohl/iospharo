@@ -125,6 +125,13 @@ def issue_rows(k):
     return issues[k]
 
 
+def upstream_urls(report):
+    (key,) = report["keys"]
+    base = "https://github.com/" + repo(key)
+    u = report["upstream"]
+    return f"{base}/pull/{u['pr']}", f"{base}/issues/{u['issue']}"
+
+
 def transpose(results, width):
     if any(len(row) != width for row in results.values()):
         raise ValueError("Wrong number of runs for a selector")
@@ -193,6 +200,21 @@ def load_material():
             "bytes": path.stat().st_size,
         }
         entries = read_archive(path)
+        for slug in links[k]:
+            report = catalog[slug]
+            if "upstream" not in report:
+                continue
+            pr, issue = upstream_urls(report)
+            for doc in (
+                "README.md",
+                f"reports/{slug}.md",
+                f"changes/{report['fix']}/PROPOSAL.md",
+            ):
+                body = entries[doc].decode()
+                if not all(s in body for s in (pr, issue, report["upstream"]["scope"])):
+                    raise ValueError(
+                        f"Missing upstream reference for {slug} in {name}/{doc}"
+                    )
         if "review/guarded.st" in entries:
             adaptations.add(k)
         if "guards.tsv" in entries:
@@ -326,6 +348,25 @@ def anchor(u, text, button=False):
 
 def para(t, cl=""):
     return '<p class="' + cl + '">' + E(str(t)) + "</p>"
+
+
+def upstream_notice(report, *, brief=False):
+    if "upstream" not in report:
+        return ""
+    u = report["upstream"]
+    pr, issue = upstream_urls(report)
+    label = anchor(pr, f"Upstream PR #{u['pr']}") + " · " + E(u["scope"])
+    if brief:
+        return "<small>" + label + "</small>"
+    return (
+        '<p class="hint"><strong>'
+        + label
+        + "</strong><br>Open on 13 December 2026 for "
+        + anchor(issue, f"issue #{u['issue']}")
+        + ". "
+        + E(u["detail"])
+        + " The results below cover the local draft. We did not test the upstream PR.</p>"
+    )
 
 
 def tag(s):
@@ -493,7 +534,8 @@ def render():
                 anchor("bugs/" + slug + ".html", r["title"])
                 + "<small>"
                 + E(casesummary(r))
-                + "</small>",
+                + "</small>"
+                + upstream_notice(r, brief=True),
                 E(r["section"]),
                 tag(r["tag"]),
             ]
@@ -537,6 +579,10 @@ def render():
     )
     index += (
         "<h2>Report index</h2>"
+        + para(
+            "Search for “PR #” to find known upstream pull requests as of 13 December 2026. Other reports may also have work in progress upstream.",
+            "muted",
+        )
         + filters(
             "Search projects, classes or selectors",
             area=("All areas", ["Image", "VM", "Package"]),
@@ -588,6 +634,7 @@ def render():
             "<small>"
             + anchor("bugs/" + slug + ".html", catalog[slug]["title"])
             + "</small>"
+            + upstream_notice(catalog[slug], brief=True)
             for slug in links[k]
         )
         idx.append(
@@ -712,6 +759,7 @@ def render():
             + "</h1>"
             + tag(r["tag"])
             + para(r["note"], "lead")
+            + upstream_notice(r)
         )
         if r["section"] == "Package":
             for k in keys:
