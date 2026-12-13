@@ -1,4 +1,4 @@
-"Machine-code semantics checks for the arm64 JIT (machine-code frames).
+"Machine-code semantics checks for the ARM64 and x86-64 JITs (machine-code frames).
 
  Each test runs its expression in a loop so the methods involved are compiled
  and the compiled path is the one being checked. Every case below differed from
@@ -36,43 +36,51 @@ repeat: aBlock
    and answer the last value."
   | last |
   1 to: 3000 do: [ :i | last := aBlock value ].
-  ^ last!
+  ^ last! !
 
+!JITSemanticsTest methodsFor: 'helpers'!
 found: anObject in: aCollection
   "includes: compares with = in compiled code."
-  ^ aCollection includes: anObject!
+  ^ aCollection includes: anObject! !
 
+!JITSemanticsTest methodsFor: 'helpers'!
 firstOver: n in: aCollection
   "A non-local return from a block called natively."
   aCollection do: [ :each | each > n ifTrue: [ ^ each ] ].
-  ^ nil!
+  ^ nil! !
 
+!JITSemanticsTest methodsFor: 'helpers'!
 outerOf: x
   "A block whose outerContext is this activation."
   | t b |
   t := x * 2.
   b := [ ^ t ].
-  ^ b outerContext!
+  ^ b outerContext! !
 
+!JITSemanticsTest methodsFor: 'helpers'!
 three: a with: b and: c
-  ^ a + b + c!
+  ^ a + b + c! !
 
+!JITSemanticsTest methodsFor: 'helpers'!
 pendingRead: x
   "simStack: the pending read of a takes its value before the store."
   | a |
   a := x.
-  ^ a + (a := 10)!
+  ^ a + (a := 10)! !
 
+!JITSemanticsTest methodsFor: 'helpers'!
 nilOrThree: x
   "simStack: == fused with a conditional jump."
-  ^ x == nil ifTrue: [#isNil] ifFalse: [x == 3 ifTrue: [#three] ifFalse: [#other]]!
+  ^ x == nil ifTrue: [#isNil] ifFalse: [x == 3 ifTrue: [#three] ifFalse: [#other]]! !
 
+!JITSemanticsTest methodsFor: 'helpers'!
 keep: x
   "simStack: a store that keeps its value on the stack."
   | y z |
   z := (y := x + 1) + 1.
-  ^ {y. z}!
+  ^ {y. z}! !
 
+!JITSemanticsTest methodsFor: 'helpers'!
 sum: n
   "simStack: arithmetic in registers, with overflow into LargeInteger."
   | s |
@@ -91,26 +99,30 @@ testByteObjectEqualityNeedsStrings
   "Symbol>>=: identical -> true, another Symbol -> false, a String -> compare."
   self assert: (self repeat: [ self found: 'abc' copy in: (Array with: #abc) ]).
   self deny: (self repeat: [ self found: #abd in: (Array with: #abc) ]).
-  self deny: (self repeat: [ self found: 'abd' in: (Array with: #abc) ])!
+  self deny: (self repeat: [ self found: 'abd' in: (Array with: #abc) ])! !
 
+!JITSemanticsTest methodsFor: 'tests'!
 testArithmeticOnNonSmallIntegers
   self assert: (self repeat: [ (2 raisedTo: 100) + 1 ]) equals: 1267650600228229401496703205377.
   self assert: (self repeat: [ (1/2) + (1/3) ]) equals: 5/6.
   self assert: (self repeat: [ (3@4) + 1 ]) equals: 4@5.
   self assert: (self repeat: [ $a < $b ]).
-  self deny: (self repeat: [ nil = 3 ])!
+  self deny: (self repeat: [ nil = 3 ])! !
 
+!JITSemanticsTest methodsFor: 'tests'!
 testNonLocalReturnFromNativeBlock
   self assert: (self repeat: [ self firstOver: 5 in: (1 to: 10) ]) equals: 6.
-  self assert: (self repeat: [ self firstOver: 50 in: (1 to: 10) ]) isNil!
+  self assert: (self repeat: [ self firstOver: 50 in: (1 to: 10) ]) isNil! !
 
+!JITSemanticsTest methodsFor: 'tests'!
 testBlockLocalReturns
   self assert: (self repeat: [ (1 to: 5) collect: [ :x | x even ifTrue: [ x ] ifFalse: [ nil ] ] ])
     equals: #(nil 2 nil 4 nil).
   self assert: (self repeat: [ [ :x | ] value: 3 ]) isNil.
   self assert: (self repeat: [ (1 to: 30) inject: 0 into: [ :s :e | s + ([ :q | q * 2 ] value: e) ] ])
-    equals: 930!
+    equals: 930! !
 
+!JITSemanticsTest methodsFor: 'tests'!
 testLazyOuterContextReadsLiveValues
   | ctx |
   ctx := self repeat: [ self outerOf: 7 ].
@@ -118,16 +130,18 @@ testLazyOuterContextReadsLiveValues
   self assert: (ctx tempAt: 2) equals: 14.
   self assert: ctx isDead.
   ctx := self repeat: [ [ :x | | t b | t := x * 2. b := [ ^ t ]. b outerContext sender ] value: 3 ].
-  self assert: ctx notNil!
+  self assert: ctx notNil! !
 
+!JITSemanticsTest methodsFor: 'tests'!
 testExecuteMethodOnBlockAcrossProcessSwitch
   | r |
   r := OrderedCollection new.
   [ 30 timesRepeat: [ Processor yield ] ] forkAt: Processor activePriority.
   1 to: 20 do: [ :i |
     r add: ((BlockClosure >> #value) valueWithReceiver: [ Processor yield. i ] arguments: #()) ].
-  self assert: r asArray equals: (1 to: 20) asArray!
+  self assert: r asArray equals: (1 to: 20) asArray! !
 
+!JITSemanticsTest methodsFor: 'tests'!
 testTwoWayBecomeKeepsHashWithReferences
   | a b h set |
   a := Object new. b := Object new. h := a identityHash.
@@ -141,8 +155,9 @@ testTwoWayBecomeKeepsHashWithReferences
   a become: b.
   self assert: a identityHash equals: h.
   self assert: (set includes: a).
-  self assert: a class equals: ByteString!
+  self assert: a class equals: ByteString! !
 
+!JITSemanticsTest methodsFor: 'tests'!
 testSimStackSemantics
   self assert: (self repeat: [ self pendingRead: 4 ]) equals: 14.
   self assert: (self repeat: [ self nilOrThree: nil ]) equals: #isNil.
@@ -150,8 +165,9 @@ testSimStackSemantics
   self assert: (self repeat: [ self nilOrThree: 'x' ]) equals: #other.
   self assert: (self repeat: [ self keep: 10 ]) equals: #(11 12).
   self assert: (self repeat: [ self sum: 5 ]) equals: SmallInteger maxVal + 2.
-  self assert: (self repeat: [ self sum: 5 ]) class equals: LargePositiveInteger!
+  self assert: (self repeat: [ self sum: 5 ]) class equals: LargePositiveInteger! !
 
+!JITSemanticsTest methodsFor: 'tests'!
 testSuperAndLongSends
   self assert: (self repeat: [ self three: 1 with: 2 and: 3 ]) equals: 6.
   self assert: (self repeat: [ (WriteStream on: String new) nextPutAll: 'ab'; nextPutAll: 'cd'; contents ])

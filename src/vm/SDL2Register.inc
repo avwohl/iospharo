@@ -74,8 +74,13 @@
             { "SDL_bsearch", reinterpret_cast<void*>(+[](const void* k, const void* b, size_t n, size_t s, int (*c)(const void*, const void*)) { return bsearch(k, b, n, s, c); }) },
             { "SDL_snprintf", reinterpret_cast<void*>(reinterpret_cast<int (*)(char*, size_t, const char*, ...)>(snprintf)) },
             { "SDL_vsnprintf", reinterpret_cast<void*>(reinterpret_cast<int (*)(char*, size_t, const char*, va_list)>(vsnprintf)) },
+#ifdef _WIN32
+            { "SDL_asprintf", reinterpret_cast<void*>(__mingw_asprintf) },
+            { "SDL_vasprintf", reinterpret_cast<void*>(__mingw_vasprintf) },
+#else
             { "SDL_asprintf", reinterpret_cast<void*>(reinterpret_cast<int (*)(char**, const char*, ...)>(asprintf)) },
             { "SDL_vasprintf", reinterpret_cast<void*>(reinterpret_cast<int (*)(char**, const char*, va_list)>(vasprintf)) },
+#endif
             { "SDL_sscanf", reinterpret_cast<void*>(reinterpret_cast<int (*)(const char*, const char*, ...)>(sscanf)) },
             { "SDL_vsscanf", reinterpret_cast<void*>(reinterpret_cast<int (*)(const char*, const char*, va_list)>(vsscanf)) },
             { "SDL_wcslen", reinterpret_cast<void*>(static_cast<size_t (*)(const wchar_t*)>(wcslen)) },

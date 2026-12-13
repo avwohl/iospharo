@@ -1,10 +1,41 @@
-# Pharo 13 and Pharo 14 image issues we patch
+# Pharo 13 through 15 image issues we patch
 
-This is the consolidated list of bugs in the standard Pharo 13 and Pharo 14 images
+This is the consolidated list of bugs in the standard Pharo images
 (`/tmp/harness/Pharo.image`, fetched via `https://get.pharo.org/64/130`)
 that we need to patch locally for our VM to work the same way as
 stock Cog.  See also `docs/vm-compat-bugs.md` for open VM-side defects, and
 `docs/deferred.md` for intentional platform gaps.
+
+## Pharo 15 build 257 on macOS (2026-12-13)
+
+The image preparation step applies these changes on both VMs. The source
+files are in `scripts/image-fixes/`. Run `python3 scripts/gen-image-fixes.py`
+after editing them.
+
+- **Spec sorting (20)**. The Pharo 14 and 15 list presenter already has the
+  sorting callback. Add the missing delegate to the column view in those
+  images. Installing it on the common ancestor left a duplicate method.
+- **TaskIt (36)**. Waiting for a future did not wait for its separately
+  scheduled callback. The tests now check the process objects returned by
+  the ten futures. A queue that is still empty cannot pass the second test.
+- **Spotter (39)**. Each batch of search results cleared the list selection
+  and reselected the same presenter. An Intel trace showed five preview
+  requests for the same object. Defer preview refresh until the end of
+  the batch and compare presenter identities. Direct selection changes
+  still refresh immediately.
+- **UDP (40)**. On this Mac the disabled send raised `NoBroadcastAllowed`,
+  and the enabled send raised Darwin `EHOSTUNREACH`. The test checks the
+  socket option on each socket and permits that routing error only on
+  the enabled path. It does not establish delivery on a live network.
+- **Spec width (41)**. The interactive desktop passes the inherited width
+  assertion. Pharo 15 still listed this method as an expected failure,
+  so SUnit reported the pass as a failure. Keep the original assertion.
+- **Process monitor (42)**. A timer can preempt a worker during
+  `Process>>doTerminationFromYourself`. The next monitor check saw it
+  in the ready queue and raised `TestLeftRunningProcess`. Allow a second
+  yield when the first one made no progress and a peer is still ready.
+  Blocked workers and a second turn without progress still reach the
+  leak check.
 
 
 ## TraitFileOutTest depends on IdentitySet order (2026-10-17, not patched)

@@ -36,7 +36,7 @@
 #include <crt_externs.h>
 #include <mach-o/dyld.h>
 #include <sys/sysctl.h>
-#else
+#elif !defined(_WIN32)
 extern char** environ;
 #endif
 #if !defined(_WIN32)
@@ -70,6 +70,8 @@ inline void envLoadLocked(EnvTable& t) {
     t.loaded = true;
 #if defined(__APPLE__)
     char** env = *_NSGetEnviron();
+#elif defined(_WIN32)
+    char** env = _environ;
 #else
     char** env = environ;
 #endif
@@ -701,6 +703,15 @@ inline char* getBasePath() {
     _NSGetExecutablePath(nullptr, &size);
     std::string buf(size, '\0');
     if (_NSGetExecutablePath(&buf[0], &size) == 0) exe = buf.c_str();
+#elif defined(_WIN32)
+    wchar_t buf[32768];
+    const DWORD n = GetModuleFileNameW(nullptr, buf, 32768);
+    if (n && n < 32768) {
+        int bytes = WideCharToMultiByte(CP_UTF8, 0, buf, n, nullptr, 0, nullptr, nullptr);
+        exe.resize(bytes);
+        WideCharToMultiByte(CP_UTF8, 0, buf, n, exe.data(), bytes, nullptr, nullptr);
+        std::replace(exe.begin(), exe.end(), '\\', '/');
+    }
 #else
     char buf[4096];
     const ssize_t n = readlink("/proc/self/exe", buf, sizeof(buf) - 1);
@@ -719,9 +730,22 @@ inline char* getBasePath() {
     return dupString(dir);
 }
 
+inline int makeDirectory(const char* path) {
+#ifdef _WIN32
+    return _mkdir(path);
+#else
+    return mkdir(path, 0700);
+#endif
+}
+
 inline char* getPrefPath(const char* org, const char* app) {
     if (!app) { invalidParam("app"); return nullptr; }
     if (!org) org = "";
+#ifdef _WIN32
+    const char* data = envLookup("APPDATA");
+    if (!data || !*data) { setError("Couldn't find APPDATA"); return nullptr; }
+    std::string path = std::string(data) + "/";
+#else
     const std::string home = homeDirectory();
     if (home.empty()) { setError("Couldn't find the home directory"); return nullptr; }
 #if defined(__APPLE__)
@@ -729,15 +753,16 @@ inline char* getPrefPath(const char* org, const char* app) {
 #else
     std::string path = home + "/.local/share/";
 #endif
+#endif
     if (*org) path += std::string(org) + "/";
     path += std::string(app) + "/";
     for (size_t i = 1; i < path.size(); i++) {
         if (path[i] == '/') {
             const std::string part = path.substr(0, i);
-            mkdir(part.c_str(), 0700);
+            makeDirectory(part.c_str());
         }
     }
-    if (mkdir(path.substr(0, path.size() - 1).c_str(), 0700) != 0 && errno != EEXIST) {
+    if (makeDirectory(path.substr(0, path.size() - 1).c_str()) != 0 && errno != EEXIST) {
         setError((std::string("Couldn't create directory '") + path + "': " + strerror(errno)).c_str());
         return nullptr;
     }

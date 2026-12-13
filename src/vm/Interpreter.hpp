@@ -301,6 +301,9 @@ class Interpreter {
 #endif
 public:
     explicit Interpreter(ObjectMemory& memory);
+#if PHARO_JIT_ENABLED
+    ~Interpreter();
+#endif
 
     /// Initialize the interpreter with a loaded image
     bool initialize();
@@ -342,8 +345,14 @@ public:
     /// Execute a single bytecode with detailed result
     ExecuteResult stepDetailed();
 
-    /// Stop the interpreter
+    /// Stop on the interpreter thread.
     void stop() { running_ = false; }
+    /// Request shutdown from the host. A context switch can set running_
+    /// back to true, so leave the request pending until the VM exits.
+    void requestStop() {
+        stopRequested_.store(true, std::memory_order_release);
+        forceYield_.store(true, std::memory_order_release);
+    }
     void triggerTestRunner() { pendingTestRun_.store(true, std::memory_order_release); }
     bool isRunning() const { return running_; }
 
@@ -1325,10 +1334,11 @@ private:
     int extA_;  // Extension A - modifies literal/temp index
     int extB_;  // Extension B - modifies numArgs/other
 
-    // Bytecode set detection (method header bit 31: 0=V3PlusClosures, 1=SistaV1)
-    bool usesSistaV1_;
+    // Recent Pharo 15 images use Sista V1 even with the sign bit clear.
+    bool primaryIsSistaV1_;
 
     // Execution control
+    std::atomic<bool> stopRequested_{false};
     bool running_;
     bool primitiveFailed_;
     int primFailCode_ = 0;  // Primitive failure error code (stored in error: temp on failure)

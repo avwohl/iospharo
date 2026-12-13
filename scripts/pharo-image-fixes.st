@@ -2718,7 +2718,14 @@ add := [ :clsName :sel :protocol :src | | cls |
 "SpEasy-skips: the Easy presenters lacked the API that the shared Spec2 list and
  tree tests call, so ten test methods were overridden with 'self skip'.  Add the
  delegating API, then remove each 'self skip' override so the inherited test runs."
-add value: #SpAbstractEasyListViewPresenter value: #whenSortingBlockChangedDo: value: 'api' value: 'whenSortingBlockChangedDo: aBlock
+"Pharo 14 and 15 already implement the delegate on the list presenter.
+ Adding it to the parent would duplicate the method in the subclass."
+add value: (((resolve value: #SpEasyListViewPresenter)
+	ifNil: [ false ]
+	ifNotNil: [ :list | list includesSelector: #whenSortingBlockChangedDo: ])
+		ifTrue: [ #SpEasyColumnViewPresenter ]
+		ifFalse: [ #SpAbstractEasyListViewPresenter ])
+	value: #whenSortingBlockChangedDo: value: 'api' value: 'whenSortingBlockChangedDo: aBlock
 	"Inform when the sorting block changed.  See SpAbstractListPresenter>>#whenSortingBlockChangedDo:"
 
 	contentView whenSortingBlockChangedDo: aBlock'.
@@ -6075,6 +6082,105 @@ add value: #TKTFutureTest value: #testCallbackRegisteredWhileAnotherProcessDeplo
 	self assert: ran equals: 1'.
 !
 
+"=== 36-taskit-newprocess-runner-tests.st ==="
+"00-header.st -- the helper blocks for the entries files of this directory.
+ scripts/gen-image-fixes.py puts this header in front of each entries file,
+ so an entries file holds entries only.
+
+ fix value: #Class value: #selector value: [ :source | <true when the defect
+     is in the current source> ] value: '<new source of the method>'.
+   Replaces one existing method.  Use #'Foo class' as the class symbol for a
+   class-side method.
+ add value: #Class value: #selector value: '<protocol>' value: '<source>'.
+   Compiles a method that the class does not have yet.
+ Each entry prints one line: FIXED, ADDED or SKIP with the reason."
+| fix add resolve |
+resolve := [ :clsName | | base |
+	(clsName endsWith: ' class')
+		ifTrue: [ base := Smalltalk globals at: (clsName allButLast: 6) asSymbol ifAbsent: [ nil ]. base ifNotNil: [ base class ] ]
+		ifFalse: [ Smalltalk globals at: clsName asSymbol ifAbsent: [ nil ] ] ].
+fix := [ :clsName :sel :guard :src | | cls |
+	cls := resolve value: clsName.
+	(cls notNil and: [ cls includesSelector: sel ])
+		ifFalse: [ Stdio stdout nextPutAll: 'SKIP ', clsName, '>>', sel, ' (absent)'; lf; flush ]
+		ifTrue: [
+			(guard value: (cls >> sel) sourceCode)
+				ifFalse: [ Stdio stdout nextPutAll: 'SKIP ', clsName, '>>', sel, ' (defect not present)'; lf; flush ]
+				ifTrue: [
+					cls compile: src classified: (cls >> sel) protocolName.
+					Stdio stdout nextPutAll: 'FIXED ', clsName, '>>', sel; lf; flush ] ] ].
+add := [ :clsName :sel :protocol :src | | cls |
+	cls := resolve value: clsName.
+	cls
+		ifNil: [ Stdio stdout nextPutAll: 'SKIP ', clsName, '>>', sel, ' (class absent)'; lf; flush ]
+		ifNotNil: [
+			(cls includesSelector: sel)
+				ifTrue: [ Stdio stdout nextPutAll: 'SKIP ', clsName, '>>', sel, ' (already present)'; lf; flush ]
+				ifFalse: [
+					cls compile: src classified: protocol.
+					Stdio stdout nextPutAll: 'ADDED ', clsName, '>>', sel; lf; flush ] ] ].
+
+"TaskIt: the two tests of TKTNewProcessTaskRunnerTest read a queue before the
+callbacks that fill the queue have run (2026-11-17).
+
+Symptom: TKTNewProcessTaskRunnerTest>>testNewProcessTaskRunnerRunsInNewProcessEveryTime
+failed once in one full sweep of our VM ('Got 9 instead of 10.'), and passed
+in about 14 sweeps before, on both VMs.  The test begins with
+skipOnPharoCITestingEnvironment and the comment 'this fails randomly on the
+CI': the authors saw the failure and did not find the cause.
+
+Cause: the test makes 10 futures with 'runner future: [ Processor
+activeProcess identityHash ]' and gives each future the callback 'onSuccessDo:
+[ :v | hashes nextPut: v ]'.  A callback is a task of the runner of the future
+(TKTFuture>>scheduleCallbackTask:), and the runner is a TKTNewProcessTaskRunner:
+a callback runs in a new process of its own, later than the process that
+deployed the result.  The test waits with 'each waitForCompletion: 2 seconds',
+and a future is complete when its result is installed, so the wait ends before
+the callback of the last future has put its value in the queue.  The test then
+reads the queue with 'hashes isEmpty whileFalse' and finds 9 items.  The
+sibling test testNewProcessTaskRunnerRunsNeverInLocalProcess has the same
+read: with a queue that is empty it passes with no assertion at all.  The
+identity hash is not the cause: see the probe numbers below.
+
+Repair: the test takes the value of each future ('synchronizeTimeout:', which
+waits for the result and not for a callback), and the task answers the
+process itself, not the hash of the process: a hash of 22 bits is not a name
+of a process.  The first test checks that the 10 processes are 10 different
+objects, and the second that none of them is the process of the test.  No
+queue, no callback and no skipOnPharoCITestingEnvironment stay.
+
+Pharo 15 build 257, five isolated runs of the first test on each VM.
+Before the change, three ARM64 and two x86-64 runs found fewer than ten
+processes. With the change, both tests passed all five runs on each
+architecture and on stock Cog."
+
+fix value: #TKTNewProcessTaskRunnerTest value: #testNewProcessTaskRunnerRunsInNewProcessEveryTime
+	value: [ :source | (source includesSubstring: 'hashes') ]
+	value:
+'testNewProcessTaskRunnerRunsInNewProcessEveryTime
+	"Each task runs in a new process: 10 tasks give 10 different processes.  The value of a future is the process of its task; the test does not use the callbacks of the futures (they run later, in processes of their own) and not the identity hash (22 bits)."
+
+	| runner futures processes |
+	runner := TKTNewProcessTaskRunner new.
+	futures := (1 to: 10) collect: [ :i | runner future: [ Processor activeProcess ] ].
+	processes := IdentitySet new.
+	futures do: [ :each | processes add: (each synchronizeTimeout: 2 seconds) ].
+	self assert: processes size equals: 10'.
+
+fix value: #TKTNewProcessTaskRunnerTest value: #testNewProcessTaskRunnerRunsNeverInLocalProcess
+	value: [ :source | (source includesSubstring: 'hashes') ]
+	value:
+'testNewProcessTaskRunnerRunsNeverInLocalProcess
+	"No task runs in the process of the test.  The test reads the 10 values; the old form read a queue that the callbacks fill later, and passed with an empty queue."
+
+	| runner futures |
+	runner := TKTNewProcessTaskRunner new.
+	futures := (1 to: 10) collect: [ :i | runner future: [ Processor activeProcess ] ].
+	self assert: futures size equals: 10.
+	futures do: [ :each |
+		self deny: (each synchronizeTimeout: 2 seconds) == Processor activeProcess ]'.
+!
+
 "=== 37-znbuffered-build-guard.st ==="
 "00-header.st -- the helper blocks for the entries files of this directory.
  scripts/gen-image-fixes.py puts this header in front of each entries file,
@@ -6218,4 +6324,256 @@ fix value: #MCPackageLoader value: #basicLoad
 	"Read the time stamps of the method definitions first: while the flush of the changes file is deferred, FilesSourcesManager>>timeStampAt:for: answers the empty string, and a definition made from a method of the image computes its stamp lazily."
 	additions do: [ :each | each isMethodDefinition ifTrue: [ each timeStamp ] ].
 	SourcesManager current deferFlushDuring: [ self basicLoadDefinitions ]'.
+!
+
+"=== 39-spotter-preview.st ==="
+"00-header.st -- the helper blocks for the entries files of this directory.
+ scripts/gen-image-fixes.py puts this header in front of each entries file,
+ so an entries file holds entries only.
+
+ fix value: #Class value: #selector value: [ :source | <true when the defect
+     is in the current source> ] value: '<new source of the method>'.
+   Replaces one existing method.  Use #'Foo class' as the class symbol for a
+   class-side method.
+ add value: #Class value: #selector value: '<protocol>' value: '<source>'.
+   Compiles a method that the class does not have yet.
+ Each entry prints one line: FIXED, ADDED or SKIP with the reason."
+| fix add resolve |
+resolve := [ :clsName | | base |
+	(clsName endsWith: ' class')
+		ifTrue: [ base := Smalltalk globals at: (clsName allButLast: 6) asSymbol ifAbsent: [ nil ]. base ifNotNil: [ base class ] ]
+		ifFalse: [ Smalltalk globals at: clsName asSymbol ifAbsent: [ nil ] ] ].
+fix := [ :clsName :sel :guard :src | | cls |
+	cls := resolve value: clsName.
+	(cls notNil and: [ cls includesSelector: sel ])
+		ifFalse: [ Stdio stdout nextPutAll: 'SKIP ', clsName, '>>', sel, ' (absent)'; lf; flush ]
+		ifTrue: [
+			(guard value: (cls >> sel) sourceCode)
+				ifFalse: [ Stdio stdout nextPutAll: 'SKIP ', clsName, '>>', sel, ' (defect not present)'; lf; flush ]
+				ifTrue: [
+					cls compile: src classified: (cls >> sel) protocolName.
+					Stdio stdout nextPutAll: 'FIXED ', clsName, '>>', sel; lf; flush ] ] ].
+add := [ :clsName :sel :protocol :src | | cls |
+	cls := resolve value: clsName.
+	cls
+		ifNil: [ Stdio stdout nextPutAll: 'SKIP ', clsName, '>>', sel, ' (class absent)'; lf; flush ]
+		ifNotNil: [
+			(cls includesSelector: sel)
+				ifTrue: [ Stdio stdout nextPutAll: 'SKIP ', clsName, '>>', sel, ' (already present)'; lf; flush ]
+				ifFalse: [
+					cls compile: src classified: protocol.
+					Stdio stdout nextPutAll: 'ADDED ', clsName, '>>', sel; lf; flush ] ] ].
+
+"StSpotter replaces its presenters as each batch arrives. The list clears
+ selection and selects the same presenter again. Rebuilding the preview
+ for both announcements loses its state and repeats expensive work. While
+ updating, refresh once if the final presenter actually changed. Normal
+ selection events outside the update still go straight to showPreview:."
+
+(resolve value: #StSpotter) ifNotNil: [ :cls | | panel update listener selection |
+	panel := cls compiledMethodAt: #addPreviewPanelTo: ifAbsent: [ nil ].
+	update := cls compiledMethodAt: #queuedUpdateResultList ifAbsent: [ nil ].
+	listener := 'self showPreview: selection selectedItem'.
+	selection := 'ifNotNil: [ resultList selectItem: selectedPresenter ].'.
+	(panel notNil and: [ update notNil and: [
+		(panel sourceCode includesSubstring: listener) and: [
+		(panel sourceCode includesSubstring: 'updating') not and: [
+		(update sourceCode includesSubstring: 'updating := true.') and: [
+		(update sourceCode includesSubstring: 'resultList presenters: presenters.') and: [
+		update sourceCode includesSubstring: selection ] ] ] ] ] ]) ifTrue: [
+		fix value: #StSpotter value: #addPreviewPanelTo:
+			value: [ :source | source includesSubstring: listener ]
+			value: (panel sourceCode copyReplaceAll: listener with:
+				'updating ifFalse: [ self showPreview: selection selectedItem ]').
+		fix value: #StSpotter value: #queuedUpdateResultList
+			value: [ :source | source includesSubstring: selection ]
+			value: ((update sourceCode copyReplaceAll: 'resultList presenters: presenters.' with:
+'[ | previous |
+		previous := resultList selectedItem.
+		resultList presenters: presenters.')
+				copyReplaceAll: selection with: selection, '
+		(previewContainer notNil and: [ previous ~~ resultList selectedItem ])
+			ifTrue: [ self showPreview: resultList selectedItem ] ] value.') ] ].
+!
+
+"=== 40-udp-broadcast.st ==="
+"00-header.st -- the helper blocks for the entries files of this directory.
+ scripts/gen-image-fixes.py puts this header in front of each entries file,
+ so an entries file holds entries only.
+
+ fix value: #Class value: #selector value: [ :source | <true when the defect
+     is in the current source> ] value: '<new source of the method>'.
+   Replaces one existing method.  Use #'Foo class' as the class symbol for a
+   class-side method.
+ add value: #Class value: #selector value: '<protocol>' value: '<source>'.
+   Compiles a method that the class does not have yet.
+ Each entry prints one line: FIXED, ADDED or SKIP with the reason."
+| fix add resolve |
+resolve := [ :clsName | | base |
+	(clsName endsWith: ' class')
+		ifTrue: [ base := Smalltalk globals at: (clsName allButLast: 6) asSymbol ifAbsent: [ nil ]. base ifNotNil: [ base class ] ]
+		ifFalse: [ Smalltalk globals at: clsName asSymbol ifAbsent: [ nil ] ] ].
+fix := [ :clsName :sel :guard :src | | cls |
+	cls := resolve value: clsName.
+	(cls notNil and: [ cls includesSelector: sel ])
+		ifFalse: [ Stdio stdout nextPutAll: 'SKIP ', clsName, '>>', sel, ' (absent)'; lf; flush ]
+		ifTrue: [
+			(guard value: (cls >> sel) sourceCode)
+				ifFalse: [ Stdio stdout nextPutAll: 'SKIP ', clsName, '>>', sel, ' (defect not present)'; lf; flush ]
+				ifTrue: [
+					cls compile: src classified: (cls >> sel) protocolName.
+					Stdio stdout nextPutAll: 'FIXED ', clsName, '>>', sel; lf; flush ] ] ].
+add := [ :clsName :sel :protocol :src | | cls |
+	cls := resolve value: clsName.
+	cls
+		ifNil: [ Stdio stdout nextPutAll: 'SKIP ', clsName, '>>', sel, ' (class absent)'; lf; flush ]
+		ifNotNil: [
+			(cls includesSelector: sel)
+				ifTrue: [ Stdio stdout nextPutAll: 'SKIP ', clsName, '>>', sel, ' (already present)'; lf; flush ]
+				ifFalse: [
+					cls compile: src classified: protocol.
+					Stdio stdout nextPutAll: 'ADDED ', clsName, '>>', sel; lf; flush ] ] ].
+
+"On macOS an enabled SO_BROADCAST still cannot supply a missing route.
+ Check the kernel option as well as the exception on the disabled path.
+ Only accept EHOSTUNREACH for the enabled send. Other send errors and
+ NoBroadcastAllowed must still fail the test. Release both sockets."
+
+Smalltalk os isMacOS ifTrue: [
+	fix value: #UDPSocketTest value: #testUDPBroadcastError
+		value: [ :source | (source includesSubstring: 'Socket newUDP')
+			and: [ source includesSubstring: 'shouldnt:' ] ]
+		value:
+'testUDPBroadcastError
+	| socket address |
+	address := #[255 255 255 255].
+	socket := Socket newUDP.
+	[ socket setOption: ''SO_BROADCAST'' value: false.
+	  self assert: (socket getOption: ''SO_BROADCAST'') last equals: 0.
+	  self should: [ socket sendUDPData: #[] toHost: address port: 1950 ]
+		raise: NoBroadcastAllowed ]
+		ensure: [ socket destroy ].
+
+	socket := Socket newUDP.
+	[ socket setOption: ''SO_BROADCAST'' value: true.
+	  self deny: (socket getOption: ''SO_BROADCAST'') last equals: 0.
+	  [ socket sendUDPData: #[] toHost: address port: 1 ]
+		on: SocketError do: [ :error |
+			"Darwin EHOSTUNREACH. The interface has no broadcast route."
+			socket socketError = 65 ifFalse: [ error pass ] ] ]
+		ensure: [ socket destroy ]' ].
+!
+
+"=== 41-spec-code-width.st ==="
+"00-header.st -- the helper blocks for the entries files of this directory.
+ scripts/gen-image-fixes.py puts this header in front of each entries file,
+ so an entries file holds entries only.
+
+ fix value: #Class value: #selector value: [ :source | <true when the defect
+     is in the current source> ] value: '<new source of the method>'.
+   Replaces one existing method.  Use #'Foo class' as the class symbol for a
+   class-side method.
+ add value: #Class value: #selector value: '<protocol>' value: '<source>'.
+   Compiles a method that the class does not have yet.
+ Each entry prints one line: FIXED, ADDED or SKIP with the reason."
+| fix add resolve |
+resolve := [ :clsName | | base |
+	(clsName endsWith: ' class')
+		ifTrue: [ base := Smalltalk globals at: (clsName allButLast: 6) asSymbol ifAbsent: [ nil ]. base ifNotNil: [ base class ] ]
+		ifFalse: [ Smalltalk globals at: clsName asSymbol ifAbsent: [ nil ] ] ].
+fix := [ :clsName :sel :guard :src | | cls |
+	cls := resolve value: clsName.
+	(cls notNil and: [ cls includesSelector: sel ])
+		ifFalse: [ Stdio stdout nextPutAll: 'SKIP ', clsName, '>>', sel, ' (absent)'; lf; flush ]
+		ifTrue: [
+			(guard value: (cls >> sel) sourceCode)
+				ifFalse: [ Stdio stdout nextPutAll: 'SKIP ', clsName, '>>', sel, ' (defect not present)'; lf; flush ]
+				ifTrue: [
+					cls compile: src classified: (cls >> sel) protocolName.
+					Stdio stdout nextPutAll: 'FIXED ', clsName, '>>', sel; lf; flush ] ] ].
+add := [ :clsName :sel :protocol :src | | cls |
+	cls := resolve value: clsName.
+	cls
+		ifNil: [ Stdio stdout nextPutAll: 'SKIP ', clsName, '>>', sel, ' (class absent)'; lf; flush ]
+		ifNotNil: [
+			(cls includesSelector: sel)
+				ifTrue: [ Stdio stdout nextPutAll: 'SKIP ', clsName, '>>', sel, ' (already present)'; lf; flush ]
+				ifFalse: [
+					cls compile: src classified: protocol.
+					Stdio stdout nextPutAll: 'ADDED ', clsName, '>>', sel; lf; flush ] ] ].
+
+"The interactive Pharo 15 width test passes with the prepared desktop.
+ Remove its stale expected failure so an actual regression fails SUnit.
+ The inherited width assertion and the headless guard stay in place."
+
+SystemVersion current major = 15 ifTrue: [
+	fix value: #SpCodePresenterTest value: #expectedFailures
+		value: [ :source | source trimBoth endsWith: '^ #(testPropagateNaturalWidth)' ]
+		value: 'expectedFailures
+	^ super expectedFailures' ].
+!
+
+"=== 42-process-monitor-yield.st ==="
+"00-header.st -- the helper blocks for the entries files of this directory.
+ scripts/gen-image-fixes.py puts this header in front of each entries file,
+ so an entries file holds entries only.
+
+ fix value: #Class value: #selector value: [ :source | <true when the defect
+     is in the current source> ] value: '<new source of the method>'.
+   Replaces one existing method.  Use #'Foo class' as the class symbol for a
+   class-side method.
+ add value: #Class value: #selector value: '<protocol>' value: '<source>'.
+   Compiles a method that the class does not have yet.
+ Each entry prints one line: FIXED, ADDED or SKIP with the reason."
+| fix add resolve |
+resolve := [ :clsName | | base |
+	(clsName endsWith: ' class')
+		ifTrue: [ base := Smalltalk globals at: (clsName allButLast: 6) asSymbol ifAbsent: [ nil ]. base ifNotNil: [ base class ] ]
+		ifFalse: [ Smalltalk globals at: clsName asSymbol ifAbsent: [ nil ] ] ].
+fix := [ :clsName :sel :guard :src | | cls |
+	cls := resolve value: clsName.
+	(cls notNil and: [ cls includesSelector: sel ])
+		ifFalse: [ Stdio stdout nextPutAll: 'SKIP ', clsName, '>>', sel, ' (absent)'; lf; flush ]
+		ifTrue: [
+			(guard value: (cls >> sel) sourceCode)
+				ifFalse: [ Stdio stdout nextPutAll: 'SKIP ', clsName, '>>', sel, ' (defect not present)'; lf; flush ]
+				ifTrue: [
+					cls compile: src classified: (cls >> sel) protocolName.
+					Stdio stdout nextPutAll: 'FIXED ', clsName, '>>', sel; lf; flush ] ] ].
+add := [ :clsName :sel :protocol :src | | cls |
+	cls := resolve value: clsName.
+	cls
+		ifNil: [ Stdio stdout nextPutAll: 'SKIP ', clsName, '>>', sel, ' (class absent)'; lf; flush ]
+		ifNotNil: [
+			(cls includesSelector: sel)
+				ifTrue: [ Stdio stdout nextPutAll: 'SKIP ', clsName, '>>', sel, ' (already present)'; lf; flush ]
+				ifFalse: [
+					cls compile: src classified: protocol.
+					Stdio stdout nextPutAll: 'ADDED ', clsName, '>>', sel; lf; flush ] ] ].
+
+"ProcessMonitorTestService can report a worker left running while the
+ worker is terminating. A timer can preempt the worker and put it behind
+ the monitor again. A single yield with no change in the count does not
+ establish that a ready process is stuck. Give ready peers one more turn
+ before checking for leaks. Never wait on a blocked or lower-priority
+ worker, and keep the no-progress bound for a worker that loops."
+
+fix value: #ProcessMonitorTestService value: #allowRunningProcessesToFinish
+	value: [ :source | source includesSubstring: 'restProcesses size = runningProcesses size or:' ]
+	value:
+'allowRunningProcessesToFinish
+	| running remaining |
+	running := self runningProcesses.
+	(running allSatisfy: [ :each | each priority = Processor activePriority ])
+		ifFalse: [ ^ self ].
+	[ running isNotEmpty ] whileTrue: [
+		Processor yield.
+		remaining := running reject: [ :each | each isTerminated ].
+		remaining size = running size ifTrue: [
+			(remaining anySatisfy: [ :each | each state = #ready ])
+				ifFalse: [ ^ self ].
+			Processor yield.
+			remaining := remaining reject: [ :each | each isTerminated ].
+			remaining size = running size ifTrue: [ ^ self ] ].
+		running := remaining ]'.
 !

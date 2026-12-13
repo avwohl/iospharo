@@ -27,6 +27,7 @@
 #                                          packages-200.tsv: load from GitHub
 #                                          on Cog, tests on Cog and on our VM
 #   vmrun.sh run   <vm> <image> [image arguments ...]
+#   vmrun.sh run   <path-to-native-test> <image> [test arguments ...]
 #   vmrun.sh build <build-tree>            cmake --build under the same lock
 #   vmrun.sh cogbuild                      build the Cog tree with the changes of
 #                                          docs/upstream and put its libraries
@@ -70,7 +71,7 @@ WORK=${PHARO_WORK:-/tmp/pharo-work}
 # ln -s makes the link and the id in one step, so no call can see a lock that
 # has no holder yet.  $LOCK.what has the text for the status display.
 LOCK=/tmp/pharo-vmrun.lck
-VM_PATTERN='test_load_image|Pharo\.app/Contents/MacOS/Pharo'
+VM_PATTERN='test_(load_image|class_table|sista_ir|sista_survey|asmjit_t1_stub|ios_bridge|platform|relaunch)|Pharo\.app/Contents/MacOS/Pharo'
 
 MIN_FREE=${VMRUN_MIN_FREE:-25}
 KILL_FREE=${VMRUN_KILL_FREE:-10}
@@ -158,8 +159,14 @@ tagged_pids() {                     # $1 = run tag
     local p
     for p in $(pgrep -f "$1" 2>/dev/null); do
         [ "$p" = "$$" ] && continue
-        ps -o command= -p "$p" 2>/dev/null \
-            | grep -Eq "$VM_PATTERN|^([^ ]*/)?timeout |sunit-sweep\.sh|cog-sweep\.sh|run-one-package\.sh" && echo "$p"
+        # A queued vmrun.sh can name both a VM and an image from this
+        # package directory. Cleanup must leave that waiting caller alone.
+        if ps -o comm= -p "$p" 2>/dev/null | grep -Eq "$VM_PATTERN"; then
+            echo "$p"
+        elif ps -o command= -p "$p" 2>/dev/null \
+            | grep -Eq '^([^ ]*/)?timeout |^(([^ ]*/)?(ba)?sh +)?([^ ]*/)?(sunit-sweep|cog-sweep|run-one-package)\.sh( |$)'; then
+            echo "$p"
+        fi
     done
 }
 
@@ -539,7 +546,13 @@ pkgs)
 
 run)
     name=${1:?usage: vmrun.sh run <vm> <image> [image arguments ...]}; image=${2:?image}; shift 2
-    resolve_vm "$name"
+    case "$name" in
+        */test_class_table|*/test_sista_ir|*/test_sista_survey|*/test_asmjit_t1_stub|*/test_ios_bridge|*/test_platform|*/test_relaunch)
+            [ -x "$name" ] || { say "no test binary at $name"; exit 2; }
+            VM=$(cd "$(dirname "$name")" && pwd)/$(basename "$name")
+            KIND=ours ;;
+        *) resolve_vm "$name" ;;
+    esac
     acquire_lock "run $name $(basename "$image")"
     fresh_rundir "$image"
     cd "$RUNDIR" || exit 2
@@ -549,7 +562,9 @@ run)
     else
         guarded "$RUNDIR/" "${VMRUN_TIMEOUT:-900}" "$VM" --headless "$(cog_mem)" "$COG_FRAMES" "$RUNDIR/rt.image" "$@" < /dev/null
     fi
-    echo "run rc=$? (directory: $RUNDIR)"
+    rc=$?
+    echo "run rc=$rc (directory: $RUNDIR)"
+    exit "$rc"
     ;;
 
 cogbuild)
@@ -598,7 +613,15 @@ build)
     [ -d "$REPO/$tree" ] || { say "no build tree $REPO/$tree"; exit 2; }
     acquire_lock "build $tree"
     check_memory_before_start
-    cmake --build "$REPO/$tree" -j4 2>&1 | grep -E ' error |FAILED|warning: unused' | head -20
+    # Read the entire output. Piping a noisy build through head can close
+    # Ninja's output pipe mid-build and leave an old binary in place.
+    cmake --build "$REPO/$tree" -j4 > "$REPO/$tree/build-last.log" 2>&1
+    rc=$?
+    if [ "$rc" -ne 0 ]; then
+        tail -40 "$REPO/$tree/build-last.log"
+        exit "$rc"
+    fi
+    grep -E 'warning: unused' "$REPO/$tree/build-last.log" | head -20
     ls -la "$REPO/$tree/test_load_image"
     ;;
 

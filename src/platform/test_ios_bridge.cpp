@@ -15,6 +15,7 @@
 #include <cstdlib>
 #include <atomic>
 #include <chrono>
+#include "TestMainRunLoop.hpp"
 #include <thread>
 
 #include "VMParameters.h"
@@ -124,7 +125,7 @@ int main(int argc, char* argv[]) {
     int lastUpdateCount = 0;
 
     while (true) {
-        std::this_thread::sleep_for(std::chrono::milliseconds(500));
+        pumpMainRunLoop(std::chrono::milliseconds(500));
 
         auto elapsed = std::chrono::duration_cast<std::chrono::seconds>(
             std::chrono::steady_clock::now() - startTime).count();

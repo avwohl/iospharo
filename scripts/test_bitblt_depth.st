@@ -54,13 +54,13 @@ makeForm: extent depth: depth allValue: wordVal
 
 !BitBltDepthTest class methodsFor: 'tests'!
 test8to1pixPaintOn: s
-  "8-bit source with non-zero pixels to 1-bit dest, rule 25 (pixPaint).
+  "8-bit indexed source to 1-bit dest, rule 25 (pixPaint).
    This is the exact case that caused the iPad world menu shadow errors."
   | src dst blt result |
   s nextPutAll: 'test8to1pixPaint: '.
   [
-    "Fill 8-bit source with 0x80808080 (each byte = 128, non-zero)"
-    src := self makeForm: 16@16 depth: 8 allValue: 16r80808080.
+    "The Form palette maps index 1 to black (1) and 128 to white (0)."
+    src := self makeForm: 16@16 depth: 8 allValue: 16r01800180.
     "1-bit dest starts all zeros"
     dst := self makeForm: 16@16 depth: 1 allValue: 0.
     blt := BitBlt
@@ -69,11 +69,10 @@ test8to1pixPaintOn: s
       destOrigin: 0@0 sourceOrigin: 0@0
       extent: 16@16 clipRect: (0@0 extent: 16@16).
     blt copyBits.
-    "After pixPaint with non-zero source, dest bits should be set"
-    result := (dst pixelValueAt: 8@8) = 1.
+    result := (dst bits allSatisfy: [ :word | (word bitAnd: 16rFFFF0000) = 16rAAAA0000 ]).
     result
       ifTrue: [s nextPutAll: 'PASS'; cr]
-      ifFalse: [s nextPutAll: 'FAIL (pixel at 8@8 = '; print: (dst pixelValueAt: 8@8); nextPutAll: ', expected 1)'; cr].
+      ifFalse: [s nextPutAll: 'FAIL (expected alternating black and white pixels)'; cr].
     s flush.
     ^ result]
   on: Error do: [:e |
@@ -82,22 +81,22 @@ test8to1pixPaintOn: s
 
 !BitBltDepthTest class methodsFor: 'tests'!
 test8to1storeOn: s
-  "8-bit source to 1-bit dest, rule 3 (store). Non-zero pixels become 1."
+  "8-bit indexed source to 1-bit dest, rule 3 (store). Index 255 maps to white."
   | src dst blt result |
   s nextPutAll: 'test8to1store: '.
   [
-    src := self makeForm: 16@16 depth: 8 allValue: 16rFFFFFFFF.
-    dst := self makeForm: 16@16 depth: 1 allValue: 0.
+    src := self makeForm: 16@16 depth: 8 allValue: 16r01FF01FF.
+    dst := self makeForm: 16@16 depth: 1 allValue: 16rFFFFFFFF.
     blt := BitBlt
       destForm: dst sourceForm: src
       fillColor: nil combinationRule: 3
       destOrigin: 0@0 sourceOrigin: 0@0
       extent: 16@16 clipRect: (0@0 extent: 16@16).
     blt copyBits.
-    result := (dst pixelValueAt: 8@8) = 1.
+    result := (dst bits allSatisfy: [ :word | (word bitAnd: 16rFFFF0000) = 16rAAAA0000 ]).
     result
       ifTrue: [s nextPutAll: 'PASS'; cr]
-      ifFalse: [s nextPutAll: 'FAIL (pixel at 8@8 = '; print: (dst pixelValueAt: 8@8); nextPutAll: ', expected 1)'; cr].
+      ifFalse: [s nextPutAll: 'FAIL (expected alternating black and white pixels)'; cr].
     s flush.
     ^ result]
   on: Error do: [:e |

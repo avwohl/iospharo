@@ -1,0 +1,86 @@
+diff --git a/src/CIG-LibClang/CXString.class.st b/src/CIG-LibClang/CXString.class.st
+index 0607a23..4fbeaa4 100644
+--- a/src/CIG-LibClang/CXString.class.st
++++ b/src/CIG-LibClang/CXString.class.st
+@@ -1,8 +1,25 @@
+-Class {
+-	#name : 'CXString',
+-	#superclass : 'CXExternalObject',
+-	#category : 'CIG-LibClang',
+-	#package : 'CIG-LibClang'
++"
++libclang passes CXString by value. Its private flags determine how
++clang_disposeString releases the data, including borrowed strings.
++"
++Class {
++	#name : 'CXString',
++	#superclass : 'CXStructure',
++	#classVars : [
++		'OFFSET_DATA',
++		'OFFSET_PRIVATE_FLAGS'
++	],
++	#category : 'CIG-LibClang',
++	#package : 'CIG-LibClang'
+ }
+-
++
++{ #category : 'field definition' }
++CXString class >> fieldsDesc [
++
++	^ #(
++	void *data;
++	uint private_flags;
++	)
++]
++
+ { #category : 'accessing' }
+@@ -15,4 +32,4 @@
+ CXString >> clang_disposeString [
+-
+-	self ffiCall: #(void clang_disposeString(self))
++
++	self ffiCall: #(void clang_disposeString(CXString self))
+ ]
+@@ -21,4 +38,16 @@
+ CXString >> clang_getCString [
+-
+-	^ self ffiCall: #(void *clang_getCString(self))
++
++	^ self ffiCall: #(void *clang_getCString(CXString self))
++]
++
++{ #category : 'accessing - structure variables' }
++CXString >> data [
++	"This method was automatically generated"
++	^ExternalData fromHandle: (handle pointerAt: OFFSET_DATA) type: ExternalType void asPointerType
++]
++
++{ #category : 'accessing - structure variables' }
++CXString >> data: anObject [
++	"This method was automatically generated"
++	handle pointerAt: OFFSET_DATA put: anObject getHandle.
+ ]
+@@ -27,6 +56,19 @@
+ CXString >> dispose [
+-
+-	self getHandle isNull ifTrue: [ ^ self ].
+-	self clang_disposeString.
+-	self getHandle beNull
++
++	self data getHandle isNull ifTrue: [ ^ self ].
++	self clang_disposeString.
++	self data: ExternalAddress null.
++	self private_flags: 0
++]
++
++{ #category : 'accessing - structure variables' }
++CXString >> private_flags [
++	"This method was automatically generated"
++	^handle unsignedLongAt: OFFSET_PRIVATE_FLAGS
++]
++
++{ #category : 'accessing - structure variables' }
++CXString >> private_flags: anObject [
++	"This method was automatically generated"
++	handle unsignedLongAt: OFFSET_PRIVATE_FLAGS put: anObject
+ ]

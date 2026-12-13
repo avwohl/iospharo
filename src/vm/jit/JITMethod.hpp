@@ -473,6 +473,7 @@ inline uint64_t g_mcfBlockStub = 0;
 // MCF: closure creation in machine code (emitMcfBlockCreateStub).
 inline uint64_t g_mcfBlockCreateStub = 0;
 void mcfBuildStubs();
+void mcfFreeStubs();
 
 struct JITMethod {
     // --- Identity (link back to Smalltalk objects) ---

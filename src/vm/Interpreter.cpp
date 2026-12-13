@@ -1047,7 +1047,7 @@ Interpreter::Interpreter(ObjectMemory& memory)
     , argCount_(0)
     , extA_(0)
     , extB_(0)
-    , usesSistaV1_(true)  // Default to SistaV1, will be set per method
+    , primaryIsSistaV1_(false)
     , running_(false)
     , primitiveFailed_(false)
     , worldRenderer_(memory)
@@ -5150,6 +5150,10 @@ void Interpreter::interpret() {
 
     // ====== PERIODIC CHECKS (every 1024 bytecodes) ======
     periodic_checks: {
+        if (__builtin_expect(stopRequested_.load(std::memory_order_acquire), 0)) {
+            stop();
+            goto cg_exit;
+        }
         // Cog switches process (and services timers and signals) only at an
         // interrupt point: a send, a back jump, a method or block entry.
         // Image code relies on the bytecodes between them running without a
@@ -15314,10 +15318,7 @@ void Interpreter::activateMethod(Oop method, int argCount) {
     int64_t headerBits = methodHeader.asSmallInteger();
     int numLiterals = headerBits & 0x7FFF;  // bits 0-14 are numLiterals
 
-    // Bytecode set: sign bit (bit 63) = 0 for V3PlusClosures, 1 for SistaV1.
-    // Only Sista V1 (Pharo 10+) is supported.
-    usesSistaV1_ = headerBits < 0;
-    if (__builtin_expect(!usesSistaV1_, 0)) {
+    if (__builtin_expect(headerBits >= 0 && !primaryIsSistaV1_, 0)) {
         stopVM("V3PlusClosures bytecode set not supported (requires Pharo 10+ / Sista V1)");
         return;
     }
@@ -21629,6 +21630,21 @@ uint32_t Interpreter::lookupClassIndexByName(const char* name) {
 void Interpreter::initializeClassIndexCache() {
     compiledMethodClassIndex_ = lookupClassIndexByName("CompiledMethod");
     compiledBlockClassIndex_ = lookupClassIndexByName("CompiledBlock");
+    // Older images select Sista by negating the method header. Pharo 15
+    // removed the alternate encoder and CompiledCode>>encoderClass now
+    // answers EncoderForSistaV1 directly. Check its literal binding once,
+    // before resuming the snapshot, so we still reject legacy V3 methods.
+    primaryIsSistaV1_ = false;
+    Oop encoderMethod = findMethod("CompiledCode", "encoderClass");
+    if (encoderMethod.isObject() && !encoderMethod.isNil()) {
+        Oop header = memory_.fetchPointer(0, encoderMethod);
+        if (header.isSmallInteger() && header.asSmallInteger() >= 0) {
+            Oop binding = memory_.fetchPointer(1, encoderMethod);
+            Oop sista = memory_.findGlobal("EncoderForSistaV1");
+            primaryIsSistaV1_ = !sista.isNil() && binding.isObject() && !binding.isNil()
+                && memory_.fetchPointer(1, binding) == sista;
+        }
+    }
     // ByteSymbol: used by primitiveRefersToLiteral to restrict its fast identity
     // scan to Symbol arguments, where literalEqual: reduces to == (symbols are
     // interned).  For any non-Symbol arg the primitive falls back to the correct
@@ -25043,9 +25059,7 @@ bool Interpreter::executeFromContext(Oop context) {
     int numLiterals = headerBits & 0x7FFF;  // bits 0-14 are numLiterals
     int numTemps = (headerBits >> 18) & 0x3F;
 
-    // Bytecode set: only Sista V1 (Pharo 10+) is supported.
-    usesSistaV1_ = headerBits < 0;
-    if (__builtin_expect(!usesSistaV1_, 0)) {
+    if (__builtin_expect(headerBits >= 0 && !primaryIsSistaV1_, 0)) {
         fprintf(stderr, "[VM] V3PlusClosures bytecode set not supported\n");
         return false;
     }

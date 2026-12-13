@@ -20277,6 +20277,27 @@ static void emitMcfNlrStub(asmjit::a64::Assembler& a) {
 }}  // namespace pharo::jit
 #endif
 
+// Stub pages embed pointers into ObjectMemory and Interpreter. Release
+// each with the same size used by buildX86StubPage or buildMcfStubPage.
+void pharo::jit::mcfFreeStubs() {
+#if defined(__x86_64__) || defined(_M_X64)
+    if (g_x86PrimStub) freeCodeMemory(reinterpret_cast<void*>(g_x86PrimStub), 16384);
+    g_x86PrimStub = 0;
+#elif defined(__aarch64__) || defined(_M_ARM64)
+    auto release = [](uint64_t& stub) {
+        if (stub) freeCodeMemory(reinterpret_cast<void*>(stub), 4096);
+        stub = 0;
+    };
+    for (auto& stub : g_mcfPrimStub) release(stub);
+    release(g_mcfCallStub);
+    release(g_mcfPerformCallStub);
+    release(g_mcfTinyStub);
+    release(g_mcfBlockStub);
+    release(g_mcfNlrStub);
+    release(g_mcfBlockCreateStub);
+#endif
+}
+
 // Machine-code frames: called by Interpreter::mcfInit after g_mcfLayout is
 // set (the stubs bake its offsets in).
 void pharo::jit::mcfBuildStubs() {

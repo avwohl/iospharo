@@ -25,6 +25,11 @@ typedef void (*ObjCGuardFunc)(void* context);
  */
 bool objc_guarded_call(ObjCGuardFunc func, void* context);
 
+// The desktop bridge runs the image on a worker. AppKit menu installation
+// has to finish on the main thread before the image uses the menu.
+bool objc_guarded_ffi_call(ObjCGuardFunc func, void* context, void* target,
+                           unsigned argumentCount, void** arguments);
+
 /*
  * Install a global uncaught exception handler that logs to stderr.
  * Call once at startup for diagnostics.
