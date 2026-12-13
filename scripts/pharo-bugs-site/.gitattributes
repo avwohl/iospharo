@@ -1,0 +1,6 @@
+# Keep published checksums stable across Windows and macOS checkouts.
+site/** -text
+# Preserve original patch context lines and whitespace inside Smalltalk strings
+# in the archived November downloads.
+site/files/packages/fixes/*.st -whitespace
+site/files/packages/patches/*.patch -whitespace

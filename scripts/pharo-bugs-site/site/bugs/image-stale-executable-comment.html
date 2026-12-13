@@ -1,41 +1,5 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>A stale comment of Context class&gt;&gt;tallyInstructions: - Pharo test defects</title><meta name="description" content="A stale comment of Context class&gt;&gt;tallyInstructions:: Fixed (image fix)">
-<link rel="stylesheet" href="../style.css"></head>
-<body><div class="wrap">
-<p class="crumb"><a href="../index.html">Pharo test defects</a></p>
-<h1>A stale comment of Context class&gt;&gt;tallyInstructions:</h1><dl class="meta"><dt>State</dt><dd><span class="st st-fixed">Fixed (image fix)</span></dd><dt>Defect in</dt><dd>the Pharo image</dd><dt>Tests</dt><dd>1</dd><dt>Fix</dt><dd>image fix 24-stale-executable-comment.st</dd><dt>Upstream repository</dt><dd>pharo-project/pharo</dd></dl><h2>Summary</h2><pre class="code">A stale executable comment (2026-11-17).
-
- DocCommentsReleaseTest builds one test for each executable comment of the
- image (expression &gt;&gt;&gt; expected value).  The comment of
- Context class&gt;&gt;tallyInstructions: says that the simulation of
- `3.14159 printString` uses 120 different bytecodes.  The image gives 131 on
- stock Cog with a pristine image and on our VM.  The number changes each time
- the code of Float printing or the compiler changes, so an exact number in the
- comment goes out of date.  The comment now shows the use of the method with
- an expected value that does not depend on that code.
-
- The runners before run_sunit.st did not show this failure: they ran one test
- of the class, not the test of each comment.</pre><h2>Test</h2><pre class="code">&quot;Run in a Playground of a Pharo 14 image (Do it and print each line).&quot;
-((DocCommentsReleaseTest selector: #testExecutableCommentsAreValid) run) printString.</pre><h2>Fix</h2><p>How to apply an entries file: file in <code>00-header.st</code> and the entries file as one chunk (the iospharo script <code>scripts/gen-image-fixes.py</code> makes that chunk).  Each entry checks for the defect first and prints <code>FIXED</code>, <code>ADDED</code> or <code>SKIP</code>.  <a href="../files/image-fixes/00-header.st">Download 00-header.st</a>.</p><details open><summary>24-stale-executable-comment.st (<a href="../files/image-fixes/24-stale-executable-comment.st">download</a>)</summary><pre class="code">&quot;A stale executable comment (2026-11-17).
-
- DocCommentsReleaseTest builds one test for each executable comment of the
- image (expression &gt;&gt;&gt; expected value).  The comment of
- Context class&gt;&gt;tallyInstructions: says that the simulation of
- `3.14159 printString` uses 120 different bytecodes.  The image gives 131 on
- stock Cog with a pristine image and on our VM.  The number changes each time
- the code of Float printing or the compiler changes, so an exact number in the
- comment goes out of date.  The comment now shows the use of the method with
- an expected value that does not depend on that code.
-
- The runners before run_sunit.st did not show this failure: they ran one test
- of the class, not the test of each comment.&quot;
-
-fix value: #&#x27;Context class&#x27; value: #tallyInstructions:
-	value: [ :source | source includesSubstring: &#x27;[3.14159 printString]) size &gt;&gt;&gt; 120&#x27; ]
-	value: ((Context class &gt;&gt; #tallyInstructions:) sourceCode
-		copyReplaceAll: &#x27;[3.14159 printString]) size &gt;&gt;&gt; 120&#x27;
-		with: &#x27;[3.14159 printString]) notEmpty &gt;&gt;&gt; true&#x27;).
-</pre></details>
-<p class="crumb" style="margin-top:3em">State of 2026-11-20.  Made from the test records of the iospharo project (a second Pharo VM).  The fixes are proposals for review.</p>
-</div></body></html>
+<title>A stale comment of Context class&gt;&gt;tallyInstructions: · Pharo maintenance reports</title><link rel="stylesheet" href="../style.css"><script defer src="../filter.js"></script></head>
+<body><header><div><a class="identity" href="../index.html">Pharo maintenance reports</a><nav><a href="../index.html">Reports</a><a href="../projects.html">Downloads</a><a href="../packages.html">Packages</a><a href="../methods.html">Methods</a></nav></div></header>
+<main><div class="crumb"><a href="../index.html">All reports</a> / Image</div><p class="over">pharo-project/pharo</p><h1>A stale comment of Context class&gt;&gt;tallyInstructions:</h1><span class="badge ">Tested draft</span><p class="lead">Context class&gt;&gt;tallyInstructions: contains an example expecting a count of 120. The result on build 257 was 131. The proposed example avoids depending on the current implementation of float printing.</p><section class="panel"><h2>Patch review</h2><p class="">Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Focused checks ran after loading. The full runs use a different combination of changes. </p><h3>Focused comparison</h3><div class="wrap"><table><thead><tr><th scope="col">Check</th><th scope="col">Before</th><th scope="col">After</th></tr></thead><tbody><tr><td>DocCommentsReleaseTest&gt;&gt;testIt</td><td>—</td><td>1401 PASS</td></tr></tbody></table></div><h3>Proposed change</h3><p><a href="../archives/pharo-project--pharo.tar.gz">Download pharo-project/pharo (.tar.gz)</a> and open <code>changes/24-stale-executable-comment/PROPOSAL.md</code> and the adjacent <code>change.patch</code>.</p><details><summary>Files at the checked revision</summary><ul><li><a href="https://github.com/pharo-project/pharo/blob/11d2a2696d4b42de13641c92f0e85de564d76a1f/src/Debugging-Core/Context.extension.st">src/Debugging-Core/Context.extension.st</a></li></ul></details></section><h2>Full-suite observations</h2><p class="muted">Columns show separate sweeps. Parameters are grouped by class and selector. Multiple entries reflect parameter combinations. The combined build uses the prepared image with nine VM changes. A dash means no matching result.</p><div class="wrap"><table><thead><tr><th scope="col">Test</th><th scope="col">Stock Cog</th><th scope="col">Cog + image changes</th><th scope="col">Combined build</th><th scope="col">iospharo ARM64</th><th scope="col">iospharo x86-64</th></tr></thead><tbody><tr><td>DocCommentsReleaseTest&gt;&gt;testIt</td><td>FAIL, 1400 PASS</td><td>1401 PASS</td><td>1401 PASS</td><td>1401 PASS</td><td>1401 PASS</td></tr></tbody></table></div><details><summary>Image guards and current sources</summary><p class="">Only methods captured when applying local guards are listed. Source matching compares existing method text with whitespace normalized at line endings. For an addition it checks for a target class and the absence of that selector.</p><div class="wrap"><table><thead><tr><th scope="col">Class and selector</th><th scope="col">Operation</th><th scope="col">Source search</th></tr></thead><tbody><tr><td>Context class&gt;&gt;tallyInstructions:</td><td>modify</td><td>matched</td></tr></tbody></table></div></details><h2>Source and downloads</h2><h3><a href="https://github.com/pharo-project/pharo/tree/11d2a2696d4b42de13641c92f0e85de564d76a1f">pharo-project/pharo</a></h3><p class="muted">Pharo15 · 11d2a2696d4b42de13641c92f0e85de564d76a1f</p><div class="actions"><a href="../archives/pharo-project--pharo.tar.gz" class="button">Download .tar.gz</a>Git patches</div><p class="sum">SHA-256  1922394f5bfb024fc906ce906a4ca289fbeb54f5f5322a463bf529e4d751105b</p><p><a href="../methods.html">Test environment and limitations</a> · <a href="../projects.html">All project archives</a></p></main><footer>Independent, AI-assisted review · 13 December 2026 · No upstream pull requests submitted through this review. <a href="../methods.html">Methods and limitations</a></footer></body></html>

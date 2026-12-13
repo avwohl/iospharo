@@ -1,0 +1,1027 @@
+{
+  "akgrant43-geosphere": {
+    "repo": "akgrant43/GeoSphere",
+    "branch": "master",
+    "commit": "c8b7ec4b156aa314e63cb979700f7991510880af"
+  },
+  "alamvic-druid": {
+    "repo": "Alamvic/druid",
+    "branch": "main",
+    "commit": "11e6122668019526e6fd4d053b3bc9c19dd7adc9"
+  },
+  "alkalinan-pharo-openapi-generator": {
+    "repo": "alkalinan/pharo-openapi-generator",
+    "branch": "main",
+    "commit": "f15210fd91631cb3dca0fea35001197f2097ae65"
+  },
+  "apptivegrid-canopy": {
+    "repo": "ApptiveGrid/Canopy",
+    "branch": "main",
+    "commit": "19dd707462b682aaf5d6ab0c0aadd550cf6d14b6"
+  },
+  "apptivegrid-fluxbase": {
+    "repo": "ApptiveGrid/FluxBase",
+    "branch": "main",
+    "commit": "a08e96abbebbe9692bfddebcfe9859a619ece785"
+  },
+  "apptivegrid-pharodevs": {
+    "repo": "ApptiveGrid/PharoDEVS",
+    "branch": "main",
+    "commit": "64c693b06bc8f76a57af36bc425911a7189e1126"
+  },
+  "apptivegrid-soil": {
+    "repo": "ApptiveGrid/Soil",
+    "branch": "main",
+    "commit": "0a928eaeb884ce14d0639c60ffb15cf7176191a2"
+  },
+  "astares-pharo-os-windows": {
+    "repo": "astares/Pharo-OS-Windows",
+    "branch": "master",
+    "commit": "8e4b65a6c3f7d7ea7974db327f022b8cbd8fbf1c"
+  },
+  "ba-st-dependencies-teapot": {
+    "repo": "ba-st-dependencies/Teapot",
+    "branch": "v4",
+    "commit": "5e144bf239bfa218a6baab49da9fc2c5a8b776b6"
+  },
+  "ba-st-boardwalk": {
+    "repo": "ba-st/Boardwalk",
+    "branch": "release-candidate",
+    "commit": "696df91337164cb9c7642bb4379acce997aea23b"
+  },
+  "ba-st-buoy": {
+    "repo": "ba-st/Buoy",
+    "branch": "release-candidate",
+    "commit": "461b86511b3920d81416c4692f27cc693a6960d1"
+  },
+  "ba-st-hyperspace": {
+    "repo": "ba-st/Hyperspace",
+    "branch": "release-candidate",
+    "commit": "8988161945b439aed8f9fc030ad8eecc3fc51ae0"
+  },
+  "ba-st-kepler": {
+    "repo": "ba-st/Kepler",
+    "branch": "release-candidate",
+    "commit": "a86e6794a8180a015bc869ad56fff6201436fef8"
+  },
+  "ba-st-launchpad": {
+    "repo": "ba-st/Launchpad",
+    "branch": "release-candidate",
+    "commit": "6a0281c9d9f750e6844e21059264ad1ff92230c0"
+  },
+  "ba-st-mole": {
+    "repo": "ba-st/Mole",
+    "branch": "release-candidate",
+    "commit": "9eaaa34d01403be9370307e8bd00c0f1e6c1c2bf"
+  },
+  "ba-st-sagan": {
+    "repo": "ba-st/Sagan",
+    "branch": "release-candidate",
+    "commit": "0c7726317ada38f38fc724d8eadbb3c062b44d03"
+  },
+  "ba-st-stardust": {
+    "repo": "ba-st/Stardust",
+    "branch": "release-candidate",
+    "commit": "3be6b2832035cc18876a347f6e8351f6da0daf7d"
+  },
+  "ba-st-stargate": {
+    "repo": "ba-st/Stargate",
+    "branch": "release-candidate",
+    "commit": "248742d380d51182b2c2fd3155aaafd93bb4655f"
+  },
+  "ba-st-superluminal": {
+    "repo": "ba-st/Superluminal",
+    "branch": "release-candidate",
+    "commit": "aea05837acebbd1e926a27d3dda433f20017a658"
+  },
+  "ba-st-willow": {
+    "repo": "ba-st/Willow",
+    "branch": "release-candidate",
+    "commit": "7b56bd4c4c7e9e3f5606161dbdbe60f9a2c0fdc2"
+  },
+  "ba-st-willow-spinkit": {
+    "repo": "ba-st/Willow-SpinKit",
+    "branch": "release-candidate",
+    "commit": "17700f7077d10eb6527243cc10771ae21418f8f4"
+  },
+  "badetitou-casino": {
+    "repo": "badetitou/Casino",
+    "branch": "v3",
+    "commit": "8cd9283ec39e776fb59536b74bc9dd9bab7502e1"
+  },
+  "bouraqadi-pharomisc": {
+    "repo": "bouraqadi/PharoMisc",
+    "branch": "pharo12",
+    "commit": "b5e1441544a5c3117cf60a003e06131fdc58550f"
+  },
+  "chicoary-pharowiki": {
+    "repo": "chicoary/PharoWiki",
+    "branch": "main",
+    "commit": "222c302f1a7e3c2d1bbac82cf6a2d3d617e4e42c"
+  },
+  "cormas-cormas": {
+    "repo": "cormas/cormas",
+    "branch": "master",
+    "commit": "dc359bf815ae786aed1c1d8057bc877393922210"
+  },
+  "driolar-soccertheory-pharo": {
+    "repo": "Driolar/SoccerTheory-Pharo",
+    "branch": "master",
+    "commit": "5e76c7f47c69258003ba140ae7e06082ed62e39a"
+  },
+  "ducasse-chrysal": {
+    "repo": "Ducasse/Chrysal",
+    "branch": "master",
+    "commit": "ca263e03661817396df78a6f2c411358f70b675a"
+  },
+  "ducasse-comix2": {
+    "repo": "Ducasse/Comix2",
+    "branch": "master",
+    "commit": "c8c7f58176141a89263ed49b1fc3824d48120ab4"
+  },
+  "ducasse-myg": {
+    "repo": "Ducasse/Myg",
+    "branch": "master",
+    "commit": "9457c29cd93a88c8dd02df540dbcbef64214d009"
+  },
+  "ducasse-osc": {
+    "repo": "Ducasse/OSC",
+    "branch": "master",
+    "commit": "aa40682e2247e8ed8364bc46c084cb4c845ae895"
+  },
+  "eiichiroito-avr-pharo": {
+    "repo": "EiichiroIto/Avr-Pharo",
+    "branch": "main",
+    "commit": "5e92a916dfa02285139addae99f61d5a8b4507b7"
+  },
+  "erikonbike-codeparadise": {
+    "repo": "ErikOnBike/CodeParadise",
+    "branch": "master",
+    "commit": "4eb4bd8bd452a1bf4180bfb29b2e289697e2e2d7"
+  },
+  "evref-bl-ai4pharo": {
+    "repo": "Evref-BL/AI4Pharo",
+    "branch": "main",
+    "commit": "ff090f0dfe74cfa2f8edadff3fbc7dfb8a2e0e9b"
+  },
+  "evref-bl-bitbucket-pharo-api": {
+    "repo": "Evref-BL/Bitbucket-Pharo-API",
+    "branch": "develop",
+    "commit": "1ce3d22793c5aaf716044f2dc3e40ab9423acc2d"
+  },
+  "evref-bl-bitbucketcloud-pharo-api": {
+    "repo": "Evref-BL/BitbucketCloud-Pharo-Api",
+    "branch": "develop",
+    "commit": "fc19149fd32f15ab8be8601c7c510110cbb704b2"
+  },
+  "evref-bl-github-pharo-api": {
+    "repo": "Evref-BL/Github-Pharo-API",
+    "branch": "main",
+    "commit": "156d0975b3cc7e894bdb4f529126335a95af85d2"
+  },
+  "evref-bl-gitlab-pharo-api": {
+    "repo": "Evref-BL/Gitlab-Pharo-API",
+    "branch": "develop",
+    "commit": "c008922f5cae35804e928adb4f9ea90def9d0988"
+  },
+  "evref-bl-mcp": {
+    "repo": "Evref-BL/MCP",
+    "branch": "main",
+    "commit": "494bb6531ba45e5da2f62202f26727bd1c2faf63"
+  },
+  "evref-bl-pharo-llmapi": {
+    "repo": "Evref-BL/Pharo-LLMAPI",
+    "branch": "main",
+    "commit": "31b00dd2bb6384bdb631d57e72d4233ae41f867a"
+  },
+  "evref-bl-pharocompatibility": {
+    "repo": "Evref-BL/PharoCompatibility",
+    "branch": "main",
+    "commit": "91196dc634d1e50814b7e664f368ca3f1b6b3161"
+  },
+  "exercism-pharo-smalltalk-test-runner": {
+    "repo": "exercism/pharo-smalltalk-test-runner",
+    "branch": "main",
+    "commit": "e21d2dfc63bf371e9e852fde022f20ecd8cc5ea3"
+  },
+  "fedeloch-ume": {
+    "repo": "FedeLoch/Ume",
+    "branch": "main",
+    "commit": "698657eb8437200e4bf74121b19e97ce4d982b25"
+  },
+  "feenkcom-javascriptgenerator": {
+    "repo": "feenkcom/JavaScriptGenerator",
+    "branch": "main",
+    "commit": "9cfc77d2693a62f2971c541fd9f2057434b74817"
+  },
+  "feenkcom-jslink": {
+    "repo": "feenkcom/JSLink",
+    "branch": "main",
+    "commit": "6d8c4c6a1cd5c76ddd36670dc51339f941153ead"
+  },
+  "feenkcom-pharolink": {
+    "repo": "feenkcom/PharoLink",
+    "branch": "main",
+    "commit": "0c5eb0a652ea36d485ce4c2a31d703dc9722bb05"
+  },
+  "fouziray-escapeanalysispharo": {
+    "repo": "fouziray/EscapeAnalysisPharo",
+    "branch": "main",
+    "commit": "88c72ac7fa4a51b84c7446a125a8a68cd6727ce2"
+  },
+  "fuhrmanator-famixtypescript": {
+    "repo": "fuhrmanator/FamixTypeScript",
+    "branch": "master",
+    "commit": "de43767b802588b14212fef65413a286bf24ba71"
+  },
+  "gabriel-darbord-opentelemetry-pharo": {
+    "repo": "Gabriel-Darbord/opentelemetry-pharo",
+    "branch": "main",
+    "commit": "111cd4f7eba8d21a9da0550ca6355571255f0280"
+  },
+  "gemtalk-jadeiteforpharo": {
+    "repo": "GemTalk/JadeiteForPharo",
+    "branch": "main375",
+    "commit": "a7d1848ac67abfcc0d6c0363ab298aa7923ca195"
+  },
+  "georghagn-tsf-filerotator": {
+    "repo": "georghagn/TSF-FileRotator",
+    "branch": "main",
+    "commit": null
+  },
+  "georghagn-tsf-logger": {
+    "repo": "georghagn/TSF-Logger",
+    "branch": "main",
+    "commit": null
+  },
+  "georghagn-tsf-nexio": {
+    "repo": "georghagn/TSF-NexIO",
+    "branch": "main",
+    "commit": null
+  },
+  "georghagn-tsf-scheduler": {
+    "repo": "georghagn/TSF-Scheduler",
+    "branch": "main",
+    "commit": null
+  },
+  "hernanmd-biosmalltalk": {
+    "repo": "hernanmd/BioSmalltalk",
+    "branch": "master",
+    "commit": "587d3f2f967b967a8f31d8ff4106f9b7bf8aaf80"
+  },
+  "j-brant-smacc": {
+    "repo": "j-brant/SmaCC",
+    "branch": "master",
+    "commit": "d061540d5c870a39e74f37aab43547423277690b"
+  },
+  "javierlarre-pharo-test-analysis": {
+    "repo": "JavierLarre/pharo-test-analysis",
+    "branch": "master",
+    "commit": "cbc92d1312305a537813d2707d9e5dd07abc054e"
+  },
+  "jecisc-chanel": {
+    "repo": "jecisc/Chanel",
+    "branch": "master",
+    "commit": "5b7bcc546b6f76a226d647b4ce796e8486df56ec"
+  },
+  "jordanmontt-illimani-memory-profiler": {
+    "repo": "jordanmontt/illimani-memory-profiler",
+    "branch": "main",
+    "commit": "b4f921634b7c534391d0af7da1cce354a2b75b15"
+  },
+  "jordanmontt-pharo-instrumentation": {
+    "repo": "jordanmontt/pharo-instrumentation",
+    "branch": "main",
+    "commit": "d978176a27670467be342c96227085f8d23980bd"
+  },
+  "juliendelplanque-jrpc": {
+    "repo": "juliendelplanque/JRPC",
+    "branch": "master",
+    "commit": "62b24b8c76da7e2c317e11a806ed6269ce8500d1"
+  },
+  "kasperosterbye-pharoaiactions": {
+    "repo": "kasperosterbye/PharoAIActions",
+    "branch": "master",
+    "commit": "36d448891736a0a3d61f8b632dd6306cf4d43af5"
+  },
+  "kendrickorg-kendrick": {
+    "repo": "KendrickOrg/kendrick",
+    "branch": "master",
+    "commit": "4fced265970a9a323f74965f5e54984185fdfb12"
+  },
+  "kentbeck-smalltalkgenie": {
+    "repo": "KentBeck/SmalltalkGenie",
+    "branch": "main",
+    "commit": "5f12d2e50a616301b3d89a91a12fb8cebf059bd7"
+  },
+  "koendehondt-hera-for-pharo": {
+    "repo": "koendehondt/hera-for-pharo",
+    "branch": "main",
+    "commit": "487fca81adf34790072f6decff2e3a45ff53e78d"
+  },
+  "koendehondt-iris-for-pharo": {
+    "repo": "koendehondt/iris-for-pharo",
+    "branch": "main",
+    "commit": "f783db6f61fffc131b7e1672c0e548f6be08db54"
+  },
+  "labordep-pharogameye": {
+    "repo": "labordep/PharoGameye",
+    "branch": "main",
+    "commit": "12e31a891fd8d28219da7edc80c3b1cda0e22d88"
+  },
+  "lnuittutor-shapesbypharo": {
+    "repo": "LNUitTutor/ShapesByPharo",
+    "branch": "master",
+    "commit": "26814fa0534b0aac436a58ba7a8bc3cec7fbdccc"
+  },
+  "lucretiomsp-coypu": {
+    "repo": "lucretiomsp/Coypu",
+    "branch": "master",
+    "commit": "134efb44a46cfe4b36b633b9678537e1b9a2a303"
+  },
+  "maxwills-seekerdebugger": {
+    "repo": "maxwills/SeekerDebugger",
+    "branch": "main",
+    "commit": "28d57841b5cc036db6a807e2a80329be30aba9ec"
+  },
+  "moosetechnology-carrefour": {
+    "repo": "moosetechnology/Carrefour",
+    "branch": "v6",
+    "commit": "76116ee5e732c96c618bb22fd36a34879aeac031"
+  },
+  "moosetechnology-esope": {
+    "repo": "moosetechnology/Esope",
+    "branch": "master",
+    "commit": "951dcb15bbf1bef1910d1a1e62353fd5cb01dbd8"
+  },
+  "moosetechnology-fame": {
+    "repo": "moosetechnology/Fame",
+    "branch": "development",
+    "commit": "bbb078c890d0a2d98bff7e15735c9de5ca33e4e1"
+  },
+  "moosetechnology-famix": {
+    "repo": "moosetechnology/Famix",
+    "branch": "development",
+    "commit": "1c9ec365fbdcda04a035b34696ee3769f552db68"
+  },
+  "moosetechnology-famix-cpp": {
+    "repo": "moosetechnology/Famix-Cpp",
+    "branch": "main",
+    "commit": "184488b09433951e3dc7c4b3b5a51374aec2ca70"
+  },
+  "moosetechnology-famix-executionflow": {
+    "repo": "moosetechnology/Famix-ExecutionFlow",
+    "branch": "main",
+    "commit": "34f834fbfe3736f47207eb0e1652c07fa5674e34"
+  },
+  "moosetechnology-famix-fortran": {
+    "repo": "moosetechnology/Famix-Fortran",
+    "branch": "master",
+    "commit": "649bc14414a09960b13c0065fe992b1ad9313fe0"
+  },
+  "moosetechnology-famixreplication": {
+    "repo": "moosetechnology/FamixReplication",
+    "branch": "master",
+    "commit": "cc4b230a9154bfc057313149c87fb81c290f4ca6"
+  },
+  "moosetechnology-famixtagging": {
+    "repo": "moosetechnology/FamixTagging",
+    "branch": "development",
+    "commit": "3d77b96aec7e62fc05d6c27a53132ce4ef3e9d1b"
+  },
+  "moosetechnology-fast": {
+    "repo": "moosetechnology/FAST",
+    "branch": "v3",
+    "commit": "12580952d4ccd0ee2a690871609234d1f600f90f"
+  },
+  "moosetechnology-fast-java": {
+    "repo": "moosetechnology/FAST-JAVA",
+    "branch": "v4",
+    "commit": "218d97b52445c322bd59fd09901cf1bc7766e3db"
+  },
+  "moosetechnology-gitprojecthealth": {
+    "repo": "moosetechnology/GitProjectHealth",
+    "branch": "main",
+    "commit": "b5df60d0677cb4ede2e2827401da15c915ddff2d"
+  },
+  "moosetechnology-mooseide": {
+    "repo": "moosetechnology/MooseIDE",
+    "branch": "development",
+    "commit": "622ffd3d382b95867c9f08dd94dde001c5e4bdc7"
+  },
+  "mumez-pharo-acp": {
+    "repo": "mumez/pharo-acp",
+    "branch": "develop",
+    "commit": "30c69b67c92a5a6cd429953b5f462ca87e36e125"
+  },
+  "mumez-pharo-agentic-browser": {
+    "repo": "mumez/pharo-agentic-browser",
+    "branch": "develop",
+    "commit": "2ad796aa3d219754e578312a2686512aa37ee699"
+  },
+  "mumez-pharosmalltalkinteropserver": {
+    "repo": "mumez/PharoSmalltalkInteropServer",
+    "branch": "main",
+    "commit": "67cb2e91c9f74141ac05a1740112e13a12362661"
+  },
+  "mumez-redistick": {
+    "repo": "mumez/RediStick",
+    "branch": "master",
+    "commit": "f8f63980e66fc8a48172f1d7e24a837efe4e7292"
+  },
+  "mumez-ripple": {
+    "repo": "mumez/Ripple",
+    "branch": "develop",
+    "commit": "99a79b3e9e6322aefeb22746ee1fbb36679b3f53"
+  },
+  "nathanfrund-blenny": {
+    "repo": "NathanFrund/blenny",
+    "branch": "main",
+    "commit": "a222d54228ce5c521de6e6a1fe8891a42fc9e8f1"
+  },
+  "nathanfrund-conduit": {
+    "repo": "NathanFrund/Conduit",
+    "branch": "main",
+    "commit": "a4ecdf44b2a3cd15eb5d9d2fe5c853af3f1c4b79"
+  },
+  "nathanfrund-datastar-pharo-sdk": {
+    "repo": "NathanFrund/Datastar-Pharo-SDK",
+    "branch": "main",
+    "commit": "dad74bdef461150cfaf41218f3bca65664a5793a"
+  },
+  "nathanfrund-nexus": {
+    "repo": "NathanFrund/nexus",
+    "branch": "main",
+    "commit": "282851d2ed951a6fa55459fa6a28a75cba0e35a3"
+  },
+  "neanasteisha-pharotales-books": {
+    "repo": "neAnasteisha/Pharotales_Books",
+    "branch": "master",
+    "commit": "f6aba7b3b584ced55dd1d932b1af0d46eb836f81"
+  },
+  "neerja-1984-pam-gsoc-25-project": {
+    "repo": "neerja-1984/PAM-GSoC-25-Project",
+    "branch": "master",
+    "commit": "f97eb6fbe8b6319577a41b3b61c2247d86d66b8d"
+  },
+  "newapplesho-aws-sdk-smalltalk": {
+    "repo": "newapplesho/aws-sdk-smalltalk",
+    "branch": "main",
+    "commit": "78b0238084472ee3f5cf02aa8097b8efcb9c0316"
+  },
+  "newapplesho-google-cloud-smalltalk": {
+    "repo": "newapplesho/google-cloud-smalltalk",
+    "branch": "main",
+    "commit": "b4ba7ac409c802b0ca1d6694764abbe919b6ab97"
+  },
+  "newapplesho-twilio-smalltalk": {
+    "repo": "newapplesho/twilio-smalltalk",
+    "branch": "main",
+    "commit": "80cf785f9b68b215ebad6085d6850fe26c28e74d"
+  },
+  "noha-jsonwebtoken": {
+    "repo": "noha/JSONWebToken",
+    "branch": "master",
+    "commit": "cd15dc58a09d96a925f13bd295108c278482a2cb"
+  },
+  "olekscode-microuml": {
+    "repo": "olekscode/MicroUML",
+    "branch": "main",
+    "commit": "9179c686836cb7417bb8283a3172654c543105ae"
+  },
+  "olesia32-pharo-spec-components": {
+    "repo": "Olesia32/pharo-spec-components",
+    "branch": "master",
+    "commit": "50293aa4b098a08e17419759d0482f07821e5ca2"
+  },
+  "omarabedelkader-heuristiccompletion-analyser": {
+    "repo": "omarabedelkader/HeuristicCompletion-Analyser",
+    "branch": "main",
+    "commit": "39627e37aad80ea9589dcb21667bb94dfde53942"
+  },
+  "omarabedelkader-heuristiccompletion-benchmarks": {
+    "repo": "omarabedelkader/HeuristicCompletion-Benchmarks",
+    "branch": "main",
+    "commit": "af4da766301f0c787753b5bbbe734b780e32a25d"
+  },
+  "omarabedelkader-heuristiccompletion-history": {
+    "repo": "omarabedelkader/HeuristicCompletion-History",
+    "branch": "main",
+    "commit": "a5ded972bba2e911797bfb79ab53bbc7dc2bfe24"
+  },
+  "omarabedelkader-heuristiccompletion-prefix": {
+    "repo": "omarabedelkader/HeuristicCompletion-Prefix",
+    "branch": "main",
+    "commit": "17acba7aa1f1852edb2eb15f3297ba9ea034f12b"
+  },
+  "omarabedelkader-pharo-lexicon": {
+    "repo": "omarabedelkader/pharo-lexicon",
+    "branch": "main",
+    "commit": "bd31bc31a8bc482aa376657988a2a3d266da5f78"
+  },
+  "openponk-fsm-editor": {
+    "repo": "OpenPonk/fsm-editor",
+    "branch": "master",
+    "commit": "eb11e5ecc610819f0db06c2259eb9a15170a97f8"
+  },
+  "openponk-petrinets": {
+    "repo": "OpenPonk/petrinets",
+    "branch": "master",
+    "commit": "cc5223347930a582b6d20e99619dd46bec75fb10"
+  },
+  "opensmock-bloc-serialization": {
+    "repo": "OpenSmock/Bloc-Serialization",
+    "branch": "main",
+    "commit": "0170e2028807781fe596ee667fe66edd84a1fbef"
+  },
+  "opensmock-iconography": {
+    "repo": "OpenSmock/Iconography",
+    "branch": "main",
+    "commit": "b6a6e252d3fb7ae9fb5a95fe8bbd75888767db47"
+  },
+  "opensmock-molecule": {
+    "repo": "OpenSmock/Molecule",
+    "branch": "main",
+    "commit": "18c9281cdbe68a28e929c55013afde5f2d663f62"
+  },
+  "opensmock-opensmock": {
+    "repo": "OpenSmock/OpenSmock",
+    "branch": "main",
+    "commit": "d3a67d66a05c1772f8f3c0af5ed1eaba0761a2d6"
+  },
+  "opensmock-pyramid": {
+    "repo": "OpenSmock/Pyramid",
+    "branch": "main",
+    "commit": "58854e0080cac1c0326afb449647067df0560805"
+  },
+  "pakarati-pharo-gsoc2025": {
+    "repo": "Pakarati/pharo-gsoc2025",
+    "branch": "main",
+    "commit": "09da04b90d94d02e835083b67e7b9fd6b78e7d72"
+  },
+  "pavel-krivanek-turbo": {
+    "repo": "pavel-krivanek/Turbo",
+    "branch": "master",
+    "commit": "79c290ba6bd0dc0ec36ccde4e56024f51bdb2568"
+  },
+  "pharo-ai-a-priori": {
+    "repo": "pharo-ai/a-priori",
+    "branch": "master",
+    "commit": "3edf443aa63ce77caf6fb4a64a4c8512f999d9ac"
+  },
+  "pharo-ai-data-partitioners": {
+    "repo": "pharo-ai/data-partitioners",
+    "branch": "master",
+    "commit": "8f17db1a4f77a6104b8171b7c85f664b1b077b9b"
+  },
+  "pharo-ai-decision-tree-model": {
+    "repo": "pharo-ai/decision-tree-model",
+    "branch": "master",
+    "commit": "fa05c0413f7058c4952f76a4da6c991b2fcc0488"
+  },
+  "pharo-ai-edit-distances": {
+    "repo": "pharo-ai/edit-distances",
+    "branch": "master",
+    "commit": "17325795d0c41df36691d638ab84dd19a6ca1fea"
+  },
+  "pharo-ai-gaussian-mixture-model": {
+    "repo": "pharo-ai/gaussian-mixture-model",
+    "branch": "master",
+    "commit": "a768b2afc78294c4618c02792d4e811146c38d3d"
+  },
+  "pharo-ai-graph-algorithms": {
+    "repo": "pharo-ai/graph-algorithms",
+    "branch": "master",
+    "commit": "49a30601a362c47ad0ee4e8663803345d8daef1b"
+  },
+  "pharo-ai-hierarchical-clustering": {
+    "repo": "pharo-ai/hierarchical-clustering",
+    "branch": "master",
+    "commit": "ccaa2d793e2a20dd896130367622dba3868befce"
+  },
+  "pharo-ai-linear-models": {
+    "repo": "pharo-ai/linear-models",
+    "branch": "master",
+    "commit": "426877480dfd17b047cf8dd704e8ccfd87a06bc1"
+  },
+  "pharo-ai-metrics": {
+    "repo": "pharo-ai/metrics",
+    "branch": "master",
+    "commit": "c04a47fcf982db8c04f0d8d8a637314756048a5f"
+  },
+  "pharo-ai-moose-linear-algebra": {
+    "repo": "pharo-ai/moose-linear-algebra",
+    "branch": "master",
+    "commit": "0a2a8ed89da34f3c562b0a37cc89e09e48b5867e"
+  },
+  "pharo-ai-ngrammodel": {
+    "repo": "pharo-ai/NgramModel",
+    "branch": "master",
+    "commit": "eebe2097616c9b1b594c098e335edfbc2f80af3b"
+  },
+  "pharo-ai-stopwords": {
+    "repo": "pharo-ai/stopwords",
+    "branch": "master",
+    "commit": "01cf6115c3dbfa034f95b4e9953c2141f07cfee6"
+  },
+  "pharo-cig-pharo-cig": {
+    "repo": "pharo-cig/pharo-cig",
+    "branch": "main",
+    "commit": "e714f8fd0658f3f4976bc40d2831a5a68b577c55"
+  },
+  "pharo-cig-unifiedffi": {
+    "repo": "pharo-cig/UnifiedFFI",
+    "branch": "main",
+    "commit": "072a04671637257cea24a732f2cfd4f7751c1366"
+  },
+  "pharo-containers-containers-array2d": {
+    "repo": "pharo-containers/Containers-Array2D",
+    "branch": "master",
+    "commit": "a03634a60a02c7f7e4868ad1db1dad734da5adc4"
+  },
+  "pharo-containers-containers-stack": {
+    "repo": "pharo-containers/Containers-Stack",
+    "branch": "master",
+    "commit": "e7753595683cc97959e02e48bbbc169977ff54d6"
+  },
+  "pharo-containers-containers-trie": {
+    "repo": "pharo-containers/Containers-Trie",
+    "branch": "master",
+    "commit": "86fb30fc780b2e391d4c045739517de248ac115e"
+  },
+  "pharo-contributions-cssparser": {
+    "repo": "pharo-contributions/CSSParser",
+    "branch": "main",
+    "commit": "0535b8126a6fb6e31e7793d1d4c9ea2038157df7"
+  },
+  "pharo-contributions-deeptraverser": {
+    "repo": "pharo-contributions/DeepTraverser",
+    "branch": "development",
+    "commit": "14f02866220a859e9298f07de9fd30aacf717ed3"
+  },
+  "pharo-contributions-geometry": {
+    "repo": "pharo-contributions/Geometry",
+    "branch": "master",
+    "commit": "479186c8e536c650f531c00f64c4f05fa073df6a"
+  },
+  "pharo-contributions-methodproxies": {
+    "repo": "pharo-contributions/MethodProxies",
+    "branch": "master",
+    "commit": "f68201c59ea2a3a01b2fac9d0a403afb86712005"
+  },
+  "pharo-contributions-mutalk": {
+    "repo": "pharo-contributions/mutalk",
+    "branch": "master",
+    "commit": "a2b6019bf4204fed68091d328ab2faaf4e2e789b"
+  },
+  "pharo-contributions-ossubprocess": {
+    "repo": "pharo-contributions/OSSubprocess",
+    "branch": "master",
+    "commit": "f5f72f8b69a23da47bdd49f884073c75f92c698c"
+  },
+  "pharo-contributions-singularizepluralize": {
+    "repo": "pharo-contributions/SingularizePluralize",
+    "branch": "master",
+    "commit": "0b3b48fb56a2b4c2594c151d3d02d5da1586b842"
+  },
+  "pharo-contributions-xml-xmlparser": {
+    "repo": "pharo-contributions/XML-XMLParser",
+    "branch": "master",
+    "commit": "26a888381174c154b02e908f27d9d5eead3d04ec"
+  },
+  "pharo-graphics-alexandrie": {
+    "repo": "pharo-graphics/Alexandrie",
+    "branch": "dev",
+    "commit": "8dbf947787f10c598676300a6a5a81ee21fc6505"
+  },
+  "pharo-graphics-bloc": {
+    "repo": "pharo-graphics/Bloc",
+    "branch": "dev",
+    "commit": "67cd2667c7637d005d25f52d260000784ac8f21f"
+  },
+  "pharo-graphics-pharo-sdl-experiments": {
+    "repo": "pharo-graphics/pharo-sdl-experiments",
+    "branch": "master",
+    "commit": "7fefd5fc518aa8e5496f63c8ea8c9a9bfae9336f"
+  },
+  "pharo-graphics-pharosdl3": {
+    "repo": "pharo-graphics/PharoSDL3",
+    "branch": "dev",
+    "commit": "64698818002b5e3e92ce75674aed0988d8de304e"
+  },
+  "pharo-graphics-roassal": {
+    "repo": "pharo-graphics/Roassal",
+    "branch": "Pharo15",
+    "commit": "1ce83dd045b38a1d6b819affb9fc74dc1492d929"
+  },
+  "pharo-graphics-spec-toplo": {
+    "repo": "pharo-graphics/Spec-Toplo",
+    "branch": "dev",
+    "commit": "88945201de4d60e893f094cf381d3fa70e6367dc"
+  },
+  "pharo-llm-chatpharo": {
+    "repo": "pharo-llm/chatpharo",
+    "branch": "main",
+    "commit": "c2f217bfdd1ccaaba11d195d344f062dadb5f16a"
+  },
+  "pharo-llm-pharo-acp": {
+    "repo": "pharo-llm/pharo-acp",
+    "branch": "main",
+    "commit": "52fb72d823bb2edcf1b71a054aeb538172970fbb"
+  },
+  "pharo-llm-pharo-agent": {
+    "repo": "pharo-llm/pharo-agent",
+    "branch": "main",
+    "commit": "784d0ebd0417ec1a95533526a481748ab7fc1947"
+  },
+  "pharo-llm-pharo-dataset": {
+    "repo": "pharo-llm/pharo-dataset",
+    "branch": "main",
+    "commit": "2dd572dca79d6837f74c5d332b0dcb3d1b1bfcb1"
+  },
+  "pharo-llm-pharo-huggingface": {
+    "repo": "pharo-llm/pharo-huggingface",
+    "branch": "main",
+    "commit": "64a39a738684567f7b1c2543933514fa7abbf2c3"
+  },
+  "pharo-llm-pharo-infer": {
+    "repo": "pharo-llm/pharo-infer",
+    "branch": "main",
+    "commit": "b16f0412dc086af28200f770efbb979c37c87157"
+  },
+  "pharo-llm-pharo-llmstudio": {
+    "repo": "pharo-llm/pharo-llmstudio",
+    "branch": "main",
+    "commit": "3d2c73929c050b91dca90ba8811c59396bb8d350"
+  },
+  "pharo-llm-pharo-mcp": {
+    "repo": "pharo-llm/pharo-mcp",
+    "branch": "main",
+    "commit": "7320346ce6e6631dafe2cc466d0bfc0ae95b1b3d"
+  },
+  "pharo-nosql-mongotalk": {
+    "repo": "pharo-nosql/mongotalk",
+    "branch": "master",
+    "commit": "a16fd7fc7cc69050d9b12ab405698e3633c444b7"
+  },
+  "pharo": {
+    "repo": "pharo-project/pharo",
+    "branch": "Pharo15",
+    "commit": "11d2a2696d4b42de13641c92f0e85de564d76a1f"
+  },
+  "pharo-project-pharo-beacon": {
+    "repo": "pharo-project/pharo-beacon",
+    "branch": "master",
+    "commit": "274f0e0cfb7ab45a233467513c81036de1082866"
+  },
+  "pharo-vm": {
+    "repo": "pharo-project/pharo-vm",
+    "branch": "pharo-12",
+    "commit": "0b4d5a5d8e817d5998b6944ed59fead8061ca383"
+  },
+  "pharo-rdbms-glorp": {
+    "repo": "pharo-rdbms/glorp",
+    "branch": "master",
+    "commit": "520f5dbfcf6efe260b880e302f62d032f87c60cc"
+  },
+  "pharo-rdbms-pharo-sqlite3": {
+    "repo": "pharo-rdbms/Pharo-SQLite3",
+    "branch": "master",
+    "commit": "44dee155676f9ac9be1c7ffac8caef90024968c4"
+  },
+  "pharo-spec-gtk-bindings": {
+    "repo": "pharo-spec/gtk-bindings",
+    "branch": "main",
+    "commit": "c240b1b992285348e92cc3981eb075b4617c3b99"
+  },
+  "pharo-spec-newtools": {
+    "repo": "pharo-spec/NewTools",
+    "branch": "Pharo15",
+    "commit": "12ee0109349d7e16a2d9cf096fccfb83fa54f012"
+  },
+  "pharo-spec-spec": {
+    "repo": "pharo-spec/Spec",
+    "branch": "Pharo15",
+    "commit": "6b089f6402839fcb00149d9149676184318a1849"
+  },
+  "pharo-vcs-iceberg": {
+    "repo": "pharo-vcs/iceberg",
+    "branch": "Pharo14",
+    "commit": "966ba41a7c472fdbb085bd841e658780afcc76a2"
+  },
+  "pharo-xp-tools-debuggingspy": {
+    "repo": "Pharo-XP-Tools/DebuggingSpy",
+    "branch": "P14",
+    "commit": "a458184122af828755619d4406a03d0a18350525"
+  },
+  "pharo-xp-tools-sindarin-dap": {
+    "repo": "Pharo-XP-Tools/Sindarin-DAP",
+    "branch": "main",
+    "commit": "570f86e7b8f7b7366894435920c4d95e84df8359"
+  },
+  "pillar-markup-microdown": {
+    "repo": "pillar-markup/Microdown",
+    "branch": "dev",
+    "commit": "03abb5075893bf250e3ce396687b5e0479f4af87"
+  },
+  "pillar-markup-pillar": {
+    "repo": "pillar-markup/pillar",
+    "branch": "dev",
+    "commit": "252c25cef42d2f990462596f91b27e10cd26913e"
+  },
+  "polymathorg-polymath": {
+    "repo": "PolyMathOrg/PolyMath",
+    "branch": "master",
+    "commit": "181bdf147d006f17852820daf8b5f114945b5ca3"
+  },
+  "polymathorg-vector-matrix": {
+    "repo": "PolyMathOrg/vector-matrix",
+    "branch": "master",
+    "commit": "0ea3cf08f108254578525d43305270e3cf4b32bd"
+  },
+  "punt-labs-anthropic-sdk-pharo": {
+    "repo": "punt-labs/anthropic-sdk-pharo",
+    "branch": "main",
+    "commit": "ed87622a4293e09d577679915863370235a272c8"
+  },
+  "punt-labs-postern": {
+    "repo": "punt-labs/postern",
+    "branch": "main",
+    "commit": "746675f1a077f1d0ac0368a48f1a6a639d29bd05"
+  },
+  "remobidyc-remobidyc": {
+    "repo": "ReMobidyc/ReMobidyc",
+    "branch": "main",
+    "commit": "077128939b48861f7b2cb7e1754f64c4deefb8ce"
+  },
+  "reugalabf-datasetutilities4pharo": {
+    "repo": "reugalabf/DatasetUtilities4Pharo",
+    "branch": "main",
+    "commit": "3638c6e8dc78998cd6e2dfcccc3eedc04d556a54"
+  },
+  "reugalabf-openweatherapi4pharo": {
+    "repo": "reugalabf/OpenWeatherAPI4Pharo",
+    "branch": "main",
+    "commit": "f7ed211da1cb5fdf3a16c685d1fc0f3976df7013"
+  },
+  "rko281-porpoise": {
+    "repo": "rko281/Porpoise",
+    "branch": "master",
+    "commit": "f15adcd9e00e2068a1517618c2cb116d9444d973"
+  },
+  "rko281-restoreforpharo": {
+    "repo": "rko281/ReStoreForPharo",
+    "branch": "main",
+    "commit": "99b8a3174ce867b9cdb0e9123ecadf6851e0ef53"
+  },
+  "romashmyhelskyi-pharoathleteproject": {
+    "repo": "RomaShmyhelskyi/PharoAthleteProject",
+    "branch": "master",
+    "commit": "85d250828f69156571317c9cd4fcc8d6d5185519"
+  },
+  "ronsaldo-pharo-newfile": {
+    "repo": "ronsaldo/pharo-newfile",
+    "branch": "main",
+    "commit": "1f0a535d74b5c129f5ae39b64166b5665f9bb1a0"
+  },
+  "rvillemeur-pharomcp": {
+    "repo": "rvillemeur/PharoMCP",
+    "branch": "main",
+    "commit": "b92c51fb0edb407c1d1a5923439777b5dd0cf512"
+  },
+  "seandenigris-pharo-enhancements": {
+    "repo": "seandenigris/Pharo-Enhancements",
+    "branch": "master",
+    "commit": "63f289547d994b62498ee5cdf5cfd5fca14cb38e"
+  },
+  "shingarov-pharo-archc": {
+    "repo": "shingarov/Pharo-ArchC",
+    "branch": "pure-z3",
+    "commit": "5056c2e9b5765c771ff1e0066b0e3890b491fc48"
+  },
+  "shnarazk-aoc-in-pharo": {
+    "repo": "shnarazk/AoC-in-Pharo",
+    "branch": "main",
+    "commit": "20b89cfee7319e8a9644762b5573f4bf84b48ff0"
+  },
+  "smalltalkweb-myprecious": {
+    "repo": "SmalltalkWeb/MyPrecious",
+    "branch": "pharo12",
+    "commit": "90e021e1bd0215d35eca0f1afcc20df7c5023ab8"
+  },
+  "stefankrecher-pharocodex": {
+    "repo": "StefanKrecher/PharoCodex",
+    "branch": "main",
+    "commit": "8a2d33ee41fe79c6346360c45d439d4732624b19"
+  },
+  "svenvc-neoconsole": {
+    "repo": "svenvc/NeoConsole",
+    "branch": "master",
+    "commit": "d281b91e636a146cb2daead1d8f34da253d825ed"
+  },
+  "svenvc-neocsv": {
+    "repo": "svenvc/NeoCSV",
+    "branch": "master",
+    "commit": "01948fcd7c1775f2254847a65410c49b2e7ad59b"
+  },
+  "svenvc-neojson": {
+    "repo": "svenvc/NeoJSON",
+    "branch": "master",
+    "commit": "11e274dd96dc9636cab90929937b7cd09719de7c"
+  },
+  "svenvc-p3": {
+    "repo": "svenvc/P3",
+    "branch": "master",
+    "commit": "52ee2e943208171194ec0fa5e0636ad9eea934f8"
+  },
+  "svenvc-ztimestamp": {
+    "repo": "svenvc/ztimestamp",
+    "branch": "master",
+    "commit": "f19566c08767c43727729ec3fbd190f7d5c455ac"
+  },
+  "terryc321-pharo-advent-of-code": {
+    "repo": "terryc321/Pharo-Advent-Of-Code",
+    "branch": "main",
+    "commit": "49850979f40a60b9218df2c378ace8302f27c804"
+  },
+  "tesonep-parametrizedtests": {
+    "repo": "tesonep/ParametrizedTests",
+    "branch": "master",
+    "commit": "9c43791aae1dc11d140c01efb13026214121c82b"
+  },
+  "thalesgroup-geotools": {
+    "repo": "ThalesGroup/GeoTools",
+    "branch": "main",
+    "commit": "982b534b5b06ce438c21755763728196615b7ce1"
+  },
+  "thalesgroup-geoview": {
+    "repo": "ThalesGroup/GeoView",
+    "branch": "main",
+    "commit": "4bdabe59fe6e89fa4b79cf8c7f1c43c3ff0696fe"
+  },
+  "thalesgroup-pharoows": {
+    "repo": "ThalesGroup/PharoOWS",
+    "branch": "main",
+    "commit": "1edf89d6ff788656dcd5862d6d535eb25455ce91"
+  },
+  "tinchodias-ficus": {
+    "repo": "tinchodias/Ficus",
+    "branch": "mini",
+    "commit": "c8f4a94c63fcc643aae86a9768c7e9f124a6b7db"
+  },
+  "tinchodias-sauco": {
+    "repo": "tinchodias/Sauco",
+    "branch": "master",
+    "commit": "f14a13e4ff429e2604ad144a68f15e7a7baa1160"
+  },
+  "tomooda-honeyginger": {
+    "repo": "tomooda/HoneyGinger",
+    "branch": "main",
+    "commit": "51118b94d998ea9e86ac1dd9c5c971d48b0c1b14"
+  },
+  "tomooda-micromaid": {
+    "repo": "tomooda/Micromaid",
+    "branch": "main",
+    "commit": "8a56112e5b102049de4bd0bbf4c56a1a97f158c3"
+  },
+  "tomooda-viennatalk": {
+    "repo": "tomooda/ViennaTalk",
+    "branch": "main",
+    "commit": "1bc8411c23bd816e986a6cf7acd927ff26d3deb8"
+  },
+  "uca-argentina-2026-buscandoelpharo": {
+    "repo": "uca-argentina/2026-buscandoElPharo",
+    "branch": "master",
+    "commit": "5558ba0f8b4b9c90d90a5925d34dcdaa6e885c61"
+  },
+  "unicompute-gemstone-pharo-bridge": {
+    "repo": "unicompute/GemStone-Pharo-Bridge",
+    "branch": "master",
+    "commit": "79e29f26df91de3c8615a6910cc139bd0705aa3c"
+  },
+  "vonbecmann-earley-parser": {
+    "repo": "vonbecmann/earley-parser",
+    "branch": "master",
+    "commit": "7106ceff6adf7668c66f0dc46455c5017f9181e4"
+  },
+  "vonbecmann-fisher-parser": {
+    "repo": "vonbecmann/fisher-parser",
+    "branch": "master",
+    "commit": "a17c3019cae5634f8c70b22d1ece8fb209f9d62c"
+  },
+  "vonbecmann-linked-list": {
+    "repo": "vonbecmann/linked-list",
+    "branch": "master",
+    "commit": "7f1da60ede6d2bc506e12b7a81e20f416cd6b01b"
+  },
+  "vonbecmann-multi-valued-dictionary": {
+    "repo": "vonbecmann/multi-valued-dictionary",
+    "branch": "master",
+    "commit": "6c3fc306cb401cea691e15ae7d1cca3153699d75"
+  },
+  "zeroflag-teapot": {
+    "repo": "zeroflag/Teapot",
+    "branch": "master",
+    "commit": "e0e125da40bbde6cfddf38d1ebbf938d8f7eb3a5"
+  }
+}

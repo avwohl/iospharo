@@ -1,0 +1,4891 @@
+{
+  "totals": [
+    {
+      "PASS": 41954,
+      "SKIP": 239,
+      "XFAIL": 49,
+      "FAIL": 2,
+      "TIMEOUT": 1,
+      "ERROR": 1
+    },
+    {
+      "PASS": 42140,
+      "SKIP": 113,
+      "FAIL": 5,
+      "XFAIL": 1
+    },
+    {
+      "PASS": 42145,
+      "SKIP": 113,
+      "XFAIL": 1
+    },
+    {
+      "PASS": 42146,
+      "SKIP": 112,
+      "XFAIL": 1
+    },
+    {
+      "PASS": 42150,
+      "SKIP": 108,
+      "XFAIL": 1
+    }
+  ],
+  "cases": {
+    "AllTestFailTest>>testFail1": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "AllTestFailTest>>testFail2": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "AllTestFailTest>>testFail3": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "AllTestFailTest>>testFail4": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "AtomicSharedQueueTest>>testQueueIsFreeAfterReaderIsTerminatedInARead": [
+      {},
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "AtomicSharedQueueTest>>testReaderGetsItemThatCameWhileItResetTheSignals": [
+      {},
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "AtomicSharedQueueTest>>testSecondReaderGetsItemWhenFirstReaderHadTheLock": [
+      {},
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "BlockClosureTest>>testOnForkErrorTakesLessThanOneSecond": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "BlockClosureTest>>testOnForkSplit": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "CavWindowStrategyTest>>testExactReplaceStrategyDoesNotChangeExtentAndPosition": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "ChanelTestCaseNameCleanerTest>>testRenameTestCaseEndingWithTestsUpdateReferences": [
+      {},
+      {},
+      {},
+      {},
+      {}
+    ],
+    "ClapHelloTest>>testHelloBothShoutingAndWhispering": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "ClapHelloTest>>testHelloBothWhisperingAndShouting": [
+      {},
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "ClyAsyncQueryResultTest>>testItemsChangedNotificationShouldResetItems": [
+      {
+        "XFAIL": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "ClyAsyncQueryTest>>testHasCompositeScopeFromSubqueries": [
+      {
+        "XFAIL": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "ClyAsyncQueryTest>>testIsExecutedFromMultipleScopeWhenSubqueriesAreFromScopesOfDifferentObjects": [
+      {
+        "XFAIL": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "ClyAsyncQueryTest>>testIsExecutedFromSingleScopeWhenSubqueriesAreFromDifferentScopesOfSameObject": [
+      {
+        "XFAIL": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "ClyAsyncQueryTest>>testNotExecutedFromMultipleScopeWhenAllSubqueriesAreFromEmptyScope": [
+      {
+        "XFAIL": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "ClyAsyncQueryTest>>testNotExecutedFromMultipleScopeWhenSubqueriesAreFromDifferentScopesOfSameObject": [
+      {
+        "XFAIL": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "ClyAsyncQueryTest>>testNotExecutedFromSingleScopeWhenAllSubqueriesAreFromEmptyScope": [
+      {
+        "XFAIL": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "ClyAsyncQueryTest>>testNotExecutedFromSingleScopeWhenSubqueriesAreFromScopesOfDifferentObjects": [
+      {
+        "XFAIL": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "ClyConstantMethodQueryTest>>testIsEmptyFromEmptyMethodScope": [
+      {
+        "XFAIL": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "ClyExtendingPackagesQueryTest>>testFromClassWhichTraitIsExtendedButNotItself": [
+      {
+        "XFAIL": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "ClyFilterQueryTest>>testHasCompositeScopeFromSubqueries": [
+      {
+        "XFAIL": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "ClyFilterQueryTest>>testIsExecutedFromMultipleScopeWhenSubqueriesAreFromScopesOfDifferentObjects": [
+      {
+        "XFAIL": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "ClyFilterQueryTest>>testIsExecutedFromSingleScopeWhenSubqueriesAreFromDifferentScopesOfSameObject": [
+      {
+        "XFAIL": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "ClyFilterQueryTest>>testNotExecutedFromMultipleScopeWhenAllSubqueriesAreFromEmptyScope": [
+      {
+        "XFAIL": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "ClyFilterQueryTest>>testNotExecutedFromMultipleScopeWhenSubqueriesAreFromDifferentScopesOfSameObject": [
+      {
+        "XFAIL": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "ClyFilterQueryTest>>testNotExecutedFromSingleScopeWhenAllSubqueriesAreFromEmptyScope": [
+      {
+        "XFAIL": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "ClyFilterQueryTest>>testNotExecutedFromSingleScopeWhenSubqueriesAreFromScopesOfDifferentObjects": [
+      {
+        "XFAIL": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "ClyRestUntaggedClassesQueryTest>>testIsEmptyFromEmptyClassScope": [
+      {
+        "XFAIL": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "ClySemiAsyncQueryResultTest>>testItemsChangedNotificationShouldResetItems": [
+      {
+        "XFAIL": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "ClyTestedClassMockTest>>testExpectedFailure": [
+      {
+        "XFAIL": 1
+      },
+      {
+        "XFAIL": 1
+      },
+      {
+        "XFAIL": 1
+      },
+      {
+        "XFAIL": 1
+      },
+      {
+        "XFAIL": 1
+      }
+    ],
+    "ClyUnimplementedMethodsQueryTest>>testIsEmptyFromEmptyMethodScope": [
+      {
+        "XFAIL": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "ClyUnionQueryTest>>testHasCompositeScopeFromSubqueries": [
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "ClyUnionQueryTest>>testIsExecutedFromMultipleScopeWhenSubqueriesAreFromScopesOfDifferentObjects": [
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "ClyUnionQueryTest>>testIsExecutedFromSingleScopeWhenSubqueriesAreFromDifferentScopesOfSameObject": [
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "ClyUnionQueryTest>>testNotExecutedFromMultipleScopeWhenAllSubqueriesAreFromEmptyScope": [
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "ClyUnionQueryTest>>testNotExecutedFromMultipleScopeWhenSubqueriesAreFromDifferentScopesOfSameObject": [
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "ClyUnionQueryTest>>testNotExecutedFromSingleScopeWhenAllSubqueriesAreFromEmptyScope": [
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "ClyUnionQueryTest>>testNotExecutedFromSingleScopeWhenSubqueriesAreFromScopesOfDifferentObjects": [
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "ClyUnknownQueryTest>>testIsBoundToEnvironmentWhenScopeIs": [
+      {
+        "XFAIL": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "ClyWrapQueryTest>>testHasCompositeScopeFromSubqueries": [
+      {},
+      {},
+      {},
+      {},
+      {}
+    ],
+    "ClyWrapQueryTest>>testIsExecutedFromMultipleScopeWhenSubqueriesAreFromScopesOfDifferentObjects": [
+      {},
+      {},
+      {},
+      {},
+      {}
+    ],
+    "ClyWrapQueryTest>>testIsExecutedFromSingleScopeWhenSubqueriesAreFromDifferentScopesOfSameObject": [
+      {},
+      {},
+      {},
+      {},
+      {}
+    ],
+    "ClyWrapQueryTest>>testNotExecutedFromMultipleScopeWhenAllSubqueriesAreFromEmptyScope": [
+      {},
+      {},
+      {},
+      {},
+      {}
+    ],
+    "ClyWrapQueryTest>>testNotExecutedFromMultipleScopeWhenSubqueriesAreFromDifferentScopesOfSameObject": [
+      {},
+      {},
+      {},
+      {},
+      {}
+    ],
+    "ClyWrapQueryTest>>testNotExecutedFromSingleScopeWhenAllSubqueriesAreFromEmptyScope": [
+      {},
+      {},
+      {},
+      {},
+      {}
+    ],
+    "ClyWrapQueryTest>>testNotExecutedFromSingleScopeWhenSubqueriesAreFromScopesOfDifferentObjects": [
+      {},
+      {},
+      {},
+      {},
+      {}
+    ],
+    "CodeImporterCodeSnippetTest>>testCodeImporter": [
+      {
+        "PASS": 350,
+        "SKIP": 3
+      },
+      {
+        "PASS": 353
+      },
+      {
+        "PASS": 353
+      },
+      {
+        "PASS": 353
+      },
+      {
+        "PASS": 353
+      }
+    ],
+    "CodeSimulationTest>>testErrorCodeNotFound": [
+      {
+        "SKIP": 1
+      },
+      {
+        "FAIL": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "DebugInfoTest>>testNotStopAtAllButFirstBytecodeOfOptimizedSend": [
+      {
+        "SKIP": 2
+      },
+      {
+        "PASS": 2
+      },
+      {
+        "PASS": 2
+      },
+      {
+        "PASS": 2
+      },
+      {
+        "PASS": 2
+      }
+    ],
+    "DebugInfoTest>>testNotStopAtConstantBlockCreation": [
+      {
+        "SKIP": 2
+      },
+      {
+        "PASS": 2
+      },
+      {
+        "PASS": 2
+      },
+      {
+        "PASS": 2
+      },
+      {
+        "PASS": 2
+      }
+    ],
+    "DebugInfoTest>>testNotStopAtFullBlockCreation": [
+      {
+        "SKIP": 2
+      },
+      {
+        "PASS": 2
+      },
+      {
+        "PASS": 2
+      },
+      {
+        "PASS": 2
+      },
+      {
+        "PASS": 2
+      }
+    ],
+    "DependencyTest>>testDataIs10ThenIncrement": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "DependencyTest>>testDataIs11ThenIncrement": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "DependencyTest>>testDataIs12ThenIncrement": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "DependencyTest>>testDataIs13ThenIncrement": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "DependencyTest>>testDataIs14ThenIncrement": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "DependencyTest>>testDataIs15ThenIncrement": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "DocCommentsReleaseTest>>testIt": [
+      {
+        "PASS": 1400,
+        "FAIL": 1
+      },
+      {
+        "PASS": 1401
+      },
+      {
+        "PASS": 1401
+      },
+      {
+        "PASS": 1401
+      },
+      {
+        "PASS": 1401
+      }
+    ],
+    "DurationTest>>testAsDelayDoesNotRoundDown": [
+      {},
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "EmptyTest>>test1": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "EmptyTest>>test2": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "EmptyTest>>test3": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "EmptyTest>>test4": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "FFICallbackParametersTest>>testIdentityStruct": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "FFIExternalStructurePlatformTest>>testStructureHasCorrectOffsets32bits": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "FFIExternalStructurePlatformTest>>testStructureHasCorrectSize32bits": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "FLBasicSerializationTest>>testWideStringGlobal": [
+      {},
+      {},
+      {},
+      {},
+      {}
+    ],
+    "FLBinaryFileStreamBasicSerializationTest>>testConsiderCustomWideSymbolGlobal": [
+      {
+        "XFAIL": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "FLBinaryFileStreamBasicSerializationTest>>testWideStringClassName": [
+      {
+        "XFAIL": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "FLBinaryFileStreamBasicSerializationTest>>testWideStringGlobal": [
+      {
+        "XFAIL": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "FLByteArrayBasicSerializationTest>>testConsiderCustomWideSymbolGlobal": [
+      {
+        "XFAIL": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "FLByteArrayBasicSerializationTest>>testWideStringClassName": [
+      {
+        "XFAIL": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "FLByteArrayBasicSerializationTest>>testWideStringGlobal": [
+      {
+        "XFAIL": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "FLFileReferenceStreamBasicSerializationTest>>testConsiderCustomWideSymbolGlobal": [
+      {
+        "XFAIL": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "FLFileReferenceStreamBasicSerializationTest>>testWideStringClassName": [
+      {
+        "XFAIL": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "FLFileReferenceStreamBasicSerializationTest>>testWideStringGlobal": [
+      {
+        "XFAIL": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "FLFullBasicSerializationTest>>testConsiderCustomWideSymbolGlobal": [
+      {
+        "XFAIL": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "FLFullBasicSerializationTest>>testWideStringClassName": [
+      {
+        "XFAIL": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "FLFullBasicSerializationTest>>testWideStringGlobal": [
+      {
+        "XFAIL": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "FLFullHeaderSerializationTest>>testPostMaterializationActions": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "FLFullHeaderSerializationTest>>testPreMaterializationActions": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "FLGZippedBasicSerializationTest>>testConsiderCustomWideSymbolGlobal": [
+      {
+        "XFAIL": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "FLGZippedBasicSerializationTest>>testWideStringClassName": [
+      {
+        "XFAIL": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "FLGZippedBasicSerializationTest>>testWideStringGlobal": [
+      {
+        "XFAIL": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "FLGlobalEnvironmentTest>>testCompiledMethodChanged": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "FLHeaderSerializationTest>>testPostMaterializationActions": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "FLHeaderSerializationTest>>testPreMaterializationActions": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "FLSortedCollectionSerializationTest>>testSortedCollection": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "FLSortedCollectionSerializationTest>>testSortedCollectionWithClassVariableChanges": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "FLSortedCollectionSerializationTest>>testSortedCollectionWithClassVariableReference": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "FLUserGuidesTest>>testDemo": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "FailThenPassTest>>testFailAtFirstRunning": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "FailThenPassTest>>testPass": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "FloatTest>>testNaNCompare": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "FreeTypeCacheTest>>testGlyphAccessIsThreadSafe": [
+      {},
+      {},
+      {},
+      {},
+      {}
+    ],
+    "FreeTypeCacheTest>>testGlyphAccessIsThreadSafeWhenAskingWidth": [
+      {},
+      {},
+      {},
+      {},
+      {}
+    ],
+    "GArcTest>>testIntersectionsWithArc": [
+      {
+        "XFAIL": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "GArcTest>>testIntersectionsWithEllipse": [
+      {
+        "XFAIL": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "GEllipseTest>>testIntersectionsWithArc": [
+      {
+        "XFAIL": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "GreenTest>>testPass": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "GreenTest>>testPassAgain": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "IntegerTest>>testCreationFromBytes1": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "IntegerTest>>testCreationFromBytes2": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "IntegerTest>>testCreationFromBytes3": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "KMCombinationTest>>testWindowsAndUnixMetaShouldBeCtrl": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "LinkInstallerTest>>testLinkOnTempVarForObject": [
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "LinkInstallerTest>>testUninstallDoesNotRemoveTheMethodTwiceAfterASkippedNode": [
+      {},
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "LinkInstallerTest>>testUninstallVisitsEveryNodeWhenTheNodeSetCollides": [
+      {},
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "LongTest>>testIsTakingTooLong": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "MCMethodDefinitionTest>>testLoadKeepsTimeStampOfMethodFromImage": [
+      {},
+      {},
+      {},
+      {},
+      {}
+    ],
+    "MCMethodDefinitionTest>>testLoadTimeStampIsNotCachedWhileFlushIsDeferred": [
+      {},
+      {},
+      {},
+      {},
+      {}
+    ],
+    "MCMethodDefinitionTest>>testLoadWithPackageLoaderKeepsTimeStampOfMethodFromImage": [
+      {},
+      {},
+      {},
+      {},
+      {}
+    ],
+    "MicMetaDataBlockTest>>testCreatingAnInstanceInitializeTheMetadatDictionary": [
+      {},
+      {},
+      {},
+      {},
+      {}
+    ],
+    "MicTextPresenterTest>>testExample": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "MicrodownPresenterTest>>testExample": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "MorphicNativeWindowTest>>testMaximizeWindow": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "MorphicNativeWindowTest>>testMinimizeWindow": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "MorphicNativeWindowTest>>testNewWindowDefaultsIsNotMaximize": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "MorphicNativeWindowTest>>testNewWindowDefaultsIsNotMinimized": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "MorphicNativeWindowTest>>testRestoreWindow": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "MorphicWindowManagerTest>>testDeleteAWindowAndTaskBarActualized": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "MorphicWindowManagerTest>>testDeleteAllWindowToLeftOfAWindow": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "MorphicWindowManagerTest>>testDeleteAllWindowToRightOfAWindow": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "NavigationInteractionTest>>testBrowseMethodViaImplementorActuallyBrowseTheClass": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "NetNameResolverTest>>testLocalHostAddress": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "OCArrayLiteralTest>>testLiteralArrayLongHavingAnotherArrayLong": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "OCParseCodeSnippetTest>>testSimpleFormattedCode": [
+      {
+        "SKIP": 23,
+        "PASS": 330
+      },
+      {
+        "PASS": 353
+      },
+      {
+        "PASS": 353
+      },
+      {
+        "PASS": 353
+      },
+      {
+        "PASS": 353
+      }
+    ],
+    "OCParserTest>>testParseExpressionDontFreeze": [
+      {
+        "XFAIL": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "OCParserTest>>testUnclosedTemporariesErrorNodeContainsRightValue": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "OCProgramNodeTest>>testBestNodeForReturnAStatementWhenIntervalInStatementWithoutLeftPart": [
+      {
+        "XFAIL": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "OCRengineTest>>testWhichUNodesDefinesBlockArg": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "OpenToolTest>>testImplementorsOfAt": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "OpenToolTest>>testInspectArray": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "OpenToolTest>>testInspectClass": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "OpenToolTest>>testInspectDictionary": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "OpenToolTest>>testInspectInteger": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "OpenToolTest>>testInspectTraitClass": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "OpenToolTest>>testOpenBrowseOnClass": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "OpenToolTest>>testOpenBrowseOnInstalledTraitMethod": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "OpenToolTest>>testOpenBrowseOnMethod": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "OpenToolTest>>testOpenBrowseOnTraitMethod": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "OpenToolTest>>testSendersOfAt": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "OutOfMemoryTest>>testSignalOfTheLowSpaceFromTheVM": [
+      {
+        "TIMEOUT": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "ProcessMonitorTestServiceTest>>testAllowRunningBackgroundProcessesToFinish": [
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "ProcessMonitorTestServiceTest>>testAllowRunningBackgroundProcessesToFinishButFailTestIfItCant": [
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "ProcessMonitorTestServiceTest>>testFailTestWhenItIsCompletedWithRunningProcesses": [
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "RBTransformationsTest>>testRenameClassTransform": [
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "RGMCClassTest>>testClassesWithTraits": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "RGMCTest>>testClass:": [
+      {},
+      {},
+      {},
+      {},
+      {}
+    ],
+    "RTFFakeTestClassTest>>testCallingSuperHelper": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "RTFFakeTestClassTest>>testFailingButNotConsideredAsRotten": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "RTFFakeTestClassTest>>testHelperHelperAssertHelper": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "RTFFakeTestClassTest>>testWithAssertionInHelperRun": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "RTFFakeTestClassTest>>testWithAssertionInSuperHelperRun": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "RTFFakeTestClassTest>>testWithAssertionRun": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "RTFFakeTestClassTest>>testWithHelperHelper": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "RTFFakeTestClassTest>>testWithNoAssertionInHelperRun": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "RTFFakeTestClassTest>>testWithNoAssertionInSuperHelperRun": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "RTFFakeTestClassTest>>testWithoutAssertionRun": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "ReRenameClassCommandTest>>testRenameClassCommandSuccess": [
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "RedTest>>testFail": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "RedTest>>testPass": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "RedTest>>testWithError": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "ReflectivityOnStackTest>>testExecuteWithWaitingWithLinkInstalledInOuterMethodAfterExecutionOfMethodAfterExecutionOfEmbeddedBlockChangeMethodManually": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "ReleaseTest>>testRatioOfCommentedClasses": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "Ring2ChunkImporterTest>>testMultipleMixedChunksInStrangeOrderWithMetaclassTrait": [
+      {
+        "XFAIL": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "Ring2ChunkImporterTest>>testStandardMethodInNewMetaclassTrait": [
+      {
+        "XFAIL": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "RubEditingAreaTest>>testEmbeddedAnchorInTextAreDrawn": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "RubEditingAreaTest>>testEmbeddedAnchorInTextAreDrawnAtRightPosition": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "RubScrolledTextMorphTest>>testEmbeddedAnchorInTextAreDrawnAtRightPosition": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "RunnerLongDurationTest>>testRunningFromAClass": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "RunnerLongDurationTest>>testRunningFromACollectionOfClasses": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "SettingsStonReaderTest>>testNonExistingStoredSettingVariable": [
+      {
+        "XFAIL": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "SettingsStonReaderTest>>testSecureLoadNonExistingStoredSettingVariable": [
+      {},
+      {},
+      {},
+      {},
+      {}
+    ],
+    "SimulateMouseTest>>testSimulateClick": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "SimulateMouseTest>>testSimulateMiddleClick": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "SimulateMouseTest>>testSimulateRightClick": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "SlotErrorsTest>>testCannotBeRecompiled": [
+      {
+        "XFAIL": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "SpCodeEditorPresenterTest>>testExample": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "SpCodePresenterTest>>testDoBrowseClassNotFound": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "SpCodePresenterTest>>testDoBrowseMethodReferences": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "SpCodePresenterTest>>testEnvironment": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "SpCodePresenterTest>>testPropagateNaturalHeight": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "SpCodePresenterTest>>testPropagateNaturalHeightWithMultipleLines": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "SpCodePresenterTest>>testPropagateNaturalWidth": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "SpDemoTest>>testExample": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "SpEasyColumnViewPresenterTest>>testDisableActivationDuring": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "SpEasyColumnViewPresenterTest>>testSetSortingBlockBeforeItems": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "SpEasyColumnViewPresenterTest>>testSortingBlock": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "SpEasyListViewPresenterTest>>testDisableActivationDuring": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "SpEasyTreeColumnViewPresenterTest>>testDisableActivationDuring": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "SpEasyTreeColumnViewPresenterTest>>testPathIndexOf": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "SpEasyTreeColumnViewPresenterTest>>testPathItemOf": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "SpEasyTreeListViewPresenterTest>>testDisableActivationDuring": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "SpEasyTreeListViewPresenterTest>>testPathIndexOf": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "SpEasyTreeListViewPresenterTest>>testPathItemOf": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "SpMenuItemPresenterTest>>testExample": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "SpMenuPresenterTest>>testExample": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "SpMorphPresenterTest>>testChangingHelpAffectTheWidget": [
+      {
+        "SKIP": 2
+      },
+      {
+        "PASS": 2
+      },
+      {
+        "PASS": 2
+      },
+      {
+        "PASS": 2
+      },
+      {
+        "PASS": 2
+      }
+    ],
+    "SpRadioButtonInteractionTest>>testHidePresenterHidesWidget": [
+      {
+        "SKIP": 2
+      },
+      {
+        "PASS": 2
+      },
+      {
+        "PASS": 2
+      },
+      {
+        "PASS": 2
+      },
+      {
+        "PASS": 2
+      }
+    ],
+    "SpRadioButtonInteractionTest>>testShowPresenterShowsWidget": [
+      {
+        "SKIP": 2
+      },
+      {
+        "PASS": 2
+      },
+      {
+        "PASS": 2
+      },
+      {
+        "PASS": 2
+      },
+      {
+        "PASS": 2
+      }
+    ],
+    "SpTextPresenterTest>>testPropagateNaturalHeight": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "SpTextPresenterTest>>testPropagateNaturalHeightWithMultipleLines": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "SpTextPresenterTest>>testPropagateNaturalWidth": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "SpToolbarToggleButtonMorphTest>>testExample": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "SpTransmissionWithComponentListTest>>testExample": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "SpTreeAdapterMultipleSelectionTest>>testSelectPresenterItemSetsSelectedIndexInWidget": [
+      {
+        "SKIP": 2
+      },
+      {
+        "PASS": 2
+      },
+      {
+        "PASS": 2
+      },
+      {
+        "PASS": 2
+      },
+      {
+        "PASS": 2
+      }
+    ],
+    "SpTreeAdapterSingleSelectionTest>>testSelectPresenterItemSetsSelectedIndexInWidget": [
+      {
+        "SKIP": 2
+      },
+      {
+        "PASS": 2
+      },
+      {
+        "PASS": 2
+      },
+      {
+        "PASS": 2
+      },
+      {
+        "PASS": 2
+      }
+    ],
+    "SpTreeAdapterSingleSelectionTest>>testUnselectPresenterItemUnselectsIndexInWidget": [
+      {
+        "SKIP": 2
+      },
+      {
+        "PASS": 2
+      },
+      {
+        "PASS": 2
+      },
+      {
+        "PASS": 2
+      },
+      {
+        "PASS": 2
+      }
+    ],
+    "SpTreeTableAdapterMultipleSelectionTest>>testSelectPresenterItemSetsSelectedIndexInWidget": [
+      {
+        "SKIP": 2
+      },
+      {
+        "PASS": 2
+      },
+      {
+        "PASS": 2
+      },
+      {
+        "PASS": 2
+      },
+      {
+        "PASS": 2
+      }
+    ],
+    "SpTreeTableAdapterSingleSelectionTest>>testSelectPresenterItemSetsSelectedIndexInWidget": [
+      {
+        "SKIP": 2
+      },
+      {
+        "PASS": 2
+      },
+      {
+        "PASS": 2
+      },
+      {
+        "PASS": 2
+      },
+      {
+        "PASS": 2
+      }
+    ],
+    "SpTreeTableAdapterSingleSelectionTest>>testUnselectPresenterItemUnselectsIndexInWidget": [
+      {
+        "SKIP": 2
+      },
+      {
+        "PASS": 2
+      },
+      {
+        "PASS": 2
+      },
+      {
+        "PASS": 2
+      },
+      {
+        "PASS": 2
+      }
+    ],
+    "StDebuggerClientModelTest>>testComputeInitialTopContext": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "StDebuggerContextPredicateTest>>testPrintDescription": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "StDebuggerContextPredicateTest>>testPrintPostMortemDescription": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "StDebuggerTest>>testGenerateAndProceed": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "StDebuggerTest>>testRestoreReceiverRawInspectionSelection": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "StDebuggerTest>>testRestoreReceiverRawInspectionSelectionAfterContextChange": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "StDebuggerTest>>testReturnEnteredValue": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "StDebuggerTest>>testSaveReceiverRawInspectionSelection": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "StDebuggerTest>>testSaveReceiverRawInspectionSelectionAfterContextChange": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "StObjectContextPresenterTest>>testDoEvaluateDeclareGlobal": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "StObjectTranscriptPresenterTest>>testOpenedLogIsSelectedLog": [
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "StObjectTranscriptPresenterTest>>testTrueShowInspectorShowsInspector": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "StPlaygroundPagePresenterTest>>testDoEvaluateDeclareGlobal": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "StPlaygroundPageTest>>testContents": [
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "StSettingsBrowserTest>>testSimulateCategoryPopulation": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "StSpotterTest>>testOpenSpotterRefreshesPreviewOnce": [
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "StTarjanAlgorithmTest>>testNoOutgoingDependenciesAfterTarjan": [
+      {
+        "FAIL": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "TFBasicTypeSizeTest>>testSizeSignedLongWindows": [
+      {
+        "SKIP": 2
+      },
+      {
+        "SKIP": 2
+      },
+      {
+        "SKIP": 2
+      },
+      {
+        "SKIP": 2
+      },
+      {
+        "SKIP": 2
+      }
+    ],
+    "TFBasicTypeSizeTest>>testSizeUnsignedLongWindows": [
+      {
+        "SKIP": 2
+      },
+      {
+        "SKIP": 2
+      },
+      {
+        "SKIP": 2
+      },
+      {
+        "SKIP": 2
+      },
+      {
+        "SKIP": 2
+      }
+    ],
+    "TFBasicTypeTest>>testSignedLongWindows": [
+      {
+        "SKIP": 2
+      },
+      {
+        "SKIP": 2
+      },
+      {
+        "SKIP": 2
+      },
+      {
+        "SKIP": 2
+      },
+      {
+        "SKIP": 2
+      }
+    ],
+    "TFBasicTypeTest>>testUnsignedLongWindows": [
+      {
+        "SKIP": 2
+      },
+      {
+        "SKIP": 2
+      },
+      {
+        "SKIP": 2
+      },
+      {
+        "SKIP": 2
+      },
+      {
+        "SKIP": 2
+      }
+    ],
+    "TFCallbacksTest>>testCallbackNotRespectingLIFOOrderFailsReturn": [
+      {
+        "SKIP": 2
+      },
+      {
+        "PASS": 2
+      },
+      {
+        "PASS": 2
+      },
+      {
+        "PASS": 2
+      },
+      {
+        "PASS": 2
+      }
+    ],
+    "TFFunctionCallTest>>testCallingFunctionWithW64CallingConvention": [
+      {
+        "SKIP": 2
+      },
+      {
+        "SKIP": 2
+      },
+      {
+        "SKIP": 2
+      },
+      {
+        "SKIP": 2
+      },
+      {
+        "PASS": 2
+      }
+    ],
+    "TFUFFIBasicTypeSizeTest>>testSizeSignedLongWindows": [
+      {
+        "SKIP": 2
+      },
+      {
+        "SKIP": 2
+      },
+      {
+        "SKIP": 2
+      },
+      {
+        "SKIP": 2
+      },
+      {
+        "SKIP": 2
+      }
+    ],
+    "TFUFFIBasicTypeSizeTest>>testSizeUnsignedLongWindows": [
+      {
+        "SKIP": 2
+      },
+      {
+        "SKIP": 2
+      },
+      {
+        "SKIP": 2
+      },
+      {
+        "SKIP": 2
+      },
+      {
+        "SKIP": 2
+      }
+    ],
+    "TFUFFICallbackTest>>testCallbacksInOtherThread": [
+      {
+        "SKIP": 1,
+        "PASS": 1
+      },
+      {
+        "SKIP": 1,
+        "PASS": 1
+      },
+      {
+        "SKIP": 1,
+        "PASS": 1
+      },
+      {
+        "PASS": 2
+      },
+      {
+        "PASS": 2
+      }
+    ],
+    "TFUFFIDifferentCallingConventionFunctionCallTest>>testCallingFunctionWithW64CallingConvention": [
+      {
+        "SKIP": 2
+      },
+      {
+        "SKIP": 2
+      },
+      {
+        "SKIP": 2
+      },
+      {
+        "SKIP": 2
+      },
+      {
+        "PASS": 2
+      }
+    ],
+    "TFUFFIFunctionCallTest>>testLongCalloutDoesNotBlockImage": [
+      {
+        "SKIP": 1,
+        "PASS": 1
+      },
+      {
+        "PASS": 2
+      },
+      {
+        "PASS": 2
+      },
+      {
+        "PASS": 2
+      },
+      {
+        "PASS": 2
+      }
+    ],
+    "TKTCommonQueueWorkerPoolTest>>testWorkerPoolDoesNotExceedPoolSizeWhenSchedulingTasksInParallel": [
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "TKTFutureTest>>testCallbackRegisteredWhileAnotherProcessDeploysIsScheduled": [
+      {},
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "TKTFutureTest>>testFutureAndThenExecutesInOrder": [
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "TKTFutureTest>>testFutureAndThenExecutesInOrderWithSlowFirstCallback": [
+      {},
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "TKTFutureTest>>testFutureAndThenRunsLaterBlocksWhenABlockEndsItsProcess": [
+      {},
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "TKTFutureTest>>testFutureFirstCompleteOfFailsIfFirstFailsFaster": [
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "TKTFutureTest>>testFutureFirstCompleteOfFailsIfSecondFailsFaster": [
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "TKTFutureTest>>testFutureFirstCompleteOfSuccessIfFirstSuccessFaster": [
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "TKTFutureTest>>testFutureFirstCompleteOfSuccessIfSecondSuccessFaster": [
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "TKTNewProcessTaskRunnerTest>>testNewProcessTaskRunnerRunsInNewProcessEveryTime": [
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "TKTNewProcessTaskRunnerTest>>testNewProcessTaskRunnerRunsNeverInLocalProcess": [
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "TkThreadTest>>testPeriodFixedDuration": [
+      {},
+      {},
+      {},
+      {},
+      {}
+    ],
+    "UDPSocketTest>>testUDPBroadcastError": [
+      {
+        "ERROR": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "UnixResolverTest>>testGetTempFromTMPDIR": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "UnixResolverTest>>testXdgParseUserDirLineDocuments": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "UnixResolverTest>>testXdgParseUserDirLineNotRoot": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "WeakAnnouncerTest>>testNoWeakBlock": [
+      {
+        "XFAIL": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "Win32EnvironmentTest>>testExistingEnvironmentVariableLongerThanBufferShouldReturnValue": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "Win32EnvironmentTest>>testExistingEnvironmentVariableShouldReturnValue": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "Win32EnvironmentTest>>testNonExistingEnvironmentVariableShouldGenerateException": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "Win32WideStringTest>>testCharactersAreEncodedInUnicode16Bits": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "Win32WideStringTest>>testConvertingInBothDirectionsGaveSameString": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "Win32WideStringTest>>testHandleIsAByteArray": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "Win32WideStringTest>>testUnderlayingByteArrayEndsInTwoZeros": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "Win32WideStringTest>>testUnderlayingByteArrayIsMultipleOf2": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "WinPlatformTest>>testGetTempPathFromTMP": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "WindowsResolverTest>>testResolveTempPathFromTMP": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "WriteBarrierTest>>testMutateByteArrayUsingDoubleAtPut": [
+      {
+        "XFAIL": 1
+      },
+      {
+        "FAIL": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "WriteBarrierTest>>testMutateByteArrayUsingDoubleAtPutInteger": [
+      {},
+      {},
+      {},
+      {},
+      {}
+    ],
+    "WriteBarrierTest>>testMutateByteArrayUsingFloatAtPut": [
+      {
+        "XFAIL": 1
+      },
+      {
+        "FAIL": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "WriteBarrierTest>>testMutateByteArrayUsingSignedShortAtPut": [
+      {},
+      {
+        "FAIL": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "WriteBarrierTest>>testMutateByteArrayUsingUnsignedLongAtPut": [
+      {},
+      {
+        "FAIL": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "WriteBarrierTest>>testMutateByteArrayUsingUnsignedLongLongAtPut": [
+      {},
+      {},
+      {},
+      {},
+      {}
+    ],
+    "YellowTest>>testFail": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "YellowTest>>testPass": [
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      },
+      {
+        "SKIP": 1
+      }
+    ],
+    "ZnBufferedReadWriteStreamTest>>testReadThenWrite": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "ZnBufferedReadWriteStreamTest>>testWriteThenRead": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "ZnClientTest>>testQueryGoogle": [
+      {},
+      {},
+      {},
+      {},
+      {}
+    ],
+    "ZnHTTPSTest>>testGetPharoVersion": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "ZnHTTPSTest>>testSNIPage": [
+      {
+        "SKIP": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "ZnUrlTest>>testEqualsWithQueryFieldsInAnotherOrder": [
+      {},
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "ZnUrlTest>>testEqualsWithRepeatedQueryField": [
+      {},
+      {},
+      {},
+      {},
+      {}
+    ]
+  },
+  "interactive": {
+    "MorphicNativeWindowTest>>testMaximizeWindow": [
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "MorphicNativeWindowTest>>testMinimizeWindow": [
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "MorphicNativeWindowTest>>testNewWindowDefaultsIsNotMaximize": [
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "MorphicNativeWindowTest>>testNewWindowDefaultsIsNotMinimized": [
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "MorphicNativeWindowTest>>testRestoreWindow": [
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "MorphicWindowManagerTest>>testDeleteAWindowAndTaskBarActualized": [
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "MorphicWindowManagerTest>>testDeleteAllWindowToLeftOfAWindow": [
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "MorphicWindowManagerTest>>testDeleteAllWindowToRightOfAWindow": [
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "OpenToolTest>>testImplementorsOfAt": [
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "OpenToolTest>>testInspectArray": [
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "OpenToolTest>>testInspectClass": [
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "OpenToolTest>>testInspectDictionary": [
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "OpenToolTest>>testInspectInteger": [
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "OpenToolTest>>testInspectTraitClass": [
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "OpenToolTest>>testOpenBrowseOnClass": [
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "OpenToolTest>>testOpenBrowseOnInstalledTraitMethod": [
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "OpenToolTest>>testOpenBrowseOnMethod": [
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "OpenToolTest>>testOpenBrowseOnTraitMethod": [
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "OpenToolTest>>testSendersOfAt": [
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "SimulateMouseTest>>testSimulateClick": [
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "SimulateMouseTest>>testSimulateMiddleClick": [
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "SimulateMouseTest>>testSimulateRightClick": [
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "SpCodePresenterTest>>testDoBrowseClassNotFound": [
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "SpCodePresenterTest>>testDoBrowseMethodReferences": [
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "SpCodePresenterTest>>testEnvironment": [
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "SpCodePresenterTest>>testPropagateNaturalHeight": [
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "SpCodePresenterTest>>testPropagateNaturalHeightWithMultipleLines": [
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "SpCodePresenterTest>>testPropagateNaturalWidth": [
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "SpTextPresenterTest>>testPropagateNaturalHeight": [
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "SpTextPresenterTest>>testPropagateNaturalHeightWithMultipleLines": [
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ],
+    "SpTextPresenterTest>>testPropagateNaturalWidth": [
+      {
+        "PASS": 1
+      },
+      {
+        "PASS": 1
+      }
+    ]
+  }
+}

@@ -1,38 +1,5 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Package: Pharotales_Books (neAnasteisha/Pharotales_Books, row 144) - Pharo test defects</title><meta name="description" content="Package: Pharotales_Books (neAnasteisha/Pharotales_Books, row 144): Fixed (package repair)">
-<link rel="stylesheet" href="../style.css"></head>
-<body><div class="wrap">
-<p class="crumb"><a href="../index.html">Pharo test defects</a></p>
-<h1>Package: Pharotales_Books (neAnasteisha/Pharotales_Books, row 144)</h1><dl class="meta"><dt>State</dt><dd><span class="st st-fixed">Fixed (package repair)</span></dd><dt>Defect in</dt><dd>see the record</dd><dt>Tests</dt><dd>0</dd><dt>Fix</dt><dd>neanasteisha-pharotales-books.st</dd><dt>Upstream repository</dt><dd>neAnasteisha/Pharotales_Books</dd></dl><p class="note">The record is the text of the repair.  The Results table is the last run of the row.</p><h2>Record</h2><ul>
-<li>State before: 22 tests, 21 pass, 1 failure on the two VMs (&quot;Got 2026
-instead of 2025&quot;).</li>
-<li>Cause: <code>FairyTaleTest&gt;&gt;testInitialize</code> compares the year of a new object
-with the fixed value 2025.  <code>FairyTale&gt;&gt;initialize</code> uses the year of
-today.  The test passed only in 2025.</li>
-<li>Repair (<code>fixes/neanasteisha-pharotales-books.st</code>): the test compares with
-<code>Date today year</code>, as the test <code>testYearLimits</code> of the same class does.</li>
-<li>Result: 22 of 22 pass on the two VMs.</li>
-</ul>
-<h2>Test</h2><p>Load the package into a Pharo 14 image (build 791) with the load expression of the test run, file in the fixes file of the row if there is one, and run the test classes of the package.</p><pre class="code">&quot;row 144&quot;
-Metacello new baseline: &#x27;Pharotales_Books&#x27;; repository: &#x27;github://neAnasteisha/Pharotales_Books:master/src&#x27;; onConflict: [:e | e useIncoming]; load.</pre><h2>Results</h2><p>Last result of the package run (stock Cog and iospharo on the same image).</p><table><tr><th>Row</th><th>Label</th><th>Load</th><th>Stock Cog</th><th>iospharo VM</th></tr><tr><td>144</td><td><code>neanasteisha-pharotales-books</code></td><td>ok</td><td>tests=22 P=22 F=0 E=0 S=0 T=0 X=0</td><td>tests=22 P=22 F=0 E=0 S=0 T=0 X=0</td></tr></table><h2>Fix</h2><details open><summary>Fixes file (filed in after the load): neanasteisha-pharotales-books.st (<a href="../files/packages/fixes/neanasteisha-pharotales-books.st">download</a>)</summary><pre class="code">&quot;Pharotales_Books: FairyTaleTest&gt;&gt;testInitialize compared the publication year
-of a new FairyTale with the fixed number 2025.  FairyTale&gt;&gt;initialize sets
-publicationYear to Date today year, so the test passed only in 2025 and fails
-in every other year.  The repair compares with Date today year, the value that
-the code under test uses.  The test still checks that a new FairyTale has the
-current year and empty author, title and publisher.&quot;
-
-fix value: #FairyTaleTest value: #testInitialize
-	value: [ :source | source includesSubstring: &#x27;2025&#x27; ]
-	value:
-&#x27;testInitialize
-	| tale |
-	tale := FairyTale new.
-
-	self assert: tale author equals: &#x27;&#x27;&#x27;&#x27;.
-	self assert: tale title equals: &#x27;&#x27;&#x27;&#x27;.
-	self assert: tale publisher equals: &#x27;&#x27;&#x27;&#x27;.
-	self assert: tale publicationYear equals: Date today year&#x27;.
-</pre></details>
-<p class="crumb" style="margin-top:3em">State of 2026-11-20.  Made from the test records of the iospharo project (a second Pharo VM).  The fixes are proposals for review.</p>
-</div></body></html>
+<title>neAnasteisha/Pharotales_Books · Pharo maintenance reports</title><link rel="stylesheet" href="../style.css"><script defer src="../filter.js"></script></head>
+<body><header><div><a class="identity" href="../index.html">Pharo maintenance reports</a><nav><a href="../index.html">Reports</a><a href="../projects.html">Downloads</a><a href="../packages.html">Packages</a><a href="../methods.html">Methods</a></nav></div></header>
+<main><div class="crumb"><a href="../index.html">All reports</a> / Package</div><p class="over">Add-on package</p><h1>neAnasteisha/Pharotales_Books</h1><span class="badge ">Prepared run</span><p class="lead">These results apply to the prepared environment. They do not establish whether the historical issue persists on a clean checkout.</p><h2>Test results</h2><p class="muted">Row 144 · 12–13 December · original package run · Completed</p><div class="wrap"><table><thead><tr><th scope="col">Runtime</th><th scope="col">Result</th></tr></thead><tbody><tr><td>Stock Cog</td><td>22 cases · 22 pass</td></tr><tr><td>iospharo ARM64</td><td>22 cases · 22 pass</td></tr><tr><td>iospharo x86-64</td><td>22 cases · 22 pass</td></tr></tbody></table></div><p class="">Local preparation log · 1 replacements · 0 additions · 0 guards skipped. Installation counts do not measure correctness.</p><details><summary>Guarded method changes</summary><div class="wrap"><table><thead><tr><th scope="col">Log action</th><th scope="col">Method</th></tr></thead><tbody><tr><td>FIXED</td><td>FairyTaleTest&gt;&gt;testInitialize</td></tr></tbody></table></div></details><p class="">The archive includes review/guarded.st, a syntax-checked image adaptation. Inspect any fixture, external service or timing substitutions before using it. This is a file-in for a disposable image.</p><p class="muted">These results use prepared Pharo 15 images. Local setup can mask a failure or introduce one. Checked source references may be newer than the code loaded in December’s suite.</p><h2>Source and downloads</h2><h3><a href="https://github.com/neAnasteisha/Pharotales_Books/tree/f6aba7b3b584ced55dd1d932b1af0d46eb836f81">neAnasteisha/Pharotales_Books</a></h3><p class="muted">master · f6aba7b3b584ced55dd1d932b1af0d46eb836f81</p><div class="actions"><a href="../archives/neanasteisha--pharotales_books.tar.gz" class="button">Download .tar.gz</a>Image draft</div><p class="sum">SHA-256  dbd1f4ed5d519d29a38117d2b6d2ebcbc82155de17153831a275ddb1526a44f4</p><p><a href="../methods.html">Test environment and limitations</a> · <a href="../projects.html">All project archives</a></p></main><footer>Independent, AI-assisted review · 13 December 2026 · No upstream pull requests submitted through this review. <a href="../methods.html">Methods and limitations</a></footer></body></html>

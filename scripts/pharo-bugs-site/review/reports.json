@@ -1,0 +1,2985 @@
+{
+  "image-blockclosuretest": {
+    "slug": "image-blockclosuretest",
+    "section": "Image",
+    "title": "BlockClosureTest",
+    "keys": [
+      "pharo"
+    ],
+    "tag": "Tested draft",
+    "note": "Revisit the explicit skips in the two on:fork: tests. Check timing sensitivity separately under load.",
+    "fix": "20-BlockClosureTest",
+    "tests": [
+      "BlockClosureTest>>testOnForkSplit",
+      "BlockClosureTest>>testOnForkErrorTakesLessThanOneSecond"
+    ],
+    "group": "20-BlockClosureTest"
+  },
+  "image-cavwindowstrategytest": {
+    "slug": "image-cavwindowstrategytest",
+    "section": "Image",
+    "title": "CavWindowStrategyTest",
+    "keys": [
+      "pharo-spec-newtools"
+    ],
+    "tag": "Tested draft",
+    "note": "Check window extent and position when replacing a window. This depends on the window manager.",
+    "fix": "20-CavWindowStrategyTest",
+    "tests": [
+      "CavWindowStrategyTest>>testExactReplaceStrategyDoesNotChangeExtentAndPosition"
+    ],
+    "group": "20-CavWindowStrategyTest"
+  },
+  "image-claphellotest": {
+    "slug": "image-claphellotest",
+    "section": "Image",
+    "title": "ClapHelloTest",
+    "keys": [
+      "pharo"
+    ],
+    "tag": "Paired tests",
+    "note": "With both shouting and whispering requested, one option order produced HELLO, WORLD! where the test expected (hello, world). The reverse order already passed. The intended precedence needs agreement.",
+    "fix": "20-ClapHelloTest",
+    "tests": [
+      "ClapHelloTest>>testHelloBothWhisperingAndShouting",
+      "ClapHelloTest>>testHelloBothShoutingAndWhispering"
+    ],
+    "group": "20-ClapHelloTest"
+  },
+  "image-cly-async-results": {
+    "slug": "image-cly-async-results",
+    "section": "Image",
+    "title": "Cly async results",
+    "keys": [
+      "pharo"
+    ],
+    "tag": "Tested draft",
+    "note": "Check that an asynchronous result retains existing items while waiting for a rebuild after itemsChanged.",
+    "fix": "20-Cly-async-results",
+    "tests": [
+      "ClySemiAsyncQueryResultTest>>testItemsChangedNotificationShouldResetItems",
+      "ClyAsyncQueryResultTest>>testItemsChangedNotificationShouldResetItems"
+    ],
+    "group": "20-Cly-async-results"
+  },
+  "image-cly-misc-queries": {
+    "slug": "image-cly-misc-queries",
+    "section": "Image",
+    "title": "Cly misc queries",
+    "keys": [
+      "pharo"
+    ],
+    "tag": "Tested draft",
+    "note": "Review the skipped assertions for constant and unknown queries against the scopes used in the tests.",
+    "fix": "20-Cly-misc-queries",
+    "tests": [
+      "ClyExtendingPackagesQueryTest>>testFromClassWhichTraitIsExtendedButNotItself",
+      "ClyUnknownQueryTest>>testIsBoundToEnvironmentWhenScopeIs",
+      "ClyRestUntaggedClassesQueryTest>>testIsEmptyFromEmptyClassScope",
+      "ClyUnimplementedMethodsQueryTest>>testIsEmptyFromEmptyMethodScope",
+      "ClyConstantMethodQueryTest>>testIsEmptyFromEmptyMethodScope"
+    ],
+    "group": "20-Cly-misc-queries"
+  },
+  "image-cly-wrapper-queries": {
+    "slug": "image-cly-wrapper-queries",
+    "section": "Image",
+    "title": "Cly wrapper queries",
+    "keys": [
+      "pharo"
+    ],
+    "tag": "Tested draft",
+    "note": "Exercise the wrapped queries across scopes. Check the expected result and execution count in each case.",
+    "fix": "20-Cly-wrapper-queries",
+    "tests": [
+      "ClyAsyncQueryTest>>testNotExecutedFromMultipleScopeWhenAllSubqueriesAreFromEmptyScope",
+      "ClyFilterQueryTest>>testNotExecutedFromSingleScopeWhenSubqueriesAreFromScopesOfDifferentObjects",
+      "ClyFilterQueryTest>>testHasCompositeScopeFromSubqueries",
+      "ClyFilterQueryTest>>testNotExecutedFromMultipleScopeWhenAllSubqueriesAreFromEmptyScope",
+      "ClyFilterQueryTest>>testIsExecutedFromSingleScopeWhenSubqueriesAreFromDifferentScopesOfSameObject",
+      "ClyAsyncQueryTest>>testIsExecutedFromMultipleScopeWhenSubqueriesAreFromScopesOfDifferentObjects",
+      "ClyWrapQueryTest>>testIsExecutedFromSingleScopeWhenSubqueriesAreFromDifferentScopesOfSameObject",
+      "ClyWrapQueryTest>>testNotExecutedFromMultipleScopeWhenAllSubqueriesAreFromEmptyScope",
+      "ClyAsyncQueryTest>>testNotExecutedFromSingleScopeWhenSubqueriesAreFromScopesOfDifferentObjects",
+      "ClyUnionQueryTest>>testNotExecutedFromMultipleScopeWhenSubqueriesAreFromDifferentScopesOfSameObject",
+      "ClyUnionQueryTest>>testIsExecutedFromSingleScopeWhenSubqueriesAreFromDifferentScopesOfSameObject",
+      "ClyWrapQueryTest>>testHasCompositeScopeFromSubqueries",
+      "ClyWrapQueryTest>>testNotExecutedFromSingleScopeWhenAllSubqueriesAreFromEmptyScope",
+      "ClyAsyncQueryTest>>testHasCompositeScopeFromSubqueries",
+      "ClyUnionQueryTest>>testNotExecutedFromMultipleScopeWhenAllSubqueriesAreFromEmptyScope",
+      "ClyFilterQueryTest>>testIsExecutedFromMultipleScopeWhenSubqueriesAreFromScopesOfDifferentObjects",
+      "ClyWrapQueryTest>>testIsExecutedFromMultipleScopeWhenSubqueriesAreFromScopesOfDifferentObjects",
+      "ClyFilterQueryTest>>testNotExecutedFromSingleScopeWhenAllSubqueriesAreFromEmptyScope",
+      "ClyFilterQueryTest>>testNotExecutedFromMultipleScopeWhenSubqueriesAreFromDifferentScopesOfSameObject",
+      "ClyAsyncQueryTest>>testIsExecutedFromSingleScopeWhenSubqueriesAreFromDifferentScopesOfSameObject",
+      "ClyAsyncQueryTest>>testNotExecutedFromSingleScopeWhenAllSubqueriesAreFromEmptyScope",
+      "ClyAsyncQueryTest>>testNotExecutedFromMultipleScopeWhenSubqueriesAreFromDifferentScopesOfSameObject",
+      "ClyWrapQueryTest>>testNotExecutedFromSingleScopeWhenSubqueriesAreFromScopesOfDifferentObjects",
+      "ClyUnionQueryTest>>testHasCompositeScopeFromSubqueries",
+      "ClyUnionQueryTest>>testNotExecutedFromSingleScopeWhenSubqueriesAreFromScopesOfDifferentObjects",
+      "ClyUnionQueryTest>>testIsExecutedFromMultipleScopeWhenSubqueriesAreFromScopesOfDifferentObjects",
+      "ClyWrapQueryTest>>testNotExecutedFromMultipleScopeWhenSubqueriesAreFromDifferentScopesOfSameObject",
+      "ClyUnionQueryTest>>testNotExecutedFromSingleScopeWhenAllSubqueriesAreFromEmptyScope"
+    ],
+    "group": "20-Cly-wrapper-queries"
+  },
+  "image-debugger-kernel-skips": {
+    "slug": "image-debugger-kernel-skips",
+    "section": "Image",
+    "title": "Debugger kernel skips",
+    "keys": [
+      "pharo"
+    ],
+    "tag": "Mixed evidence",
+    "note": "Review stepping and simulation behavior separately. The error-code test also depends on the VM response for a missing primitive.",
+    "fix": "20-Debugger-kernel-skips",
+    "tests": [
+      "CodeSimulationTest>>testErrorCodeNotFound",
+      "DebugInfoTest>>testNotStopAtAllButFirstBytecodeOfOptimizedSend",
+      "DebugInfoTest>>testNotStopAtConstantBlockCreation",
+      "DebugInfoTest>>testNotStopAtFullBlockCreation"
+    ],
+    "group": "20-Debugger-kernel-skips"
+  },
+  "image-floattest": {
+    "slug": "image-floattest",
+    "section": "Image",
+    "title": "FloatTest",
+    "keys": [
+      "pharo"
+    ],
+    "tag": "Tested draft",
+    "note": "Exercise NaN comparisons by removing the unconditional skip. The comparison assertions remain in place.",
+    "fix": "20-FloatTest",
+    "tests": [
+      "FloatTest>>testNaNCompare"
+    ],
+    "group": "20-FloatTest"
+  },
+  "image-fuel-cleanblock": {
+    "slug": "image-fuel-cleanblock",
+    "section": "Image",
+    "title": "Fuel cleanblock",
+    "keys": [
+      "pharo"
+    ],
+    "tag": "Tested draft",
+    "note": "Exercise serialization with the clean-block compiler option controlled by the fixture.",
+    "fix": "20-Fuel-cleanblock",
+    "tests": [
+      "FLSortedCollectionSerializationTest>>testSortedCollectionWithClassVariableReference",
+      "FLHeaderSerializationTest>>testPreMaterializationActions",
+      "FLGlobalEnvironmentTest>>testCompiledMethodChanged",
+      "FLUserGuidesTest>>testDemo",
+      "FLFullHeaderSerializationTest>>testPostMaterializationActions",
+      "FLSortedCollectionSerializationTest>>testSortedCollection",
+      "FLSortedCollectionSerializationTest>>testSortedCollectionWithClassVariableChanges",
+      "FLHeaderSerializationTest>>testPostMaterializationActions",
+      "FLFullHeaderSerializationTest>>testPreMaterializationActions"
+    ],
+    "group": "20-Fuel-cleanblock"
+  },
+  "image-fuel-widestring-globals": {
+    "slug": "image-fuel-widestring-globals",
+    "section": "Image",
+    "title": "Fuel widestring globals",
+    "keys": [
+      "pharo"
+    ],
+    "tag": "Paired tests",
+    "note": "Five concrete serialization tests raised FLGlobalNotFound when reading a global with a wide-character name. The draft changes how Fuel encodes and decodes global names. Previously saved streams need a separate compatibility check.",
+    "fix": "20-Fuel-widestring-globals",
+    "tests": [
+      "FLFullBasicSerializationTest>>testWideStringGlobal",
+      "FLFileReferenceStreamBasicSerializationTest>>testConsiderCustomWideSymbolGlobal",
+      "FLGZippedBasicSerializationTest>>testWideStringClassName",
+      "FLByteArrayBasicSerializationTest>>testWideStringClassName",
+      "FLGZippedBasicSerializationTest>>testConsiderCustomWideSymbolGlobal",
+      "FLFileReferenceStreamBasicSerializationTest>>testWideStringClassName",
+      "FLFullBasicSerializationTest>>testWideStringClassName",
+      "FLFullBasicSerializationTest>>testConsiderCustomWideSymbolGlobal",
+      "FLBinaryFileStreamBasicSerializationTest>>testConsiderCustomWideSymbolGlobal",
+      "FLByteArrayBasicSerializationTest>>testConsiderCustomWideSymbolGlobal",
+      "FLGZippedBasicSerializationTest>>testWideStringGlobal",
+      "FLBinaryFileStreamBasicSerializationTest>>testWideStringGlobal",
+      "FLBasicSerializationTest>>testWideStringGlobal",
+      "FLFileReferenceStreamBasicSerializationTest>>testWideStringGlobal",
+      "FLBinaryFileStreamBasicSerializationTest>>testWideStringClassName",
+      "FLByteArrayBasicSerializationTest>>testWideStringGlobal"
+    ],
+    "group": "20-Fuel-widestring-globals"
+  },
+  "image-geometry-intersections": {
+    "slug": "image-geometry-intersections",
+    "section": "Image",
+    "title": "Geometry intersections",
+    "keys": [
+      "pharo-contributions-geometry"
+    ],
+    "tag": "Numerical draft",
+    "note": "Review the proposed numerical search for ellipse intersections. Sampling can miss closely spaced roots. More tests are needed for tangencies and nearly degenerate ellipses.",
+    "fix": "20-Geometry-intersections",
+    "tests": [
+      "GEllipseTest>>testIntersectionsWithArc",
+      "GArcTest>>testIntersectionsWithArc",
+      "GArcTest>>testIntersectionsWithEllipse"
+    ],
+    "group": "20-Geometry-intersections"
+  },
+  "image-micmetadatablocktest": {
+    "slug": "image-micmetadatablocktest",
+    "section": "Image",
+    "title": "MicMetaDataBlockTest",
+    "keys": [
+      "pillar-markup-microdown"
+    ],
+    "tag": "Historical",
+    "note": "Check whether the former metadata initialization test is still present in Microdown. Its guard did not find it in build 257.",
+    "fix": "20-MicMetaDataBlockTest",
+    "tests": [
+      "MicMetaDataBlockTest>>testCreatingAnInstanceInitializeTheMetadatDictionary"
+    ],
+    "group": "20-MicMetaDataBlockTest"
+  },
+  "image-na-fixture-tests": {
+    "slug": "image-na-fixture-tests",
+    "section": "Image",
+    "title": "NA fixture tests",
+    "keys": [
+      "pharo"
+    ],
+    "tag": "Reviewed",
+    "note": "These examples are used as fixtures. A deliberate skip or expected failure in a fixture is insufficient evidence of a product defect.",
+    "fix": "NA-fixture-tests",
+    "tests": [
+      "EmptyTest>>test4",
+      "EmptyTest>>test2",
+      "RTFFakeTestClassTest>>testWithAssertionRun",
+      "FailThenPassTest>>testPass",
+      "RTFFakeTestClassTest>>testWithAssertionInSuperHelperRun",
+      "AllTestFailTest>>testFail1",
+      "GreenTest>>testPass",
+      "RTFFakeTestClassTest>>testWithNoAssertionInHelperRun",
+      "RedTest>>testPass",
+      "ClyTestedClassMockTest>>testExpectedFailure",
+      "RTFFakeTestClassTest>>testFailingButNotConsideredAsRotten",
+      "RTFFakeTestClassTest>>testWithNoAssertionInSuperHelperRun",
+      "AllTestFailTest>>testFail4",
+      "YellowTest>>testPass",
+      "FailThenPassTest>>testFailAtFirstRunning",
+      "RTFFakeTestClassTest>>testWithHelperHelper",
+      "RTFFakeTestClassTest>>testWithoutAssertionRun",
+      "GreenTest>>testPassAgain",
+      "RTFFakeTestClassTest>>testWithAssertionInHelperRun",
+      "AllTestFailTest>>testFail3",
+      "AllTestFailTest>>testFail2",
+      "DependencyTest>>testDataIs10ThenIncrement",
+      "DependencyTest>>testDataIs13ThenIncrement",
+      "YellowTest>>testFail",
+      "EmptyTest>>test3",
+      "EmptyTest>>test1",
+      "DependencyTest>>testDataIs15ThenIncrement",
+      "RTFFakeTestClassTest>>testHelperHelperAssertHelper",
+      "DependencyTest>>testDataIs12ThenIncrement",
+      "RedTest>>testFail",
+      "DependencyTest>>testDataIs14ThenIncrement",
+      "DependencyTest>>testDataIs11ThenIncrement",
+      "RTFFakeTestClassTest>>testCallingSuperHelper",
+      "RedTest>>testWithError",
+      "LongTest>>testIsTakingTooLong"
+    ],
+    "group": "NA-fixture-tests"
+  },
+  "image-na-platform-32bit": {
+    "slug": "image-na-platform-32bit",
+    "section": "Image",
+    "title": "NA platform 32bit",
+    "keys": [
+      "pharo"
+    ],
+    "tag": "Reviewed",
+    "note": "The test matrix here uses 64-bit runtimes. It cannot settle behavior of a 32-bit image.",
+    "fix": "NA-platform-32bit",
+    "tests": [
+      "IntegerTest>>testCreationFromBytes3",
+      "IntegerTest>>testCreationFromBytes1",
+      "FFIExternalStructurePlatformTest>>testStructureHasCorrectOffsets32bits",
+      "IntegerTest>>testCreationFromBytes2",
+      "FFIExternalStructurePlatformTest>>testStructureHasCorrectSize32bits"
+    ],
+    "group": "NA-platform-32bit"
+  },
+  "image-na-platform-windows": {
+    "slug": "image-na-platform-windows",
+    "section": "Image",
+    "title": "NA platform windows",
+    "keys": [
+      "pharo"
+    ],
+    "tag": "Reviewed",
+    "note": "Assess which environment assertions are portable. This Mac run cannot validate Windows behavior.",
+    "fix": "20-NA-platform-windows",
+    "tests": [
+      "Win32EnvironmentTest>>testExistingEnvironmentVariableShouldReturnValue",
+      "TFFunctionCallTest>>testCallingFunctionWithW64CallingConvention",
+      "TFBasicTypeTest>>testSignedLongWindows",
+      "KMCombinationTest>>testWindowsAndUnixMetaShouldBeCtrl",
+      "Win32WideStringTest>>testConvertingInBothDirectionsGaveSameString",
+      "Win32WideStringTest>>testUnderlayingByteArrayIsMultipleOf2",
+      "WinPlatformTest>>testGetTempPathFromTMP",
+      "TFUFFIBasicTypeSizeTest>>testSizeSignedLongWindows",
+      "TFBasicTypeTest>>testUnsignedLongWindows",
+      "WindowsResolverTest>>testResolveTempPathFromTMP",
+      "Win32WideStringTest>>testHandleIsAByteArray",
+      "TFBasicTypeSizeTest>>testSizeSignedLongWindows",
+      "TFBasicTypeSizeTest>>testSizeUnsignedLongWindows",
+      "TFUFFIDifferentCallingConventionFunctionCallTest>>testCallingFunctionWithW64CallingConvention",
+      "Win32WideStringTest>>testCharactersAreEncodedInUnicode16Bits",
+      "Win32WideStringTest>>testUnderlayingByteArrayEndsInTwoZeros",
+      "TFUFFIBasicTypeSizeTest>>testSizeUnsignedLongWindows",
+      "Win32EnvironmentTest>>testNonExistingEnvironmentVariableShouldGenerateException",
+      "Win32EnvironmentTest>>testExistingEnvironmentVariableLongerThanBufferShouldReturnValue"
+    ],
+    "group": "20-NA-platform-windows"
+  },
+  "image-navigationinteractiontest": {
+    "slug": "image-navigationinteractiontest",
+    "section": "Image",
+    "title": "NavigationInteractionTest",
+    "keys": [
+      "pharo"
+    ],
+    "tag": "Paired tests",
+    "note": "Browsing an implementor sent on:systemScope: to the class StMethodBrowser, which did not understand the message. The draft adjusts browser navigation and the corresponding test.",
+    "fix": "20-NavigationInteractionTest",
+    "tests": [
+      "NavigationInteractionTest>>testBrowseMethodViaImplementorActuallyBrowseTheClass"
+    ],
+    "group": "20-NavigationInteractionTest"
+  },
+  "image-network-tests": {
+    "slug": "image-network-tests",
+    "section": "Image",
+    "title": "network tests",
+    "keys": [
+      "pharo"
+    ],
+    "tag": "Reviewed",
+    "note": "Separate resolver behavior from network configuration. A fallback address can mask a missing VM interface result.",
+    "fix": "20-network-tests",
+    "tests": [
+      "ZnHTTPSTest>>testGetPharoVersion",
+      "NetNameResolverTest>>testLocalHostAddress",
+      "ZnClientTest>>testQueryGoogle",
+      "ZnHTTPSTest>>testSNIPage"
+    ],
+    "group": "20-network-tests"
+  },
+  "image-ocarrayliteraltest": {
+    "slug": "image-ocarrayliteraltest",
+    "section": "Image",
+    "title": "OCArrayLiteralTest",
+    "keys": [
+      "pharo"
+    ],
+    "tag": "Paired tests",
+    "note": "A nested brace array hit a compiler error reporting that the stack including temporaries was too deep. The draft accounts for nested elements when deciding how to compile large arrays.",
+    "fix": "20-OCArrayLiteralTest",
+    "tests": [
+      "OCArrayLiteralTest>>testLiteralArrayLongHavingAnotherArrayLong"
+    ],
+    "group": "20-OCArrayLiteralTest"
+  },
+  "image-ocparsertest": {
+    "slug": "image-ocparsertest",
+    "section": "Image",
+    "title": "OCParserTest",
+    "keys": [
+      "pharo"
+    ],
+    "tag": "Tested draft",
+    "note": "Make malformed input tests assert the expected parse failure explicitly. Verify both the exception and the recovered syntax node.",
+    "fix": "20-OCParserTest",
+    "tests": [
+      "OCParserTest>>testParseExpressionDontFreeze",
+      "OCParserTest>>testUnclosedTemporariesErrorNodeContainsRightValue"
+    ],
+    "group": "20-OCParserTest"
+  },
+  "image-ocprogramnodetest": {
+    "slug": "image-ocprogramnodetest",
+    "section": "Image",
+    "title": "OCProgramNodeTest",
+    "keys": [
+      "pharo"
+    ],
+    "tag": "Paired tests",
+    "note": "A selection near the assignment operator failed the expected node assertion. The draft returns the assignment node for an interval starting before the value. Review the treatment of whitespace and boundary positions.",
+    "fix": "20-OCProgramNodeTest",
+    "tests": [
+      "OCProgramNodeTest>>testBestNodeForReturnAStatementWhenIntervalInStatementWithoutLeftPart"
+    ],
+    "group": "20-OCProgramNodeTest"
+  },
+  "image-ocrenginetest": {
+    "slug": "image-ocrenginetest",
+    "section": "Image",
+    "title": "OCRengineTest",
+    "keys": [
+      "pharo"
+    ],
+    "tag": "Tested draft",
+    "note": "Exercise variable definition lookup for a block argument. Review which syntax nodes should count as definitions.",
+    "fix": "20-OCRengineTest",
+    "tests": [
+      "OCRengineTest>>testWhichUNodesDefinesBlockArg"
+    ],
+    "group": "20-OCRengineTest"
+  },
+  "image-platform-unix-resolver": {
+    "slug": "image-platform-unix-resolver",
+    "section": "Image",
+    "title": "platform unix resolver",
+    "keys": [
+      "pharo"
+    ],
+    "tag": "Tested draft",
+    "note": "Exercise the Unix resolver tests on macOS. A platform guard change needs testing on the other supported systems.",
+    "fix": "20-platform-unix-resolver",
+    "tests": [
+      "UnixResolverTest>>testXdgParseUserDirLineDocuments",
+      "UnixResolverTest>>testGetTempFromTMPDIR",
+      "UnixResolverTest>>testXdgParseUserDirLineNotRoot"
+    ],
+    "group": "20-platform-unix-resolver"
+  },
+  "image-presenter-examples": {
+    "slug": "image-presenter-examples",
+    "section": "Image",
+    "title": "presenter examples",
+    "keys": [
+      "pharo-spec-spec"
+    ],
+    "tag": "Reviewed",
+    "note": "Review whether example methods exist before counting the corresponding presenter test as exercised.",
+    "fix": "20-presenter-examples",
+    "tests": [
+      "SpMenuPresenterTest>>testExample",
+      "SpTransmissionWithComponentListTest>>testExample",
+      "SpDemoTest>>testExample",
+      "MicTextPresenterTest>>testExample",
+      "SpMenuItemPresenterTest>>testExample",
+      "SpToolbarToggleButtonMorphTest>>testExample",
+      "SpCodeEditorPresenterTest>>testExample",
+      "MicrodownPresenterTest>>testExample"
+    ],
+    "group": "20-presenter-examples"
+  },
+  "image-reflectivityonstacktest": {
+    "slug": "image-reflectivityonstacktest",
+    "section": "Image",
+    "title": "ReflectivityOnStackTest",
+    "keys": [
+      "pharo"
+    ],
+    "tag": "Paired tests",
+    "note": "The focused test raised SubscriptOutOfBounds at index 16 while testing a link installed around suspended execution. Review the changes to CompiledMethod and the test expectations together.",
+    "fix": "20-ReflectivityOnStackTest",
+    "tests": [
+      "ReflectivityOnStackTest>>testExecuteWithWaitingWithLinkInstalledInOuterMethodAfterExecutionOfMethodAfterExecutionOfEmbeddedBlockChangeMethodManually"
+    ],
+    "group": "20-ReflectivityOnStackTest"
+  },
+  "image-releasetest": {
+    "slug": "image-releasetest",
+    "section": "Image",
+    "title": "ReleaseTest",
+    "keys": [
+      "pharo"
+    ],
+    "tag": "Reviewed",
+    "note": "The draft measures a fraction of uncommented classes. That changes the release criterion and needs a threshold chosen by maintainers.",
+    "fix": "20-ReleaseTest",
+    "tests": [
+      "ReleaseTest>>testRatioOfCommentedClasses"
+    ],
+    "group": "20-ReleaseTest"
+  },
+  "image-rgmcclasstest": {
+    "slug": "image-rgmcclasstest",
+    "section": "Image",
+    "title": "RGMCClassTest",
+    "keys": [
+      "pharo"
+    ],
+    "tag": "Timing sensitive",
+    "note": "Revisit skipped Ring tests for classes with traits. Check the fixture against the current class model. The draft exceeded the default ten-second limit twice. A separate check with the suite’s 120-second limit is reported below.",
+    "fix": "20-RGMCClassTest",
+    "tests": [
+      "RGMCTest>>testClass:",
+      "RGMCClassTest>>testClassesWithTraits"
+    ],
+    "group": "20-RGMCClassTest"
+  },
+  "image-ring2chunkimportertest": {
+    "slug": "image-ring2chunkimportertest",
+    "section": "Image",
+    "title": "Ring2ChunkImporterTest",
+    "keys": [
+      "pharo"
+    ],
+    "tag": "Reviewed",
+    "note": "Check the distinction between a class-side method and a class-trait method during chunk import. A class schema change requires a migration review.",
+    "fix": "20-Ring2ChunkImporterTest",
+    "tests": [
+      "Ring2ChunkImporterTest>>testStandardMethodInNewMetaclassTrait",
+      "Ring2ChunkImporterTest>>testMultipleMixedChunksInStrangeOrderWithMetaclassTrait"
+    ],
+    "group": "20-Ring2ChunkImporterTest"
+  },
+  "image-rubric-anchors": {
+    "slug": "image-rubric-anchors",
+    "section": "Image",
+    "title": "Rubric anchors",
+    "keys": [
+      "pharo"
+    ],
+    "tag": "Tested draft",
+    "note": "Exercise drawing of embedded text anchors. Headless assertions do not establish visual correctness.",
+    "fix": "20-Rubric-anchors",
+    "tests": [
+      "RubEditingAreaTest>>testEmbeddedAnchorInTextAreDrawn",
+      "RubEditingAreaTest>>testEmbeddedAnchorInTextAreDrawnAtRightPosition",
+      "RubScrolledTextMorphTest>>testEmbeddedAnchorInTextAreDrawnAtRightPosition"
+    ],
+    "group": "20-Rubric-anchors"
+  },
+  "image-runnerlongdurationtest": {
+    "slug": "image-runnerlongdurationtest",
+    "section": "Image",
+    "title": "RunnerLongDurationTest",
+    "keys": [
+      "pharo"
+    ],
+    "tag": "Tested draft",
+    "note": "Run the long-duration runner tests that previously skipped. Elapsed times depend on scheduling.",
+    "fix": "20-RunnerLongDurationTest",
+    "tests": [
+      "RunnerLongDurationTest>>testRunningFromACollectionOfClasses",
+      "RunnerLongDurationTest>>testRunningFromAClass"
+    ],
+    "group": "20-RunnerLongDurationTest"
+  },
+  "image-settingsstonreadertest": {
+    "slug": "image-settingsstonreadertest",
+    "section": "Image",
+    "title": "SettingsStonReaderTest",
+    "keys": [
+      "pharo"
+    ],
+    "tag": "Paired tests",
+    "note": "Reading a stored setting for a removed instance variable failed an assertion on the ordinary path and raised InstanceVariableNotFound on the secure path. The draft treats that file as unreadable. Maintainers should consider whether to recover other settings in the same file.",
+    "fix": "settings-ston-stale-variable",
+    "tests": [
+      "SettingsStonReaderTest>>testNonExistingStoredSettingVariable",
+      "SettingsStonReaderTest>>testSecureLoadNonExistingStoredSettingVariable"
+    ],
+    "group": "20-SettingsStonReaderTest"
+  },
+  "image-sloterrorstest": {
+    "slug": "image-sloterrorstest",
+    "section": "Image",
+    "title": "SlotErrorsTest",
+    "keys": [
+      "pharo"
+    ],
+    "tag": "Tested draft",
+    "note": "Revisit the test for a class that cannot be recompiled and the expected slot error.",
+    "fix": "20-SlotErrorsTest",
+    "tests": [
+      "SlotErrorsTest>>testCannotBeRecompiled"
+    ],
+    "group": "20-SlotErrorsTest"
+  },
+  "image-spcodepresentertest": {
+    "slug": "image-spcodepresentertest",
+    "section": "Image",
+    "title": "SpCodePresenterTest",
+    "keys": [
+      "pharo-spec-spec"
+    ],
+    "tag": "Paired tests",
+    "note": "The testEnvironment assertion failed on the control. Both browsing tests passed there. All three passed with the presenter and test changes loaded.",
+    "fix": "20-SpCodePresenterTest",
+    "tests": [
+      "SpCodePresenterTest>>testDoBrowseMethodReferences",
+      "SpCodePresenterTest>>testDoBrowseClassNotFound",
+      "SpCodePresenterTest>>testEnvironment"
+    ],
+    "group": "20-SpCodePresenterTest"
+  },
+  "image-speasy-skips": {
+    "slug": "image-speasy-skips",
+    "section": "Image",
+    "title": "SpEasy skips",
+    "keys": [
+      "pharo-spec-spec"
+    ],
+    "tag": "Source loaded",
+    "note": "Review the Easy list and tree presenters against the API exercised by the shared adapter tests.",
+    "fix": "20-SpEasy-skips",
+    "tests": [
+      "SpEasyListViewPresenterTest>>testDisableActivationDuring",
+      "SpEasyTreeListViewPresenterTest>>testPathIndexOf",
+      "SpEasyColumnViewPresenterTest>>testDisableActivationDuring",
+      "SpEasyColumnViewPresenterTest>>testSetSortingBlockBeforeItems",
+      "SpEasyTreeColumnViewPresenterTest>>testDisableActivationDuring",
+      "SpEasyTreeListViewPresenterTest>>testPathItemOf",
+      "SpEasyTreeColumnViewPresenterTest>>testPathItemOf",
+      "SpEasyTreeListViewPresenterTest>>testDisableActivationDuring",
+      "SpEasyTreeColumnViewPresenterTest>>testPathIndexOf",
+      "SpEasyColumnViewPresenterTest>>testSortingBlock"
+    ],
+    "group": "20-SpEasy-skips"
+  },
+  "image-spmorphpresentertest": {
+    "slug": "image-spmorphpresentertest",
+    "section": "Image",
+    "title": "SpMorphPresenterTest",
+    "keys": [
+      "pharo-spec-spec"
+    ],
+    "tag": "Reviewed",
+    "note": "Review how help text is propagated by the Morphic adapter. Changes spanning the presenter and adapter require backend review.",
+    "fix": "20-SpMorphPresenterTest",
+    "tests": [
+      "SpMorphPresenterTest>>testChangingHelpAffectTheWidget"
+    ],
+    "group": "20-SpMorphPresenterTest"
+  },
+  "image-spradiobuttoninteractiontest": {
+    "slug": "image-spradiobuttoninteractiontest",
+    "section": "Image",
+    "title": "SpRadioButtonInteractionTest",
+    "keys": [
+      "pharo-spec-spec"
+    ],
+    "tag": "Tested draft",
+    "note": "Exercise the radio button that owns the widget when the composite presenter has no adapter.",
+    "fix": "20-SpRadioButtonInteractionTest",
+    "tests": [
+      "SpRadioButtonInteractionTest>>testHidePresenterHidesWidget",
+      "SpRadioButtonInteractionTest>>testShowPresenterShowsWidget"
+    ],
+    "group": "20-SpRadioButtonInteractionTest"
+  },
+  "image-sptree-selection-skips": {
+    "slug": "image-sptree-selection-skips",
+    "section": "Image",
+    "title": "SpTree selection skips",
+    "keys": [
+      "pharo-spec-spec"
+    ],
+    "tag": "Tested draft",
+    "note": "Check that selecting and clearing a presenter item changes the selected paths in both tree adapters.",
+    "fix": "20-SpTree-selection-skips",
+    "tests": [
+      "SpTreeTableAdapterSingleSelectionTest>>testUnselectPresenterItemUnselectsIndexInWidget",
+      "SpTreeAdapterSingleSelectionTest>>testUnselectPresenterItemUnselectsIndexInWidget",
+      "SpTreeTableAdapterSingleSelectionTest>>testSelectPresenterItemSetsSelectedIndexInWidget",
+      "SpTreeAdapterSingleSelectionTest>>testSelectPresenterItemSetsSelectedIndexInWidget",
+      "SpTreeTableAdapterMultipleSelectionTest>>testSelectPresenterItemSetsSelectedIndexInWidget",
+      "SpTreeAdapterMultipleSelectionTest>>testSelectPresenterItemSetsSelectedIndexInWidget"
+    ],
+    "group": "20-SpTree-selection-skips"
+  },
+  "image-st-evaluate-declare-global": {
+    "slug": "image-st-evaluate-declare-global",
+    "section": "Image",
+    "title": "St evaluate declare global",
+    "keys": [
+      "pharo",
+      "pharo-spec-newtools"
+    ],
+    "tag": "Reviewed",
+    "note": "Review declaration of a global during evaluation. The changes span more than one source project.",
+    "fix": "20-St-evaluate-declare-global",
+    "tests": [
+      "StPlaygroundPagePresenterTest>>testDoEvaluateDeclareGlobal",
+      "StObjectContextPresenterTest>>testDoEvaluateDeclareGlobal"
+    ],
+    "group": "20-St-evaluate-declare-global"
+  },
+  "image-stdebugger-skips": {
+    "slug": "image-stdebugger-skips",
+    "section": "Image",
+    "title": "StDebugger skips",
+    "keys": [
+      "pharo-spec-newtools"
+    ],
+    "tag": "Tested draft",
+    "note": "Revisit debugger descriptions and inspector assertions. Some guards for earlier sources no longer match the current image.",
+    "fix": "20-StDebugger-skips",
+    "tests": [
+      "StDebuggerContextPredicateTest>>testPrintPostMortemDescription",
+      "StDebuggerContextPredicateTest>>testPrintDescription",
+      "StDebuggerClientModelTest>>testComputeInitialTopContext",
+      "StDebuggerTest>>testGenerateAndProceed",
+      "StDebuggerTest>>testRestoreReceiverRawInspectionSelectionAfterContextChange",
+      "StDebuggerTest>>testReturnEnteredValue",
+      "StDebuggerTest>>testSaveReceiverRawInspectionSelectionAfterContextChange",
+      "StDebuggerTest>>testSaveReceiverRawInspectionSelection",
+      "StDebuggerTest>>testRestoreReceiverRawInspectionSelection"
+    ],
+    "group": "20-StDebugger-skips"
+  },
+  "image-stobjecttranscriptpresentertest": {
+    "slug": "image-stobjecttranscriptpresentertest",
+    "section": "Image",
+    "title": "StObjectTranscriptPresenterTest",
+    "keys": [
+      "pharo-spec-newtools"
+    ],
+    "tag": "Tested draft",
+    "note": "Review the test for showing the inspector in the transcript presenter.",
+    "fix": "20-StObjectTranscriptPresenterTest",
+    "tests": [
+      "StObjectTranscriptPresenterTest>>testTrueShowInspectorShowsInspector"
+    ],
+    "group": "20-StObjectTranscriptPresenterTest"
+  },
+  "image-stsettingsbrowsertest": {
+    "slug": "image-stsettingsbrowsertest",
+    "section": "Image",
+    "title": "StSettingsBrowserTest",
+    "keys": [
+      "pharo-spec-newtools"
+    ],
+    "tag": "Tested draft",
+    "note": "Review category population in the settings browser fixture.",
+    "fix": "20-StSettingsBrowserTest",
+    "tests": [
+      "StSettingsBrowserTest>>testSimulateCategoryPopulation"
+    ],
+    "group": "20-StSettingsBrowserTest"
+  },
+  "image-tffi-disabled-tests": {
+    "slug": "image-tffi-disabled-tests",
+    "section": "Image",
+    "title": "TFFI disabled tests",
+    "keys": [
+      "pharo"
+    ],
+    "tag": "Reviewed",
+    "note": "Check callback ordering and the effect of the selected FFI runner. The same-thread runner needs separate VM validation.",
+    "fix": "20-TFFI-disabled-tests",
+    "tests": [
+      "TFCallbacksTest>>testCallbackNotRespectingLIFOOrderFailsReturn",
+      "TFUFFICallbackTest>>testCallbacksInOtherThread",
+      "TFUFFIFunctionCallTest>>testLongCalloutDoesNotBlockImage",
+      "FFICallbackParametersTest>>testIdentityStruct"
+    ],
+    "group": "20-TFFI-disabled-tests"
+  },
+  "image-weakannouncertest": {
+    "slug": "image-weakannouncertest",
+    "section": "Image",
+    "title": "WeakAnnouncerTest",
+    "keys": [
+      "pharo"
+    ],
+    "tag": "Reviewed",
+    "note": "The draft retains a block subscription strongly. This changes lifetime semantics and requires explicit review before adoption.",
+    "fix": "20-WeakAnnouncerTest",
+    "tests": [
+      "WeakAnnouncerTest>>testNoWeakBlock"
+    ],
+    "group": "20-WeakAnnouncerTest"
+  },
+  "image-writebarriertest": {
+    "slug": "image-writebarriertest",
+    "section": "Image",
+    "title": "WriteBarrierTest",
+    "keys": [
+      "pharo"
+    ],
+    "tag": "Paired tests",
+    "note": "Check which object the float store tests for immutability. Run the companion typed-store VM change before accepting the new expectations.",
+    "fix": "write-barrier-typed-store-tests",
+    "tests": [
+      "WriteBarrierTest>>testMutateByteArrayUsingFloatAtPut",
+      "WriteBarrierTest>>testMutateByteArrayUsingDoubleAtPut",
+      "WriteBarrierTest>>testMutateByteArrayUsingSignedShortAtPut",
+      "WriteBarrierTest>>testMutateByteArrayUsingDoubleAtPutInteger",
+      "WriteBarrierTest>>testMutateByteArrayUsingUnsignedLongLongAtPut",
+      "WriteBarrierTest>>testMutateByteArrayUsingUnsignedLongAtPut"
+    ],
+    "group": "20-WriteBarrierTest"
+  },
+  "image-taskit-worker-pool-race": {
+    "slug": "image-taskit-worker-pool-race",
+    "section": "Image",
+    "title": "TaskIt worker pool race",
+    "keys": [
+      "pharo"
+    ],
+    "tag": "Source loaded",
+    "note": "Review worker shutdown while a task is pending. This draft touches queue behavior and should be checked for overlap with the separate queue change.",
+    "fix": "25-taskit-worker-pool-race",
+    "tests": [
+      "TKTCommonQueueWorkerPoolTest>>testWorkerPoolDoesNotExceedPoolSizeWhenSchedulingTasksInParallel",
+      "TKTFutureTest>>testFutureFirstCompleteOfSuccessIfFirstSuccessFaster"
+    ],
+    "group": "25-taskit-worker-pool-race"
+  },
+  "image-taskit-first-complete-tests": {
+    "slug": "image-taskit-first-complete-tests",
+    "section": "Image",
+    "title": "TaskIt first complete tests",
+    "keys": [
+      "pharo"
+    ],
+    "tag": "Tested draft",
+    "note": "Separate the order in which tasks complete from the order in which their callbacks run.",
+    "fix": "26-taskit-first-complete-tests",
+    "tests": [
+      "TKTFutureTest>>testFutureFirstCompleteOfSuccessIfSecondSuccessFaster",
+      "TKTFutureTest>>testFutureFirstCompleteOfFailsIfFirstFailsFaster",
+      "TKTFutureTest>>testFutureFirstCompleteOfSuccessIfFirstSuccessFaster",
+      "TKTFutureTest>>testFutureFirstCompleteOfFailsIfSecondFailsFaster"
+    ],
+    "group": "26-taskit-first-complete-tests"
+  },
+  "image-atomicsharedqueue-wakeups": {
+    "slug": "image-atomicsharedqueue-wakeups",
+    "section": "Image",
+    "title": "AtomicSharedQueue wakeups",
+    "keys": [
+      "pharo"
+    ],
+    "tag": "Paired tests",
+    "note": "Two reader tests returned nil where the fixture expected 2. A third check failed after terminating a reader during a read. Each failed in three runs with the new tests alone. The draft changes how waiting readers are signalled.",
+    "fix": "atomic-shared-queue-wakeups",
+    "tests": [
+      "AtomicSharedQueueTest>>testQueueIsFreeAfterReaderIsTerminatedInARead",
+      "AtomicSharedQueueTest>>testReaderGetsItemThatCameWhileItResetTheSignals",
+      "AtomicSharedQueueTest>>testSecondReaderGetsItemWhenFirstReaderHadTheLock"
+    ],
+    "group": "27-atomic-shared-queue-wakeups"
+  },
+  "image-simple-formatter-comments": {
+    "slug": "image-simple-formatter-comments",
+    "section": "Image",
+    "title": "Simple formatter comments",
+    "keys": [
+      "pharo"
+    ],
+    "tag": "Paired tests",
+    "note": "The original formatter failed 18 of the 353 snippet comparisons. One example dropped both comments around a literal. The proposed changes cover attached and hoisted comments.",
+    "fix": "28-simple-formatter-comments",
+    "tests": [
+      "OCParseCodeSnippetTest>>testSimpleFormattedCode"
+    ],
+    "group": "28-simple-formatter-comments"
+  },
+  "image-code-importer-snippets": {
+    "slug": "image-code-importer-snippets",
+    "section": "Image",
+    "title": "Code importer snippets",
+    "keys": [
+      "pharo"
+    ],
+    "tag": "Mixed evidence",
+    "note": "Exercise snippets previously skipped by the importer test. Compare the syntax and side effects of the affected examples.",
+    "fix": "29-code-importer-snippets",
+    "tests": [
+      "CodeImporterCodeSnippetTest>>testCodeImporter"
+    ],
+    "group": "29-code-importer-snippets"
+  },
+  "image-rename-class-changes": {
+    "slug": "image-rename-class-changes",
+    "section": "Image",
+    "title": "Rename class changes",
+    "keys": [
+      "pharo"
+    ],
+    "tag": "Reviewed",
+    "note": "Neither the rename operation nor the two Pharo regression tests matched the previous guards. Do not assume the old method replacement is needed.",
+    "fix": "31-rename-class-changes",
+    "tests": [
+      "RBTransformationsTest>>testRenameClassTransform",
+      "ReRenameClassCommandTest>>testRenameClassCommandSuccess",
+      "ChanelTestCaseNameCleanerTest>>testRenameTestCaseEndingWithTestsUpdateReferences"
+    ],
+    "group": "31-rename-class-changes"
+  },
+  "image-duration-wait-rounds-up": {
+    "slug": "image-duration-wait-rounds-up",
+    "section": "Image",
+    "title": "Duration wait rounds up",
+    "keys": [
+      "pharo"
+    ],
+    "tag": "Paired tests",
+    "note": "Converting 99,980,000 nanoseconds with Duration>>asDelay produced a 99 ms delay. The proposed conversion rounds positive fractional milliseconds up to 100 ms in this example. The tests also cover zero, an exact millisecond boundary and a value just above it.",
+    "fix": "duration-asdelay-rounds-up",
+    "tests": [
+      "TkThreadTest>>testPeriodFixedDuration",
+      "DurationTest>>testAsDelayDoesNotRoundDown"
+    ],
+    "group": "32-duration-wait-rounds-up"
+  },
+  "image-metalink-uninstall-order": {
+    "slug": "image-metalink-uninstall-order",
+    "section": "Image",
+    "title": "Metalink uninstall order",
+    "keys": [
+      "pharo"
+    ],
+    "tag": "Mixed evidence",
+    "note": "Check uninstalling object-specific links with colliding nodes. Review both skipped nodes and repeated method removal.",
+    "fix": "33-metalink-uninstall-order",
+    "tests": [
+      "LinkInstallerTest>>testLinkOnTempVarForObject",
+      "LinkInstallerTest>>testUninstallVisitsEveryNodeWhenTheNodeSetCollides",
+      "LinkInstallerTest>>testUninstallDoesNotRemoveTheMethodTwiceAfterASkippedNode"
+    ],
+    "group": "33-metalink-uninstall-order"
+  },
+  "image-znurl-query-order": {
+    "slug": "image-znurl-query-order",
+    "section": "Image",
+    "title": "Znurl query order",
+    "keys": [
+      "pharo"
+    ],
+    "tag": "Paired tests",
+    "note": "URLs with start=3&limit=2 and limit=2&start=3 compared unequal. The draft compares keys independently of field order and preserves the order of repeated values under one key. This is a proposed Zinc equality contract. Some applications care about query order.",
+    "fix": "znurl-equals-query-order",
+    "tests": [
+      "ZnUrlTest>>testEqualsWithRepeatedQueryField",
+      "ZnUrlTest>>testEqualsWithQueryFieldsInAnotherOrder"
+    ],
+    "group": "34-znurl-query-order"
+  },
+  "image-taskit-andthen-order": {
+    "slug": "image-taskit-andthen-order",
+    "section": "Image",
+    "title": "Taskit andthen order",
+    "keys": [
+      "pharo"
+    ],
+    "tag": "Reviewed",
+    "note": "Review the order of callbacks and registration during deployment of a future. The test helper requires its own class definition.",
+    "fix": "35-taskit-andthen-order",
+    "tests": [
+      "TKTFutureTest>>testFutureAndThenExecutesInOrderWithSlowFirstCallback",
+      "TKTFutureTest>>testFutureAndThenRunsLaterBlocksWhenABlockEndsItsProcess",
+      "TKTFutureTest>>testFutureAndThenExecutesInOrder",
+      "TKTFutureTest>>testCallbackRegisteredWhileAnotherProcessDeploysIsScheduled"
+    ],
+    "group": "35-taskit-andthen-order"
+  },
+  "image-interactive-session-tests": {
+    "slug": "image-interactive-session-tests",
+    "section": "Image",
+    "title": "Tests that need an interactive session",
+    "keys": [
+      "pharo"
+    ],
+    "tag": "Reviewed",
+    "note": "Compare headless coverage to the separate interactive runs. Tests requiring a desktop have different preconditions.",
+    "fix": "22-interactive-session-tests",
+    "tests": [
+      "SimulateMouseTest>>testSimulateClick",
+      "SimulateMouseTest>>testSimulateRightClick",
+      "OpenToolTest>>testInspectArray",
+      "OpenToolTest>>testOpenBrowseOnTraitMethod",
+      "SimulateMouseTest>>testSimulateMiddleClick",
+      "MorphicNativeWindowTest>>testMaximizeWindow",
+      "MorphicWindowManagerTest>>testDeleteAllWindowToLeftOfAWindow",
+      "MorphicNativeWindowTest>>testRestoreWindow",
+      "OpenToolTest>>testInspectInteger",
+      "SpTextPresenterTest>>testPropagateNaturalHeight",
+      "SpTextPresenterTest>>testPropagateNaturalHeightWithMultipleLines",
+      "MorphicNativeWindowTest>>testNewWindowDefaultsIsNotMinimized",
+      "MorphicNativeWindowTest>>testNewWindowDefaultsIsNotMaximize",
+      "MorphicWindowManagerTest>>testDeleteAWindowAndTaskBarActualized",
+      "OpenToolTest>>testOpenBrowseOnMethod",
+      "OpenToolTest>>testInspectTraitClass",
+      "OpenToolTest>>testOpenBrowseOnClass",
+      "MorphicWindowManagerTest>>testDeleteAllWindowToRightOfAWindow",
+      "OpenToolTest>>testInspectDictionary",
+      "SpCodePresenterTest>>testPropagateNaturalHeightWithMultipleLines",
+      "SpTextPresenterTest>>testPropagateNaturalWidth",
+      "SpCodePresenterTest>>testPropagateNaturalWidth",
+      "OpenToolTest>>testSendersOfAt",
+      "OpenToolTest>>testInspectClass",
+      "SpCodePresenterTest>>testPropagateNaturalHeight",
+      "OpenToolTest>>testImplementorsOfAt",
+      "OpenToolTest>>testOpenBrowseOnInstalledTraitMethod",
+      "MorphicNativeWindowTest>>testMinimizeWindow"
+    ],
+    "group": "22-interactive-session-tests"
+  },
+  "image-standard-runner-defects": {
+    "slug": "image-standard-runner-defects",
+    "section": "Image",
+    "title": "Defects that the standard SUnit runner shows",
+    "keys": [
+      "pharo"
+    ],
+    "tag": "Tested draft",
+    "note": "The draft restores the low-space watcher as a test precondition and removes a stale System-Support dependency declaration from Collections-Unordered. Test order can affect the watcher. Review the two changes independently.",
+    "fix": "23-defects-the-standard-runner-shows",
+    "tests": [
+      "OutOfMemoryTest>>testSignalOfTheLowSpaceFromTheVM",
+      "StTarjanAlgorithmTest>>testNoOutgoingDependenciesAfterTarjan"
+    ],
+    "group": "23-defects-the-standard-runner-shows"
+  },
+  "image-stale-executable-comment": {
+    "slug": "image-stale-executable-comment",
+    "section": "Image",
+    "title": "A stale comment of Context class>>tallyInstructions:",
+    "keys": [
+      "pharo"
+    ],
+    "tag": "Tested draft",
+    "note": "Context class>>tallyInstructions: contains an example expecting a count of 120. The result on build 257 was 131. The proposed example avoids depending on the current implementation of float printing.",
+    "fix": "24-stale-executable-comment",
+    "tests": [
+      "DocCommentsReleaseTest>>testIt"
+    ],
+    "group": "24-stale-executable-comment"
+  },
+  "open-taskit-newprocess-runner": {
+    "slug": "open-taskit-newprocess-runner",
+    "section": "Image",
+    "title": "TaskIt new-process runner",
+    "keys": [
+      "pharo"
+    ],
+    "tag": "Tested draft",
+    "note": "Wait for callbacks before inspecting the queue. These tests concern the observation point in the fixture.",
+    "fix": "36-taskit-newprocess-runner-tests",
+    "tests": [
+      "TKTNewProcessTaskRunnerTest>>testNewProcessTaskRunnerRunsInNewProcessEveryTime",
+      "TKTNewProcessTaskRunnerTest>>testNewProcessTaskRunnerRunsNeverInLocalProcess"
+    ],
+    "group": "36-taskit-newprocess-runner-tests"
+  },
+  "open-stspotter-preview-once": {
+    "slug": "open-stspotter-preview-once",
+    "section": "Image",
+    "title": "Spotter preview updates",
+    "keys": [
+      "pharo-spec-newtools"
+    ],
+    "tag": "Tested draft",
+    "note": "Avoid rebuilding the preview for intermediate selections during a list update. Refresh once if the final selection changed.",
+    "fix": "39-spotter-preview",
+    "tests": [
+      "StSpotterTest>>testOpenSpotterRefreshesPreviewOnce"
+    ],
+    "group": "39-spotter-preview"
+  },
+  "open-stplaygroundpage-contents": {
+    "slug": "open-stplaygroundpage-contents",
+    "section": "Image",
+    "title": "Playground page contents",
+    "keys": [
+      "pharo-spec-newtools"
+    ],
+    "tag": "Reviewed",
+    "note": "An intermittent failure was reported earlier. One passing sweep does not exclude a race. No independent cause or patch has been established.",
+    "fix": "open-stplaygroundpage-contents",
+    "tests": [
+      "StPlaygroundPageTest>>testContents"
+    ],
+    "group": "open-stplaygroundpage-contents"
+  },
+  "open-freetype-cache-race": {
+    "slug": "open-freetype-cache-race",
+    "section": "Image",
+    "title": "FreeType cache concurrency",
+    "keys": [
+      "pharo"
+    ],
+    "tag": "Historical",
+    "note": "An intermittent failure was reported earlier. One passing sweep does not exclude a race. No independent cause or patch has been established.",
+    "fix": "open-freetype-cache-race",
+    "tests": [
+      "FreeTypeCacheTest>>testGlyphAccessIsThreadSafe",
+      "FreeTypeCacheTest>>testGlyphAccessIsThreadSafeWhenAskingWidth"
+    ],
+    "group": "open-freetype-cache-race"
+  },
+  "open-transcript-presenter-updatetabs": {
+    "slug": "open-transcript-presenter-updatetabs",
+    "section": "Image",
+    "title": "Transcript tab selection",
+    "keys": [
+      "pharo-spec-newtools"
+    ],
+    "tag": "Reviewed",
+    "note": "An intermittent failure was reported earlier. One passing sweep does not exclude a race. No independent cause or patch has been established.",
+    "fix": "open-transcript-presenter-updatetabs",
+    "tests": [
+      "StObjectTranscriptPresenterTest>>testOpenedLogIsSelectedLog"
+    ],
+    "group": "open-transcript-presenter-updatetabs"
+  },
+  "open-pharo13-suite": {
+    "slug": "open-pharo13-suite",
+    "section": "Image",
+    "title": "Historical Pharo 13 suite",
+    "keys": [
+      "pharo"
+    ],
+    "tag": "Historical",
+    "note": "The old Pharo 13 report requires a matching Pharo 13 image. This review concerns build 257 of Pharo 15.",
+    "fix": "open-pharo13-suite",
+    "tests": [],
+    "group": "open-pharo13-suite"
+  },
+  "cog-socketplugin-local-address-from-any-interface-that-is-up": {
+    "slug": "cog-socketplugin-local-address-from-any-interface-that-is-up",
+    "section": "VM",
+    "title": "SocketPlugin local interface selection",
+    "keys": [
+      "pharo-vm"
+    ],
+    "tag": "Combined build",
+    "note": "The Unix socket plugin returned 0.0.0.0 on this Mac. The combined build returned a usable interface address. Address selection with multiple interfaces and IPv6 needs separate coverage.",
+    "fix": "socket-local-address-any-interface",
+    "tests": []
+  },
+  "cog-typed-store-primitives-respect-the-write-barrier": {
+    "slug": "cog-typed-store-primitives-respect-the-write-barrier",
+    "section": "VM",
+    "title": "Immutability of typed stores",
+    "keys": [
+      "pharo-vm"
+    ],
+    "tag": "Combined build",
+    "note": "Four typed store operations changed a read-only receiver in the control build. The combined build rejected all four and preserved the bytes. The companion image tests exercise the higher-level accessors.",
+    "fix": "typed-stores-write-barrier",
+    "tests": []
+  },
+  "cog-primitivedonamedprimitivewithargs-primerrnotfound": {
+    "slug": "cog-primitivedonamedprimitivewithargs-primerrnotfound",
+    "section": "VM",
+    "title": "Error code for an absent named primitive",
+    "keys": [
+      "pharo-vm"
+    ],
+    "tag": "Combined build",
+    "note": "The prepared image enables CodeSimulationTest>>testErrorCodeNotFound. The original core failed the assertion in three runs. The combined build passed all three with the revised missing-primitive error path.",
+    "fix": "cog-named-primitive-not-found",
+    "tests": []
+  },
+  "cog-code-generation-vm-for-macos-arm64": {
+    "slug": "cog-code-generation-vm-for-macos-arm64",
+    "section": "VM",
+    "title": "VMMaker bootstrap on macOS arm64",
+    "keys": [
+      "pharo-vm"
+    ],
+    "tag": "Retired",
+    "note": "The pinned cmake/vmmaker.cmake selects a Darwin arm64 VM at v12.0.7-beta. The earlier replacement targeted a different download and is retired.",
+    "fix": "cog-vmmaker-bootstrap-vm-darwin-arm64",
+    "tests": []
+  },
+  "cog-ffi-a-callback-from-another-thread-with-the-same-thread-runner": {
+    "slug": "cog-ffi-a-callback-from-another-thread-with-the-same-thread-runner",
+    "section": "VM",
+    "title": "Callbacks and thread ownership",
+    "keys": [
+      "pharo-vm"
+    ],
+    "tag": "Patched only",
+    "note": "Review the handling of a callback delivered on a different thread. A successful build does not settle callback lifetime or scheduling.",
+    "fix": "cog-same-thread-runner-callback-from-other-thread",
+    "tests": []
+  },
+  "cog-socketplugin-a-failed-bind-or-listen-of-the-listen-primitives-gives-an-error": {
+    "slug": "cog-socketplugin-a-failed-bind-or-listen-of-the-listen-primitives-gives-an-error",
+    "section": "VM",
+    "title": "SocketPlugin bind and listen results",
+    "keys": [
+      "pharo-vm"
+    ],
+    "tag": "Combined build",
+    "note": "A second UDP socket did not acquire an occupied port, but the call returned without an error. The combined build reported SocketError. The probe concerns local port binding.",
+    "fix": "socket-listen-bind-result",
+    "tests": []
+  },
+  "cog-socketplugin-an-integer-option-value-of-each-length-and-so-linger": {
+    "slug": "cog-socketplugin-an-integer-option-value-of-each-length-and-so-linger",
+    "section": "VM",
+    "title": "Socket option values",
+    "keys": [
+      "pharo-vm"
+    ],
+    "tag": "Combined build",
+    "note": "On this Mac both UDP and TCP returned 0 for SO_LINGER after a request for 5. The combined build returned 5. The table also records SO_RCVBUF. Operating systems may adjust buffer sizes.",
+    "fix": "cog-socket-option-values",
+    "tests": []
+  },
+  "cog-spur-low-space-before-the-old-space-limit": {
+    "slug": "cog-spur-low-space-before-the-old-space-limit",
+    "section": "VM",
+    "title": "Spur low-space notification",
+    "keys": [
+      "pharo-vm"
+    ],
+    "tag": "Combined build",
+    "note": "The control failed the simulator assertion about repeated requests for old-space growth in four configurations. The draft adjusts when low space is signalled. This check does not reproduce an operating-system memory exhaustion event.",
+    "fix": "spur-low-space-before-limit",
+    "tests": []
+  },
+  "cog-newfileplugin-checks-of-the-buffer-and-of-the-handles": {
+    "slug": "cog-newfileplugin-checks-of-the-buffer-and-of-the-handles",
+    "section": "VM",
+    "title": "NewFilePlugin defensive checks",
+    "keys": [
+      "pharo-vm"
+    ],
+    "tag": "Build only",
+    "note": "The defensive checks were included in the combined build. Boundary behavior was not independently exercised. No fault-inducing reproducer is distributed.",
+    "fix": "cog-newfile-plugin-buffer-and-handle-checks",
+    "tests": []
+  },
+  "cog-cogit-a-followed-literal-goes-back-into-the-method-with-no-store-check": {
+    "slug": "cog-cogit-a-followed-literal-goes-back-into-the-method-with-no-store-check",
+    "section": "VM",
+    "title": "Cogit literal forwarding and the remembered set",
+    "keys": [
+      "pharo-vm"
+    ],
+    "tag": "Combined build",
+    "note": "The aarch64 simulation failed the remembered-set assertion after Cogit followed a young literal in an old method. The draft uses the store check on this path. No particular crash is attributed to this result.",
+    "fix": "cogit-indexforselector-store-check",
+    "tests": []
+  },
+  "cog-gc-segfault-tkthreadtest": {
+    "slug": "cog-gc-segfault-tkthreadtest",
+    "section": "VM",
+    "title": "Historical crash report · TkThreadTest",
+    "keys": [
+      "pharo-vm"
+    ],
+    "tag": "Historical",
+    "note": "The earlier report describes a crash without an isolated cause. The current tests do not establish a VM defect. This report is retained for traceability.",
+    "fix": "none",
+    "tests": []
+  },
+  "cog-morphic-window-manager-segfault": {
+    "slug": "cog-morphic-window-manager-segfault",
+    "section": "VM",
+    "title": "Historical crash report · Morphic window manager",
+    "keys": [
+      "pharo-vm"
+    ],
+    "tag": "Historical",
+    "note": "The earlier report describes a crash without an isolated cause. The current tests do not establish a VM defect. This report is retained for traceability.",
+    "fix": "none",
+    "tests": []
+  },
+  "pkg-glorp": {
+    "slug": "pkg-glorp",
+    "section": "Package",
+    "title": "pharo-rdbms/glorp",
+    "keys": [
+      "pharo-rdbms-glorp"
+    ],
+    "tag": "Prepared run",
+    "note": "These results apply to the prepared environment. They do not establish whether the historical issue persists on a clean checkout.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-buoy": {
+    "slug": "pkg-buoy",
+    "section": "Package",
+    "title": "ba-st/Buoy",
+    "keys": [
+      "ba-st-buoy"
+    ],
+    "tag": "Observed",
+    "note": "The prepared package run recorded non-passing cases. Test names and outcomes are given below. The cause has not been isolated.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-pharo-advent-of-code": {
+    "slug": "pkg-pharo-advent-of-code",
+    "section": "Package",
+    "title": "terryc321/Pharo-Advent-Of-Code",
+    "keys": [
+      "terryc321-pharo-advent-of-code"
+    ],
+    "tag": "Observed",
+    "note": "The prepared package run recorded non-passing cases. Test names and outcomes are given below. The cause has not been isolated.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-mutalk": {
+    "slug": "pkg-mutalk",
+    "section": "Package",
+    "title": "pharo-contributions/mutalk",
+    "keys": [
+      "pharo-contributions-mutalk"
+    ],
+    "tag": "Retested",
+    "note": "The retest uses a shorter time limit for the recursive mutant fixture and a prepared checkout. Confirm that mutant classification remains correct under slower scheduling.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-xml-xmlparser": {
+    "slug": "pkg-xml-xmlparser",
+    "section": "Package",
+    "title": "pharo-contributions/XML-XMLParser",
+    "keys": [
+      "pharo-contributions-xml-xmlparser"
+    ],
+    "tag": "Observed",
+    "note": "The prepared package run recorded non-passing cases. Test names and outcomes are given below. The cause has not been isolated.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-pharomisc": {
+    "slug": "pkg-pharomisc",
+    "section": "Package",
+    "title": "bouraqadi/PharoMisc",
+    "keys": [
+      "bouraqadi-pharomisc"
+    ],
+    "tag": "Observed",
+    "note": "The prepared package run recorded non-passing cases. Test names and outcomes are given below. The cause has not been isolated.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-chanel": {
+    "slug": "pkg-chanel",
+    "section": "Package",
+    "title": "jecisc/Chanel",
+    "keys": [
+      "jecisc-chanel"
+    ],
+    "tag": "Prepared run",
+    "note": "These results apply to the prepared environment. They do not establish whether the historical issue persists on a clean checkout.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-fame": {
+    "slug": "pkg-fame",
+    "section": "Package",
+    "title": "moosetechnology/Fame",
+    "keys": [
+      "moosetechnology-fame"
+    ],
+    "tag": "Prepared run",
+    "note": "These results apply to the prepared environment. They do not establish whether the historical issue persists on a clean checkout.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-ficus": {
+    "slug": "pkg-ficus",
+    "section": "Package",
+    "title": "tinchodias/Ficus",
+    "keys": [
+      "tinchodias-ficus"
+    ],
+    "tag": "Prepared run",
+    "note": "These results apply to the prepared environment. They do not establish whether the historical issue persists on a clean checkout.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-cssparser": {
+    "slug": "pkg-cssparser",
+    "section": "Package",
+    "title": "pharo-contributions/CSSParser",
+    "keys": [
+      "pharo-contributions-cssparser"
+    ],
+    "tag": "Prepared run",
+    "note": "These results apply to the prepared environment. They do not establish whether the historical issue persists on a clean checkout.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-javascriptgenerator": {
+    "slug": "pkg-javascriptgenerator",
+    "section": "Package",
+    "title": "feenkcom/JavaScriptGenerator",
+    "keys": [
+      "feenkcom-javascriptgenerator"
+    ],
+    "tag": "Prepared run",
+    "note": "These results apply to the prepared environment. They do not establish whether the historical issue persists on a clean checkout.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-pharo-beacon": {
+    "slug": "pkg-pharo-beacon",
+    "section": "Package",
+    "title": "pharo-project/pharo-beacon",
+    "keys": [
+      "pharo-project-pharo-beacon"
+    ],
+    "tag": "Observed",
+    "note": "The prepared package run recorded non-passing cases. Test names and outcomes are given below. The cause has not been isolated.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-parametrizedtests": {
+    "slug": "pkg-parametrizedtests",
+    "section": "Package",
+    "title": "tesonep/ParametrizedTests",
+    "keys": [
+      "tesonep-parametrizedtests"
+    ],
+    "tag": "Incomplete",
+    "note": "At least one load, preparation or test run did not complete. A missing result cannot establish an upstream defect.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-sauco": {
+    "slug": "pkg-sauco",
+    "section": "Package",
+    "title": "tinchodias/Sauco",
+    "keys": [
+      "tinchodias-sauco"
+    ],
+    "tag": "Prepared run",
+    "note": "These results apply to the prepared environment. They do not establish whether the historical issue persists on a clean checkout.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-mole": {
+    "slug": "pkg-mole",
+    "section": "Package",
+    "title": "ba-st/Mole · ba-st/Hyperspace",
+    "keys": [
+      "ba-st-mole",
+      "ba-st-hyperspace"
+    ],
+    "tag": "Observed",
+    "note": "The prepared package run recorded non-passing cases. Test names and outcomes are given below. The cause has not been isolated.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-pharowiki": {
+    "slug": "pkg-pharowiki",
+    "section": "Package",
+    "title": "chicoary/PharoWiki",
+    "keys": [
+      "chicoary-pharowiki"
+    ],
+    "tag": "Prepared run",
+    "note": "These results apply to the prepared environment. They do not establish whether the historical issue persists on a clean checkout.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-launchpad": {
+    "slug": "pkg-launchpad",
+    "section": "Package",
+    "title": "ba-st/Launchpad",
+    "keys": [
+      "ba-st-launchpad"
+    ],
+    "tag": "Observed",
+    "note": "The prepared package run recorded non-passing cases. Test names and outcomes are given below. The cause has not been isolated.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-linear-models": {
+    "slug": "pkg-linear-models",
+    "section": "Package",
+    "title": "pharo-ai/linear-models",
+    "keys": [
+      "pharo-ai-linear-models"
+    ],
+    "tag": "Prepared run",
+    "note": "These results apply to the prepared environment. They do not establish whether the historical issue persists on a clean checkout.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-tsf-scheduler-tsf-filerotator-tsf-logger-tsf-nexio": {
+    "slug": "pkg-tsf-scheduler-tsf-filerotator-tsf-logger-tsf-nexio",
+    "section": "Package",
+    "title": "georghagn/TSF-Scheduler · georghagn/TSF-FileRotator · georghagn/TSF-Logger · georghagn/TSF-NexIO",
+    "keys": [
+      "georghagn-tsf-scheduler",
+      "georghagn-tsf-filerotator",
+      "georghagn-tsf-logger",
+      "georghagn-tsf-nexio"
+    ],
+    "tag": "Incomplete",
+    "note": "At least one load, preparation or test run did not complete. A missing result cannot establish an upstream defect.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-pharo-newfile": {
+    "slug": "pkg-pharo-newfile",
+    "section": "Package",
+    "title": "ronsaldo/pharo-newfile",
+    "keys": [
+      "ronsaldo-pharo-newfile"
+    ],
+    "tag": "Prepared run",
+    "note": "These results apply to the prepared environment. They do not establish whether the historical issue persists on a clean checkout.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-comix2": {
+    "slug": "pkg-comix2",
+    "section": "Package",
+    "title": "Ducasse/Comix2",
+    "keys": [
+      "ducasse-comix2"
+    ],
+    "tag": "Prepared run",
+    "note": "These results apply to the prepared environment. They do not establish whether the historical issue persists on a clean checkout.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-osc": {
+    "slug": "pkg-osc",
+    "section": "Package",
+    "title": "Ducasse/OSC",
+    "keys": [
+      "ducasse-osc"
+    ],
+    "tag": "Prepared run",
+    "note": "These results apply to the prepared environment. They do not establish whether the historical issue persists on a clean checkout.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-aws-sdk-smalltalk": {
+    "slug": "pkg-aws-sdk-smalltalk",
+    "section": "Package",
+    "title": "newapplesho/aws-sdk-smalltalk",
+    "keys": [
+      "newapplesho-aws-sdk-smalltalk"
+    ],
+    "tag": "Prepared run",
+    "note": "These results apply to the prepared environment. They do not establish whether the historical issue persists on a clean checkout.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-opentelemetry-pharo": {
+    "slug": "pkg-opentelemetry-pharo",
+    "section": "Package",
+    "title": "Gabriel-Darbord/opentelemetry-pharo",
+    "keys": [
+      "gabriel-darbord-opentelemetry-pharo"
+    ],
+    "tag": "Prepared run",
+    "note": "These results apply to the prepared environment. They do not establish whether the historical issue persists on a clean checkout.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-datasetutilities4pharo": {
+    "slug": "pkg-datasetutilities4pharo",
+    "section": "Package",
+    "title": "reugalabf/DatasetUtilities4Pharo",
+    "keys": [
+      "reugalabf-datasetutilities4pharo"
+    ],
+    "tag": "Prepared run",
+    "note": "These results apply to the prepared environment. They do not establish whether the historical issue persists on a clean checkout.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-pharoathleteproject": {
+    "slug": "pkg-pharoathleteproject",
+    "section": "Package",
+    "title": "RomaShmyhelskyi/PharoAthleteProject",
+    "keys": [
+      "romashmyhelskyi-pharoathleteproject"
+    ],
+    "tag": "Prepared run",
+    "note": "These results apply to the prepared environment. They do not establish whether the historical issue persists on a clean checkout.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-conduit": {
+    "slug": "pkg-conduit",
+    "section": "Package",
+    "title": "NathanFrund/Conduit",
+    "keys": [
+      "nathanfrund-conduit"
+    ],
+    "tag": "Prepared run",
+    "note": "These results apply to the prepared environment. They do not establish whether the historical issue persists on a clean checkout.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-geosphere": {
+    "slug": "pkg-geosphere",
+    "section": "Package",
+    "title": "akgrant43/GeoSphere",
+    "keys": [
+      "akgrant43-geosphere"
+    ],
+    "tag": "Prepared run",
+    "note": "These results apply to the prepared environment. They do not establish whether the historical issue persists on a clean checkout.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-anthropic-sdk-pharo": {
+    "slug": "pkg-anthropic-sdk-pharo",
+    "section": "Package",
+    "title": "punt-labs/anthropic-sdk-pharo",
+    "keys": [
+      "punt-labs-anthropic-sdk-pharo"
+    ],
+    "tag": "Observed",
+    "note": "The prepared package run recorded non-passing cases. Test names and outcomes are given below. The cause has not been isolated.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-fast-java": {
+    "slug": "pkg-fast-java",
+    "section": "Package",
+    "title": "moosetechnology/FAST-JAVA",
+    "keys": [
+      "moosetechnology-fast-java"
+    ],
+    "tag": "Prepared run",
+    "note": "These results apply to the prepared environment. They do not establish whether the historical issue persists on a clean checkout.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-hera": {
+    "slug": "pkg-hera",
+    "section": "Package",
+    "title": "koendehondt/hera-for-pharo",
+    "keys": [
+      "koendehondt-hera-for-pharo"
+    ],
+    "tag": "Incomplete",
+    "note": "At least one load, preparation or test run did not complete. A missing result cannot establish an upstream defect.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-polymath": {
+    "slug": "pkg-polymath",
+    "section": "Package",
+    "title": "PolyMathOrg/PolyMath",
+    "keys": [
+      "polymathorg-polymath"
+    ],
+    "tag": "Observed",
+    "note": "The prepared package run recorded non-passing cases. Test names and outcomes are given below. The cause has not been isolated.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-mcp": {
+    "slug": "pkg-mcp",
+    "section": "Package",
+    "title": "Evref-BL/MCP",
+    "keys": [
+      "evref-bl-mcp"
+    ],
+    "tag": "Prepared run",
+    "note": "These results apply to the prepared environment. They do not establish whether the historical issue persists on a clean checkout.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-mongotalk": {
+    "slug": "pkg-mongotalk",
+    "section": "Package",
+    "title": "pharo-nosql/mongotalk",
+    "keys": [
+      "pharo-nosql-mongotalk"
+    ],
+    "tag": "Prepared run",
+    "note": "These results apply to the prepared environment. They do not establish whether the historical issue persists on a clean checkout.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-iris": {
+    "slug": "pkg-iris",
+    "section": "Package",
+    "title": "koendehondt/iris-for-pharo",
+    "keys": [
+      "koendehondt-iris-for-pharo"
+    ],
+    "tag": "Prepared run",
+    "note": "These results apply to the prepared environment. They do not establish whether the historical issue persists on a clean checkout.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-pharo-gsoc2025": {
+    "slug": "pkg-pharo-gsoc2025",
+    "section": "Package",
+    "title": "Pakarati/pharo-gsoc2025",
+    "keys": [
+      "pakarati-pharo-gsoc2025"
+    ],
+    "tag": "Prepared run",
+    "note": "These results apply to the prepared environment. They do not establish whether the historical issue persists on a clean checkout.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-carrefour": {
+    "slug": "pkg-carrefour",
+    "section": "Package",
+    "title": "moosetechnology/Carrefour",
+    "keys": [
+      "moosetechnology-carrefour"
+    ],
+    "tag": "Prepared run",
+    "note": "These results apply to the prepared environment. They do not establish whether the historical issue persists on a clean checkout.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-escapeanalysispharo": {
+    "slug": "pkg-escapeanalysispharo",
+    "section": "Package",
+    "title": "fouziray/EscapeAnalysisPharo",
+    "keys": [
+      "fouziray-escapeanalysispharo"
+    ],
+    "tag": "Observed",
+    "note": "The prepared package run recorded non-passing cases. Test names and outcomes are given below. The cause has not been isolated.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-famix": {
+    "slug": "pkg-famix",
+    "section": "Package",
+    "title": "moosetechnology/Famix",
+    "keys": [
+      "moosetechnology-famix"
+    ],
+    "tag": "Prepared run",
+    "note": "These results apply to the prepared environment. They do not establish whether the historical issue persists on a clean checkout.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-restore": {
+    "slug": "pkg-restore",
+    "section": "Package",
+    "title": "rko281/ReStoreForPharo",
+    "keys": [
+      "rko281-restoreforpharo"
+    ],
+    "tag": "Prepared run",
+    "note": "These results apply to the prepared environment. They do not establish whether the historical issue persists on a clean checkout.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-pharo-test-analysis": {
+    "slug": "pkg-pharo-test-analysis",
+    "section": "Package",
+    "title": "JavierLarre/pharo-test-analysis",
+    "keys": [
+      "javierlarre-pharo-test-analysis"
+    ],
+    "tag": "Prepared run",
+    "note": "These results apply to the prepared environment. They do not establish whether the historical issue persists on a clean checkout.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-biosmalltalk": {
+    "slug": "pkg-biosmalltalk",
+    "section": "Package",
+    "title": "hernanmd/BioSmalltalk",
+    "keys": [
+      "hernanmd-biosmalltalk"
+    ],
+    "tag": "Incomplete",
+    "note": "At least one load, preparation or test run did not complete. A missing result cannot establish an upstream defect.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-microdown": {
+    "slug": "pkg-microdown",
+    "section": "Package",
+    "title": "pillar-markup/Microdown",
+    "keys": [
+      "pillar-markup-microdown"
+    ],
+    "tag": "Incomplete",
+    "note": "At least one load, preparation or test run did not complete. A missing result cannot establish an upstream defect.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-turbo": {
+    "slug": "pkg-turbo",
+    "section": "Package",
+    "title": "pavel-krivanek/Turbo",
+    "keys": [
+      "pavel-krivanek-turbo"
+    ],
+    "tag": "Prepared run",
+    "note": "These results apply to the prepared environment. They do not establish whether the historical issue persists on a clean checkout.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-pillar": {
+    "slug": "pkg-pillar",
+    "section": "Package",
+    "title": "pillar-markup/pillar",
+    "keys": [
+      "pillar-markup-pillar"
+    ],
+    "tag": "Incomplete",
+    "note": "The former patch replaces a Microdown v2.11.2 dependency. The checked baseline now names v2.13.1. The patch no longer applies and has been withdrawn.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-myprecious": {
+    "slug": "pkg-myprecious",
+    "section": "Package",
+    "title": "SmalltalkWeb/MyPrecious",
+    "keys": [
+      "smalltalkweb-myprecious"
+    ],
+    "tag": "Retested",
+    "note": "Review the socket connection and test deadline changes. These timings depend on host load.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-stardust": {
+    "slug": "pkg-stardust",
+    "section": "Package",
+    "title": "ba-st/Stardust",
+    "keys": [
+      "ba-st-stardust"
+    ],
+    "tag": "Prepared run",
+    "note": "These results apply to the prepared environment. They do not establish whether the historical issue persists on a clean checkout.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-github-pharo-api": {
+    "slug": "pkg-github-pharo-api",
+    "section": "Package",
+    "title": "Evref-BL/Github-Pharo-API",
+    "keys": [
+      "evref-bl-github-pharo-api"
+    ],
+    "tag": "Prepared run",
+    "note": "These results apply to the prepared environment. They do not establish whether the historical issue persists on a clean checkout.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-famixtagging": {
+    "slug": "pkg-famixtagging",
+    "section": "Package",
+    "title": "moosetechnology/FamixTagging",
+    "keys": [
+      "moosetechnology-famixtagging"
+    ],
+    "tag": "Prepared run",
+    "note": "These results apply to the prepared environment. They do not establish whether the historical issue persists on a clean checkout.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-smacc": {
+    "slug": "pkg-smacc",
+    "section": "Package",
+    "title": "j-brant/SmaCC",
+    "keys": [
+      "j-brant-smacc"
+    ],
+    "tag": "Observed",
+    "note": "The prepared package run recorded non-passing cases. Test names and outcomes are given below. The cause has not been isolated.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-sagan": {
+    "slug": "pkg-sagan",
+    "section": "Package",
+    "title": "ba-st/Sagan",
+    "keys": [
+      "ba-st-sagan"
+    ],
+    "tag": "Observed",
+    "note": "The prepared package run recorded non-passing cases. Test names and outcomes are given below. The cause has not been isolated.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-p3": {
+    "slug": "pkg-p3",
+    "section": "Package",
+    "title": "svenvc/P3",
+    "keys": [
+      "svenvc-p3"
+    ],
+    "tag": "Observed",
+    "note": "The prepared package run recorded non-passing cases. Test names and outcomes are given below. The cause has not been isolated.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-kepler": {
+    "slug": "pkg-kepler",
+    "section": "Package",
+    "title": "ba-st/Kepler",
+    "keys": [
+      "ba-st-kepler"
+    ],
+    "tag": "Prepared run",
+    "note": "These results apply to the prepared environment. They do not establish whether the historical issue persists on a clean checkout.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-microuml": {
+    "slug": "pkg-microuml",
+    "section": "Package",
+    "title": "olekscode/MicroUML",
+    "keys": [
+      "olekscode-microuml"
+    ],
+    "tag": "Prepared run",
+    "note": "These results apply to the prepared environment. They do not establish whether the historical issue persists on a clean checkout.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-pharo-openapi-generator": {
+    "slug": "pkg-pharo-openapi-generator",
+    "section": "Package",
+    "title": "alkalinan/pharo-openapi-generator",
+    "keys": [
+      "alkalinan-pharo-openapi-generator"
+    ],
+    "tag": "Prepared run",
+    "note": "These results apply to the prepared environment. They do not establish whether the historical issue persists on a clean checkout.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-ossubprocess": {
+    "slug": "pkg-ossubprocess",
+    "section": "Package",
+    "title": "pharo-contributions/OSSubprocess",
+    "keys": [
+      "pharo-contributions-ossubprocess"
+    ],
+    "tag": "Prepared run",
+    "note": "These results apply to the prepared environment. They do not establish whether the historical issue persists on a clean checkout.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-postern": {
+    "slug": "pkg-postern",
+    "section": "Package",
+    "title": "punt-labs/postern",
+    "keys": [
+      "punt-labs-postern"
+    ],
+    "tag": "Observed",
+    "note": "The prepared package run recorded non-passing cases. Test names and outcomes are given below. The cause has not been isolated.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-blenny": {
+    "slug": "pkg-blenny",
+    "section": "Package",
+    "title": "NathanFrund/blenny",
+    "keys": [
+      "nathanfrund-blenny"
+    ],
+    "tag": "Prepared run",
+    "note": "These results apply to the prepared environment. They do not establish whether the historical issue persists on a clean checkout.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-soil": {
+    "slug": "pkg-soil",
+    "section": "Package",
+    "title": "ApptiveGrid/Soil",
+    "keys": [
+      "apptivegrid-soil"
+    ],
+    "tag": "Observed",
+    "note": "The prepared package run recorded non-passing cases. Test names and outcomes are given below. The cause has not been isolated.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-superluminal": {
+    "slug": "pkg-superluminal",
+    "section": "Package",
+    "title": "ba-st/Superluminal",
+    "keys": [
+      "ba-st-superluminal"
+    ],
+    "tag": "Incomplete",
+    "note": "At least one load, preparation or test run did not complete. A missing result cannot establish an upstream defect.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-kendrick": {
+    "slug": "pkg-kendrick",
+    "section": "Package",
+    "title": "KendrickOrg/kendrick",
+    "keys": [
+      "kendrickorg-kendrick"
+    ],
+    "tag": "Prepared run",
+    "note": "These results apply to the prepared environment. They do not establish whether the historical issue persists on a clean checkout.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-urls-with-the-same-query-fields-in-another-order": {
+    "slug": "pkg-urls-with-the-same-query-fields-in-another-order",
+    "section": "Package",
+    "title": "ba-st/Hyperspace · ba-st/Stargate · ba-st/Superluminal",
+    "keys": [
+      "ba-st-hyperspace",
+      "ba-st-stargate",
+      "ba-st-superluminal"
+    ],
+    "tag": "Incomplete",
+    "note": "The URL equality change is tracked with Zinc in pharo-project/pharo. The package runs include other changes.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-stargate": {
+    "slug": "pkg-stargate",
+    "section": "Package",
+    "title": "ba-st/Stargate",
+    "keys": [
+      "ba-st-stargate"
+    ],
+    "tag": "Incomplete",
+    "note": "At least one load, preparation or test run did not complete. A missing result cannot establish an upstream defect.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-esope": {
+    "slug": "pkg-esope",
+    "section": "Package",
+    "title": "moosetechnology/Esope",
+    "keys": [
+      "moosetechnology-esope"
+    ],
+    "tag": "Prepared run",
+    "note": "These results apply to the prepared environment. They do not establish whether the historical issue persists on a clean checkout.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-debuggingspy": {
+    "slug": "pkg-debuggingspy",
+    "section": "Package",
+    "title": "Pharo-XP-Tools/DebuggingSpy",
+    "keys": [
+      "pharo-xp-tools-debuggingspy"
+    ],
+    "tag": "Observed",
+    "note": "The prepared package run recorded non-passing cases. Test names and outcomes are given below. The cause has not been isolated.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-famix-executionflow": {
+    "slug": "pkg-famix-executionflow",
+    "section": "Package",
+    "title": "moosetechnology/Famix-ExecutionFlow",
+    "keys": [
+      "moosetechnology-famix-executionflow"
+    ],
+    "tag": "Prepared run",
+    "note": "These results apply to the prepared environment. They do not establish whether the historical issue persists on a clean checkout.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-gaussian-mixture-model": {
+    "slug": "pkg-gaussian-mixture-model",
+    "section": "Package",
+    "title": "pharo-ai/gaussian-mixture-model",
+    "keys": [
+      "pharo-ai-gaussian-mixture-model"
+    ],
+    "tag": "Prepared run",
+    "note": "These results apply to the prepared environment. They do not establish whether the historical issue persists on a clean checkout.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-pharocodex": {
+    "slug": "pkg-pharocodex",
+    "section": "Package",
+    "title": "StefanKrecher/PharoCodex",
+    "keys": [
+      "stefankrecher-pharocodex"
+    ],
+    "tag": "Prepared run",
+    "note": "These results apply to the prepared environment. They do not establish whether the historical issue persists on a clean checkout.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-aoc-in-pharo": {
+    "slug": "pkg-aoc-in-pharo",
+    "section": "Package",
+    "title": "shnarazk/AoC-in-Pharo",
+    "keys": [
+      "shnarazk-aoc-in-pharo"
+    ],
+    "tag": "Prepared run",
+    "note": "These results apply to the prepared environment. They do not establish whether the historical issue persists on a clean checkout.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-famix-cpp": {
+    "slug": "pkg-famix-cpp",
+    "section": "Package",
+    "title": "moosetechnology/Famix-Cpp",
+    "keys": [
+      "moosetechnology-famix-cpp"
+    ],
+    "tag": "Prepared run",
+    "note": "These results apply to the prepared environment. They do not establish whether the historical issue persists on a clean checkout.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-pharosmalltalkinteropserver": {
+    "slug": "pkg-pharosmalltalkinteropserver",
+    "section": "Package",
+    "title": "mumez/PharoSmalltalkInteropServer",
+    "keys": [
+      "mumez-pharosmalltalkinteropserver"
+    ],
+    "tag": "Observed",
+    "note": "The prepared package run recorded non-passing cases. Test names and outcomes are given below. The cause has not been isolated.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-heuristiccompletion-benchmarks": {
+    "slug": "pkg-heuristiccompletion-benchmarks",
+    "section": "Package",
+    "title": "omarabedelkader/HeuristicCompletion-Benchmarks",
+    "keys": [
+      "omarabedelkader-heuristiccompletion-benchmarks"
+    ],
+    "tag": "Prepared run",
+    "note": "These results apply to the prepared environment. They do not establish whether the historical issue persists on a clean checkout.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-pharo-dataset": {
+    "slug": "pkg-pharo-dataset",
+    "section": "Package",
+    "title": "pharo-llm/pharo-dataset",
+    "keys": [
+      "pharo-llm-pharo-dataset"
+    ],
+    "tag": "Prepared run",
+    "note": "These results apply to the prepared environment. They do not establish whether the historical issue persists on a clean checkout.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-pharotales-books": {
+    "slug": "pkg-pharotales-books",
+    "section": "Package",
+    "title": "neAnasteisha/Pharotales_Books",
+    "keys": [
+      "neanasteisha-pharotales-books"
+    ],
+    "tag": "Prepared run",
+    "note": "These results apply to the prepared environment. They do not establish whether the historical issue persists on a clean checkout.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-sindarin-dap": {
+    "slug": "pkg-sindarin-dap",
+    "section": "Package",
+    "title": "Pharo-XP-Tools/Sindarin-DAP",
+    "keys": [
+      "pharo-xp-tools-sindarin-dap"
+    ],
+    "tag": "Prepared run",
+    "note": "These results apply to the prepared environment. They do not establish whether the historical issue persists on a clean checkout.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-pharo-agent": {
+    "slug": "pkg-pharo-agent",
+    "section": "Package",
+    "title": "pharo-llm/pharo-agent",
+    "keys": [
+      "pharo-llm-pharo-agent"
+    ],
+    "tag": "Incomplete",
+    "note": "At least one load, preparation or test run did not complete. A missing result cannot establish an upstream defect.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-pharo-enhancements": {
+    "slug": "pkg-pharo-enhancements",
+    "section": "Package",
+    "title": "seandenigris/Pharo-Enhancements",
+    "keys": [
+      "seandenigris-pharo-enhancements"
+    ],
+    "tag": "Prepared run",
+    "note": "These results apply to the prepared environment. They do not establish whether the historical issue persists on a clean checkout.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-codeparadise": {
+    "slug": "pkg-codeparadise",
+    "section": "Package",
+    "title": "ErikOnBike/CodeParadise",
+    "keys": [
+      "erikonbike-codeparadise"
+    ],
+    "tag": "Incomplete",
+    "note": "At least one load, preparation or test run did not complete. A missing result cannot establish an upstream defect.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-row-89-zeroflag-teapot": {
+    "slug": "pkg-row-89-zeroflag-teapot",
+    "section": "Package",
+    "title": "zeroflag/Teapot",
+    "keys": [
+      "zeroflag-teapot"
+    ],
+    "tag": "Observed",
+    "note": "The prepared package run recorded non-passing cases. Test names and outcomes are given below. The cause has not been isolated.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-row-138-moosetechnology-fast": {
+    "slug": "pkg-row-138-moosetechnology-fast",
+    "section": "Package",
+    "title": "moosetechnology/FAST",
+    "keys": [
+      "moosetechnology-fast"
+    ],
+    "tag": "Observed",
+    "note": "The prepared package run recorded non-passing cases. Test names and outcomes are given below. The cause has not been isolated.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-row-146-jordanmontt-pharo-instrumentation": {
+    "slug": "pkg-row-146-jordanmontt-pharo-instrumentation",
+    "section": "Package",
+    "title": "jordanmontt/pharo-instrumentation",
+    "keys": [
+      "jordanmontt-pharo-instrumentation"
+    ],
+    "tag": "Observed",
+    "note": "The prepared package run recorded non-passing cases. Test names and outcomes are given below. The cause has not been isolated.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-row-151-kentbeck-smalltalkgenie": {
+    "slug": "pkg-row-151-kentbeck-smalltalkgenie",
+    "section": "Package",
+    "title": "KentBeck/SmalltalkGenie",
+    "keys": [
+      "kentbeck-smalltalkgenie"
+    ],
+    "tag": "Incomplete",
+    "note": "At least one load, preparation or test run did not complete. A missing result cannot establish an upstream defect.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-row-153-reugalabf-openweatherapi4pharo": {
+    "slug": "pkg-row-153-reugalabf-openweatherapi4pharo",
+    "section": "Package",
+    "title": "reugalabf/OpenWeatherAPI4Pharo",
+    "keys": [
+      "reugalabf-openweatherapi4pharo"
+    ],
+    "tag": "Prepared run",
+    "note": "These results apply to the prepared environment. They do not establish whether the historical issue persists on a clean checkout.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-row-154-tomooda-viennatalk": {
+    "slug": "pkg-row-154-tomooda-viennatalk",
+    "section": "Package",
+    "title": "tomooda/ViennaTalk",
+    "keys": [
+      "tomooda-viennatalk"
+    ],
+    "tag": "Incomplete",
+    "note": "At least one load, preparation or test run did not complete. A missing result cannot establish an upstream defect.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-row-158-opensmock-pyramid": {
+    "slug": "pkg-row-158-opensmock-pyramid",
+    "section": "Package",
+    "title": "OpenSmock/Pyramid",
+    "keys": [
+      "opensmock-pyramid"
+    ],
+    "tag": "Observed",
+    "note": "The prepared package run recorded non-passing cases. Test names and outcomes are given below. The cause has not been isolated.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-row-159-pharo-vcs-iceberg": {
+    "slug": "pkg-row-159-pharo-vcs-iceberg",
+    "section": "Package",
+    "title": "pharo-vcs/iceberg",
+    "keys": [
+      "pharo-vcs-iceberg"
+    ],
+    "tag": "Observed",
+    "note": "The prepared package run recorded non-passing cases. Test names and outcomes are given below. The cause has not been isolated.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-row-160-moosetechnology-mooseide": {
+    "slug": "pkg-row-160-moosetechnology-mooseide",
+    "section": "Package",
+    "title": "moosetechnology/MooseIDE",
+    "keys": [
+      "moosetechnology-mooseide"
+    ],
+    "tag": "Observed",
+    "note": "The prepared package run recorded non-passing cases. Test names and outcomes are given below. The cause has not been isolated.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-row-163-alamvic-druid": {
+    "slug": "pkg-row-163-alamvic-druid",
+    "section": "Package",
+    "title": "Alamvic/druid",
+    "keys": [
+      "alamvic-druid"
+    ],
+    "tag": "Observed",
+    "note": "The prepared package run recorded non-passing cases. Test names and outcomes are given below. The cause has not been isolated.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-row-155-pharo-spec-spec": {
+    "slug": "pkg-row-155-pharo-spec-spec",
+    "section": "Package",
+    "title": "pharo-spec/Spec",
+    "keys": [
+      "pharo-spec-spec"
+    ],
+    "tag": "Observed",
+    "note": "The prepared package run recorded non-passing cases. Test names and outcomes are given below. The cause has not been isolated.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-row-156-pharo-spec-newtools": {
+    "slug": "pkg-row-156-pharo-spec-newtools",
+    "section": "Package",
+    "title": "pharo-spec/NewTools",
+    "keys": [
+      "pharo-spec-newtools"
+    ],
+    "tag": "Incomplete",
+    "note": "At least one load, preparation or test run did not complete. A missing result cannot establish an upstream defect.",
+    "fix": "",
+    "tests": []
+  },
+  "pkg-row-157-pharo-graphics-bloc": {
+    "slug": "pkg-row-157-pharo-graphics-bloc",
+    "section": "Package",
+    "title": "pharo-graphics/Bloc",
+    "keys": [
+      "pharo-graphics-bloc"
+    ],
+    "tag": "Prepared run",
+    "note": "These results apply to the prepared environment. They do not establish whether the historical issue persists on a clean checkout.",
+    "fix": "",
+    "tests": []
+  },
+  "image-znbuffered-build-guard": {
+    "slug": "image-znbuffered-build-guard",
+    "section": "Image",
+    "title": "Zinc buffered stream build guard",
+    "keys": [
+      "pharo"
+    ],
+    "tag": "Tested draft",
+    "note": "Restrict the build 690 threshold to Pharo 7. The old condition also skips these two tests on early builds of newer major versions.",
+    "fix": "37-znbuffered-build-guard",
+    "tests": [
+      "ZnBufferedReadWriteStreamTest>>testWriteThenRead",
+      "ZnBufferedReadWriteStreamTest>>testReadThenWrite"
+    ],
+    "group": "37-znbuffered-build-guard"
+  },
+  "image-mc-load-keeps-method-stamp": {
+    "slug": "image-mc-load-keeps-method-stamp",
+    "section": "Image",
+    "title": "Monticello method timestamps",
+    "keys": [
+      "pharo"
+    ],
+    "tag": "Paired tests",
+    "note": "A method stamped 1/2/2020 10:20 lost its timestamp when loaded directly or through MCPackageLoader. The third test checks for a stale value during a deferred flush. Each failure reproduced three times.",
+    "fix": "mc-load-method-stamp",
+    "tests": [
+      "MCMethodDefinitionTest>>testLoadTimeStampIsNotCachedWhileFlushIsDeferred",
+      "MCMethodDefinitionTest>>testLoadWithPackageLoaderKeepsTimeStampOfMethodFromImage",
+      "MCMethodDefinitionTest>>testLoadKeepsTimeStampOfMethodFromImage"
+    ],
+    "group": "38-mc-load-keeps-method-stamp"
+  },
+  "image-udp-broadcast": {
+    "slug": "image-udp-broadcast",
+    "section": "Image",
+    "title": "UDP broadcast routing on macOS",
+    "keys": [
+      "pharo"
+    ],
+    "tag": "Observed",
+    "note": "The baseline raised a routing error on macOS. The local check accepts that environment after checking the socket option. A portable assertion still needs review.",
+    "fix": "40-udp-broadcast",
+    "tests": [
+      "UDPSocketTest>>testUDPBroadcastError"
+    ],
+    "group": "40-udp-broadcast"
+  },
+  "image-spec-code-width": {
+    "slug": "image-spec-code-width",
+    "section": "Image",
+    "title": "Spec code presenter width",
+    "keys": [
+      "pharo-spec-spec"
+    ],
+    "tag": "Source loaded",
+    "note": "The local change removes an expected-failure entry for the width test. The desktop result matters because the headless run can skip this test.",
+    "fix": "41-spec-code-width",
+    "tests": [
+      "SpCodePresenterTest>>testPropagateNaturalWidth"
+    ],
+    "group": "41-spec-code-width"
+  },
+  "image-process-monitor-yield": {
+    "slug": "image-process-monitor-yield",
+    "section": "Image",
+    "title": "SUnit worker termination",
+    "keys": [
+      "pharo"
+    ],
+    "tag": "Tested draft",
+    "note": "Review the scheduling window between a worker finishing its work and its process terminating. A yield-based change needs stress testing across schedulers.",
+    "fix": "42-process-monitor-yield",
+    "tests": [
+      "ProcessMonitorTestServiceTest>>testFailTestWhenItIsCompletedWithRunningProcesses",
+      "ProcessMonitorTestServiceTest>>testAllowRunningBackgroundProcessesToFinish",
+      "ProcessMonitorTestServiceTest>>testAllowRunningBackgroundProcessesToFinishButFailTestIfItCant"
+    ],
+    "group": "42-process-monitor-yield"
+  },
+  "package-rvillemeur-pharomcp": {
+    "slug": "package-rvillemeur-pharomcp",
+    "section": "Package",
+    "title": "rvillemeur/PharoMCP",
+    "keys": [
+      "rvillemeur-pharomcp"
+    ],
+    "tag": "Incomplete",
+    "note": "At least one load, preparation or test run did not complete. A missing result cannot establish an upstream defect.",
+    "fix": "",
+    "tests": []
+  },
+  "package-pharo-ai-a-priori": {
+    "slug": "package-pharo-ai-a-priori",
+    "section": "Package",
+    "title": "pharo-ai/a-priori",
+    "keys": [
+      "pharo-ai-a-priori"
+    ],
+    "tag": "Observed",
+    "note": "The prepared package run recorded non-passing cases. Test names and outcomes are given below. The cause has not been isolated.",
+    "fix": "",
+    "tests": []
+  },
+  "package-polymathorg-vector-matrix": {
+    "slug": "package-polymathorg-vector-matrix",
+    "section": "Package",
+    "title": "PolyMathOrg/vector-matrix",
+    "keys": [
+      "polymathorg-vector-matrix"
+    ],
+    "tag": "Observed",
+    "note": "The prepared package run recorded non-passing cases. Test names and outcomes are given below. The cause has not been isolated.",
+    "fix": "",
+    "tests": []
+  },
+  "package-ba-st-willow": {
+    "slug": "package-ba-st-willow",
+    "section": "Package",
+    "title": "ba-st/Willow",
+    "keys": [
+      "ba-st-willow"
+    ],
+    "tag": "Incomplete",
+    "note": "At least one load, preparation or test run did not complete. A missing result cannot establish an upstream defect.",
+    "fix": "",
+    "tests": []
+  },
+  "package-ba-st-willow-spinkit": {
+    "slug": "package-ba-st-willow-spinkit",
+    "section": "Package",
+    "title": "ba-st/Willow-SpinKit",
+    "keys": [
+      "ba-st-willow-spinkit"
+    ],
+    "tag": "Incomplete",
+    "note": "At least one load, preparation or test run did not complete. A missing result cannot establish an upstream defect.",
+    "fix": "",
+    "tests": []
+  },
+  "package-ba-st-boardwalk": {
+    "slug": "package-ba-st-boardwalk",
+    "section": "Package",
+    "title": "ba-st/Boardwalk",
+    "keys": [
+      "ba-st-boardwalk"
+    ],
+    "tag": "Incomplete",
+    "note": "At least one load, preparation or test run did not complete. A missing result cannot establish an upstream defect.",
+    "fix": "",
+    "tests": []
+  },
+  "package-jordanmontt-illimani-memory-profiler": {
+    "slug": "package-jordanmontt-illimani-memory-profiler",
+    "section": "Package",
+    "title": "jordanmontt/illimani-memory-profiler",
+    "keys": [
+      "jordanmontt-illimani-memory-profiler"
+    ],
+    "tag": "Incomplete",
+    "note": "At least one load, preparation or test run did not complete. A missing result cannot establish an upstream defect.",
+    "fix": "",
+    "tests": []
+  },
+  "package-mumez-ripple": {
+    "slug": "package-mumez-ripple",
+    "section": "Package",
+    "title": "mumez/Ripple",
+    "keys": [
+      "mumez-ripple"
+    ],
+    "tag": "Incomplete",
+    "note": "At least one load, preparation or test run did not complete. A missing result cannot establish an upstream defect.",
+    "fix": "",
+    "tests": []
+  },
+  "package-opensmock-iconography": {
+    "slug": "package-opensmock-iconography",
+    "section": "Package",
+    "title": "OpenSmock/Iconography",
+    "keys": [
+      "opensmock-iconography"
+    ],
+    "tag": "Retested",
+    "note": "Remove generated icon methods only when they exist. The fixture can run before any export has generated these selectors.",
+    "fix": "",
+    "tests": []
+  },
+  "package-thalesgroup-pharoows": {
+    "slug": "package-thalesgroup-pharoows",
+    "section": "Package",
+    "title": "ThalesGroup/PharoOWS",
+    "keys": [
+      "thalesgroup-pharoows"
+    ],
+    "tag": "Observed",
+    "note": "The prepared package run recorded non-passing cases. Test names and outcomes are given below. The cause has not been isolated.",
+    "fix": "",
+    "tests": []
+  },
+  "package-svenvc-neoconsole": {
+    "slug": "package-svenvc-neoconsole",
+    "section": "Package",
+    "title": "svenvc/NeoConsole",
+    "keys": [
+      "svenvc-neoconsole"
+    ],
+    "tag": "Observed",
+    "note": "The prepared package run recorded non-passing cases. Test names and outcomes are given below. The cause has not been isolated.",
+    "fix": "",
+    "tests": []
+  },
+  "package-fedeloch-ume": {
+    "slug": "package-fedeloch-ume",
+    "section": "Package",
+    "title": "FedeLoch/Ume",
+    "keys": [
+      "fedeloch-ume"
+    ],
+    "tag": "Incomplete",
+    "note": "At least one load, preparation or test run did not complete. A missing result cannot establish an upstream defect.",
+    "fix": "",
+    "tests": []
+  },
+  "package-unicompute-gemstone-pharo-bridge": {
+    "slug": "package-unicompute-gemstone-pharo-bridge",
+    "section": "Package",
+    "title": "unicompute/GemStone-Pharo-Bridge",
+    "keys": [
+      "unicompute-gemstone-pharo-bridge"
+    ],
+    "tag": "Retested",
+    "note": "The draft changes the mock session. These results do not exercise a live GemStone server.",
+    "fix": "",
+    "tests": []
+  },
+  "package-moosetechnology-gitprojecthealth": {
+    "slug": "package-moosetechnology-gitprojecthealth",
+    "section": "Package",
+    "title": "moosetechnology/GitProjectHealth",
+    "keys": [
+      "moosetechnology-gitprojecthealth"
+    ],
+    "tag": "Observed",
+    "note": "The prepared package run recorded non-passing cases. Test names and outcomes are given below. The cause has not been isolated.",
+    "fix": "",
+    "tests": []
+  },
+  "package-pharo-spec-gtk-bindings": {
+    "slug": "package-pharo-spec-gtk-bindings",
+    "section": "Package",
+    "title": "pharo-spec/gtk-bindings",
+    "keys": [
+      "pharo-spec-gtk-bindings"
+    ],
+    "tag": "Incomplete",
+    "note": "At least one load, preparation or test run did not complete. A missing result cannot establish an upstream defect.",
+    "fix": "",
+    "tests": []
+  },
+  "package-gemtalk-jadeiteforpharo": {
+    "slug": "package-gemtalk-jadeiteforpharo",
+    "section": "Package",
+    "title": "GemTalk/JadeiteForPharo",
+    "keys": [
+      "gemtalk-jadeiteforpharo"
+    ],
+    "tag": "Incomplete",
+    "note": "At least one load, preparation or test run did not complete. A missing result cannot establish an upstream defect.",
+    "fix": "",
+    "tests": []
+  },
+  "package-thalesgroup-geoview": {
+    "slug": "package-thalesgroup-geoview",
+    "section": "Package",
+    "title": "ThalesGroup/GeoView",
+    "keys": [
+      "thalesgroup-geoview"
+    ],
+    "tag": "Observed",
+    "note": "The prepared package run recorded non-passing cases. Test names and outcomes are given below. The cause has not been isolated.",
+    "fix": "",
+    "tests": []
+  },
+  "package-pharo-cig-unifiedffi": {
+    "slug": "package-pharo-cig-unifiedffi",
+    "section": "Package",
+    "title": "pharo-cig/UnifiedFFI",
+    "keys": [
+      "pharo-cig-unifiedffi"
+    ],
+    "tag": "Incomplete",
+    "note": "At least one load, preparation or test run did not complete. A missing result cannot establish an upstream defect.",
+    "fix": "",
+    "tests": []
+  },
+  "package-astares-pharo-os-windows": {
+    "slug": "package-astares-pharo-os-windows",
+    "section": "Package",
+    "title": "astares/Pharo-OS-Windows",
+    "keys": [
+      "astares-pharo-os-windows"
+    ],
+    "tag": "Incomplete",
+    "note": "At least one load, preparation or test run did not complete. A missing result cannot establish an upstream defect.",
+    "fix": "",
+    "tests": []
+  },
+  "package-pharo-graphics-alexandrie": {
+    "slug": "package-pharo-graphics-alexandrie",
+    "section": "Package",
+    "title": "pharo-graphics/Alexandrie",
+    "keys": [
+      "pharo-graphics-alexandrie"
+    ],
+    "tag": "Retested",
+    "note": "Check the FreeType fixture with matching graphics libraries. The ARM64 pixel comparisons used the Cog libraries.",
+    "fix": "",
+    "tests": []
+  },
+  "package-pharo-cig-pharo-cig": {
+    "slug": "package-pharo-cig-pharo-cig",
+    "section": "Package",
+    "title": "pharo-cig/pharo-cig",
+    "keys": [
+      "pharo-cig-pharo-cig"
+    ],
+    "tag": "Retested",
+    "note": "Represent libclang’s CXString as a structure passed by value. The retest also supplied GNU C++ 14 headers and a platform SDK. A cold Intel import exceeded the default ten-second limit.",
+    "fix": "",
+    "tests": []
+  },
+  "package-badetitou-casino": {
+    "slug": "package-badetitou-casino",
+    "section": "Package",
+    "title": "badetitou/Casino",
+    "keys": [
+      "badetitou-casino"
+    ],
+    "tag": "Incomplete",
+    "note": "At least one load, preparation or test run did not complete. A missing result cannot establish an upstream defect.",
+    "fix": "",
+    "tests": []
+  },
+  "package-mumez-pharo-agentic-browser": {
+    "slug": "package-mumez-pharo-agentic-browser",
+    "section": "Package",
+    "title": "mumez/pharo-agentic-browser",
+    "keys": [
+      "mumez-pharo-agentic-browser"
+    ],
+    "tag": "Observed",
+    "note": "The prepared package run recorded non-passing cases. Test names and outcomes are given below. The cause has not been isolated.",
+    "fix": "",
+    "tests": []
+  },
+  "package-kasperosterbye-pharoaiactions": {
+    "slug": "package-kasperosterbye-pharoaiactions",
+    "section": "Package",
+    "title": "kasperosterbye/PharoAIActions",
+    "keys": [
+      "kasperosterbye-pharoaiactions"
+    ],
+    "tag": "Incomplete",
+    "note": "At least one load, preparation or test run did not complete. A missing result cannot establish an upstream defect.",
+    "fix": "",
+    "tests": []
+  },
+  "package-feenkcom-pharolink": {
+    "slug": "package-feenkcom-pharolink",
+    "section": "Package",
+    "title": "feenkcom/PharoLink",
+    "keys": [
+      "feenkcom-pharolink"
+    ],
+    "tag": "Incomplete",
+    "note": "At least one load, preparation or test run did not complete. A missing result cannot establish an upstream defect.",
+    "fix": "",
+    "tests": []
+  },
+  "package-openponk-petrinets": {
+    "slug": "package-openponk-petrinets",
+    "section": "Package",
+    "title": "OpenPonk/petrinets",
+    "keys": [
+      "openponk-petrinets"
+    ],
+    "tag": "Observed",
+    "note": "The prepared package run recorded non-passing cases. Test names and outcomes are given below. The cause has not been isolated.",
+    "fix": "",
+    "tests": []
+  },
+  "package-maxwills-seekerdebugger": {
+    "slug": "package-maxwills-seekerdebugger",
+    "section": "Package",
+    "title": "maxwills/SeekerDebugger",
+    "keys": [
+      "maxwills-seekerdebugger"
+    ],
+    "tag": "Incomplete",
+    "note": "At least one load, preparation or test run did not complete. A missing result cannot establish an upstream defect.",
+    "fix": "",
+    "tests": []
+  },
+  "package-opensmock-bloc-serialization": {
+    "slug": "package-opensmock-bloc-serialization",
+    "section": "Package",
+    "title": "OpenSmock/Bloc-Serialization",
+    "keys": [
+      "opensmock-bloc-serialization"
+    ],
+    "tag": "Observed",
+    "note": "The prepared package run recorded non-passing cases. Test names and outcomes are given below. The cause has not been isolated.",
+    "fix": "",
+    "tests": []
+  },
+  "package-exercism-pharo-smalltalk-test-runner": {
+    "slug": "package-exercism-pharo-smalltalk-test-runner",
+    "section": "Package",
+    "title": "exercism/pharo-smalltalk-test-runner",
+    "keys": [
+      "exercism-pharo-smalltalk-test-runner"
+    ],
+    "tag": "Incomplete",
+    "note": "At least one load, preparation or test run did not complete. A missing result cannot establish an upstream defect.",
+    "fix": "",
+    "tests": []
+  },
+  "package-ducasse-myg": {
+    "slug": "package-ducasse-myg",
+    "section": "Package",
+    "title": "Ducasse/Myg",
+    "keys": [
+      "ducasse-myg"
+    ],
+    "tag": "Observed",
+    "note": "The prepared package run recorded non-passing cases. Test names and outcomes are given below. The cause has not been isolated.",
+    "fix": "",
+    "tests": []
+  },
+  "package-driolar-soccertheory-pharo": {
+    "slug": "package-driolar-soccertheory-pharo",
+    "section": "Package",
+    "title": "Driolar/SoccerTheory-Pharo",
+    "keys": [
+      "driolar-soccertheory-pharo"
+    ],
+    "tag": "Observed",
+    "note": "The prepared package run recorded non-passing cases. Test names and outcomes are given below. The cause has not been isolated.",
+    "fix": "",
+    "tests": []
+  },
+  "package-feenkcom-jslink": {
+    "slug": "package-feenkcom-jslink",
+    "section": "Package",
+    "title": "feenkcom/JSLink",
+    "keys": [
+      "feenkcom-jslink"
+    ],
+    "tag": "Incomplete",
+    "note": "At least one load, preparation or test run did not complete. A missing result cannot establish an upstream defect.",
+    "fix": "",
+    "tests": []
+  },
+  "package-pharo-graphics-pharo-sdl-experiments": {
+    "slug": "package-pharo-graphics-pharo-sdl-experiments",
+    "section": "Package",
+    "title": "pharo-graphics/pharo-sdl-experiments",
+    "keys": [
+      "pharo-graphics-pharo-sdl-experiments"
+    ],
+    "tag": "Observed",
+    "note": "The prepared package run recorded non-passing cases. Test names and outcomes are given below. The cause has not been isolated.",
+    "fix": "",
+    "tests": []
+  },
+  "package-shingarov-pharo-archc": {
+    "slug": "package-shingarov-pharo-archc",
+    "section": "Package",
+    "title": "shingarov/Pharo-ArchC",
+    "keys": [
+      "shingarov-pharo-archc"
+    ],
+    "tag": "Incomplete",
+    "note": "At least one load, preparation or test run did not complete. A missing result cannot establish an upstream defect.",
+    "fix": "",
+    "tests": []
+  },
+  "package-fuhrmanator-famixtypescript": {
+    "slug": "package-fuhrmanator-famixtypescript",
+    "section": "Package",
+    "title": "fuhrmanator/FamixTypeScript",
+    "keys": [
+      "fuhrmanator-famixtypescript"
+    ],
+    "tag": "Incomplete",
+    "note": "At least one load, preparation or test run did not complete. A missing result cannot establish an upstream defect.",
+    "fix": "",
+    "tests": []
+  },
+  "package-pharo-graphics-pharosdl3": {
+    "slug": "package-pharo-graphics-pharosdl3",
+    "section": "Package",
+    "title": "pharo-graphics/PharoSDL3",
+    "keys": [
+      "pharo-graphics-pharosdl3"
+    ],
+    "tag": "Observed",
+    "note": "The prepared package run recorded non-passing cases. Test names and outcomes are given below. The cause has not been isolated.",
+    "fix": "",
+    "tests": []
+  },
+  "package-lucretiomsp-coypu": {
+    "slug": "package-lucretiomsp-coypu",
+    "section": "Package",
+    "title": "lucretiomsp/Coypu",
+    "keys": [
+      "lucretiomsp-coypu"
+    ],
+    "tag": "Observed",
+    "note": "The prepared package run recorded non-passing cases. Test names and outcomes are given below. The cause has not been isolated.",
+    "fix": "",
+    "tests": []
+  },
+  "package-mumez-redistick": {
+    "slug": "package-mumez-redistick",
+    "section": "Package",
+    "title": "mumez/RediStick",
+    "keys": [
+      "mumez-redistick"
+    ],
+    "tag": "Observed",
+    "note": "The prepared package run recorded non-passing cases. Test names and outcomes are given below. The cause has not been isolated.",
+    "fix": "",
+    "tests": []
+  },
+  "package-newapplesho-google-cloud-smalltalk": {
+    "slug": "package-newapplesho-google-cloud-smalltalk",
+    "section": "Package",
+    "title": "newapplesho/google-cloud-smalltalk",
+    "keys": [
+      "newapplesho-google-cloud-smalltalk"
+    ],
+    "tag": "Incomplete",
+    "note": "At least one load, preparation or test run did not complete. A missing result cannot establish an upstream defect.",
+    "fix": "",
+    "tests": []
+  },
+  "package-mumez-pharo-acp": {
+    "slug": "package-mumez-pharo-acp",
+    "section": "Package",
+    "title": "mumez/pharo-acp",
+    "keys": [
+      "mumez-pharo-acp"
+    ],
+    "tag": "Observed",
+    "note": "The prepared package run recorded non-passing cases. Test names and outcomes are given below. The cause has not been isolated.",
+    "fix": "",
+    "tests": []
+  },
+  "package-pharo-rdbms-pharo-sqlite3": {
+    "slug": "package-pharo-rdbms-pharo-sqlite3",
+    "section": "Package",
+    "title": "pharo-rdbms/Pharo-SQLite3",
+    "keys": [
+      "pharo-rdbms-pharo-sqlite3"
+    ],
+    "tag": "Observed",
+    "note": "The prepared package run recorded non-passing cases. Test names and outcomes are given below. The cause has not been isolated.",
+    "fix": "",
+    "tests": []
+  },
+  "package-neerja-1984-pam-gsoc-25-project": {
+    "slug": "package-neerja-1984-pam-gsoc-25-project",
+    "section": "Package",
+    "title": "neerja-1984/PAM-GSoC-25-Project",
+    "keys": [
+      "neerja-1984-pam-gsoc-25-project"
+    ],
+    "tag": "Observed",
+    "note": "The prepared package run recorded non-passing cases. Test names and outcomes are given below. The cause has not been isolated.",
+    "fix": "",
+    "tests": []
+  },
+  "package-pharo-llm-pharo-huggingface": {
+    "slug": "package-pharo-llm-pharo-huggingface",
+    "section": "Package",
+    "title": "pharo-llm/pharo-huggingface",
+    "keys": [
+      "pharo-llm-pharo-huggingface"
+    ],
+    "tag": "Incomplete",
+    "note": "At least one load, preparation or test run did not complete. A missing result cannot establish an upstream defect.",
+    "fix": "",
+    "tests": []
+  }
+}

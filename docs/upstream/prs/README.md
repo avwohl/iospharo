@@ -1,5 +1,10 @@
 # Pull requests for Pharo 15 and Cog, for review by the owner (2026-11-23)
 
+For the [13 December Pharo 15 review](https://www.awohl.com/pharo_bugs1/)
+use the [project archives](https://www.awohl.com/pharo_bugs1/projects.html).
+The earlier drafts below use older source revisions. The new review records
+the tested revisions, comparison results and limitations for each proposal.
+
 This directory has 11 pull requests for 10 defects of the Pharo 15 image and
 of the stock Cog VM.  Each defect is in the code of the image or of the VM,
 not in a test.  The tests of this project found the defects.  Nothing here

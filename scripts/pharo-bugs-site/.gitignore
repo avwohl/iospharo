@@ -1,1 +1,6 @@
 pages.json
+/legacy/
+# These are reviewed public artifacts of the static site.
+!/site/archives/*.tar.gz
+!/site/files/packages/
+!/site/files/packages/**

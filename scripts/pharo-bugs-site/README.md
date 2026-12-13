@@ -1,0 +1,65 @@
+# Pharo maintenance reports
+
+The [public review](https://www.awohl.com/pharo_bugs1/) is the contents of
+`site/`. The [project index](https://www.awohl.com/pharo_bugs1/projects.html)
+links to the per-repository archives. The [methods and results](https://www.awohl.com/pharo_bugs1/methods.html)
+describe what was exercised and which conclusions the tests support.
+
+## December 2026 snapshot
+
+The comparison uses Pharo 15 build 257 (0428306) and a stock ARM64 Cog
+build (58b42c943). The changes were checked against Pharo15 at
+`11d2a2696d4b42de13641c92f0e85de564d76a1f` and pharo-12 at
+`0b4d5a5d8e817d5998b6944ed59fead8061ca383`. These source references
+are distinct from the runtime snapshots.
+
+- [Suite totals](site/suite-results.tsv) include the original and prepared
+  image on stock Cog and the prepared image with nine VM changes together.
+  The combined run replaced a partial Iceberg batch with the complete
+  50-class rerun. The 42,259 class, selector and parameter entries then
+  matched the prepared control, including repetitions.
+- [Selector results](site/selector-results.tsv) group parameter cases.
+  Targeted tests and full sweeps can have different fixtures or time limits.
+  Changing an assertion, enabling a test or extending its timeout requires
+  separate review.
+- [Package results](site/package-results.tsv) replace six rows of the earlier
+  run with targeted retests. A prepared pass says nothing conclusive about
+  the unmodified package. There are 163 complete three-runtime rows and
+  37 incomplete rows.
+- The [archive manifest](site/archives/manifest.tsv) records 205 repositories,
+  79 Git diffs across 28 repositories, and 50 guarded Smalltalk adaptations.
+  An archive without either type of change is an observation record. Every
+  diff was checked individually with both `git apply --check` and
+  `git apply --cached --check` at the recorded revision. Those checks
+  establish applicability, not runtime correctness.
+
+## Rendering and verification
+
+Run these commands from the repository root with Python 3.10 or later.
+The first checks the committed files without changing them. The second
+renders the HTML and summary TSV files from the frozen evidence.
+
+```sh
+python3 scripts/pharo-bugs-site/gen.py --check
+python3 scripts/pharo-bugs-site/gen.py
+```
+
+The renderer uses the standard library. It reads the reviewed metadata in
+`review/` and the dated artifacts in `site/archives/`. It validates
+the archive manifest, outer and inner checksums, regular file paths, patch
+membership and local links. It reads the focused and regression tables
+directly from the archives. It does not run tests, generate new patches,
+rebuild the tar files or publish anything.
+
+Keep the SHA-256 files with their archives. For a new review, prepare fresh
+evidence and new versioned archives from the actual source checkouts. Use
+independent controls when attributing a behavioral change. Update the
+report metadata, date and methods together. Check the generated diff
+before publishing. The [image change loader](../upstream-pr/load-pr.st),
+[managed SUnit runner](../pharo-headless-test/run_sunit.st) and
+[package setup](../pkg-jit-test/README.md) describe the harness.
+
+The previous Pharo 14 generator is preserved as `gen_november.py`. It
+requires the historical inputs and writes under `legacy/`. Existing
+November download URLs in `site/files/` are historical material. Withdrawn
+examples and obsolete patches have a short notice at their previous URL.

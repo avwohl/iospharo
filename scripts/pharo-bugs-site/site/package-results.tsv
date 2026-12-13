@@ -1,0 +1,201 @@
+Row	Repository	Status	Manifest branch	Source check on 13 December	Stock Cog	iospharo ARM64	iospharo x86-64
+1	pharo-contributions/XML-XMLParser	Completed	master	26a888381174c154b02e908f27d9d5eead3d04ec	FAIL, 6026 PASS	FAIL, 6026 PASS	FAIL, 6026 PASS
+2	EiichiroIto/Avr-Pharo	Completed	main	5e92a916dfa02285139addae99f61d5a8b4507b7	1705 PASS	1705 PASS	1705 PASS
+3	pharo-rdbms/glorp	Completed	master	520f5dbfcf6efe260b880e302f62d032f87c60cc	262 PASS	262 PASS	262 PASS
+4	pharo-contributions/mutalk	Retested	master	a2b6019bf4204fed68091d328ab2faaf4e2e789b	337 PASS	337 PASS	337 PASS
+5	OpenSmock/OpenSmock	Completed	main	d3a67d66a05c1772f8f3c0af5ed1eaba0761a2d6	1060 PASS	1060 PASS	1060 PASS
+6	bouraqadi/PharoMisc	Completed	pharo12	b5e1441544a5c3117cf60a003e06131fdc58550f	6 ERROR, 354 PASS, TIMEOUT	6 ERROR, 355 PASS	6 ERROR, 355 PASS
+7	vonbecmann/earley-parser	Completed	master	7106ceff6adf7668c66f0dc46455c5017f9181e4	360 PASS	360 PASS	360 PASS
+8	terryc321/Pharo-Advent-Of-Code	Completed	main	49850979f40a60b9218df2c378ace8302f27c804	96 PASS	95 PASS, TIMEOUT	92 PASS, 4 TIMEOUT
+9	vonbecmann/fisher-parser	Completed	master	a17c3019cae5634f8c70b22d1ece8fb209f9d62c	288 PASS	288 PASS	288 PASS
+10	ba-st/Buoy	Completed	release-candidate	461b86511b3920d81416c4692f27cc693a6960d1	FAIL, 615 PASS	FAIL, 615 PASS	FAIL, 615 PASS
+11	pharo-ai/graph-algorithms	Completed	master	49a30601a362c47ad0ee4e8663803345d8daef1b	184 PASS	184 PASS	184 PASS
+12	vonbecmann/multi-valued-dictionary	Completed	master	6c3fc306cb401cea691e15ae7d1cca3153699d75	2136 PASS	2136 PASS	2136 PASS
+13	jecisc/Chanel	Completed	master	5b7bcc546b6f76a226d647b4ce796e8486df56ec	369 PASS	369 PASS	369 PASS
+14	ba-st/Launchpad	Completed	release-candidate	6a0281c9d9f750e6844e21059264ad1ff92230c0	75 ERROR, FAIL, 47 PASS	75 ERROR, FAIL, 47 PASS	75 ERROR, FAIL, 47 PASS
+15	ba-st/Hyperspace	Completed	release-candidate	8988161945b439aed8f9fc030ad8eecc3fc51ae0	192 PASS, 5 TIMEOUT	192 PASS, 5 TIMEOUT	192 PASS, 5 TIMEOUT
+16	moosetechnology/Fame	Completed	development	bbb078c890d0a2d98bff7e15735c9de5ca33e4e1	274 PASS	274 PASS	274 PASS
+17	tinchodias/Ficus	Completed	mini	c8f4a94c63fcc643aae86a9768c7e9f124a6b7db	77 PASS	77 PASS	77 PASS
+18	pharo-ai/decision-tree-model	Completed	master	fa05c0413f7058c4952f76a4da6c991b2fcc0488	103 PASS	103 PASS	103 PASS
+19	pharo-ai/edit-distances	Completed	master	17325795d0c41df36691d638ab84dd19a6ca1fea	123 PASS	123 PASS	123 PASS
+20	pharo-contributions/CSSParser	Completed	main	0535b8126a6fb6e31e7793d1d4c9ea2038157df7	80 PASS	80 PASS	80 PASS
+21	vonbecmann/linked-list	Completed	master	7f1da60ede6d2bc506e12b7a81e20f416cd6b01b	690 PASS	690 PASS	690 PASS
+22	pharo-ai/moose-linear-algebra	Completed	master	0a2a8ed89da34f3c562b0a37cc89e09e48b5867e	146 PASS	146 PASS	146 PASS
+23	Evref-BL/Gitlab-Pharo-API	Completed	develop	c008922f5cae35804e928adb4f9ea90def9d0988	71 PASS	71 PASS	71 PASS
+24	feenkcom/JavaScriptGenerator	Completed	main	9cfc77d2693a62f2971c541fd9f2057434b74817	45 PASS	45 PASS	45 PASS
+25	uca-argentina/2026-buscandoElPharo	Completed	master	5558ba0f8b4b9c90d90a5925d34dcdaa6e885c61	124 PASS	124 PASS	124 PASS
+26	chicoary/PharoWiki	Completed	main	222c302f1a7e3c2d1bbac82cf6a2d3d617e4e42c	77 PASS	77 PASS	77 PASS
+27	rvillemeur/PharoMCP	No-test-classes	main	b92c51fb0edb407c1d1a5923439777b5dd0cf512	—	—	—
+28	svenvc/NeoJSON	Completed	master	11e274dd96dc9636cab90929937b7cd09719de7c	116 PASS	116 PASS	116 PASS
+29	pharo-project/pharo-beacon	Completed	master	274f0e0cfb7ab45a233467513c81036de1082866	2 ERROR, 18 PASS	2 ERROR, 18 PASS	2 ERROR, 18 PASS
+30	pharo-ai/a-priori	Completed	master	3edf443aa63ce77caf6fb4a64a4c8512f999d9ac	ERROR, 2 FAIL, 58 PASS	ERROR, 2 FAIL, 58 PASS	ERROR, 2 FAIL, 58 PASS
+31	pharo-contributions/DeepTraverser	Completed	development	14f02866220a859e9298f07de9fd30aacf717ed3	53 PASS	53 PASS	53 PASS
+32	tesonep/ParametrizedTests	Load-fail	master	9c43791aae1dc11d140c01efb13026214121c82b	—	—	—
+33	svenvc/ztimestamp	Completed	master	f19566c08767c43727729ec3fbd190f7d5c455ac	80 PASS	80 PASS	80 PASS
+34	PolyMathOrg/vector-matrix	Completed	master	0ea3cf08f108254578525d43305270e3cf4b32bd	14 FAIL, 190 PASS	14 FAIL, 190 PASS	14 FAIL, 190 PASS
+35	pharo-ai/NgramModel	Completed	master	eebe2097616c9b1b594c098e335edfbc2f80af3b	81 PASS	81 PASS	81 PASS
+36	tinchodias/Sauco	Completed	master	f14a13e4ff429e2604ad144a68f15e7a7baa1160	19 PASS	19 PASS	19 PASS
+37	ba-st/Mole	Completed	release-candidate	9eaaa34d01403be9370307e8bd00c0f1e6c1c2bf	74 PASS	74 PASS	74 PASS
+38	Evref-BL/Bitbucket-Pharo-API	Completed	develop	1ce3d22793c5aaf716044f2dc3e40ab9423acc2d	30 PASS	30 PASS	30 PASS
+39	pharo-llm/pharo-acp	Completed	main	52fb72d823bb2edcf1b71a054aeb538172970fbb	99 PASS	99 PASS	99 PASS
+40	Ducasse/Comix2	Completed	master	c8c7f58176141a89263ed49b1fc3824d48120ab4	113 PASS	113 PASS	113 PASS
+41	pharo-ai/linear-models	Completed	master	426877480dfd17b047cf8dd704e8ccfd87a06bc1	52 PASS	52 PASS	52 PASS
+42	newapplesho/aws-sdk-smalltalk	Completed	main	78b0238084472ee3f5cf02aa8097b8efcb9c0316	64 PASS	64 PASS	64 PASS
+43	Ducasse/OSC	Completed	master	aa40682e2247e8ed8364bc46c084cb4c845ae895	38 PASS	38 PASS	38 PASS
+44	Gabriel-Darbord/opentelemetry-pharo	Completed	main	111cd4f7eba8d21a9da0550ca6355571255f0280	1184 PASS	1184 PASS	1184 PASS
+45	newapplesho/twilio-smalltalk	Completed	main	80cf785f9b68b215ebad6085d6850fe26c28e74d	5 PASS	5 PASS	5 PASS
+46	ApptiveGrid/FluxBase	Completed	main	a08e96abbebbe9692bfddebcfe9859a619ece785	315 PASS	315 PASS	315 PASS
+47	NathanFrund/nexus	Completed	main	282851d2ed951a6fa55459fa6a28a75cba0e35a3	17 PASS	17 PASS	17 PASS
+48	ApptiveGrid/PharoDEVS	Completed	main	64c693b06bc8f76a57af36bc425911a7189e1126	51 PASS	51 PASS	51 PASS
+49	Evref-BL/PharoCompatibility	Completed	main	91196dc634d1e50814b7e664f368ca3f1b6b3161	5 PASS	5 PASS	5 PASS
+50	ronsaldo/pharo-newfile	Completed	main	1f0a535d74b5c129f5ae39b64166b5665f9bb1a0	42 PASS	42 PASS	42 PASS
+51	georghagn/TSF-Scheduler	Load-fail	main	Unresolved	—	—	—
+52	svenvc/NeoCSV	Completed	master	01948fcd7c1775f2254847a65410c49b2e7ad59b	66 PASS	66 PASS	66 PASS
+53	pharo-contributions/MethodProxies	Completed	master	f68201c59ea2a3a01b2fac9d0a403afb86712005	51 PASS	51 PASS	51 PASS
+54	pharo-containers/Containers-Trie	Completed	master	86fb30fc780b2e391d4c045739517de248ac115e	41 PASS	41 PASS	41 PASS
+55	pharo-containers/Containers-Array2D	Completed	master	a03634a60a02c7f7e4868ad1db1dad734da5adc4	137 PASS	137 PASS	137 PASS
+56	reugalabf/DatasetUtilities4Pharo	Completed	main	3638c6e8dc78998cd6e2dfcccc3eedc04d556a54	37 PASS	37 PASS	37 PASS
+57	fouziray/EscapeAnalysisPharo	Completed	main	88c72ac7fa4a51b84c7446a125a8a68cd6727ce2	ERROR, 80 PASS, SKIP	ERROR, 80 PASS, SKIP	ERROR, 80 PASS, SKIP
+58	pharo-contributions/SingularizePluralize	Completed	master	0b3b48fb56a2b4c2594c151d3d02d5da1586b842	180 PASS	180 PASS	180 PASS
+59	pharo-ai/data-partitioners	Completed	master	8f17db1a4f77a6104b8171b7c85f664b1b077b9b	5 PASS	5 PASS	5 PASS
+60	pharo-ai/stopwords	Completed	master	01cf6115c3dbfa034f95b4e9953c2141f07cfee6	6 PASS	6 PASS	6 PASS
+61	RomaShmyhelskyi/PharoAthleteProject	Completed	master	85d250828f69156571317c9cd4fcc8d6d5185519	34 PASS	34 PASS	34 PASS
+62	georghagn/TSF-FileRotator	Load-fail	main	Unresolved	—	—	—
+63	Ducasse/Chrysal	Completed	master	ca263e03661817396df78a6f2c411358f70b675a	39 PASS	39 PASS	39 PASS
+64	NathanFrund/Conduit	Completed	main	a4ecdf44b2a3cd15eb5d9d2fe5c853af3f1c4b79	14 PASS	14 PASS	14 PASS
+65	pharo-containers/Containers-Stack	Completed	master	e7753595683cc97959e02e48bbbc169977ff54d6	45 PASS	45 PASS	45 PASS
+66	georghagn/TSF-Logger	Load-fail	main	Unresolved	—	—	—
+67	akgrant43/GeoSphere	Completed	master	c8b7ec4b156aa314e63cb979700f7991510880af	11 PASS	11 PASS	11 PASS
+68	ApptiveGrid/Canopy	Completed	main	19dd707462b682aaf5d6ab0c0aadd550cf6d14b6	137 PASS	137 PASS	137 PASS
+69	omarabedelkader/HeuristicCompletion-Prefix	Completed	main	17acba7aa1f1852edb2eb15f3297ba9ea034f12b	2 PASS	2 PASS	2 PASS
+70	hernanmd/BioSmalltalk	Load-fail	master	587d3f2f967b967a8f31d8ff4106f9b7bf8aaf80	—	—	—
+71	pillar-markup/pillar	Patch failed	dev	252c25cef42d2f990462596f91b27e10cd26913e	—	—	—
+72	pillar-markup/Microdown	Load-fail	Pharo13	d3122acb0904dcc7a7401722cf132260c1830dd8	—	—	—
+73	moosetechnology/Famix	Completed	development	1c9ec365fbdcda04a035b34696ee3769f552db68	1477 PASS	1477 PASS	1477 PASS
+74	rko281/ReStoreForPharo	Completed	main	99b8a3174ce867b9cdb0e9123ecadf6851e0ef53	2358 PASS	2358 PASS	2358 PASS
+75	punt-labs/anthropic-sdk-pharo	Completed	main	ed87622a4293e09d577679915863370235a272c8	7 ERROR, FAIL, 933 PASS, SKIP	7 ERROR, FAIL, 933 PASS, SKIP	7 ERROR, FAIL, 933 PASS, SKIP
+76	moosetechnology/FAST-JAVA	Completed	v4	218d97b52445c322bd59fd09901cf1bc7766e3db	937 PASS	937 PASS	937 PASS
+77	ReMobidyc/ReMobidyc	Completed	main	077128939b48861f7b2cb7e1754f64c4deefb8ce	445 PASS	445 PASS	445 PASS
+78	koendehondt/hera-for-pharo	Prep-fail	main	487fca81adf34790072f6decff2e3a45ff53e78d	—	—	—
+79	ba-st/Willow	Load-fail	release-candidate	7b56bd4c4c7e9e3f5606161dbdbe60f9a2c0fdc2	—	—	—
+80	PolyMathOrg/PolyMath	Completed	master	181bdf147d006f17852820daf8b5f114945b5ca3	7 FAIL, 770 PASS	7 FAIL, 770 PASS	7 FAIL, 770 PASS
+81	ba-st/Stargate	Load-fail	release-candidate	248742d380d51182b2c2fd3155aaafd93bb4655f	—	—	—
+82	Evref-BL/MCP	Completed	main	494bb6531ba45e5da2f62202f26727bd1c2faf63	1512 PASS, 2 SKIP	1512 PASS, 2 SKIP	1512 PASS, 2 SKIP
+83	KendrickOrg/kendrick	Completed	master	4fced265970a9a323f74965f5e54984185fdfb12	240 PASS	240 PASS	240 PASS
+84	ApptiveGrid/Soil	Completed on retry	main	0a928eaeb884ce14d0639c60ffb15cf7176191a2	FAIL, 1518 PASS, 13 SKIP	FAIL, 1517 PASS, 14 SKIP	FAIL, 1518 PASS, 13 SKIP
+85	moosetechnology/Carrefour	Completed	v6	76116ee5e732c96c618bb22fd36a34879aeac031	77 PASS	77 PASS	77 PASS
+86	OpenSmock/Molecule	Completed	main	18c9281cdbe68a28e929c55013afde5f2d663f62	315 PASS	315 PASS	315 PASS
+87	ba-st/Superluminal	Load-fail	release-candidate	aea05837acebbd1e926a27d3dda433f20017a658	—	—	—
+88	pharo-nosql/mongotalk	Completed	master	a16fd7fc7cc69050d9b12ab405698e3633c444b7	88 PASS	88 PASS	88 PASS
+89	zeroflag/Teapot	Completed	master	e0e125da40bbde6cfddf38d1ebbf938d8f7eb3a5	51 ERROR, 12 PASS, SKIP, 15 TIMEOUT	65 ERROR, 12 PASS, SKIP, TIMEOUT	65 ERROR, 12 PASS, SKIP, TIMEOUT
+90	JavierLarre/pharo-test-analysis	Completed	master	cbc92d1312305a537813d2707d9e5dd07abc054e	71 PASS	71 PASS	71 PASS
+91	pavel-krivanek/Turbo	Completed	master	79c290ba6bd0dc0ec36ccde4e56024f51bdb2568	270 PASS	270 PASS	270 PASS
+92	omarabedelkader/HeuristicCompletion-History	Completed	main	a5ded972bba2e911797bfb79ab53bbc7dc2bfe24	190 PASS	190 PASS	190 PASS
+93	pharo-ai/metrics	Completed	master	c04a47fcf982db8c04f0d8d8a637314756048a5f	28 PASS	28 PASS	28 PASS
+94	pharo-llm/pharo-mcp	Completed	main	7320346ce6e6631dafe2cc466d0bfc0ae95b1b3d	173 PASS	173 PASS	173 PASS
+95	ba-st/Willow-SpinKit	Load-fail	release-candidate	17700f7077d10eb6527243cc10771ae21418f8f4	—	—	—
+96	koendehondt/iris-for-pharo	Completed	main	f783db6f61fffc131b7e1672c0e548f6be08db54	127 PASS	127 PASS	127 PASS
+97	Pakarati/pharo-gsoc2025	Completed	main	09da04b90d94d02e835083b67e7b9fd6b78e7d72	1470 PASS	1470 PASS	1470 PASS
+98	ThalesGroup/GeoTools	Completed	main	982b534b5b06ce438c21755763728196615b7ce1	121 PASS	121 PASS	121 PASS
+99	ba-st/Boardwalk	Load-fail	release-candidate	696df91337164cb9c7642bb4379acce997aea23b	—	—	—
+100	ba-st/Sagan	Completed	release-candidate	0c7726317ada38f38fc724d8eadbb3c062b44d03	ERROR, 132 PASS	ERROR, 132 PASS	ERROR, 132 PASS
+101	SmalltalkWeb/MyPrecious	Retested	pharo12	90e021e1bd0215d35eca0f1afcc20df7c5023ab8	111 PASS	111 PASS	111 PASS
+102	ba-st/Stardust	Completed	release-candidate	3be6b2832035cc18876a347f6e8351f6da0daf7d	71 PASS	71 PASS	71 PASS
+103	juliendelplanque/JRPC	Completed	master	62b24b8c76da7e2c317e11a806ed6269ce8500d1	81 PASS	81 PASS	81 PASS
+104	Evref-BL/Github-Pharo-API	Completed	main	156d0975b3cc7e894bdb4f529126335a95af85d2	50 PASS	50 PASS	50 PASS
+105	moosetechnology/FamixTagging	Completed	development	3d77b96aec7e62fc05d6c27a53132ce4ef3e9d1b	115 PASS	115 PASS	115 PASS
+106	j-brant/SmaCC	Completed on retry	master	d061540d5c870a39e74f37aab43547423277690b	FAIL, 564 PASS	FAIL, 564 PASS	FAIL, 563 PASS, TIMEOUT
+107	ba-st/Kepler	Completed	release-candidate	a86e6794a8180a015bc869ad56fff6201436fef8	41 PASS	41 PASS	41 PASS
+108	labordep/PharoGameye	Completed	main	12e31a891fd8d28219da7edc80c3b1cda0e22d88	82 PASS	82 PASS	82 PASS
+109	moosetechnology/Esope	Completed	master	951dcb15bbf1bef1910d1a1e62353fd5cb01dbd8	331 PASS	331 PASS	331 PASS
+110	olekscode/MicroUML	Completed	main	9179c686836cb7417bb8283a3172654c543105ae	83 PASS	83 PASS	83 PASS
+111	moosetechnology/FamixReplication	Completed	master	cc4b230a9154bfc057313149c87fb81c290f4ca6	43 PASS	43 PASS	43 PASS
+112	alkalinan/pharo-openapi-generator	Completed	main	f15210fd91631cb3dca0fea35001197f2097ae65	16 PASS	16 PASS	16 PASS
+113	svenvc/P3	Completed	master	52ee2e943208171194ec0fa5e0636ad9eea934f8	70 ERROR, 23 PASS, 3 TIMEOUT	70 ERROR, 23 PASS, 3 TIMEOUT	70 ERROR, 23 PASS, 3 TIMEOUT
+114	jordanmontt/illimani-memory-profiler	Load-fail	main	b4f921634b7c534391d0af7da1cce354a2b75b15	—	—	—
+115	pharo-contributions/OSSubprocess	Completed	master	f5f72f8b69a23da47bdd49f884073c75f92c698c	126 PASS	126 PASS	126 PASS
+116	punt-labs/postern	Completed	main	746675f1a077f1d0ac0368a48f1a6a639d29bd05	2 FAIL, 99 PASS	2 FAIL, 99 PASS	2 FAIL, 99 PASS
+117	tomooda/HoneyGinger	Completed	main	51118b94d998ea9e86ac1dd9c5c971d48b0c1b14	120 PASS	120 PASS	120 PASS
+118	NathanFrund/blenny	Completed	main	a222d54228ce5c521de6e6a1fe8891a42fc9e8f1	35 PASS	35 PASS	35 PASS
+119	shnarazk/AoC-in-Pharo	Completed	main	20b89cfee7319e8a9644762b5573f4bf84b48ff0	14 PASS, 6 SKIP	14 PASS, 6 SKIP	14 PASS, 6 SKIP
+120	mumez/Ripple	Load-fail	develop	99a79b3e9e6322aefeb22746ee1fbb36679b3f53	—	—	—
+121	ErikOnBike/CodeParadise	Load-fail	master	4eb4bd8bd452a1bf4180bfb29b2e289697e2e2d7	—	—	—
+122	Pharo-XP-Tools/DebuggingSpy	Completed	P14	a458184122af828755619d4406a03d0a18350525	42 ERROR, 193 PASS	42 ERROR, 193 PASS	42 ERROR, 193 PASS
+123	pharo-llm/pharo-infer	Completed	main	b16f0412dc086af28200f770efbb979c37c87157	28 PASS	28 PASS	28 PASS
+124	OpenSmock/Iconography	Retested	main	b6a6e252d3fb7ae9fb5a95fe8bbd75888767db47	32 PASS	32 PASS	32 PASS
+125	pharo-ai/hierarchical-clustering	Completed	master	ccaa2d793e2a20dd896130367622dba3868befce	22 PASS	22 PASS	22 PASS
+126	moosetechnology/Famix-Cpp	Completed	main	184488b09433951e3dc7c4b3b5a51374aec2ca70	20 PASS, 10 XFAIL	20 PASS, 10 XFAIL	20 PASS, 10 XFAIL
+127	LNUitTutor/ShapesByPharo	Completed	master	26814fa0534b0aac436a58ba7a8bc3cec7fbdccc	21 PASS	21 PASS	21 PASS
+128	tomooda/Micromaid	Completed	main	8a56112e5b102049de4bd0bbf4c56a1a97f158c3	49 PASS	49 PASS	49 PASS
+129	ThalesGroup/PharoOWS	Completed	main	1edf89d6ff788656dcd5862d6d535eb25455ce91	15 PASS, TIMEOUT	15 PASS, TIMEOUT	15 PASS, TIMEOUT
+130	moosetechnology/Famix-ExecutionFlow	Completed	main	34f834fbfe3736f47207eb0e1652c07fa5674e34	8 PASS	8 PASS	8 PASS
+131	pharo-ai/gaussian-mixture-model	Completed	master	a768b2afc78294c4618c02792d4e811146c38d3d	9 PASS	9 PASS	9 PASS
+132	StefanKrecher/PharoCodex	Completed	main	8a2d33ee41fe79c6346360c45d439d4732624b19	16 PASS	16 PASS	16 PASS
+133	Evref-BL/BitbucketCloud-Pharo-Api	Completed	develop	fc19149fd32f15ab8be8601c7c510110cbb704b2	15 PASS	15 PASS	15 PASS
+134	omarabedelkader/pharo-lexicon	Completed	main	bd31bc31a8bc482aa376657988a2a3d266da5f78	51 PASS	51 PASS	51 PASS
+135	georghagn/TSF-NexIO	Load-fail	main	Unresolved	—	—	—
+136	noha/JSONWebToken	Completed	master	cd15dc58a09d96a925f13bd295108c278482a2cb	8 PASS	8 PASS	8 PASS
+137	mumez/PharoSmalltalkInteropServer	Completed	main	67cb2e91c9f74141ac05a1740112e13a12362661	2 FAIL, 54 PASS	2 FAIL, 54 PASS	2 FAIL, 54 PASS
+138	moosetechnology/FAST	Completed	v3	12580952d4ccd0ee2a690871609234d1f600f90f	2 FAIL, 55 PASS	2 FAIL, 55 PASS	2 FAIL, 55 PASS
+139	NathanFrund/Datastar-Pharo-SDK	Completed	main	dad74bdef461150cfaf41218f3bca65664a5793a	32 PASS	32 PASS	32 PASS
+140	rko281/Porpoise	Completed	master	f15adcd9e00e2068a1517618c2cb116d9444d973	14 PASS	14 PASS	14 PASS
+141	omarabedelkader/HeuristicCompletion-Analyser	Completed	main	39627e37aad80ea9589dcb21667bb94dfde53942	32 PASS	32 PASS	32 PASS
+142	omarabedelkader/HeuristicCompletion-Benchmarks	Completed	main	af4da766301f0c787753b5bbbe734b780e32a25d	14 PASS	14 PASS	14 PASS
+143	pharo-llm/pharo-dataset	Completed	main	2dd572dca79d6837f74c5d332b0dcb3d1b1bfcb1	14 PASS	14 PASS	14 PASS
+144	neAnasteisha/Pharotales_Books	Completed	master	f6aba7b3b584ced55dd1d932b1af0d46eb836f81	22 PASS	22 PASS	22 PASS
+145	Pharo-XP-Tools/Sindarin-DAP	Completed	main	570f86e7b8f7b7366894435920c4d95e84df8359	18 PASS	18 PASS	18 PASS
+146	jordanmontt/pharo-instrumentation	Completed	main	d978176a27670467be342c96227085f8d23980bd	5 FAIL, 12 PASS	5 FAIL, 12 PASS	5 FAIL, 12 PASS
+147	svenvc/NeoConsole	Completed	master	d281b91e636a146cb2daead1d8f34da253d825ed	7 PASS	3 ERROR, 4 PASS	7 PASS
+148	Evref-BL/Pharo-LLMAPI	Completed	main	31b00dd2bb6384bdb631d57e72d4233ae41f867a	4 PASS	4 PASS	4 PASS
+149	seandenigris/Pharo-Enhancements	Completed	master	63f289547d994b62498ee5cdf5cfd5fca14cb38e	4 PASS	4 PASS	4 PASS
+150	pharo-llm/pharo-agent	Load-fail	main	784d0ebd0417ec1a95533526a481748ab7fc1947	—	—	—
+151	KentBeck/SmalltalkGenie	Prep-fail	main	5f12d2e50a616301b3d89a91a12fb8cebf059bd7	—	—	—
+152	Evref-BL/AI4Pharo	Completed	main	ff090f0dfe74cfa2f8edadff3fbc7dfb8a2e0e9b	3 PASS	3 PASS	3 PASS
+153	reugalabf/OpenWeatherAPI4Pharo	Completed	main	f7ed211da1cb5fdf3a16c685d1fc0f3976df7013	11 PASS	11 PASS	11 PASS
+154	tomooda/ViennaTalk	Load-fail	main	1bc8411c23bd816e986a6cf7acd927ff26d3deb8	—	—	—
+155	pharo-spec/Spec	Completed	Pharo14	60717c9cc1ae725c4f31a54466377ddb8eeb59c1	2 ERROR, 2 FAIL, 3093 PASS, 6 SKIP	2 ERROR, 2 FAIL, 3093 PASS, 6 SKIP	2 ERROR, 2 FAIL, 3093 PASS, 6 SKIP
+156	pharo-spec/NewTools	Load-fail	v0.11.0	6af089ea114b0da47655620b5a8dcc9325c5eafd	—	—	—
+157	pharo-graphics/Bloc	Completed	dev	67cd2667c7637d005d25f52d260000784ac8f21f	2048 PASS, 5 SKIP, 2 XFAIL	2048 PASS, 5 SKIP, 2 XFAIL	2048 PASS, 5 SKIP, 2 XFAIL
+158	OpenSmock/Pyramid	Completed	main	58854e0080cac1c0326afb449647067df0560805	FAIL, 474 PASS, 5 SKIP	FAIL, 474 PASS, 5 SKIP	FAIL, 474 PASS, 5 SKIP
+159	pharo-vcs/iceberg	Completed on retry	Pharo14	966ba41a7c472fdbb085bd841e658780afcc76a2	780 ERROR, 1370 PASS, 116 SKIP	780 ERROR, 1370 PASS, 116 SKIP	780 ERROR, 1370 PASS, 116 SKIP
+160	moosetechnology/MooseIDE	Completed	development	622ffd3d382b95867c9f08dd94dde001c5e4bdc7	3 ERROR, 1616 PASS, 116 SKIP	3 ERROR, 1616 PASS, 116 SKIP	4 ERROR, FAIL, 1614 PASS, 116 SKIP
+161	pharo-llm/chatpharo	Completed	main	c2f217bfdd1ccaaba11d195d344f062dadb5f16a	1439 PASS	1439 PASS	1439 PASS
+162	pharo-graphics/Roassal	Completed	Pharo14	fac18e9ddc9bda17f261f3983192f16443fb3e5f	816 PASS	816 PASS	816 PASS
+163	Alamvic/druid	Completed	main	11e6122668019526e6fd4d053b3bc9c19dd7adc9	2 ERROR, 213 PASS, XFAIL	2 ERROR, 213 PASS, XFAIL	2 ERROR, 213 PASS, XFAIL
+164	FedeLoch/Ume	Load-fail	main	698657eb8437200e4bf74121b19e97ce4d982b25	—	—	—
+165	unicompute/GemStone-Pharo-Bridge	Retested	master	79e29f26df91de3c8615a6910cc139bd0705aa3c	1329 PASS, 53 SKIP	1329 PASS, 53 SKIP	1329 PASS, 53 SKIP
+166	moosetechnology/GitProjectHealth	Completed	main	b5df60d0677cb4ede2e2827401da15c915ddff2d	9 ERROR, 350 PASS	14 ERROR, 345 PASS	14 ERROR, 345 PASS
+167	pharo-spec/gtk-bindings	No-test-classes	main	c240b1b992285348e92cc3981eb075b4617c3b99	—	—	—
+168	GemTalk/JadeiteForPharo	Load-fail	main375	a7d1848ac67abfcc0d6c0363ab298aa7923ca195	—	—	—
+169	ThalesGroup/GeoView	Completed	main	4bdabe59fe6e89fa4b79cf8c7f1c43c3ff0696fe	48 ERROR, 329 PASS	48 ERROR, 329 PASS	48 ERROR, 329 PASS
+170	pharo-cig/UnifiedFFI	Load-fail	main	072a04671637257cea24a732f2cfd4f7751c1366	—	—	—
+171	astares/Pharo-OS-Windows	Load-fail	master	8e4b65a6c3f7d7ea7974db327f022b8cbd8fbf1c	—	—	—
+172	pharo-graphics/Alexandrie	Retested	dev	8dbf947787f10c598676300a6a5a81ee21fc6505	302 PASS, 3 SKIP	302 PASS, 3 SKIP	302 PASS, 3 SKIP
+173	pharo-cig/pharo-cig	Retested	main	e714f8fd0658f3f4976bc40d2831a5a68b577c55	318 PASS, 24 SKIP	318 PASS, 24 SKIP	318 PASS, 24 SKIP
+174	badetitou/Casino	Load-fail	v3	8cd9283ec39e776fb59536b74bc9dd9bab7502e1	—	—	—
+175	mumez/pharo-agentic-browser	Completed	develop	2ad796aa3d219754e578312a2686512aa37ee699	9 FAIL, 676 PASS, 5 SKIP	9 FAIL, 676 PASS, 5 SKIP	9 FAIL, 676 PASS, 5 SKIP
+176	kasperosterbye/PharoAIActions	Load-fail	master	36d448891736a0a3d61f8b632dd6306cf4d43af5	—	—	—
+177	feenkcom/PharoLink	Load-fail	main	0c5eb0a652ea36d485ce4c2a31d703dc9722bb05	—	—	—
+178	cormas/cormas	Completed	master	dc359bf815ae786aed1c1d8057bc877393922210	332 PASS	332 PASS	332 PASS
+179	OpenPonk/petrinets	Completed	master	cc5223347930a582b6d20e99619dd46bec75fb10	2 FAIL, 213 PASS	2 FAIL, 213 PASS	2 FAIL, 213 PASS
+180	pharo-llm/pharo-llmstudio	Completed	main	3d2c73929c050b91dca90ba8811c59396bb8d350	171 PASS	171 PASS	171 PASS
+181	maxwills/SeekerDebugger	Load-fail	main	28d57841b5cc036db6a807e2a80329be30aba9ec	—	—	—
+182	OpenSmock/Bloc-Serialization	Completed	main	0170e2028807781fe596ee667fe66edd84a1fbef	2 ERROR, 5 FAIL, 292 PASS	2 ERROR, 5 FAIL, 292 PASS	2 ERROR, 5 FAIL, 292 PASS
+183	exercism/pharo-smalltalk-test-runner	Load-fail	main	e21d2dfc63bf371e9e852fde022f20ecd8cc5ea3	—	—	—
+184	Ducasse/Myg	Completed	master	9457c29cd93a88c8dd02df540dbcbef64214d009	2 ERROR, 101 PASS, 4 SKIP	2 ERROR, 99 PASS, 4 SKIP, 2 TIMEOUT	2 ERROR, 101 PASS, 4 SKIP
+185	Driolar/SoccerTheory-Pharo	Completed	master	5e76c7f47c69258003ba140ae7e06082ed62e39a	13 ERROR, 88 PASS	13 ERROR, 88 PASS	13 ERROR, 88 PASS
+186	Olesia32/pharo-spec-components	Completed	master	50293aa4b098a08e17419759d0482f07821e5ca2	163 PASS	163 PASS	163 PASS
+187	feenkcom/JSLink	Load-fail	main	6d8c4c6a1cd5c76ddd36670dc51339f941153ead	—	—	—
+188	pharo-graphics/pharo-sdl-experiments	Completed	master	7fefd5fc518aa8e5496f63c8ea8c9a9bfae9336f	17 ERROR, 74 PASS	17 ERROR, 74 PASS	17 ERROR, 74 PASS
+189	shingarov/Pharo-ArchC	Load-fail	pure-z3	5056c2e9b5765c771ff1e0066b0e3890b491fc48	—	—	—
+190	fuhrmanator/FamixTypeScript	Load-fail	master	de43767b802588b14212fef65413a286bf24ba71	—	—	—
+191	pharo-graphics/PharoSDL3	Completed	dev	64698818002b5e3e92ce75674aed0988d8de304e	ERROR, FAIL, 206 PASS	ERROR, FAIL, 206 PASS	ERROR, FAIL, 206 PASS
+192	lucretiomsp/Coypu	Completed	master	134efb44a46cfe4b36b633b9678537e1b9a2a303	31 ERROR, 2 FAIL, 300 PASS	31 ERROR, 2 FAIL, 300 PASS	31 ERROR, 2 FAIL, 300 PASS
+193	mumez/RediStick	Completed	master	f8f63980e66fc8a48172f1d7e24a837efe4e7292	12 ERROR, 26 FAIL, 36 PASS	12 ERROR, 26 FAIL, 36 PASS	12 ERROR, 26 FAIL, 36 PASS
+194	newapplesho/google-cloud-smalltalk	Cog incomplete	main	b4ba7ac409c802b0ca1d6694764abbe919b6ab97	27 PASS	36 PASS	36 PASS
+195	pharo-graphics/Spec-Toplo	Completed	dev	88945201de4d60e893f094cf381d3fa70e6367dc	84 PASS	84 PASS	84 PASS
+196	OpenPonk/fsm-editor	Completed	master	eb11e5ecc610819f0db06c2259eb9a15170a97f8	153 PASS	153 PASS	153 PASS
+197	mumez/pharo-acp	Completed	develop	30c69b67c92a5a6cd429953b5f462ca87e36e125	2 ERROR, 244 PASS, SKIP	2 ERROR, 244 PASS, SKIP	2 ERROR, 244 PASS, SKIP
+198	pharo-rdbms/Pharo-SQLite3	Completed	master	44dee155676f9ac9be1c7ffac8caef90024968c4	67 ERROR, 55 PASS	67 ERROR, 55 PASS	67 ERROR, 55 PASS
+199	neerja-1984/PAM-GSoC-25-Project	Completed	master	f97eb6fbe8b6319577a41b3b61c2247d86d66b8d	38 ERROR, 2 FAIL, 46 PASS	38 ERROR, 2 FAIL, 46 PASS	38 ERROR, 2 FAIL, 46 PASS
+200	pharo-llm/pharo-huggingface	Load-fail	main	64a39a738684567f7b1c2543933514fa7abbf2c3	—	—	—

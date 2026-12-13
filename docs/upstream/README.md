@@ -1,5 +1,10 @@
 # Changes for upstream projects, for review by the owner
 
+For the [13 December Pharo 15 review](https://www.awohl.com/pharo_bugs1/)
+use the [project archives](https://www.awohl.com/pharo_bugs1/projects.html).
+The earlier drafts below use older source revisions. The new review records
+the tested revisions, comparison results and limitations for each proposal.
+
 This directory has the changes that this project prepared for the stock Cog
 VM (`pharo-project/pharo-vm`) and for the Pharo image.  The owner reviews
 each change before anyone sends it.  This project pushed no change of this

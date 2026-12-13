@@ -1,48 +1,5 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Defects that the standard SUnit runner shows - Pharo test defects</title><meta name="description" content="Defects that the standard SUnit runner shows: Fixed (image fix)">
-<link rel="stylesheet" href="../style.css"></head>
-<body><div class="wrap">
-<p class="crumb"><a href="../index.html">Pharo test defects</a></p>
-<h1>Defects that the standard SUnit runner shows</h1><dl class="meta"><dt>State</dt><dd><span class="st st-fixed">Fixed (image fix)</span></dd><dt>Defect in</dt><dd>the Pharo image</dd><dt>Tests</dt><dd>0</dd><dt>Fix</dt><dd>image fix 23-defects-the-standard-runner-shows.st</dd><dt>Upstream repository</dt><dd>pharo-project/pharo</dd></dl><h2>Summary</h2><p><code>OutOfMemoryTest&gt;&gt;setUp</code> installs the Low Space Watcher, and the manifest of <code>Collections-Unordered</code> names a dependency that is out of date.  The two defects show with the standard SUnit runner (<code>runCaseManaged</code>).  The comment of the entries file has the detail.</p><h2>Fix</h2><p>How to apply an entries file: file in <code>00-header.st</code> and the entries file as one chunk (the iospharo script <code>scripts/gen-image-fixes.py</code> makes that chunk).  Each entry checks for the defect first and prints <code>FIXED</code>, <code>ADDED</code> or <code>SKIP</code>.  <a href="../files/image-fixes/00-header.st">Download 00-header.st</a>.</p><details open><summary>23-defects-the-standard-runner-shows.st (<a href="../files/image-fixes/23-defects-the-standard-runner-shows.st">download</a>)</summary><pre class="code">&quot;Two image defects that show when the tests run with the plain SUnit rules
- (run_sunit.st: no change of the image, SUnit time limits, a Warning is a
- failure).  Measured 2026-11-17 on stock Cog and on our VM.
-
- R1. OutOfMemoryTest&gt;&gt;testSignalOfTheLowSpaceFromTheVM needs the Low Space
- Watcher process to wait on the low-space semaphore.  Another test can end that
- process for the rest of the run: OupsDebuggerSelectorTest&gt;&gt;tearDown sends
- DebugSession&gt;&gt;terminate, which installs a NEW watcher (Smalltalk
- installLowSpaceWatcher), and the SUnit process monitor terminates that new
- process at the end of the test as a process the test left behind.  The next
- test that needs the watcher then waits until its time limit (TIMEOUT,
- TestTookTooMuchTime, 10 s).  The same two classes in this order give the
- timeout on the two VMs.  Fix: the test class prepares its own precondition, as
- every other test of the class prepares its own heap limit.
-
- R2. The package Collections-Unordered declares System-Support as a manually
- resolved dependency, and the dependency analyser does not find that dependency
- any more.  The analyser then signals StPotentialOutDatedDependencyWarning, and
- SUnit counts a Warning in a test as a failure
- (StTarjanAlgorithmTest&gt;&gt;testNoOutgoingDependenciesAfterTarjan).  Stock Cog
- fails the same way with the same image.  The older runner resumed the Warning,
- so the failure did not show.  The manifest entry is out of date; remove it.&quot;
-
-fix value: #OutOfMemoryTest value: #setUp
-	value: [ :source | (source includesSubstring: &#x27;installLowSpaceWatcher&#x27;) not ]
-	value:
-&#x27;setUp
-
-	super setUp.
-	oldValue := Smalltalk vm maxOldSpaceSize: 2 * 1024 * 1024 * 1024.
-	&quot;The test needs a running Low Space Watcher process.  An earlier test can
-	 leave none (see the process monitor of SUnit).&quot;
-	Smalltalk installLowSpaceWatcher&#x27;.
-
-fix value: #&#x27;ManifestCollectionsUnordered class&#x27; value: #manuallyResolvedDependencies
-	value: [ :source | source includesSubstring: &#x27;System-Support&#x27; ]
-	value:
-&#x27;manuallyResolvedDependencies
-	^ #(#&#x27;&#x27;Collections-Streams&#x27;&#x27; #&#x27;&#x27;Math-Operations-Extensions&#x27;&#x27;)&#x27;.
-</pre></details>
-<p class="crumb" style="margin-top:3em">State of 2026-11-20.  Made from the test records of the iospharo project (a second Pharo VM).  The fixes are proposals for review.</p>
-</div></body></html>
+<title>Defects that the standard SUnit runner shows · Pharo maintenance reports</title><link rel="stylesheet" href="../style.css"><script defer src="../filter.js"></script></head>
+<body><header><div><a class="identity" href="../index.html">Pharo maintenance reports</a><nav><a href="../index.html">Reports</a><a href="../projects.html">Downloads</a><a href="../packages.html">Packages</a><a href="../methods.html">Methods</a></nav></div></header>
+<main><div class="crumb"><a href="../index.html">All reports</a> / Image</div><p class="over">pharo-project/pharo</p><h1>Defects that the standard SUnit runner shows</h1><span class="badge ">Tested draft</span><p class="lead">The draft restores the low-space watcher as a test precondition and removes a stale System-Support dependency declaration from Collections-Unordered. Test order can affect the watcher. Review the two changes independently.</p><section class="panel"><h2>Patch review</h2><p class="">Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Focused checks ran after loading. The full runs use a different combination of changes. </p><h3>Focused comparison</h3><div class="wrap"><table><thead><tr><th scope="col">Check</th><th scope="col">Before</th><th scope="col">After</th></tr></thead><tbody><tr><td>StTarjanAlgorithmTest&gt;&gt;testNoOutgoingDependenciesAfterTarjan</td><td>—</td><td>PASS</td></tr></tbody></table></div><h3>Proposed change</h3><p><a href="../archives/pharo-project--pharo.tar.gz">Download pharo-project/pharo (.tar.gz)</a> and open <code>changes/23-defects-the-standard-runner-shows/PROPOSAL.md</code> and the adjacent <code>change.patch</code>.</p><details><summary>Files at the checked revision</summary><ul><li><a href="https://github.com/pharo-project/pharo/blob/11d2a2696d4b42de13641c92f0e85de564d76a1f/src/Kernel-Tests/OutOfMemoryTest.class.st">src/Kernel-Tests/OutOfMemoryTest.class.st</a></li><li><a href="https://github.com/pharo-project/pharo/blob/11d2a2696d4b42de13641c92f0e85de564d76a1f/src/Collections-Unordered/ManifestCollectionsUnordered.class.st">src/Collections-Unordered/ManifestCollectionsUnordered.class.st</a></li></ul></details></section><h2>Full-suite observations</h2><p class="muted">Columns show separate sweeps. Parameters are grouped by class and selector. Multiple entries reflect parameter combinations. The combined build uses the prepared image with nine VM changes. A dash means no matching result.</p><div class="wrap"><table><thead><tr><th scope="col">Test</th><th scope="col">Stock Cog</th><th scope="col">Cog + image changes</th><th scope="col">Combined build</th><th scope="col">iospharo ARM64</th><th scope="col">iospharo x86-64</th></tr></thead><tbody><tr><td>OutOfMemoryTest&gt;&gt;testSignalOfTheLowSpaceFromTheVM</td><td>TIMEOUT</td><td>PASS</td><td>PASS</td><td>PASS</td><td>PASS</td></tr><tr><td>StTarjanAlgorithmTest&gt;&gt;testNoOutgoingDependenciesAfterTarjan</td><td>FAIL</td><td>PASS</td><td>PASS</td><td>PASS</td><td>PASS</td></tr></tbody></table></div><details><summary>Image guards and current sources</summary><p class="">Only methods captured when applying local guards are listed. Source matching compares existing method text with whitespace normalized at line endings. For an addition it checks for a target class and the absence of that selector.</p><div class="wrap"><table><thead><tr><th scope="col">Class and selector</th><th scope="col">Operation</th><th scope="col">Source search</th></tr></thead><tbody><tr><td>OutOfMemoryTest&gt;&gt;setUp</td><td>modify</td><td>matched</td></tr><tr><td>ManifestCollectionsUnordered class&gt;&gt;manuallyResolvedDependencies</td><td>modify</td><td>matched</td></tr></tbody></table></div></details><h2>Source and downloads</h2><h3><a href="https://github.com/pharo-project/pharo/tree/11d2a2696d4b42de13641c92f0e85de564d76a1f">pharo-project/pharo</a></h3><p class="muted">Pharo15 · 11d2a2696d4b42de13641c92f0e85de564d76a1f</p><div class="actions"><a href="../archives/pharo-project--pharo.tar.gz" class="button">Download .tar.gz</a>Git patches</div><p class="sum">SHA-256  1922394f5bfb024fc906ce906a4ca289fbeb54f5f5322a463bf529e4d751105b</p><p><a href="../methods.html">Test environment and limitations</a> · <a href="../projects.html">All project archives</a></p></main><footer>Independent, AI-assisted review · 13 December 2026 · No upstream pull requests submitted through this review. <a href="../methods.html">Methods and limitations</a></footer></body></html>

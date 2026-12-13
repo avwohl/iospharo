@@ -1,0 +1,552 @@
+{
+  "pharo": {
+    "atomic-shared-queue-wakeups": {
+      "note": "Two reader tests returned nil where the fixture expected 2. A third check failed after terminating a reader during a read. Each failed in three runs with the new tests alone. The draft changes how waiting readers are signalled.",
+      "grade": "Paired tests",
+      "scope": "On stock Cog the first run loaded only the test changes into a copy of build 257. The second run loaded the whole diff into a separate copy. Each focused test ran three times. Regression classes ran once per variant. The two additional queue classes FIFOQueueTest and WaitfreeQueueTest were absent from the initial images. Both were loaded from the pinned source into each variant for the regression checks.",
+      "added": [
+        "src/Collections-Atomic-Tests/AtomicSharedQueueTest.class.st"
+      ]
+    },
+    "duration-asdelay-rounds-up": {
+      "note": "Converting 99,980,000 nanoseconds with Duration>>asDelay produced a 99 ms delay. The proposed conversion rounds positive fractional milliseconds up to 100 ms in this example. The tests also cover zero, an exact millisecond boundary and a value just above it.",
+      "grade": "Paired tests",
+      "scope": "On stock Cog the first run loaded only the test changes into a copy of build 257. The second run loaded the whole diff into a separate copy. Each focused test ran three times. Regression classes ran once per variant.",
+      "added": []
+    },
+    "mc-load-method-stamp": {
+      "note": "A method stamped 1/2/2020 10:20 lost its timestamp when loaded directly or through MCPackageLoader. The third test checks for a stale value during a deferred flush. Each failure reproduced three times.",
+      "grade": "Paired tests",
+      "scope": "On stock Cog the first run loaded only the test changes into a copy of build 257. The second run loaded the whole diff into a separate copy. Each focused test ran three times. Regression classes ran once per variant.",
+      "added": []
+    },
+    "settings-ston-stale-variable": {
+      "note": "Reading a stored setting for a removed instance variable failed an assertion on the ordinary path and raised InstanceVariableNotFound on the secure path. The draft treats that file as unreadable. Maintainers should consider whether to recover other settings in the same file.",
+      "grade": "Paired tests",
+      "scope": "On stock Cog the first run loaded only the test changes into a copy of build 257. The second run loaded the whole diff into a separate copy. Each focused test ran three times. Regression classes ran once per variant.",
+      "added": []
+    },
+    "write-barrier-typed-store-tests": {
+      "note": "Check which object the float store tests for immutability. Run the companion typed-store VM change before accepting the new expectations.",
+      "grade": "Paired tests",
+      "scope": "The first run used the new tests on stock Cog. The image diff alone on stock Cog also failed all six tests three times. The second column uses the full image diff with the combined VM build. Apply the VM typed-stores-write-barrier change as well.",
+      "added": []
+    },
+    "znurl-equals-query-order": {
+      "note": "URLs with start=3&limit=2 and limit=2&start=3 compared unequal. The draft compares keys independently of field order and preserves the order of repeated values under one key. This is a proposed Zinc equality contract. Some applications care about query order.",
+      "grade": "Paired tests",
+      "scope": "On stock Cog the first run loaded only the test changes into a copy of build 257. The second run loaded the whole diff into a separate copy. Each focused test ran three times. Regression classes ran once per variant.",
+      "added": []
+    },
+    "20-BlockClosureTest": {
+      "note": "Revisit the explicit skips in the two on:fork: tests. Check timing sensitivity separately under load.",
+      "grade": "Tested draft",
+      "scope": "Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Focused checks ran after loading. The full runs use a different combination of changes. ",
+      "added": []
+    },
+    "20-ClapHelloTest": {
+      "note": "With both shouting and whispering requested, one option order produced HELLO, WORLD! where the test expected (hello, world). The reverse order already passed. The intended precedence needs agreement.",
+      "grade": "Paired tests",
+      "scope": "Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Before uses the test-side changes alone. After includes the rest of the diff. ",
+      "added": []
+    },
+    "20-Cly-async-results": {
+      "note": "Check that an asynchronous result retains existing items while waiting for a rebuild after itemsChanged.",
+      "grade": "Tested draft",
+      "scope": "Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Focused checks ran after loading. The full runs use a different combination of changes. ",
+      "added": []
+    },
+    "20-Cly-misc-queries": {
+      "note": "Review the skipped assertions for constant and unknown queries against the scopes used in the tests.",
+      "grade": "Tested draft",
+      "scope": "Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Focused checks ran after loading. The full runs use a different combination of changes. ",
+      "added": []
+    },
+    "20-Cly-wrapper-queries": {
+      "note": "Exercise the wrapped queries across scopes. Check the expected result and execution count in each case.",
+      "grade": "Tested draft",
+      "scope": "Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Focused checks ran after loading. The full runs use a different combination of changes. The test class is abstract. Results here use concrete subclasses.",
+      "added": []
+    },
+    "20-Debugger-kernel-skips": {
+      "note": "Review stepping and simulation behavior separately. The error-code test also depends on the VM response for a missing primitive.",
+      "grade": "Mixed evidence",
+      "scope": "Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Before uses the test-side changes alone. After includes the rest of the diff. One test still fails on stock Cog. See the VM named primitive report.",
+      "added": []
+    },
+    "20-FloatTest": {
+      "note": "Exercise NaN comparisons by removing the unconditional skip. The comparison assertions remain in place.",
+      "grade": "Tested draft",
+      "scope": "Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Focused checks ran after loading. The full runs use a different combination of changes. ",
+      "added": []
+    },
+    "20-Fuel-cleanblock": {
+      "note": "Exercise serialization with the clean-block compiler option controlled by the fixture.",
+      "grade": "Tested draft",
+      "scope": "Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Focused checks ran after loading. The full runs use a different combination of changes. ",
+      "added": []
+    },
+    "20-Fuel-widestring-globals": {
+      "note": "Five concrete serialization tests raised FLGlobalNotFound when reading a global with a wide-character name. The draft changes how Fuel encodes and decodes global names. Previously saved streams need a separate compatibility check.",
+      "grade": "Paired tests",
+      "scope": "Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Before uses the test-side changes alone. After includes the rest of the diff. The test class is abstract. Results here use concrete subclasses.",
+      "added": []
+    },
+    "20-NavigationInteractionTest": {
+      "note": "Browsing an implementor sent on:systemScope: to the class StMethodBrowser, which did not understand the message. The draft adjusts browser navigation and the corresponding test.",
+      "grade": "Paired tests",
+      "scope": "Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Before uses the test-side changes alone. After includes the rest of the diff. ",
+      "added": []
+    },
+    "20-OCArrayLiteralTest": {
+      "note": "A nested brace array hit a compiler error reporting that the stack including temporaries was too deep. The draft accounts for nested elements when deciding how to compile large arrays.",
+      "grade": "Paired tests",
+      "scope": "Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Before uses the test-side changes alone. After includes the rest of the diff. ",
+      "added": []
+    },
+    "20-OCParserTest": {
+      "note": "Make malformed input tests assert the expected parse failure explicitly. Verify both the exception and the recovered syntax node.",
+      "grade": "Tested draft",
+      "scope": "Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Focused checks ran after loading. The full runs use a different combination of changes. ",
+      "added": []
+    },
+    "20-OCProgramNodeTest": {
+      "note": "A selection near the assignment operator failed the expected node assertion. The draft returns the assignment node for an interval starting before the value. Review the treatment of whitespace and boundary positions.",
+      "grade": "Paired tests",
+      "scope": "Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Before uses the test-side changes alone. After includes the rest of the diff. ",
+      "added": []
+    },
+    "20-OCRengineTest": {
+      "note": "Exercise variable definition lookup for a block argument. Review which syntax nodes should count as definitions.",
+      "grade": "Tested draft",
+      "scope": "Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Focused checks ran after loading. The full runs use a different combination of changes. ",
+      "added": []
+    },
+    "20-RGMCClassTest": {
+      "note": "Revisit skipped Ring tests for classes with traits. Check the fixture against the current class model.",
+      "grade": "Timing sensitive",
+      "scope": "Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Before uses the test-side changes alone. After includes the rest of the diff. The default ten-second run timed out twice after the change. The table is a separate 120-second comparison. The passing run took 16.9 seconds.",
+      "added": []
+    },
+    "20-ReflectivityOnStackTest": {
+      "note": "The focused test raised SubscriptOutOfBounds at index 16 while testing a link installed around suspended execution. Review the changes to CompiledMethod and the test expectations together.",
+      "grade": "Paired tests",
+      "scope": "Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Before uses the test-side changes alone. After includes the rest of the diff. ",
+      "added": []
+    },
+    "20-Rubric-anchors": {
+      "note": "Exercise drawing of embedded text anchors. Headless assertions do not establish visual correctness.",
+      "grade": "Tested draft",
+      "scope": "Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Focused checks ran after loading. The full runs use a different combination of changes. ",
+      "added": []
+    },
+    "20-RunnerLongDurationTest": {
+      "note": "Run the long-duration runner tests that previously skipped. Elapsed times depend on scheduling.",
+      "grade": "Tested draft",
+      "scope": "Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Focused checks ran after loading. The full runs use a different combination of changes. ",
+      "added": []
+    },
+    "20-SlotErrorsTest": {
+      "note": "Revisit the test for a class that cannot be recompiled and the expected slot error.",
+      "grade": "Tested draft",
+      "scope": "Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Focused checks ran after loading. The full runs use a different combination of changes. ",
+      "added": []
+    },
+    "20-platform-unix-resolver": {
+      "note": "Exercise the Unix resolver tests on macOS. A platform guard change needs testing on the other supported systems.",
+      "grade": "Tested draft",
+      "scope": "Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Focused checks ran after loading. The full runs use a different combination of changes. ",
+      "added": []
+    },
+    "23-defects-the-standard-runner-shows": {
+      "note": "The draft restores the low-space watcher as a test precondition and removes a stale System-Support dependency declaration from Collections-Unordered. Test order can affect the watcher. Review the two changes independently.",
+      "grade": "Tested draft",
+      "scope": "Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Focused checks ran after loading. The full runs use a different combination of changes. ",
+      "added": []
+    },
+    "24-stale-executable-comment": {
+      "note": "Context class>>tallyInstructions: contains an example expecting a count of 120. The result on build 257 was 131. The proposed example avoids depending on the current implementation of float printing.",
+      "grade": "Tested draft",
+      "scope": "Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Focused checks ran after loading. The full runs use a different combination of changes. ",
+      "added": []
+    },
+    "25-taskit-worker-pool-race": {
+      "note": "Review worker shutdown while a task is pending. This draft touches queue behavior and should be checked for overlap with the separate queue change.",
+      "grade": "Source loaded",
+      "scope": "Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. ",
+      "added": []
+    },
+    "26-taskit-first-complete-tests": {
+      "note": "Separate the order in which tasks complete from the order in which their callbacks run.",
+      "grade": "Tested draft",
+      "scope": "Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Focused checks ran after loading. The full runs use a different combination of changes. ",
+      "added": []
+    },
+    "28-simple-formatter-comments": {
+      "note": "The original formatter failed 18 of the 353 snippet comparisons. One example dropped both comments around a literal. The proposed changes cover attached and hoisted comments.",
+      "grade": "Paired tests",
+      "scope": "Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Before uses the test-side changes alone. After includes the rest of the diff. An earlier incomplete test fixture lacked OCCodeSnippet>>simpleFormattedCode. The comparison here includes the helper on both sides.",
+      "added": []
+    },
+    "29-code-importer-snippets": {
+      "note": "Exercise snippets previously skipped by the importer test. Compare the syntax and side effects of the affected examples.",
+      "grade": "Mixed evidence",
+      "scope": "Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Before uses the test-side changes alone. After includes the rest of the diff. The importer and formatter proposals both edit OCCodeSnippet. Review them independently.",
+      "added": []
+    },
+    "33-metalink-uninstall-order": {
+      "note": "Check uninstalling object-specific links with colliding nodes. Review both skipped nodes and repeated method removal.",
+      "grade": "Mixed evidence",
+      "scope": "Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Before uses the test-side changes alone. After includes the rest of the diff. Both focused tests also passed on the unmodified implementation. The proposed fix lacks a failing control here.",
+      "added": []
+    },
+    "36-taskit-newprocess-runner-tests": {
+      "note": "Wait for callbacks before inspecting the queue. These tests concern the observation point in the fixture.",
+      "grade": "Tested draft",
+      "scope": "Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Focused checks ran after loading. The full runs use a different combination of changes. ",
+      "added": []
+    },
+    "37-znbuffered-build-guard": {
+      "note": "Restrict the build 690 threshold to Pharo 7. The old condition also skips these two tests on early builds of newer major versions.",
+      "grade": "Tested draft",
+      "scope": "Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Focused checks ran after loading. The full runs use a different combination of changes. ",
+      "added": []
+    },
+    "42-process-monitor-yield": {
+      "note": "Review the scheduling window between a worker finishing its work and its process terminating. A yield-based change needs stress testing across schedulers.",
+      "grade": "Tested draft",
+      "scope": "Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Focused checks ran after loading. The full runs use a different combination of changes. ",
+      "added": []
+    }
+  },
+  "pharo-vm": {
+    "cogit-indexforselector-store-check": {
+      "note": "The aarch64 simulation failed the remembered-set assertion after Cogit followed a young literal in an old method. The draft uses the store check on this path. No particular crash is attributed to this result.",
+      "grade": "Combined build",
+      "scope": "The comparison is between a clean ARM64 build and a combined build of nine VM changes. It does not isolate the effect of one patch. VMMaker ran with the new regression tests on both variants. Its host image is Pharo 14. The JIT simulations use only the aarch64 case with Unicorn 2.1.4. An initial run could not locate the library. The rerun supplied its path and selected ARM64 in the test matrix. Other simulated ISAs remain unverified.",
+      "added": [
+        "smalltalksrc/VMMakerTests/VMCogitIndexForSelectorTest.class.st"
+      ]
+    },
+    "socket-listen-bind-result": {
+      "note": "A second UDP socket did not acquire an occupied port, but the call returned without an error. The combined build reported SocketError. The probe concerns local port binding.",
+      "grade": "Combined build",
+      "scope": "The comparison is between a clean ARM64 build and a combined build of nine VM changes. It does not isolate the effect of one patch.",
+      "added": []
+    },
+    "socket-local-address-any-interface": {
+      "note": "The Unix socket plugin returned 0.0.0.0 on this Mac. The combined build returned a usable interface address. Address selection with multiple interfaces and IPv6 needs separate coverage.",
+      "grade": "Combined build",
+      "scope": "The comparison is between a clean ARM64 build and a combined build of nine VM changes. It does not isolate the effect of one patch.",
+      "added": []
+    },
+    "spur-low-space-before-limit": {
+      "note": "The control failed the simulator assertion about repeated requests for old-space growth in four configurations. The draft adjusts when low space is signalled. This check does not reproduce an operating-system memory exhaustion event.",
+      "grade": "Combined build",
+      "scope": "The comparison is between a clean ARM64 build and a combined build of nine VM changes. It does not isolate the effect of one patch. VMMaker ran with the new regression tests on both variants. Its host image is Pharo 14.",
+      "added": []
+    },
+    "typed-stores-write-barrier": {
+      "note": "Four typed store operations changed a read-only receiver in the control build. The combined build rejected all four and preserved the bytes. The companion image tests exercise the higher-level accessors.",
+      "grade": "Combined build",
+      "scope": "The comparison is between a clean ARM64 build and a combined build of nine VM changes. It does not isolate the effect of one patch. VMMaker ran with the new regression tests on both variants. Its host image is Pharo 14. The JIT simulations use only the aarch64 case with Unicorn 2.1.4. An initial run could not locate the library. The rerun supplied its path and selected ARM64 in the test matrix. Other simulated ISAs remain unverified. Some initial interpreter simulations errored in host methods. The direct stores and the image-side tests provide separate evidence.",
+      "added": []
+    },
+    "cog-named-primitive-not-found": {
+      "note": "The prepared image enables CodeSimulationTest>>testErrorCodeNotFound. The original core failed the assertion in three runs. The combined build passed all three with the revised missing-primitive error path.",
+      "grade": "Combined build",
+      "scope": "The comparison is between a clean ARM64 build and a combined build of nine VM changes. It does not isolate the effect of one patch. This check used the prepared Pharo 15 image with the original skip removed.",
+      "added": []
+    },
+    "cog-same-thread-runner-callback-from-other-thread": {
+      "note": "Review the handling of a callback delivered on a different thread. A successful build does not settle callback lifetime or scheduling.",
+      "grade": "Patched only",
+      "scope": "The stock binary skipped the same-thread case. The prepared image on the combined build opted in with PHARO_FFI_CALLBACK_FROM_OTHER_THREAD=1. There is no paired failure for that case.",
+      "added": []
+    },
+    "cog-socket-option-values": {
+      "note": "On this Mac both UDP and TCP returned 0 for SO_LINGER after a request for 5. The combined build returned 5. The table also records SO_RCVBUF. Operating systems may adjust buffer sizes.",
+      "grade": "Combined build",
+      "scope": "The comparison is between a clean ARM64 build and a combined build of nine VM changes. It does not isolate the effect of one patch. Values in the table are the subsequent get results. Kernel buffer policies vary by platform.",
+      "added": []
+    },
+    "cog-newfile-plugin-buffer-and-handle-checks": {
+      "note": "The defensive checks were included in the combined build. Boundary behavior was not independently exercised. No fault-inducing reproducer is distributed.",
+      "grade": "Build only",
+      "scope": "The comparison is between a clean ARM64 build and a combined build of nine VM changes. It does not isolate the effect of one patch.",
+      "added": [
+        "plugins/NewFilePlugin/include/common/NewFileHandles.h"
+      ]
+    }
+  },
+  "pharo-spec-newtools": {
+    "20-CavWindowStrategyTest": {
+      "note": "Check window extent and position when replacing a window. This depends on the window manager.",
+      "grade": "Tested draft",
+      "scope": "Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Focused checks ran after loading. The full runs use a different combination of changes. ",
+      "added": []
+    },
+    "20-StDebugger-skips": {
+      "note": "Revisit debugger descriptions and inspector assertions. Some guards for earlier sources no longer match the current image.",
+      "grade": "Tested draft",
+      "scope": "Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Focused checks ran after loading. The full runs use a different combination of changes. ",
+      "added": []
+    },
+    "20-StObjectTranscriptPresenterTest": {
+      "note": "Review the test for showing the inspector in the transcript presenter.",
+      "grade": "Tested draft",
+      "scope": "Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Focused checks ran after loading. The full runs use a different combination of changes. ",
+      "added": []
+    },
+    "20-StSettingsBrowserTest": {
+      "note": "Review category population in the settings browser fixture.",
+      "grade": "Tested draft",
+      "scope": "Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Focused checks ran after loading. The full runs use a different combination of changes. ",
+      "added": []
+    },
+    "39-spotter-preview": {
+      "note": "Avoid rebuilding the preview for intermediate selections during a list update. Refresh once if the final selection changed.",
+      "grade": "Tested draft",
+      "scope": "Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Focused checks ran after loading. The full runs use a different combination of changes. ",
+      "added": []
+    }
+  },
+  "pharo-contributions-geometry": {
+    "20-Geometry-intersections": {
+      "note": "Review the proposed numerical search for ellipse intersections. Sampling can miss closely spaced roots. More tests are needed for tangencies and nearly degenerate ellipses.",
+      "grade": "Numerical draft",
+      "scope": "Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Before uses the test-side changes alone. After includes the rest of the diff. ",
+      "added": []
+    }
+  },
+  "pharo-spec-spec": {
+    "20-SpCodePresenterTest": {
+      "note": "The testEnvironment assertion failed on the control. Both browsing tests passed there. All three passed with the presenter and test changes loaded.",
+      "grade": "Paired tests",
+      "scope": "Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Before uses the test-side changes alone. After includes the rest of the diff. ",
+      "added": []
+    },
+    "20-SpEasy-skips": {
+      "note": "Review the Easy list and tree presenters against the API exercised by the shared adapter tests.",
+      "grade": "Source loaded",
+      "scope": "Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. ",
+      "added": []
+    },
+    "20-SpRadioButtonInteractionTest": {
+      "note": "Exercise the radio button that owns the widget when the composite presenter has no adapter.",
+      "grade": "Tested draft",
+      "scope": "Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Focused checks ran after loading. The full runs use a different combination of changes. ",
+      "added": []
+    },
+    "20-SpTree-selection-skips": {
+      "note": "Check that selecting and clearing a presenter item changes the selected paths in both tree adapters.",
+      "grade": "Tested draft",
+      "scope": "Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Focused checks ran after loading. The full runs use a different combination of changes. ",
+      "added": []
+    },
+    "41-spec-code-width": {
+      "note": "The local change removes an expected-failure entry for the width test. The desktop result matters because the headless run can skip this test.",
+      "grade": "Source loaded",
+      "scope": "Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Both separate prepared desktop runs passed SpCodePresenterTest>>testPropagateNaturalWidth.",
+      "added": []
+    }
+  },
+  "pharo-contributions-mutalk": {
+    "pharo-contributions-mutalk": {
+      "note": "The retest uses a shorter time limit for the recursive mutant fixture and a prepared checkout. Confirm that mutant classification remains correct under slower scheduling.",
+      "grade": "Source loaded",
+      "scope": "Loaded and checked the changed definitions in a disposable package image. The package table records the broader prepared run, which includes other setup changes. ",
+      "added": []
+    }
+  },
+  "pharo-graphics-alexandrie": {
+    "pharo-graphics-alexandrie": {
+      "note": "Check the FreeType fixture with matching graphics libraries. The ARM64 pixel comparisons used the Cog libraries.",
+      "grade": "Source loaded",
+      "scope": "Loaded and checked the changed definitions in a disposable package image. The package table records the broader prepared run, which includes other setup changes. ",
+      "added": []
+    }
+  },
+  "smalltalkweb-myprecious": {
+    "smalltalkweb-myprecious": {
+      "note": "Review the socket connection and test deadline changes. These timings depend on host load.",
+      "grade": "Source loaded",
+      "scope": "Loaded and checked the changed definitions in a disposable package image. The package table records the broader prepared run, which includes other setup changes. ",
+      "added": []
+    }
+  },
+  "unicompute-gemstone-pharo-bridge": {
+    "unicompute-gemstone-pharo-bridge": {
+      "note": "The draft changes the mock session. These results do not exercise a live GemStone server.",
+      "grade": "Source loaded",
+      "scope": "Loaded and checked the changed definitions in a disposable package image. The package table records the broader prepared run, which includes other setup changes. ",
+      "added": []
+    }
+  },
+  "opensmock-iconography": {
+    "opensmock-iconography": {
+      "note": "Remove generated icon methods only when they exist. The fixture can run before any export has generated these selectors.",
+      "grade": "Tested draft",
+      "scope": "Loaded and checked the changed definitions in a disposable package image. The package table records the broader prepared run, which includes other setup changes. Focused checks ran after loading. The full runs use a different combination of changes. ",
+      "added": []
+    }
+  },
+  "alkalinan-pharo-openapi-generator": {
+    "source-alkalinan-pharo-openapi-generator": {
+      "note": "Review project layout, Mocketry dependency and OpenAPI request tests separately. The proposal drops a version constraint.",
+      "grade": "Source check",
+      "scope": "The patch applies to the pinned source. Changed Tonel class and extension files were parsed in Pharo. Dependency resolution and a clean load of this specific checkout were not established.",
+      "added": [
+        ".project",
+        "src/.properties",
+        "src/OpenAPI-Core-Tests/OAVisitorSpy.class.st",
+        "src/OpenAPI-Core/OAComponents.class.st",
+        "src/OpenAPI-Core/OAContact.class.st",
+        "src/OpenAPI-Core/OAInfo.class.st",
+        "src/OpenAPI-Core/OAOperation.class.st"
+      ]
+    }
+  },
+  "ba-st-buoy": {
+    "source-ba-st-buoy": {
+      "note": "Avoid defining Symbol>>argumentCount in the extension. Send numArgs at the call site.",
+      "grade": "Source check",
+      "scope": "The patch applies to the pinned source. Changed Tonel class and extension files were parsed in Pharo. Dependency resolution and a clean load of this specific checkout were not established.",
+      "added": []
+    }
+  },
+  "ba-st-dependencies-teapot": {
+    "source-ba-st-dependencies-teapot": {
+      "note": "Add Pharo 14 to the baseline condition. The condition does not include Pharo 15.",
+      "grade": "Source check",
+      "scope": "The patch applies to the pinned source. Changed Tonel class and extension files were parsed in Pharo. Dependency resolution and a clean load of this specific checkout were not established.",
+      "added": []
+    }
+  },
+  "ba-st-kepler": {
+    "source-ba-st-kepler": {
+      "note": "Use numArgs for message arity in Subscription.",
+      "grade": "Source check",
+      "scope": "The patch applies to the pinned source. Changed Tonel class and extension files were parsed in Pharo. Dependency resolution and a clean load of this specific checkout were not established.",
+      "added": []
+    }
+  },
+  "ba-st-launchpad": {
+    "source-ba-st-launchpad": {
+      "note": "Provide CommandLineArguments>>copySubcommand for a Pharo 14 load. This branch does not select Pharo 15.",
+      "grade": "Source check",
+      "scope": "The patch applies to the pinned source. Changed Tonel class and extension files were parsed in Pharo. Dependency resolution and a clean load of this specific checkout were not established.",
+      "added": [
+        "source/Launchpad-Pharo14-Compatibility/CommandLineArguments.extension.st",
+        "source/Launchpad-Pharo14-Compatibility/CommandLineHandler.extension.st",
+        "source/Launchpad-Pharo14-Compatibility/package.st"
+      ]
+    }
+  },
+  "ba-st-stardust": {
+    "source-ba-st-stardust": {
+      "note": "Use numArgs to check the number of creators for an instance creation selector.",
+      "grade": "Source check",
+      "scope": "The patch applies to the pinned source. Changed Tonel class and extension files were parsed in Pharo. Dependency resolution and a clean load of this specific checkout were not established.",
+      "added": []
+    }
+  },
+  "bouraqadi-pharomisc": {
+    "source-bouraqadi-pharomisc": {
+      "note": "Review the baseline repository references for the pharo12 source layout.",
+      "grade": "Source check",
+      "scope": "The patch applies to the pinned source. Changed Tonel class and extension files were parsed in Pharo. Dependency resolution and a clean load of this specific checkout were not established.",
+      "added": []
+    }
+  },
+  "chicoary-pharowiki": {
+    "source-chicoary-pharowiki": {
+      "note": "Align the repository metadata with the Tonel layout.",
+      "grade": "Source check",
+      "scope": "Metadata change only. Git application was checked. The package load is a separate test.",
+      "added": [
+        "src/.properties"
+      ]
+    }
+  },
+  "javierlarre-pharo-test-analysis": {
+    "source-javierlarre-pharo-test-analysis": {
+      "note": "Review test group and dependency declarations in BaselineOfFirstToFix.",
+      "grade": "Source check",
+      "scope": "The patch applies to the pinned source. Changed Tonel class and extension files were parsed in Pharo. Dependency resolution and a clean load of this specific checkout were not established.",
+      "added": []
+    }
+  },
+  "kendrickorg-kendrick": {
+    "source-kendrickorg-kendrick": {
+      "note": "Review baseline dependency locations and versions. Several references track moving branches.",
+      "grade": "Source check",
+      "scope": "The patch applies to the pinned source. Changed Tonel class and extension files were parsed in Pharo. Dependency resolution and a clean load of this specific checkout were not established.",
+      "added": []
+    }
+  },
+  "moosetechnology-famix-fortran": {
+    "source-moosetechnology-famix-fortran": {
+      "note": "Declare dependencies on the Fortran77 entities and generator before loading dependent packages.",
+      "grade": "Source check",
+      "scope": "The patch applies to the pinned source. Changed Tonel class and extension files were parsed in Pharo. Dependency resolution and a clean load of this specific checkout were not established.",
+      "added": []
+    }
+  },
+  "nathanfrund-blenny": {
+    "source-nathanfrund-blenny": {
+      "note": "Review the JSONWebToken repository and version in the baseline.",
+      "grade": "Source check",
+      "scope": "The patch applies to the pinned source. Changed Tonel class and extension files were parsed in Pharo. Dependency resolution and a clean load of this specific checkout were not established.",
+      "added": []
+    }
+  },
+  "nathanfrund-conduit": {
+    "source-nathanfrund-conduit": {
+      "note": "Align the test group with the Conduit-Tests package name.",
+      "grade": "Source check",
+      "scope": "The patch applies to the pinned source. Changed Tonel class and extension files were parsed in Pharo. Dependency resolution and a clean load of this specific checkout were not established.",
+      "added": []
+    }
+  },
+  "omarabedelkader-heuristiccompletion-benchmarks": {
+    "source-omarabedelkader-heuristiccompletion-benchmarks": {
+      "note": "Review the benchmark, model and test groups, and their load order.",
+      "grade": "Source check",
+      "scope": "The patch applies to the pinned source. Changed Tonel class and extension files were parsed in Pharo. Dependency resolution and a clean load of this specific checkout were not established.",
+      "added": []
+    }
+  },
+  "pharo-cig-pharo-cig": {
+    "source-pharo-cig-pharo-cig": {
+      "note": "Represent libclang’s CXString as a structure passed by value. The retest also supplied GNU C++ 14 headers and a platform SDK. A cold Intel import exceeded the default ten-second limit.",
+      "grade": "Retested package",
+      "scope": "The patch applies to the pinned source. Changed Tonel class and extension files were parsed in Pharo. Dependency resolution and a clean load of this specific checkout were not established.",
+      "added": []
+    }
+  },
+  "reugalabf-openweatherapi4pharo": {
+    "source-reugalabf-openweatherapi4pharo": {
+      "note": "Review DatasetUtilities4Pharo dependency resolution.",
+      "grade": "Source check",
+      "scope": "The patch applies to the pinned source. Changed Tonel class and extension files were parsed in Pharo. Dependency resolution and a clean load of this specific checkout were not established.",
+      "added": []
+    }
+  },
+  "seandenigris-pharo-enhancements": {
+    "source-seandenigris-pharo-enhancements": {
+      "note": "Review Lepiter package detection via PackageOrganizer.",
+      "grade": "Source check",
+      "scope": "The patch applies to the pinned source. Changed Tonel class and extension files were parsed in Pharo. Dependency resolution and a clean load of this specific checkout were not established.",
+      "added": []
+    }
+  },
+  "terryc321-pharo-advent-of-code": {
+    "source-terryc321-pharo-advent-of-code": {
+      "note": "Use the year-specific package names in the baseline. No puzzle inputs or solutions are included.",
+      "grade": "Source check",
+      "scope": "The patch applies to the pinned source. Changed Tonel class and extension files were parsed in Pharo. Dependency resolution and a clean load of this specific checkout were not established.",
+      "added": []
+    }
+  }
+}
