@@ -164,7 +164,7 @@
       "pharo"
     ],
     "tag": "Tested draft",
-    "note": "Exercise serialization with the clean-block compiler option controlled by the fixture.",
+    "note": "Remove the clean-block compiler guard from Fuel tests and evaluate the block in one generated method.",
     "fix": "20-Fuel-cleanblock",
     "tests": [
       "FLSortedCollectionSerializationTest>>testSortedCollectionWithClassVariableReference",
@@ -606,7 +606,7 @@
       "pharo"
     ],
     "tag": "Tested draft",
-    "note": "Revisit the test for a class that cannot be recompiled and the expected slot error.",
+    "note": "Replace the expected recompilation error with checks that the superclass and subclass both adopt VariableLayout.",
     "fix": "20-SlotErrorsTest",
     "tests": [
       "SlotErrorsTest>>testCannotBeRecompiled"
@@ -1074,7 +1074,7 @@
       "pharo"
     ],
     "tag": "Tested draft",
-    "note": "Wait for callbacks before inspecting the queue. These tests concern the observation point in the fixture.",
+    "note": "Read the actual process from each future and compare process identities directly in the runner tests.",
     "fix": "36-taskit-newprocess-runner-tests",
     "tests": [
       "TKTNewProcessTaskRunnerTest>>testNewProcessTaskRunnerRunsInNewProcessEveryTime",

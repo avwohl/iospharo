@@ -81,7 +81,7 @@
       "added": []
     },
     "20-Fuel-cleanblock": {
-      "note": "Exercise serialization with the clean-block compiler option controlled by the fixture.",
+      "note": "Remove the clean-block compiler guard from Fuel tests and evaluate the block in one generated method.",
       "grade": "Tested draft",
       "scope": "Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Focused checks ran after loading. The full runs use a different combination of changes. ",
       "added": []
@@ -147,7 +147,7 @@
       "added": []
     },
     "20-SlotErrorsTest": {
-      "note": "Revisit the test for a class that cannot be recompiled and the expected slot error.",
+      "note": "Replace the expected recompilation error with checks that the superclass and subclass both adopt VariableLayout.",
       "grade": "Tested draft",
       "scope": "Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Focused checks ran after loading. The full runs use a different combination of changes. ",
       "added": []
@@ -201,7 +201,7 @@
       "added": []
     },
     "36-taskit-newprocess-runner-tests": {
-      "note": "Wait for callbacks before inspecting the queue. These tests concern the observation point in the fixture.",
+      "note": "Read the actual process from each future and compare process identities directly in the runner tests.",
       "grade": "Tested draft",
       "scope": "Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Focused checks ran after loading. The full runs use a different combination of changes. ",
       "added": []

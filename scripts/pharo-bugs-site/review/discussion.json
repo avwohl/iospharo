@@ -1,0 +1,338 @@
+{
+  "cogit-indexforselector-store-check": {
+    "excerpt": "+objectMemory storePointer: i",
+    "lines": 1,
+    "change": "When Cogit follows a forwarded literal, an old method can end up pointing to a young object. Replacing the raw word write with storePointer:ofObject:withValue: lets the garbage collector record the method and revisit it during the next young collection.",
+    "review": "The ARM64 simulation checked both the rewritten literal and the remembered set. The check failed on the control and passed with the combined build. It did not reproduce a particular crash."
+  },
+  "socket-listen-bind-result": {
+    "excerpt": "-bind(SOCKET",
+    "lines": 2,
+    "change": "SocketPlugin discarded the return values from bind() and listen(). The draft saves the system error, fails the primitive and returns immediately if either call fails. This lets the image report the failure to the caller.",
+    "review": "A second UDP socket could appear to succeed on an occupied port. The combined build reported SocketError. This probe exercises bind(). A separate TCP test should cover a listen() failure."
+  },
+  "socket-local-address-any-interface": {
+    "excerpt": "+if (!(ifa->ifa_flags",
+    "lines": 2,
+    "change": "The Unix plugin looked only for eth0 and wlan0. The draft considers active, non-loopback IPv4 interfaces by flags, prefers a running interface with a non-link-local address and keeps the first eligible interface as a fallback.",
+    "review": "On the tested Mac, the result changed from 0.0.0.0 to a usable address. On a host with a VPN or multiple adapters, the first matching interface may differ from the one used for a particular route."
+  },
+  "spur-low-space-before-limit": {
+    "excerpt": "+lowMark :=",
+    "lines": 2,
+    "change": "If old space cannot grow, Spur may need room to promote objects before the low-space watcher can respond. The draft stops retrying a refused allocation. With notifications enabled, it checks for space below twice the new-space capacity and can request a full collection before signalling.",
+    "review": "The test simulated a memory manager that refuses new segments. All four configurations failed on the control and passed in the combined build. The size of that margin is a design choice. Compare it with the upstream approach before adopting it."
+  },
+  "typed-stores-write-barrier": {
+    "excerpt": "+(objectMemory isObjImmutable: rcvr)",
+    "lines": 1,
+    "change": "Typed stores could modify a read-only byte object. The interpreter checks the receiver before writing, and generated code branches out of the fast path when immutability checks are enabled. The FFI integer path distinguishes writing through an ExternalAddress from modifying the address object itself.",
+    "review": "Four live probes changed bytes on the control. The combined build rejected all four and preserved the bytes. The JIT simulation covered ARM64. Several interpreter controls raised errors, so the byte comparisons provide the clearest evidence."
+  },
+  "cog-named-primitive-not-found": {
+    "excerpt": "-addr = 0 ifTrue:",
+    "lines": 2,
+    "change": "When lookup of a named primitive returned address zero, the simulation path used the generic error code −1. The draft returns PrimErrNotFound so the simulated call and the direct external call can report the same failure.",
+    "review": "The image normally skipped this assertion. With it enabled, the control failed three times and the combined build passed three times. The image patch also changes debugger stepping, which needs separate review."
+  },
+  "cog-same-thread-runner-callback-from-other-thread": {
+    "excerpt": "+returned->wait(returned)",
+    "lines": 2,
+    "change": "The same-thread runner records the VM thread and checks which thread delivered a callback. A foreign caller waits on a semaphore while the VM thread handles the queued invocation. The draft also locks updates to the callback stack.",
+    "review": "The same-thread case was skipped on the control and passed when explicitly enabled on the combined build. The worker case passed on both. Nested callbacks and shutdown while a caller is waiting still need stress tests."
+  },
+  "cog-socket-option-values": {
+    "excerpt": "+lin.l_onoff=",
+    "lines": 2,
+    "change": "The old integer conversion depended on the number of characters in the option value. The draft parses longer integer strings too. For SO_LINGER it writes a struct linger and reads back the timeout in seconds, returning zero when disabled.",
+    "review": "For both TCP and UDP on this Mac, setting five seconds returned zero on the control and five on the combined build. The receive-buffer result also changed. Other kernels may adjust buffer sizes differently."
+  },
+  "cog-newfile-plugin-buffer-and-handle-checks": {
+    "excerpt": "+(bufferOffset <= bufferSize",
+    "lines": 2,
+    "change": "The draft checks the buffer type, remaining byte count and destination writability before file transfers. It tracks live file handles on Unix and Windows and checks the file size before reusing a memory mapping.",
+    "review": "This change was built as part of the macOS comparison. It has no independent behavioral result. The Windows implementation and the effects on valid reads, writes, closes and mappings still need testing."
+  },
+  "atomic-shared-queue-wakeups": {
+    "excerpt": "+keepWaiting ] whileTrue:",
+    "lines": 1,
+    "change": "A write can arrive just as a reader is about to sleep. The draft rechecks the queue before waiting, signals another reader when items remain and restores the queue link if a read is interrupted.",
+    "review": "All three forced interleavings failed in three control runs each and passed after the change. The tests step processes by hand. A sustained run with competing readers would also test throughput and fairness."
+  },
+  "duration-asdelay-rounds-up": {
+    "excerpt": "+^ Delay forMilliseconds: (nanoseconds negative",
+    "lines": 3,
+    "change": "Converting 99.98 milliseconds to a delay produced 99 milliseconds. The draft rounds positive fractions up to the next millisecond, keeps exact millisecond values unchanged and handles negative durations separately.",
+    "review": "The conversion test failed three times before the change and passed three times afterward. It checks the requested delay, including zero and one nanosecond. Actual wake-up time still depends on scheduling."
+  },
+  "mc-load-method-stamp": {
+    "excerpt": "-changeStamp: timeStamp",
+    "lines": 2,
+    "change": "A method definition can hold a pointer to the source before its timestamp has been read. The installer now asks the accessor for the stamp. The loader reads stamps before bulk loading, and an empty lookup no longer fills the cache.",
+    "review": "Direct loading, package loading and a deferred source flush each lost a timestamp on the control. All three checks preserved the stamp on three runs with the draft."
+  },
+  "settings-ston-stale-variable": {
+    "excerpt": "-storedSettings := reader next.",
+    "lines": 4,
+    "change": "A settings file can name an instance variable that a newer class has removed. The reader catches InstanceVariableNotFound, clears its stored value and returns an empty collection when the load yields no settings.",
+    "review": "The ordinary and secure paths both passed in three runs after the change. Treating the whole file as unreadable also discards usable entries from that load. Maintainers should decide whether to recover those entries individually."
+  },
+  "write-barrier-typed-store-tests": {
+    "excerpt": "+anObject isReadOnlyObject ifTrue:",
+    "lines": 3,
+    "change": "The floating-point fallback checked the FFI backend’s read-only flag. It now checks the destination object and reports the operation that can be retried. Integer writes select a retry method by size and signedness. The tests read back typed values after making the array writable.",
+    "review": "All six checks still failed with just the image change on stock Cog. Each passed three times with the combined VM build. The VM must reject the primitive write before the image can handle ModificationForbidden."
+  },
+  "znurl-equals-query-order": {
+    "excerpt": "+self query keysDo:",
+    "lines": 2,
+    "change": "Comparing ordered dictionaries makes the order of distinct query keys significant. The draft compares each key with its full value collection, so swapping start and limit is allowed while reversing two tag values still changes the URL.",
+    "review": "Both focused tests went from three failures to three passes. This defines a policy for ZnUrl equality. Applications that use the original query order to distinguish requests may need different semantics."
+  },
+  "20-BlockClosureTest": {
+    "excerpt": "-self",
+    "lines": 3,
+    "change": "Two BlockClosure tests for on:fork: had unconditional skips. Removing them exercises the time limit on the error path and checks that the forked process and its caller have separate stacks. The existing Unix delay remains.",
+    "review": "Both tests passed when enabled. The skips cited intermittent CI failures, including on Windows. A single run cannot establish timing stability on a loaded worker."
+  },
+  "20-ClapHelloTest": {
+    "excerpt": "-^ self hasFlag: #shout",
+    "lines": 2,
+    "change": "Both voice flags used to be true when the command supplied both options. The hello example now scans the parsed flags backward and uses the last shout or whisper option.",
+    "review": "Whispering last failed on the control while shouting last already passed. Both orders passed with the draft. The policy choice is whether to honor the last option or reject conflicting options."
+  },
+  "20-Cly-async-results": {
+    "excerpt": "+self assert: queryResult items isNotNil.",
+    "lines": 2,
+    "change": "An asynchronous browser can keep showing its current items until replacement results arrive. The new test calls itemsChanged and expects the result to stay built with a non-nil item collection while requesting a rebuild.",
+    "review": "The revised test passed. Only test code changes here. A non-nil collection alone cannot prove the previous items survived unchanged, so comparing the actual contents would strengthen the check."
+  },
+  "20-Cly-misc-queries": {
+    "excerpt": "+query scope: (ClyMethodScope",
+    "lines": 3,
+    "change": "Five Calypso tests replace inherited expectations with checks tailored to the query. A constant query can produce results even in an empty scope. Other tests use package scopes, check an unbound query or account for an extension inherited through a trait.",
+    "review": "All five revised tests passed. The patch changes the expected behavior in the tests. In particular, the trait case now expects the extension package where it previously expected no result."
+  },
+  "20-Cly-wrapper-queries": {
+    "excerpt": "+self deny: scope class equals:",
+    "lines": 2,
+    "change": "A wrapper accepts a single subquery. The new tests check that it shares that subquery’s scope, rejects attempts to set multiple subqueries and preserves its existing subquery after the error.",
+    "review": "All 21 focused cases passed with the new expectations. Matching the words “single subquery” also makes the tests sensitive to changes in the error message."
+  },
+  "20-Debugger-kernel-skips": {
+    "excerpt": "-[ debugInfo shouldStopAt:",
+    "lines": 2,
+    "change": "The draft separates source-level stops from the lower-level stops used for stepping. It keeps returns and the first bytecode of a message or assignment as source stops. DebugSession uses the new stepping method to retain the previous behavior.",
+    "review": "The three debug-info checks passed after the change. The separately enabled missing-primitive test still failed on stock Cog and passed with the combined VM. Review the test activation independently of the stepping rules."
+  },
+  "20-FloatTest": {
+    "excerpt": "-self skip.",
+    "lines": 2,
+    "change": "Removing the unconditional skip runs the existing comparison checks with NaN values from Float nan and from subtracting infinity from itself. The patch leaves the comparison operators and their implementations alone.",
+    "review": "The enabled test passed. This restores coverage on the tested image. It gives no before-and-after evidence of a change in floating-point arithmetic."
+  },
+  "20-Fuel-cleanblock": {
+    "excerpt": "-silentlyCompile: 'm",
+    "lines": 2,
+    "change": "Fuel tests previously skipped when optionCleanBlockClosure was enabled. The draft removes those guards. One test also sends value to a block, so the generated method returns the block’s result instead of the block itself.",
+    "review": "All nine focused checks passed. Review whether the modified fixture still exercises the intended serialization case, especially when the compiler optimizes clean blocks."
+  },
+  "20-Fuel-widestring-globals": {
+    "excerpt": "+anEncoder encodeString: aName",
+    "lines": 1,
+    "change": "Fuel now encodes global and class names as UTF-8 bytes before writing them. On reading, it tries UTF-8 decoding, falls back to the stored string on error and interns the result as a symbol. The test checks the value bound to the global.",
+    "review": "Five wide-name cases went from errors to passes. An older byte string can also be valid UTF-8 with a different meaning. Check old saved streams and the other expected failures removed by this draft."
+  },
+  "20-NavigationInteractionTest": {
+    "excerpt": "-spawnBrowser: (Smalltalk tools",
+    "lines": 2,
+    "change": "The registered message-list tool did not understand the Calypso query protocol. The draft selects ClyQueryBrowserMorph explicitly. For an ordinary implementor search it also returns the spawned browser alongside the result marker.",
+    "review": "The navigation test went from error to pass. The upstream PR shares the browser selection change. Check callers that expect only the marker before adopting the additional return-value change."
+  },
+  "20-OCArrayLiteralTest": {
+    "excerpt": "+(anArrayNode statements size",
+    "lines": 1,
+    "change": "The outer array can have 32 elements while a nested element still needs more stack space. The compiler estimates the peak depth including earlier elements and chooses the large-array construction path when the count or estimate exceeds 32.",
+    "review": "The nested-array test went from compiler error to pass. The fixed cutoff and recursive estimate remain local choices. Compare them with the upstream proposal before extending the compiler."
+  },
+  "20-OCParserTest": {
+    "excerpt": "+self should: [ self parserClass",
+    "lines": 1,
+    "change": "The parser test for a lone # now explicitly expects OCCodeError. A second test checks that an unclosed temporary declaration produces an error node and formats with a closing bar.",
+    "review": "Both revised tests passed. The patch changes assertions and removes a skip. It leaves the parser implementation untouched."
+  },
+  "20-OCProgramNodeTest": {
+    "excerpt": "+^ (node == value",
+    "lines": 3,
+    "change": "When the inherited lookup selects the right-hand value but the selection starts inside the assignment before that value, bestNodeFor: now returns the assignment. Selections starting in the value keep the previous lookup result.",
+    "review": "The restored regression test went from failure to pass. Additional cases at the operator, surrounding whitespace and the first character of the value would help pin down the exact boundary."
+  },
+  "20-OCRengineTest": {
+    "excerpt": "-self skip.",
+    "lines": 1,
+    "change": "The test now parses a method containing a block argument named each. It asks which enclosing node defines the reference and expects the block itself, an OCBlockNode.",
+    "review": "The enabled test passed. It exercises one local binding. A nested block reusing an outer argument name would also check shadowing."
+  },
+  "20-RGMCClassTest": {
+    "excerpt": "-def addClassVariable:",
+    "lines": 2,
+    "change": "The Ring import removes symbol markers and surrounding spaces from slot names and extracts the class-variable name before the equals sign. The trait test compares the imported layout with local slots on both the class and metaclass.",
+    "review": "The changed test timed out twice with the default ten-second limit. With a 120-second allowance, the control failed and the draft passed in 16.9 seconds. The default timeout remains a CI concern."
+  },
+  "20-ReflectivityOnStackTest": {
+    "excerpt": "+^ cache",
+    "lines": 3,
+    "change": "Installing a reflective link while a process is suspended can leave a program counter that must be interpreted against the method’s mapping. CompiledMethod now consults its cached bytecode-to-syntax mapping when available and otherwise delegates to its superclass.",
+    "review": "The focused test raised SubscriptOutOfBounds at index 16 before the change and passed afterward. More cases should exercise mapping replacement and the path without a cache."
+  },
+  "20-Rubric-anchors": {
+    "excerpt": "-self skip.",
+    "lines": 1,
+    "change": "Three Rubric tests resume checking whether embedded text anchors are drawn and placed correctly in the editing area and the scrolled text morph. The draft removes skips that cited CI failures.",
+    "review": "All three checks passed in the prepared environment. A headless assertion cannot show whether anchors still line up on a real display at different fonts and scales."
+  },
+  "20-RunnerLongDurationTest": {
+    "excerpt": "-self skip.",
+    "lines": 3,
+    "change": "The runner now exercises the long-test fixture once as a single class and three times as a collection. The assertions check both the number run and the number passed.",
+    "review": "Both enabled checks passed. They verify runner accounting in this environment. Load and timeout settings may affect the result on CI."
+  },
+  "20-SlotErrorsTest": {
+    "excerpt": "+self assert: superclass classLayout",
+    "lines": 3,
+    "change": "The previous test expected the class builder to raise an error. The draft instead checks that the rebuilt superclass and its subclass both use VariableLayout and that the subclass still points to the correct superclass.",
+    "review": "The new test passed. This reverses the expected outcome without changing the class builder. Confirm that successful layout propagation is the intended contract and rename the test if it is."
+  },
+  "20-platform-unix-resolver": {
+    "excerpt": "-OSPlatform current isUnix",
+    "lines": 2,
+    "change": "The platform guard now admits macOS explicitly. This enables the TMPDIR check and two XDG user-directory parsing cases when the runtime does not classify macOS as Unix.",
+    "review": "All three checks passed on macOS. Only the test guard changes. The results do not establish which desktop environments use XDG configuration by default."
+  },
+  "23-defects-the-standard-runner-shows": {
+    "excerpt": "-^ #(#'Collections-Streams'",
+    "lines": 2,
+    "change": "The draft reinstalls the low-space watcher during OutOfMemoryTest setup. Separately, it removes System-Support from the manually resolved dependencies of Collections-Unordered.",
+    "review": "The focused pass covers the dependency check only. Run the watcher test in different suite orders to assess the setup change. These edits can be reviewed independently."
+  },
+  "24-stale-executable-comment": {
+    "excerpt": "-\"(Context tallyInstructions:",
+    "lines": 2,
+    "change": "The executable example assumed that printing 3.14159 always took 120 instructions. Build 257 counted 131. Checking that the tally is nonempty keeps the example useful when the float printer changes.",
+    "review": "The documentation run recorded 1,401 passes. The revised example checks that instructions were counted, but it would no longer detect a change in the exact count."
+  },
+  "25-taskit-worker-pool-race": {
+    "excerpt": "-removing := free anyOne.",
+    "lines": 2,
+    "change": "A worker listed as free may already be taking a task. The draft checks whether its process is waiting on the queue semaphore, checks again without preemption and suspends it only while it is still waiting. If no worker qualifies, the pool keeps its size.",
+    "review": "The changed methods loaded. A behavioral test still needs to enqueue work during pool shrinkage and verify that every task completes exactly once. This draft and Image 1 both touch AtomicSharedQueue."
+  },
+  "26-taskit-first-complete-tests": {
+    "excerpt": "+first waitForCompletion: 1 second.",
+    "lines": 2,
+    "change": "The revised tests keep the future returned by firstCompleteOf: and wait up to a second for it before completing the competing future. That makes the intended winner explicit even if callbacks run on different workers.",
+    "review": "All four success and failure scenarios passed. Serializing the two completions removes a timing assumption from the fixture. It leaves the behavior of genuinely simultaneous completions untested."
+  },
+  "28-simple-formatter-comments": {
+    "excerpt": "-nextPutAll: aComment contents",
+    "lines": 2,
+    "change": "The formatter escapes double quotes inside comments, orders attached comments by source position and collects comments that move to a statement boundary. A separate set of expected strings describes the simple formatter’s output.",
+    "review": "The comparison went from 18 failures in 353 snippets to 353 passes. Review the new expected strings alongside the formatting code. Preserving every comment and putting it in the intended place are separate requirements."
+  },
+  "29-code-importer-snippets": {
+    "excerpt": "-snippet source isAllSeparators",
+    "lines": 1,
+    "change": "The importer test now accepts an empty or whitespace-only source as input. The snippet beginning with an unmatched closing bracket also loses its special exclusion. The importer implementation is unchanged.",
+    "review": "The comparison changed from 352 passes and one skip to 353 passes. This adds coverage. It does not show that a previously failing import was repaired."
+  },
+  "33-metalink-uninstall-order": {
+    "excerpt": "+((aMetaLink nodes includes:",
+    "lines": 2,
+    "change": "Uninstalling a link can remove nodes while the installer is still walking them. The draft iterates over snapshots, checks that a node is still linked before removing it and prefers the requested node when it is already in the object’s node set.",
+    "review": "Both focused tests passed on the original and changed implementations. A useful next check would force a removal order that fails on the original code and verify the final link and method state."
+  },
+  "36-taskit-newprocess-runner-tests": {
+    "excerpt": "+processes := IdentitySet new.",
+    "lines": 3,
+    "change": "The tests used to collect process identity hashes through callbacks. Now each future returns the process itself. The tests wait for those results, count distinct objects in an IdentitySet and compare workers directly with the calling process.",
+    "review": "Both revised tests passed. Direct identity checks avoid hash collisions and the delay between a future completing and its callback updating a queue. The runner implementation stays the same."
+  },
+  "37-znbuffered-build-guard": {
+    "excerpt": "-((SystemVersion current major < 7)",
+    "lines": 2,
+    "change": "The build-number cutoff of 690 applied to every major release. The draft keeps the exclusion for versions before Pharo 7 and applies the build check only to Pharo 7. Early builds of newer releases can now run the tests.",
+    "review": "Both read-then-write and write-then-read passed on Pharo 15. This changes which versions exercise the stream tests. It leaves stream behavior unchanged."
+  },
+  "42-process-monitor-yield": {
+    "excerpt": "+(remaining anySatisfy:",
+    "lines": 3,
+    "change": "A worker can finish its work and still be ready to run its final termination step. If the first yield makes no progress and a peer is ready, the monitor yields once more before deciding which processes remain. It still declines to wait across different priorities.",
+    "review": "All three focused cases passed. A second yield gives the scheduler another chance without guaranteeing completion. Repetition under load would show how often a finished worker is still reported."
+  },
+  "20-CavWindowStrategyTest": {
+    "excerpt": "-self skip.",
+    "lines": 2,
+    "change": "The draft enables the exact-replacement test and removes its revisit flag. The existing assertions check that replacing the placeholder preserves the window extent and position.",
+    "review": "The check passed in the recorded environment. Window managers can impose their own placement rules. The test also leaves open whether another window containing the same presenter was removed."
+  },
+  "20-StDebugger-skips": {
+    "excerpt": "-self assert: predicate printDescription equals:",
+    "lines": 3,
+    "change": "The debugger tests derive descriptions from the actual context, create a separate process for a session that can resume and verify inspector selections while stepping between contexts. A test application supplies a response for a modal request.",
+    "review": "Nine focused checks passed. These are changes to test setup and assertions. The simulated response exercises the debugger’s handling of an answer without verifying an interactive dialog."
+  },
+  "20-StObjectTranscriptPresenterTest": {
+    "excerpt": "+StObjectTranscriptPresenter resetRememberedResizeExtent.",
+    "lines": 1,
+    "change": "A previously remembered window size can mask the default size. The test saves that preference and the inspector setting, clears the remembered size, opens the transcript with the inspector enabled and restores the original state during cleanup.",
+    "review": "The enabled test passed. Its assertion checks an initial extent of 550 by 850. A separate visibility assertion would be needed to show that the inspector actually appears."
+  },
+  "20-StSettingsBrowserTest": {
+    "excerpt": "+firstCategory := categoriesPresenter roots first.",
+    "lines": 2,
+    "change": "The test selects the first category by its model object. It checks that the details pane refers to that same category and has a populated layout instead of looking up a particular settings-box name.",
+    "review": "The revised check passed. This verifies that something other than a placeholder label is shown. It does not compare every displayed setting with the selected category."
+  },
+  "39-spotter-preview": {
+    "excerpt": "-self showPreview: selection selectedItem ]",
+    "lines": 2,
+    "change": "Replacing Spotter’s list can emit selection changes for intermediate items. The draft suppresses those preview updates, remembers the previous selection and refreshes once when the final selected object differs and a preview container exists.",
+    "review": "The focused check for a single refresh passed. An unchanged selection and a refresh that clears the selection are useful additional cases for this guard."
+  },
+  "20-SpCodePresenterTest": {
+    "excerpt": "-classToBrowse := self class environment",
+    "lines": 2,
+    "change": "The code presenter now resolves a class name in its own configured environment and checks that a named class belongs to that environment before browsing it. The browse path also handles an undeclared-variable warning during evaluation.",
+    "review": "The environment test changed from failure to pass. Both browsing tests already passed on the control. They provide regression coverage, with limited evidence for the added warning handling."
+  },
+  "20-SpEasy-skips": {
+    "excerpt": "+contentView whenSortingBlockChangedDo:",
+    "lines": 1,
+    "change": "The Easy column presenter forwards sorting-block notifications to its content view. The Easy tree presenter delegates conversion between paths of indices and paths of items to its content view too.",
+    "review": "The definitions loaded. A behavioral check should sort a populated view and round-trip a nested path through both conversions. The source load alone cannot establish the widget behavior."
+  },
+  "20-SpRadioButtonInteractionTest": {
+    "excerpt": "+self openInstance.",
+    "lines": 3,
+    "change": "The tests now open the composite presenter and send hide and show to radio1, the child that owns the widget. They inspect the child adapter’s visibility after each action.",
+    "review": "Each check passed twice. They cover hiding and showing an individual button. Hiding the whole group would exercise a different interaction."
+  },
+  "20-SpTree-selection-skips": {
+    "excerpt": "+presenter selectItem: 20.",
+    "lines": 2,
+    "change": "The tests use item 20 to check that presenter selection reaches the widget at path #(2). They also check that clearing a selection leaves no selected paths in the adapter. The changes cover tree and tree-table adapters.",
+    "review": "All six focused selectors recorded two passes apiece. The fixture checks the mapping for a known item. A deeper nested path would exercise the same behavior below the first level."
+  },
+  "41-spec-code-width": {
+    "excerpt": "+^ super expectedFailures",
+    "lines": 1,
+    "change": "SpCodePresenterTest now inherits the normal expected-failure list. The local exception for testPropagateNaturalWidth in interactive sessions disappears. The width calculation itself stays the same.",
+    "review": "The definitions loaded, but no focused run establishes the new expectation. Check natural width in an interactive Morphic window, where the old exception applied."
+  },
+  "20-Geometry-intersections": {
+    "excerpt": "+n := 720.",
+    "lines": 3,
+    "change": "The ellipse intersection method replaces an unimplemented operation with a numerical search. It samples one ellipse at 720 angles, evaluates the other ellipse’s equation, refines crossings by bisection and examines nearby extrema for tangencies.",
+    "review": "The three recorded arc and ellipse checks went from errors to passes. Sampling can miss closely spaced intersections. Near-tangent and nearly degenerate inputs need independent reference results before relying on this algorithm."
+  }
+}

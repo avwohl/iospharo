@@ -2,7 +2,7 @@
 
 https://www.awohl.com/pharo_bugs1/image.html#image-25
 
-Revisit the test for a class that cannot be recompiled and the expected slot error.
+Replace the expected recompilation error with checks that the superclass and subclass both adopt VariableLayout.
 
 ## Review status
 

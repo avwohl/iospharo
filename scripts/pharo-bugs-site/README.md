@@ -19,6 +19,14 @@ the scope of each link before using a patch. Some refer only to a test.
 The renderer extracts individual patches unchanged from the project archives
 and adapts the proposal text to refer to the individual download names.
 
+Each entry includes a discussion, an excerpt and the full diff. The notes in
+[`review/discussion.json`](review/discussion.json) are keyed by the archive
+change name. The excerpt starts at the first matching added or removed line,
+ignoring indentation after the sign. The renderer takes the specified number
+of lines directly from the patch and checks that they stay in one hunk.
+When a patch changes, review both the excerpt and the interpretation of the
+test results.
+
 ## December 2026 snapshot
 
 The comparison uses Pharo 15 build 257 (0428306) and a stock ARM64 Cog

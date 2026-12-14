@@ -529,6 +529,60 @@ def proposal_files(entry):
     )
 
 
+def show_diff(lines):
+    """Preserve patch characters, including line endings and context markers."""
+    parts = []
+    for line in lines:
+        style = (
+            "file" if line.startswith(("diff --git ", "--- ", "+++ "))
+            else "hunk" if line.startswith("@@")
+            else "addition" if line.startswith("+")
+            else "deletion" if line.startswith("-")
+            else ""
+        )
+        text = E(line, quote=False)
+        parts.append(f'<span class="{style}">{text}</span>' if style else text)
+    return "<pre><code>" + "&#10;".join(parts) + "</code></pre>"
+
+
+def proposal_discussion(d, note):
+    # Extract a contiguous example from the same patch linked in the entry.
+    # Matching the start of the line keeps the excerpt independent of indentation.
+    lines = d["patch"].split("\n")
+    excerpt = note["excerpt"]
+    start = next(
+        (i for i, line in enumerate(lines)
+         if line and (line[0] + line[1:].lstrip()).startswith(excerpt)),
+        None,
+    )
+    if start is None or excerpt[0] not in "+-":
+        raise ValueError(f"Stale code excerpt for {d['id']}")
+    sample = lines[start : start + note["lines"]]
+    if len(sample) != note["lines"] or not all(
+        line.startswith((" ", "+", "-")) for line in sample
+    ):
+        raise ValueError(f"Code excerpt crosses a hunk in {d['id']}")
+    path = next(
+        line[6:] for line in reversed(lines[:start]) if line.startswith("+++ b/")
+    )
+    n = len(d["files"])
+    return (
+        para(note["change"], "change")
+        + '<figure class="excerpt"><figcaption>'
+        + E(path.rsplit("/", 1)[-1])
+        + " · Excerpt</figcaption>"
+        + show_diff(sample)
+        + "</figure>"
+        + para(note["review"], "review")
+        + '<details class="patch"><summary>View full diff · '
+        + str(n)
+        + (" file" if n == 1 else " files")
+        + '</summary><div tabindex="0" role="region" aria-label="Full patch">'
+        + show_diff(lines)
+        + "</div></details>"
+    )
+
+
 def proposal_row(number, entry, entries, numbering):
     r = entry["report"]
     detail = anchor("bugs/" + r["slug"] + ".html", entry["title"])
@@ -565,6 +619,7 @@ def proposal_row(number, entry, entries, numbering):
         + proposal_files(entry)
         + upstream_notice(r, brief=True)
         + "</div>"
+        + entry["discussion"]
         + related
         + "</div></li>"
     )
@@ -573,6 +628,7 @@ def proposal_row(number, entry, entries, numbering):
 def render_proposals():
     """Keep public numbers independent of sort order, test results and GitHub PRs."""
     numbering = load("numbering")
+    discussions = load("discussion")
     entries = {}
     reports = {
         r["fix"]: r
@@ -588,7 +644,10 @@ def render_proposals():
             raise ValueError(f"Proposal and report disagree for {number}")
         name = number + "-" + striptail(change).lower().replace(" ", "-")
         base = "proposals/" + name
-        entries[number] = dict(report=r, title=title_text, base=base, repo=d["repo"])
+        entries[number] = dict(
+            report=r, title=title_text, base=base, repo=d["repo"],
+            discussion=proposal_discussion(d, discussions.pop(change)),
+        )
         # Keep the patch byte-identical and adapt the archive instructions.
         write(S / (base + ".patch"), d["patch"])
         text = d["proposal"].replace("the adjacent change.patch", name + ".patch")
@@ -605,8 +664,9 @@ def render_proposals():
         # The host serves text/plain without a charset. Mark only the text as UTF-8.
         text = re.sub(r"[ \t]+$", "", text, flags=re.MULTILINE)
         write(S / (base + ".txt"), "\ufeff" + text)
-    if reports:
-        raise ValueError(f"Unnumbered proposals {sorted(reports)}")
+    if reports or discussions:
+        missing = sorted(reports.keys() | discussions.keys())
+        raise ValueError(f"Unnumbered proposals or notes {missing}")
 
     for area, heading, other, lead in [
         (
@@ -634,9 +694,22 @@ def render_proposals():
             + "</div>"
         )
         body += para(
-            "Select a number for a permanent link or a title for the test report. These are local drafts. Links to existing upstream PRs are marked separately.",
+            "Select a number for a permanent link or a title for the test report. Each excerpt comes from the local draft. Lines marked − are removed and lines marked + are added. Expand the full diff to see every file.",
             "muted",
         )
+        body += (
+            '<details class="jump" id="contents"><summary>Jump to a proposal</summary>'
+            + "".join(
+                anchor(proposal_link(n), proposal_label(n) + " · " + entry["title"])
+                for n, entry in entries.items() if n.startswith(area + "-")
+            )
+            + "</details>"
+        )
+        if area == "vm":
+            body += para(
+                "The VM comparison used all nine changes together on ARM64. Its results cannot isolate the effect of a single patch.",
+                "muted",
+            )
         if len(groups) > 1:
             body += '<div class="actions">' + "".join(
                 anchor(f"{area}.html#{k}", f"{repo(k)} ({len(nums)})")

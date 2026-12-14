@@ -2,7 +2,7 @@
 
 https://www.awohl.com/pharo_bugs1/image.html#image-14
 
-Exercise serialization with the clean-block compiler option controlled by the fixture.
+Remove the clean-block compiler guard from Fuel tests and evaluate the block in one generated method.
 
 ## Review status
 

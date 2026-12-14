@@ -2,7 +2,7 @@
 
 https://www.awohl.com/pharo_bugs1/image.html#image-34
 
-Wait for callbacks before inspecting the queue. These tests concern the observation point in the fixture.
+Read the actual process from each future and compare process identities directly in the runner tests.
 
 ## Review status
 
