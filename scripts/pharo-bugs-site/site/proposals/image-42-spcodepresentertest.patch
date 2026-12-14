@@ -1,0 +1,185 @@
+diff --git a/src/Spec2-Code/SpCodePresenter.class.st b/src/Spec2-Code/SpCodePresenter.class.st
+--- a/src/Spec2-Code/SpCodePresenter.class.st
++++ b/src/Spec2-Code/SpCodePresenter.class.st
+@@ -227,16 +227,26 @@
+ SpCodePresenter >> doBrowseClass [
+ 	| result |
+ 
+-	result := self 
++	"An unknown name must not open the interactive menu of the compiler (it offers to define a class): there is nothing to browse."
++	result := [ self 
+ 		evaluate: self selectedTextOrLine
+ 		onCompileError: [ ^ self ]
+-		onError: [ :e | ^ self ].
++		onError: [ :e | ^ self ]
++		permitUndeclared: true ]
++			on: OCUndeclaredVariableWarning
++			do: [ :warning | ^ self ].
+ 	(result isKindOf: Symbol)
+ 		ifTrue: [ 
+ 				| classToBrowse |
+-				classToBrowse := self class environment at: result ifAbsent: [ nil ].	
++				classToBrowse := self environment at: result ifAbsent: [ nil ].	
+ 					classToBrowse ifNotNil: [ ^ self systemNavigation browse: classToBrowse ] ].
+-	self systemNavigation browse: result 
++	"Only the classes of the environment of the presenter can be browsed"
++	(result isKindOf: Behavior) ifTrue: [ | instanceSide |
++		instanceSide := result instanceSide.
++		(instanceSide isAnonymous not 
++			and: [ (self environment at: instanceSide name ifAbsent: [ nil ]) ~~ instanceSide ])
++				ifTrue: [ ^ self ] ].
++	self systemNavigation browse: result
+ ]
+ 
+ { #category : 'commands' }
+@@ -375,41 +385,17 @@
+ ]
+ 
+ { #category : 'command support' }
+-SpCodePresenter >> evaluate: aString onCompileError: compileErrorBlock onError: errorBlock [ 
++SpCodePresenter >> evaluate: aString onCompileError: compileErrorBlock onError: errorBlock [
+ 	"evaluate aString. 
+ 	 evaluate compileErrorBlock if there are compilation errors. 
+ 	 evaluate errorBlock is anything happens *during* evaluation (code compiled, but it does not 
+-	 executes.). 
+-	 NOTE for future me. This is how I understand the evaluation works and why we need to catch 
+-	 differently the error: If there is a syntax error (avoiding compilation), it will evaluate 
+-	 requestor>>#notify:at:in: to notify the error and then it will call failBlock: *which is not 
+-	 intended to be used to throw an error*, since that should be handled (and it is) in the 
+-	 notification. Instead, most users of failBlock: use it to return execution without doing 
+-	 anything. 
+-	 Instead, the on:do: will catch all errors happening while executing the code once it is 
+-	 compiled. "
+-	| result oldBindings |
+-	
+-	^ [
+-		self announcer announce: (SpCodeWillBeEvaluatedAnnouncement newContent: aString).
+-		oldBindings := self interactionModel bindings copy.
+-		result := self interactionModel compiler
+-			source: aString;
+-			environment: self environment;
+-			failBlock:  [ 
+-				self announcer announce: (SpCodeEvaluationFailedAnnouncement newContent: aString).
+-				^ compileErrorBlock value ];
+-			evaluate.
+-		oldBindings size = self interactionModel bindings size 
+-			ifFalse: [ self refreshStyling ].
+-		self announcer announce: (SpCodeEvaluationSucceedAnnouncement newContent: aString).
+-		result ]
+-	on: Error 
+-	do: [ :e |
+-		self announcer announce: (SpCodeEvaluationFailedAnnouncement 
+-			newContent: aString
+-			error: e).
+-		errorBlock value: e ]
++	 executes.).  See #evaluate:onCompileError:onError:permitUndeclared: for the details."
++
++	^ self
++		evaluate: aString
++		onCompileError: compileErrorBlock
++		onError: errorBlock
++		permitUndeclared: false
+ ]
+ 
+ { #category : 'private - bindings' }
+@@ -889,3 +875,42 @@
+ 
+ 	self syntaxHighlight: false
+ ]
++
++{ #category : 'evaluating' }
++SpCodePresenter >> evaluate: aString onCompileError: compileErrorBlock onError: errorBlock permitUndeclared: aBoolean [
++	"evaluate aString. 
++	 evaluate compileErrorBlock if there are compilation errors. 
++	 evaluate errorBlock is anything happens *during* evaluation (code compiled, but it does not 
++	 executes.). 
++	 NOTE for future me. This is how I understand the evaluation works and why we need to catch 
++	 differently the error: If there is a syntax error (avoiding compilation), it will evaluate 
++	 requestor>>#notify:at:in: to notify the error and then it will call failBlock: *which is not 
++	 intended to be used to throw an error*, since that should be handled (and it is) in the 
++	 notification. Instead, most users of failBlock: use it to return execution without doing 
++	 anything. 
++	 Instead, the on:do: will catch all errors happening while executing the code once it is 
++	 compiled. "
++	| result oldBindings |
++	
++	^ [
++		self announcer announce: (SpCodeWillBeEvaluatedAnnouncement newContent: aString).
++		oldBindings := self interactionModel bindings copy.
++		result := self interactionModel compiler
++			source: aString;
++			permitUndeclared: aBoolean;
++			environment: self environment;
++			failBlock:  [ 
++				self announcer announce: (SpCodeEvaluationFailedAnnouncement newContent: aString).
++				^ compileErrorBlock value ];
++			evaluate.
++		oldBindings size = self interactionModel bindings size 
++			ifFalse: [ self refreshStyling ].
++		self announcer announce: (SpCodeEvaluationSucceedAnnouncement newContent: aString).
++		result ]
++	on: Error 
++	do: [ :e |
++		self announcer announce: (SpCodeEvaluationFailedAnnouncement 
++			newContent: aString
++			error: e).
++		errorBlock value: e ]
++]
+diff --git a/src/Spec2-Code-Tests/SpCodePresenterTest.class.st b/src/Spec2-Code-Tests/SpCodePresenterTest.class.st
+--- a/src/Spec2-Code-Tests/SpCodePresenterTest.class.st
++++ b/src/Spec2-Code-Tests/SpCodePresenterTest.class.st
+@@ -118,10 +118,6 @@
+ SpCodePresenterTest >> testDoBrowseClassNotFound [
+ 	| navigation |
+ 	
+-	"in fact, compiling a non existing class is popping a a dialog to choose what 
+-	 to do (I hate that). Until that is fixed, this test is useless."
+-	self skip.
+-	
+ 	navigation := SpCodeSystemNavigationMock new.
+ 	presenter systemNavigation: navigation.
+ 	self openInstance.
+@@ -129,6 +125,7 @@
+ 	presenter text: 'ClassThatDoesNotExits'.
+ 	presenter doBrowseClass.
+ 	
++	self assert: navigation browseClass isNil.
+ 	self assert: navigation messageList isNil
+ ]
+ 
+@@ -193,8 +190,6 @@
+ 
+ 
+ 	presenter text: 'Object'.
+-	self skip:
+-		'This next line is currently opening a dialogue that is blocking the test. We skip it for now but we should be able to bring it back soon becaue the informations should be changed from a dialogue to a growl morph that does not block the UI thread.'.
+ 	presenter doBrowseMethodReferences.
+ 
+ 	self assert: navigation messageList isNil.
+@@ -203,7 +198,7 @@
+ 	presenter text: 'SpCodeSystemNavigationMock'.
+ 	presenter doBrowseMethodReferences.
+ 
+-	self assert: navigation messageList isNotEmpty.
++	self assert: navigation messageList notEmpty.
+ 	self assert: (navigation messageList includes: SpCodePresenterTest >> #testDoBrowseMethodReferences)
+ ]
+ 
+@@ -532,9 +527,6 @@
+ SpCodePresenterTest >> testEnvironment [
+ 	| environment navigation |
+ 	
+-	"Since the environment is not actually working, this is hard to test for now"
+-	self skip.
+-
+ 	environment := self newEnvironment.
+ 	navigation := SpCodeSystemNavigationMock new.
+ 	
+@@ -554,7 +546,6 @@
+ 	presenter doBrowseClass.
+ 	
+ 	self assert: navigation browseClass isNil
+-
+ ]
+ 
+ { #category : 'tests - command support' }

@@ -1,0 +1,35 @@
+diff --git a/src/Spec2-ListView/SpEasyColumnViewPresenter.class.st b/src/Spec2-ListView/SpEasyColumnViewPresenter.class.st
+--- a/src/Spec2-ListView/SpEasyColumnViewPresenter.class.st
++++ b/src/Spec2-ListView/SpEasyColumnViewPresenter.class.st
+@@ -246,3 +246,10 @@
+ 	
+ 	contentView whenSelectedItemChangedDo: aBlock
+ ]
++
++{ #category : 'api' }
++SpEasyColumnViewPresenter >> whenSortingBlockChangedDo: aBlock [
++	"Inform when the sorting block changed.  See SpAbstractListPresenter>>#whenSortingBlockChangedDo:"
++
++	contentView whenSortingBlockChangedDo: aBlock
++]
+diff --git a/src/Spec2-ListView/SpAbstractEasyTreeListViewPresenter.class.st b/src/Spec2-ListView/SpAbstractEasyTreeListViewPresenter.class.st
+--- a/src/Spec2-ListView/SpAbstractEasyTreeListViewPresenter.class.st
++++ b/src/Spec2-ListView/SpAbstractEasyTreeListViewPresenter.class.st
+@@ -392,3 +392,17 @@
+ 	
+ 	contentView whenShowColumnHeadersChangedDo: aBlock
+ ]
++
++{ #category : 'private' }
++SpAbstractEasyTreeListViewPresenter >> pathItemOf: aPath [
++	"answer an array of items following a path. 
++	 e.g. #(1 2 3) = { item1. item2. item3 }"
++
++	^ contentView pathItemOf: aPath
++]
++
++{ #category : 'private' }
++SpAbstractEasyTreeListViewPresenter >> pathIndexOf: anArrayOfElements [
++
++	^ contentView pathIndexOf: anArrayOfElements
++]

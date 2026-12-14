@@ -1,0 +1,50 @@
+diff --git a/src/System-Settings-Core/SettingsStonReader.class.st b/src/System-Settings-Core/SettingsStonReader.class.st
+index 4fa7174..f8e0bb8 100644
+--- a/src/System-Settings-Core/SettingsStonReader.class.st
++++ b/src/System-Settings-Core/SettingsStonReader.class.st
+@@ -30,14 +30,19 @@ Class {
+ 
+ { #category : 'loading' }
+ SettingsStonReader >> load [
+-	"It loads all instances of StoredSetting from a stream."
++	"It loads all instances of StoredSetting from a stream.
++	 A stored setting can name an instance variable that its class no longer has
++	 (the class changed after the file was written). The file cannot be read then:
++	 nothing is stored and an empty collection is answered."
+ 	stream ifNil: [ ^ #() ].
+ 	stream atEnd ifTrue: [ ^ #() ].
+ 	[ | reader |
+ 		reader := STON reader on: stream; yourself.
+-		storedSettings := reader next.
++		[ storedSettings := reader next ]
++			on: InstanceVariableNotFound
++			do: [ :ex | storedSettings := nil ]
+ 	] ensure: [ stream close ].
+-	^ storedSettings
++	^ storedSettings ifNil: [ #() ]
+ ]
+ 
+ { #category : 'loading' }
+diff --git a/src/System-Settings-Tests/SettingsStonReaderTest.class.st b/src/System-Settings-Tests/SettingsStonReaderTest.class.st
+index bf97839..5bbff63 100644
+--- a/src/System-Settings-Tests/SettingsStonReaderTest.class.st
++++ b/src/System-Settings-Tests/SettingsStonReaderTest.class.st
+@@ -64,10 +64,15 @@ SettingsStonReaderTest >> testLoadTwoObjects [
+ 
+ { #category : 'tests' }
+ SettingsStonReaderTest >> testNonExistingStoredSettingVariable [
+-	<expectedFailure>
+ 	reader stream: MockSettings changedClassStoredSettingVariable readStream.
+-	reader load.
+-	self assert: SettingsStonReader new storedSettings isNil
++	self shouldnt: [ reader load ] raise: InstanceVariableNotFound.
++	self assert: reader storedSettings isNil
++]
++
++{ #category : 'tests' }
++SettingsStonReaderTest >> testSecureLoadNonExistingStoredSettingVariable [
++	reader stream: MockSettings changedClassStoredSettingVariable readStream.
++	self assertEmpty: reader secureLoad
+ ]
+ 
+ { #category : 'tests' }

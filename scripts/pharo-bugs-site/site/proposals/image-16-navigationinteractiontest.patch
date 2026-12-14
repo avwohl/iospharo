@@ -1,0 +1,61 @@
+diff --git a/src/Calypso-SystemTools-QueryBrowser/ClyBrowserMorph.extension.st b/src/Calypso-SystemTools-QueryBrowser/ClyBrowserMorph.extension.st
+--- a/src/Calypso-SystemTools-QueryBrowser/ClyBrowserMorph.extension.st
++++ b/src/Calypso-SystemTools-QueryBrowser/ClyBrowserMorph.extension.st
+@@ -2,7 +2,7 @@
+ 
+ { #category : '*Calypso-SystemTools-QueryBrowser' }
+ ClyBrowserMorph >> browseImplementorsOf: aSymbol inNameResolver: aNameResolver [
+-	| classBinding classToBrowse |
++	| classBinding classToBrowse spawned |
+ 	aSymbol first isUppercase ifTrue: [
+ 		aNameResolver 
+ 			ifNil: [ classToBrowse := self class environment at: aSymbol.
+@@ -18,8 +18,10 @@
+ 				browser selectClass: classToBrowse].
+ 			^ #NormalBrowseClass ] ] ].
+ 
+-	self spawnQueryBrowserOn: (ClyMessageImplementorsQuery of: aSymbol).
+-	^ #NormalImplementorBrowse
++	self
++		spawnQueryBrowserOn: (ClyMessageImplementorsQuery of: aSymbol)
++		withState: [ :browser | spawned := browser ].
++	^ { spawned. #NormalImplementorBrowse }
+ ]
+ 
+ { #category : '*Calypso-SystemTools-QueryBrowser' }
+@@ -90,8 +92,11 @@
+ 			"For slow queries we will not wait and open a browser to indicate execution progress"
+ 			^ InformativeNotification signal:  'There are no ', targetQuery description ]  ].
+ 
++	"The message list tool of the Smalltalk tools registry is the NewTools StMethodBrowser, which does not
++	understand the Calypso protocol used here (on:systemScope:, queryScopes:, showResultOf:).  The Calypso
++	query browser does."
+ 	self 
+-		spawnBrowser: (Smalltalk tools toolNamed: #messageList)
++		spawnBrowser: ClyQueryBrowserMorph
+ 		withState: [ :browser |
+ 			browser queryScopes: self allNavigationScopes.
+ 			browser showResultOf: targetQuery.
+diff --git a/src/Calypso-Browser-Tests/NavigationInteractionTest.class.st b/src/Calypso-Browser-Tests/NavigationInteractionTest.class.st
+--- a/src/Calypso-Browser-Tests/NavigationInteractionTest.class.st
++++ b/src/Calypso-Browser-Tests/NavigationInteractionTest.class.st
+@@ -19,13 +19,13 @@
+ NavigationInteractionTest >> testBrowseMethodViaImplementorActuallyBrowseTheClass [
+ 
+ 	| browser res |
+-	self skip.
+-	"This is not possible to simply write a test for the normal case... how sad!!!"
+-	browser := ClyFullBrowserMorph new.
+-	res := (browser browseImplementorsOf: #add: inNameResolver: Object).
+-	"this does not work with inNameResolver: nil"
++	"The browser must be built and opened: the method implementors query is scoped by the package view of the full browser."
++	browser := ClyFullBrowserMorph openOnClass: Object.
++	[ res := browser browseImplementorsOf: #add: inNameResolver: Object.
+ 	self assert: res second equals: #NormalImplementorBrowse.
+-	res first close
++	self assert: res first isNotNil ] ensure: [
++		res ifNotNil: [ res first ifNotNil: [ :spawned | spawned close ] ].
++		browser close ]
+ ]
+ 
+ { #category : 'tests' }

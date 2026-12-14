@@ -1,0 +1,30 @@
+diff --git a/plugins/SocketPlugin/src/common/SocketPluginImpl.c b/plugins/SocketPlugin/src/common/SocketPluginImpl.c
+index 4e662cd..7e14357 100644
+--- a/plugins/SocketPlugin/src/common/SocketPluginImpl.c
++++ b/plugins/SocketPlugin/src/common/SocketPluginImpl.c
+@@ -882,11 +882,23 @@ void sqSocketListenOnPortBacklogSizeInterface(SocketPtr s, sqInt port, sqInt bac
+   saddr.sin_family= AF_INET;
+   saddr.sin_port= htons((short)port);
+   saddr.sin_addr.s_addr= htonl(addr);
+-  bind(SOCKET(s), (struct sockaddr*) &saddr, sizeof(saddr));
++  if (bind(SOCKET(s), (struct sockaddr*) &saddr, sizeof(saddr)) < 0)
++    {
++      /* bind failed (port in use or bad address): report the system
++	 error to the image */
++      PSP(s)->sockError= getLastSocketError();
++      success(false);
++      return;
++    }
+   if (TCPSocketType == s->socketType)
+     {
+       /* --- TCP --- */
+-      listen(SOCKET(s), backlogSize);
++      if (listen(SOCKET(s), backlogSize) < 0)
++	{
++	  PSP(s)->sockError= getLastSocketError();
++	  success(false);
++	  return;
++	}
+       SOCKETSTATE(s)= WaitingForConnection;
+       aioEnable(SOCKET(s), PSP(s), 0);
+       aioHandle(SOCKET(s), acceptHandler, AIO_RX); /* R => accept() */

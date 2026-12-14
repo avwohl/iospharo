@@ -236,11 +236,13 @@ def load_material():
             info.update(
                 id=change,
                 repo=k,
+                patch=delta,
+                proposal=entries[prefix + "PROPOSAL.md"].decode(),
                 files=re.findall(r"^diff --git a/(.*?) b/", delta, re.MULTILINE),
                 tests=read_table(entries.get(prefix + "focused-checks.tsv", b"")),
                 regress=read_table(entries.get(prefix + "regression-classes.tsv", b"")),
             )
-            if not info["files"] or prefix + "PROPOSAL.md" not in entries:
+            if not info["files"] or not info["proposal"]:
                 raise ValueError(f"Incomplete proposal {change}")
     if set(hashes) != {p.name for p in folder.glob("*.tar.gz")}:
         raise ValueError("Unexpected archive list")
@@ -278,6 +280,10 @@ class Links(HTMLParser):
                 or not (target in generated or target.is_file())
             ):
                 raise ValueError(f"Broken or unsafe link in {self.path.name} {value}")
+            if u.fragment and target in generated:
+                marker = f'id="{unquote(u.fragment)}"'.encode()
+                if generated[target].count(marker) != 1:
+                    raise ValueError(f"Missing or duplicate anchor in {value}")
 
 
 def matrix(k):
@@ -505,7 +511,157 @@ def casesummary(d):
     return projlist(d["keys"])
 
 
+def proposal_label(number):
+    area, n = number.split("-")
+    return {"vm": "VM", "image": "Image"}[area] + " " + n
+
+
+def proposal_link(number):
+    return number.split("-")[0] + ".html#" + number
+
+
+def proposal_files(entry):
+    base = entry["base"]
+    return (
+        anchor(base + ".txt", "Proposal text")
+        + " · "
+        + anchor(base + ".patch", "Git patch")
+    )
+
+
+def proposal_row(number, entry, entries, numbering):
+    r = entry["report"]
+    detail = anchor("bugs/" + r["slug"] + ".html", entry["title"])
+    related = ""
+    for vm, image, note in numbering["companions"]:
+        if number not in (vm, image):
+            continue
+        other = image if number == vm else vm
+        partner = entries[other]
+        related += (
+            '<div class="companion">'
+            + anchor(proposal_link(other), proposal_label(other))
+            + " · "
+            + anchor("bugs/" + partner["report"]["slug"] + ".html", partner["title"])
+            + " · "
+            + proposal_files(partner)
+            + "<small>" + E(note) + "</small></div>"
+        )
+    if number in numbering["observations"]:
+        slug, label = numbering["observations"][number]
+        related += (
+            '<small class="observation">'
+            + anchor("bugs/" + slug + ".html", label)
+            + " · Observation only, no image patch</small>"
+        )
+    return (
+        f'<li id="{number}" value="{number.split("-")[1]}">'
+        + anchor(proposal_link(number), proposal_label(number))
+        + '<div class="proposal"><div class="proposal-title">'
+        + detail
+        + "</div>"
+        + '<div class="proposal-links">'
+        + tag(r["tag"])
+        + proposal_files(entry)
+        + upstream_notice(r, brief=True)
+        + "</div>"
+        + related
+        + "</div></li>"
+    )
+
+
+def render_proposals():
+    """Keep public numbers independent of sort order, test results and GitHub PRs."""
+    numbering = load("numbering")
+    entries = {}
+    reports = {
+        r["fix"]: r
+        for r in catalog.values()
+        if r["section"] in ("VM", "Image") and mapped[r["slug"]]
+    }
+    for number, (change, title_text) in numbering["proposals"].items():
+        r = reports.pop(change)
+        if not re.fullmatch(r["section"].lower() + r"-[1-9][0-9]*", number):
+            raise ValueError(f"Invalid proposal number {number} for {change}")
+        (d,) = mapped[r["slug"]]
+        if d["id"] != change or not re.fullmatch("[A-Za-z0-9-]+", change):
+            raise ValueError(f"Proposal and report disagree for {number}")
+        name = number + "-" + striptail(change).lower().replace(" ", "-")
+        base = "proposals/" + name
+        entries[number] = dict(report=r, title=title_text, base=base, repo=d["repo"])
+        # Keep the patch byte-identical and adapt the archive instructions.
+        write(S / (base + ".patch"), d["patch"])
+        text = d["proposal"].replace("the adjacent change.patch", name + ".patch")
+        text = text.replace(
+            "# ",
+            f"# {proposal_label(number)} · ",
+            1,
+        )
+        text = text.replace(
+            "\n\n",
+            f"\n\nhttps://www.awohl.com/pharo_bugs1/{proposal_link(number)}\n\n",
+            1,
+        )
+        # The host serves text/plain without a charset. Mark only the text as UTF-8.
+        text = re.sub(r"[ \t]+$", "", text, flags=re.MULTILINE)
+        write(S / (base + ".txt"), "\ufeff" + text)
+    if reports:
+        raise ValueError(f"Unnumbered proposals {sorted(reports)}")
+
+    for area, heading, other, lead in [
+        (
+            "vm", "VM", "image",
+            "Each VM number identifies one pharo-project/pharo-vm change. Linked image changes keep their own numbers.",
+        ),
+        (
+            "image", "Pharo image", "vm",
+            "The core changes target pharo-project/pharo. Proposals for other repositories in the image are grouped by project below.",
+        ),
+    ]:
+        groups = defaultdict(list)
+        for number, entry in entries.items():
+            if number.startswith(area + "-"):
+                groups[entry["repo"]].append(number)
+        page_title = heading + " proposals"
+        count = sum(map(len, groups.values()))
+        other_title = "VM" if other == "vm" else "Pharo image"
+        body = title(page_title, f"{count} proposals · Pharo 15", lead)
+        body += (
+            '<div class="actions">'
+            + anchor(other + ".html", other_title + " proposals", True)
+            + anchor("projects.html", "Project archives")
+            + anchor("methods.html", "How to read the evidence")
+            + "</div>"
+        )
+        body += para(
+            "Select a number for a permanent link or a title for the test report. These are local drafts. Links to existing upstream PRs are marked separately.",
+            "muted",
+        )
+        if len(groups) > 1:
+            body += '<div class="actions">' + "".join(
+                anchor(f"{area}.html#{k}", f"{repo(k)} ({len(nums)})")
+                for k, nums in groups.items()
+            ) + "</div>"
+        for k, nums in groups.items():
+            body += (
+                f'<h2 id="{k}">' + E(repo(k)) + "</h2>"
+                + '<ol class="proposals" role="list">'
+                + "".join(
+                    proposal_row(n, entries[n], entries, numbering)
+                    for n in sorted(nums, key=lambda s: int(s.split("-")[1]))
+                )
+                + "</ol>"
+            )
+        page(area + ".html", page_title, body)
+    return {e["report"]["slug"]: n for n, e in entries.items()}
+
+
 def render():
+    numbers = render_proposals()
+    proposal_links = (
+        anchor("vm.html", "VM proposals", True)
+        + anchor("image.html", "Pharo image proposals", True)
+    )
     R = list(catalog.values())
     idx = []
     fields = []
@@ -568,7 +724,8 @@ def render():
     )
     index += (
         '<div class="actions">'
-        + anchor("projects.html", "Browse project archives", True)
+        + proposal_links
+        + anchor("projects.html", "Browse project archives")
         + anchor("methods.html", "Read the test results")
         + anchor("packages.html", "See all package runs")
         + "</div>"
@@ -604,7 +761,8 @@ def render():
     )
     proj += (
         '<div class="actions">'
-        + anchor("archives/manifest.tsv", "Download archive manifest (.tsv)", True)
+        + proposal_links
+        + anchor("archives/manifest.tsv", "Download archive manifest (.tsv)")
         + anchor("archives/SHA256SUMS", "Archive checksums (SHA-256)")
         + anchor("methods.html", "How to read the evidence")
         + "</div>"
@@ -746,7 +904,11 @@ def render():
             '<div class="crumb">'
             + anchor("../index.html", "All reports")
             + " / "
-            + E(r["section"])
+            + (
+                anchor("../" + proposal_link(numbers[slug]), proposal_label(numbers[slug]))
+                if slug in numbers
+                else E(r["section"])
+            )
             + "</div>"
         )
         content += (
@@ -1099,6 +1261,9 @@ def main():
     extra = set((S / "bugs").glob("*.html")) - set(generated)
     if extra:
         raise SystemExit(f"Unreviewed pages in bugs/ {sorted(extra)[:3]}")
+    extra = set((S / "proposals").glob("*")) - set(generated)
+    if extra:
+        raise SystemExit(f"Unreviewed proposal files {sorted(extra)[:3]}")
     stale = [
         path
         for path, body in generated.items()

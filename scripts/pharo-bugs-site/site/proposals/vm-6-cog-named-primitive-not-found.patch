@@ -1,0 +1,13 @@
+diff --git a/smalltalksrc/VMMaker/StackInterpreterPrimitives.class.st b/smalltalksrc/VMMaker/StackInterpreterPrimitives.class.st
+index 9df5abd..247eea7 100644
+--- a/smalltalksrc/VMMaker/StackInterpreterPrimitives.class.st
++++ b/smalltalksrc/VMMaker/StackInterpreterPrimitives.class.st
+@@ -913,7 +913,7 @@ StackInterpreterPrimitives >> primitiveDoNamedPrimitiveWithArgs [
+ 				         addressOf: metaAccessorDepth
+ 				         put: [ :val | metaAccessorDepth := val ]).
+ 	addr = 0 ifTrue: [ metaAccessorDepth := -2 ].
+-	addr = 0 ifTrue: [ ^ self primitiveFailFor: -1 ]. "could not find function; answer generic failure (see below)"
++	addr = 0 ifTrue: [ ^ self primitiveFailFor: PrimErrNotFound ]. "could not find function; the same code as primitiveExternalCall gives for the real call"
+ 
+ 	"Cannot fail this primitive from now on.  Can only fail the external primitive."
+ 	tempOop := objectMemory

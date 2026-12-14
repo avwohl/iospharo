@@ -1,0 +1,38 @@
+﻿# VM 3 · SocketPlugin local interface selection
+
+https://www.awohl.com/pharo_bugs1/vm.html#vm-3
+
+The Unix socket plugin returned 0.0.0.0 on this Mac. The combined build returned a usable interface address. Address selection with multiple interfaces and IPv6 needs separate coverage.
+
+## Review status
+
+Combined build. The comparison is between a clean ARM64 build and a combined build of nine VM changes. It does not isolate the effect of one patch.
+
+## Source
+
+https://github.com/pharo-project/pharo-vm/tree/0b4d5a5d8e817d5998b6944ed59fead8061ca383
+
+Use a separate checkout of the commit below. Set PATCH to the full path of vm-3-socket-local-address-any-interface.patch.
+
+```sh
+git rev-parse HEAD
+# Expected 0b4d5a5d8e817d5998b6944ed59fead8061ca383
+git apply --check "$PATCH"
+git apply "$PATCH"
+```
+
+Regenerate the VM from its Smalltalk sources when applicable. Rebuild the core and affected plugins. Use the same image for both builds. VMMaker tests require the test methods in both simulator images. See the project README for the other changes present in the comparison.
+
+### Changed files
+
+- plugins/SocketPlugin/src/common/SocketPluginImpl.c
+
+### Focused checks
+
+Each line lists the check, before and after. A dash means no result was recorded.
+
+- Primitive returns usable non-loopback IPv4 address · False · True
+
+Test conditions and limitations are at https://www.awohl.com/pharo_bugs1/methods.html
+
+AI-assisted review material. No upstream submission or acceptance is implied. Review each change independently and run the project’s own checks in a disposable checkout. This report is dated 13 December 2026.

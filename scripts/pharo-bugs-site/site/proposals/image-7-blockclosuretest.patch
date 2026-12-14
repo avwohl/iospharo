@@ -1,0 +1,24 @@
+diff --git a/src/Kernel-Tests/BlockClosureTest.class.st b/src/Kernel-Tests/BlockClosureTest.class.st
+--- a/src/Kernel-Tests/BlockClosureTest.class.st
++++ b/src/Kernel-Tests/BlockClosureTest.class.st
+@@ -369,10 +369,6 @@
+ 	"Test that if code runs with error, there is fork"
+ 
+ 	| sema timeout |
+-	self
+-		flag: 'This test is too brittle, failing often on Windows CI';
+-		skip.
+-
+ 	self flag: 'The following line makes the test pass under headless linux. Everywhere else this test works'.
+ 	OSPlatform current isUnix ifTrue: [ (Delay forMilliseconds: 1) wait ].
+ 
+@@ -388,9 +384,6 @@
+ 	"Test that when forking, the stack are split correctly (there is no any contexts referenced by both processes)"
+ 
+ 	| sema timeout forkedContexts myContexts c |
+-
+-	self flag: 'This test is too brittle, failing often on CI'; skip.
+-
+ 	sema := Semaphore new.
+ 
+ 	[ 1/0 ] on: Exception fork: [  | ctx |

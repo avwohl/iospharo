@@ -5,6 +5,20 @@ The [public review](https://www.awohl.com/pharo_bugs1/) is the contents of
 links to the per-repository archives. The [methods and results](https://www.awohl.com/pharo_bugs1/methods.html)
 describe what was exercised and which conclusions the tests support.
 
+## Numbered proposals
+
+The [VM](https://www.awohl.com/pharo_bugs1/vm.html) and
+[image](https://www.awohl.com/pharo_bugs1/image.html) lists use stable IDs from
+[`review/numbering.json`](review/numbering.json). For example, [VM 2](https://www.awohl.com/pharo_bugs1/vm.html#vm-2)
+identifies the SocketPlugin bind and listen proposal. Keep these numbers when
+reordering reports. Give new proposals unused numbers. Use the repository
+heading to distinguish Pharo itself from other projects in the image.
+
+The VM list links to companion image drafts by their image numbers. Check
+the scope of each link before using a patch. Some refer only to a test.
+The renderer extracts individual patches unchanged from the project archives
+and adapts the proposal text to refer to the individual download names.
+
 ## December 2026 snapshot
 
 The comparison uses Pharo 15 build 257 (0428306) and a stock ARM64 Cog

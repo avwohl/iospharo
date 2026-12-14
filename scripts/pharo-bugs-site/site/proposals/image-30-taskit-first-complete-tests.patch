@@ -1,0 +1,88 @@
+diff --git a/src/TaskIt-Tests/TKTFutureTest.class.st b/src/TaskIt-Tests/TKTFutureTest.class.st
+--- a/src/TaskIt-Tests/TKTFutureTest.class.st
++++ b/src/TaskIt-Tests/TKTFutureTest.class.st
+@@ -272,16 +272,19 @@
+ { #category : 'tests - combinators' }
+ TKTFutureTest >> testFutureFirstCompleteOfFailsIfFirstFailsFaster [
+ 
+-	| future got secondFuture error |
++	| future got secondFuture error first |
+ 	future := TKTFuture new.
+ 	secondFuture := TKTFuture new.
+ 
+-	(future firstCompleteOf: secondFuture) onFailureDo: [ :v | got := v ].
+-
+-	error := Error new.
+-	[ error signal ]
+-		on: Error
+-		do: [ :e | future deployFailure: e ].
++	first := future firstCompleteOf: secondFuture.
++	first onFailureDo: [ :v | got := v ].
++
++	error := Error new.
++	[ error signal ]
++		on: Error
++		do: [ :e | future deployFailure: e ].
++	"The callbacks of the two futures are tasks of a worker pool, with no fixed order. The first future is faster when its callback ran before the second future has a result."
++	first waitForCompletion: 1 second.
+ 	secondFuture deploySuccess: 1.
+ 	50 milliSecond wait.
+ 
+@@ -291,16 +294,19 @@
+ { #category : 'tests - combinators' }
+ TKTFutureTest >> testFutureFirstCompleteOfFailsIfSecondFailsFaster [
+ 
+-	| future got secondFuture error |
++	| future got secondFuture error first |
+ 	future := TKTFuture new.
+ 	secondFuture := TKTFuture new.
+ 
+-	(future firstCompleteOf: secondFuture) onFailureDo: [ :v | got := v ].
++	first := future firstCompleteOf: secondFuture.
++	first onFailureDo: [ :v | got := v ].
+ 
+ 	error := Error new.
+ 	[ error signal ]
+ 		on: Error
+ 		do: [ :e | secondFuture deployFailure: e ].
++	"The callbacks of the two futures are tasks of a worker pool, with no fixed order. The second future is faster when its callback ran before the first future has a result."
++	first waitForCompletion: 1 second.
+ 	future deploySuccess: 1.
+ 	50 milliSecond wait.
+ 
+@@ -309,11 +315,14 @@
+ 
+ { #category : 'tests - combinators' }
+ TKTFutureTest >> testFutureFirstCompleteOfSuccessIfFirstSuccessFaster [
+-	| future got secondFuture error |
++	| future got secondFuture error first |
+ 	future := TKTFuture new.
+ 	secondFuture := TKTFuture new.
+-	(future firstCompleteOf: secondFuture) onSuccessDo: [ :v | got := v ].
++	first := future firstCompleteOf: secondFuture.
++	first onSuccessDo: [ :v | got := v ].
+ 	future deploySuccess: 5.
++	"The callbacks of the two futures are tasks of a worker pool, with no fixed order. The first future is faster when its callback ran before the second future has a result."
++	first waitForCompletion: 1 second.
+ 	error := Error new.
+ 	[ error signal ]
+ 		on: Error
+@@ -325,13 +334,16 @@
+ { #category : 'tests - combinators' }
+ TKTFutureTest >> testFutureFirstCompleteOfSuccessIfSecondSuccessFaster [
+ 
+-	| future got secondFuture |
++	| future got secondFuture first |
+ 	future := TKTFuture new.
+ 	secondFuture := TKTFuture new.
+ 
+-	(future firstCompleteOf: secondFuture) onSuccessDo: [ :v | got := v ].
++	first := future firstCompleteOf: secondFuture.
++	first onSuccessDo: [ :v | got := v ].
+ 
+ 	secondFuture deploySuccess: 5.
++	"The callbacks of the two futures are tasks of a worker pool, with no fixed order. The second future is faster when its callback ran before the first future has a result."
++	first waitForCompletion: 1 second.
+ 	future deployFailure: Error new.
+ 	50 milliSecond wait.
+ 

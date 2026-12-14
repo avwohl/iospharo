@@ -1,0 +1,27 @@
+diff --git a/src/Kernel-Tests/OutOfMemoryTest.class.st b/src/Kernel-Tests/OutOfMemoryTest.class.st
+--- a/src/Kernel-Tests/OutOfMemoryTest.class.st
++++ b/src/Kernel-Tests/OutOfMemoryTest.class.st
+@@ -13,7 +13,10 @@
+ OutOfMemoryTest >> setUp [
+ 
+ 	super setUp.
+-	oldValue := Smalltalk vm maxOldSpaceSize: 2 * 1024 *1024 * 1024
++	oldValue := Smalltalk vm maxOldSpaceSize: 2 * 1024 * 1024 * 1024.
++	"The test needs a running Low Space Watcher process.  An earlier test can
++	 leave none (see the process monitor of SUnit)."
++	Smalltalk installLowSpaceWatcher
+ ]
+ 
+ { #category : 'running' }
+diff --git a/src/Collections-Unordered/ManifestCollectionsUnordered.class.st b/src/Collections-Unordered/ManifestCollectionsUnordered.class.st
+--- a/src/Collections-Unordered/ManifestCollectionsUnordered.class.st
++++ b/src/Collections-Unordered/ManifestCollectionsUnordered.class.st
+@@ -17,7 +17,7 @@
+ 
+ { #category : 'meta-data - dependency analyser' }
+ ManifestCollectionsUnordered class >> manuallyResolvedDependencies [
+-	^ #(#'Collections-Streams' #'Math-Operations-Extensions' #'System-Support')
++	^ #(#'Collections-Streams' #'Math-Operations-Extensions')
+ ]
+ 
+ { #category : 'meta data' }

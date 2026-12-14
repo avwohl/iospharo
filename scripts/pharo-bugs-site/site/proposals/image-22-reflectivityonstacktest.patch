@@ -1,0 +1,43 @@
+diff --git a/src/Reflectivity-Tests/ReflectivityOnStackTest.class.st b/src/Reflectivity-Tests/ReflectivityOnStackTest.class.st
+--- a/src/Reflectivity-Tests/ReflectivityOnStackTest.class.st
++++ b/src/Reflectivity-Tests/ReflectivityOnStackTest.class.st
+@@ -948,9 +948,7 @@
+ 
+ { #category : 'tests' }
+ ReflectivityOnStackTest >> testExecuteWithWaitingWithLinkInstalledInOuterMethodAfterExecutionOfMethodAfterExecutionOfEmbeddedBlockChangeMethodManually [
+-
+-	| instance messageNode process |
+-	self skip. "see https://github.com/pharo-project/pharo/issues/20072"
++	| instance messageNode process |
+ 	instance := ReflectivityExampleOnStack new.
+ 
+ 	process := [ instance exampleMethodWaitingOnSemaphoreInEmbeddedBlock ]
+@@ -994,8 +992,8 @@
+ 	0.1 seconds wait.
+ 	self assert: process isTerminated.
+ 
+-	"It got executed!!"
+-	self assert: tag isNotNil
++	"It got executed!"
++	self assert: tag notNil
+ ]
+ 
+ { #category : 'tests' }
+diff --git a/src/Kernel-CodeModel/CompiledMethod.class.st b/src/Kernel-CodeModel/CompiledMethod.class.st
+--- a/src/Kernel-CodeModel/CompiledMethod.class.st
++++ b/src/Kernel-CodeModel/CompiledMethod.class.st
+@@ -910,3 +910,14 @@
+ 	self isQuick ifTrue: [^false].
+ 	^ super writesField: varIndex
+ ]
++
++{ #category : '*Reflectivity' }
++CompiledMethod >> sourceNodeForPC: aPC [
++	"After metalinks were installed the AST of this method describes the NEW bytecodes, but this method still has the OLD ones (it stays on the stack of suspended processes).  ReflectiveMethod>>compileAST saved the bytecode-to-AST cache of the OLD layout in the properties of this method: use it."
++
++	| cache |
++	cache := self propertyAt: self bcToASTCacheKey ifAbsent: [ nil ].
++	^ cache
++		  ifNil: [ super sourceNodeForPC: aPC ]
++		  ifNotNil: [ cache nodeForPC: aPC ]
++]

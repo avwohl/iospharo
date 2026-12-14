@@ -1,0 +1,21 @@
+diff --git a/src/Zinc-Character-Encoding-Tests/ZnBufferedReadWriteStreamTest.class.st b/src/Zinc-Character-Encoding-Tests/ZnBufferedReadWriteStreamTest.class.st
+--- a/src/Zinc-Character-Encoding-Tests/ZnBufferedReadWriteStreamTest.class.st
++++ b/src/Zinc-Character-Encoding-Tests/ZnBufferedReadWriteStreamTest.class.st
+@@ -75,7 +75,7 @@
+ ZnBufferedReadWriteStreamTest >> testReadThenWrite [
+ 	| stream stringStream |
+ 
+-	((SystemVersion current major < 7) or: [ SystemVersion current build < 690 ])
++	((SystemVersion current major < 7) or: [ SystemVersion current major = 7 and: [ SystemVersion current build < 690 ] ])
+ 		ifTrue: [ ^ self skip ].
+ 
+ 	stringStream := ReadWriteStream with: '0123456789' copy.
+@@ -120,7 +120,7 @@
+ ZnBufferedReadWriteStreamTest >> testWriteThenRead [
+ 	| stream stringStream |
+ 
+-	((SystemVersion current major < 7) or: [ SystemVersion current build < 690 ])
++	((SystemVersion current major < 7) or: [ SystemVersion current major = 7 and: [ SystemVersion current build < 690 ] ])
+ 		ifTrue: [ ^ self skip ].
+ 
+ 	stringStream := ReadWriteStream with: '0123456789' copy.

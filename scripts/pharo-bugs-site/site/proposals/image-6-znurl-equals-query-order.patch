@@ -1,0 +1,65 @@
+diff --git a/src/Zinc-Resource-Meta-Core/ZnUrl.class.st b/src/Zinc-Resource-Meta-Core/ZnUrl.class.st
+index 75101a4..f30a1ba 100644
+--- a/src/Zinc-Resource-Meta-Core/ZnUrl.class.st
++++ b/src/Zinc-Resource-Meta-Core/ZnUrl.class.st
+@@ -327,7 +327,15 @@ ZnUrl >> equals: url [
+ 	self portOrDefault = url portOrDefault ifFalse: [ ^ false ].
+ 	((self isSlash and: [ url isSlash ]) or: [ self segments = url segments ]) ifFalse: [ ^ false ].
+ 	(self hasQuery or: [ url hasQuery ])
+-		ifTrue: [ self query = url query ifFalse: [ ^ false ] ].
++		ifTrue: [
++			"The query fields must be the same, but their order is not significant.
++			The query is an OrderedDictionary, whose #= also compares the position of each key.
++			The values of one repeated field are one collection under one key, so #keysDo: is used:
++			#keysAndValuesDo: of ZnMultiValueDictionary gives one call for each single value."
++			(self hasQuery and: [ url hasQuery ]) ifFalse: [ ^ false ].
++			self query size = url query size ifFalse: [ ^ false ].
++			self query keysDo: [ :key |
++				(url query at: key ifAbsent: [ ^ false ]) = (self query at: key) ifFalse: [ ^ false ] ] ].
+ 	self fragment = url fragment ifFalse: [ ^ false ].
+ 	^ true
+ ]
+diff --git a/src/Zinc-Resource-Meta-Tests/ZnUrlTest.class.st b/src/Zinc-Resource-Meta-Tests/ZnUrlTest.class.st
+index 082dfb7..d8d07f0 100644
+--- a/src/Zinc-Resource-Meta-Tests/ZnUrlTest.class.st
++++ b/src/Zinc-Resource-Meta-Tests/ZnUrlTest.class.st
+@@ -179,6 +179,39 @@ ZnUrlTest >> testEncodedSlash [
+ 	self assert: 'http://example.com/foo/%2Ffoo.txt' asZnUrl pathPrintString equals: '/foo/%2Ffoo.txt'
+ ]
+ 
++{ #category : 'tests' }
++ZnUrlTest >> testEqualsWithQueryFieldsInAnotherOrder [
++	"Two URLs with the same query fields are equal, in each order of the fields."
++
++	| url |
++	url := 'https://example.com/pets?start=3&limit=2' asZnUrl.
++	self assert: url equals: 'https://example.com/pets?limit=2&start=3' asZnUrl.
++	self assert: url hash equals: 'https://example.com/pets?limit=2&start=3' asZnUrl hash.
++	self deny: url equals: 'https://example.com/pets?start=3&limit=5' asZnUrl.
++	self deny: url equals: 'https://example.com/pets?start=3' asZnUrl.
++	self deny: url equals: 'https://example.com/pets?start=3&limit=2&sort=name' asZnUrl.
++	self deny: url equals: 'https://example.com/pets' asZnUrl.
++	self deny: 'https://example.com/pets' asZnUrl equals: url
++]
++
++{ #category : 'tests' }
++ZnUrlTest >> testEqualsWithRepeatedQueryField [
++	"The values of a repeated field keep their order."
++
++	self
++		assert: 'https://example.com/pets?tag=a&tag=b' asZnUrl
++		equals: 'https://example.com/pets?tag=a&tag=b' asZnUrl.
++	self
++		assert: 'https://example.com/pets?tag=a&tag=b&limit=2' asZnUrl
++		equals: 'https://example.com/pets?limit=2&tag=a&tag=b' asZnUrl.
++	self
++		deny: 'https://example.com/pets?tag=a&tag=b' asZnUrl
++		equals: 'https://example.com/pets?tag=b&tag=a' asZnUrl.
++	self
++		deny: 'https://example.com/pets?tag=a&tag=b' asZnUrl
++		equals: 'https://example.com/pets?tag=a' asZnUrl
++]
++
+ { #category : 'tests' }
+ ZnUrlTest >> testFileUrl [
+ 	| url |

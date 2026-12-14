@@ -1,0 +1,54 @@
+﻿# Image 5 · WriteBarrierTest
+
+https://www.awohl.com/pharo_bugs1/image.html#image-5
+
+Check which object the float store tests for immutability. Run the companion typed-store VM change before accepting the new expectations.
+
+## Review status
+
+Paired tests. The first run used the new tests on stock Cog. The image diff alone on stock Cog also failed all six tests three times. The second column uses the full image diff with the combined VM build. Apply the VM typed-stores-write-barrier change as well.
+
+## Source
+
+https://github.com/pharo-project/pharo/tree/11d2a2696d4b42de13641c92f0e85de564d76a1f
+
+Use a separate checkout of the commit below. Set PATCH to the full path of image-5-write-barrier-typed-store-tests.patch.
+
+```sh
+git rev-parse HEAD
+# Expected 11d2a2696d4b42de13641c92f0e85de564d76a1f
+git apply --check "$PATCH"
+git apply "$PATCH"
+```
+
+Load the changed definitions into a fresh image. For a behavioral comparison, load the same test definitions on the baseline first. Run the listed SUnit selectors with their parameters and compare results. Review setup, skip and expectation changes independently.
+
+### Changed files
+
+- src/FFI-Kernel/ByteArray.extension.st
+- src/Kernel-Extended-Tests/WriteBarrierTest.class.st
+- src/ThreadedFFI/TFFIBackend.class.st
+
+### Focused checks
+
+Each line lists the check, before and after. A dash means no result was recorded.
+
+- WriteBarrierTest>>testMutateByteArrayUsingDoubleAtPut · 3 FAIL · 3 PASS
+- WriteBarrierTest>>testMutateByteArrayUsingDoubleAtPutInteger · 3 FAIL · 3 PASS
+- WriteBarrierTest>>testMutateByteArrayUsingFloatAtPut · 3 FAIL · 3 PASS
+- WriteBarrierTest>>testMutateByteArrayUsingSignedShortAtPut · 3 FAIL · 3 PASS
+- WriteBarrierTest>>testMutateByteArrayUsingUnsignedLongAtPut · 3 FAIL · 3 PASS
+- WriteBarrierTest>>testMutateByteArrayUsingUnsignedLongLongAtPut · 3 FAIL · 3 PASS
+
+### Regression classes
+
+Each line lists the check, before and after. A dash means no result was recorded.
+
+- WriteBarrierTest · 6 FAIL, 29 PASS · 35 PASS
+- ByteArrayTest · 13 PASS · 13 PASS
+- TFBasicTypeMarshallingTest · 44 PASS · 44 PASS
+- FFITypesTest · 15 PASS · 15 PASS
+
+Test conditions and limitations are at https://www.awohl.com/pharo_bugs1/methods.html
+
+AI-assisted review material. No upstream submission or acceptance is implied. Review each change independently and run the project’s own checks in a disposable checkout. This report is dated 13 December 2026.

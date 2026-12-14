@@ -1,0 +1,31 @@
+diff --git a/src/NewTools-SettingsBrowser-Tests/StSettingsBrowserTest.class.st b/src/NewTools-SettingsBrowser-Tests/StSettingsBrowserTest.class.st
+--- a/src/NewTools-SettingsBrowser-Tests/StSettingsBrowserTest.class.st
++++ b/src/NewTools-SettingsBrowser-Tests/StSettingsBrowserTest.class.st
+@@ -106,16 +106,18 @@
+ { #category : 'tests' }
+ StSettingsBrowserTest >> testSimulateCategoryPopulation [
+ 
+-	| childSettingsLayout |
+-	
+-	self skip.
+-	categoriesPresenter categoryListPresenter clickItem: 1.
+-	childSettingsLayout := detailsPresenter presenterAt: #settingsBox.
+-		
+-	"(Delay forSeconds: 5) wait." 
++	| firstCategory shownSettings |
++	firstCategory := categoriesPresenter roots first.
++	categoriesPresenter selectItem: firstCategory.
+ 	self
+-		assert: childSettingsLayout children isNotEmpty
+-		description: 'It tests that after a category selection has been made, the details presenter contains a title'
++		assert: detailsPresenter model
++		identicalTo: firstCategory.
++	"the details presenter replaced its placeholder label by the presenter of the category"
++	shownSettings := detailsPresenter presenters first.
++	self deny: (shownSettings isKindOf: SpLabelPresenter).
++	self
++		assert: shownSettings layout children notEmpty
++		description: 'It tests that after a category selection has been made, the details presenter contains the settings of the category'
+ ]
+ 
+ { #category : 'tests' }

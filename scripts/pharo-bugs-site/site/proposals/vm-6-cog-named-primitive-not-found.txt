@@ -1,0 +1,38 @@
+﻿# VM 6 · Error code for an absent named primitive
+
+https://www.awohl.com/pharo_bugs1/vm.html#vm-6
+
+The prepared image enables CodeSimulationTest>>testErrorCodeNotFound. The original core failed the assertion in three runs. The combined build passed all three with the revised missing-primitive error path.
+
+## Review status
+
+Combined build. The comparison is between a clean ARM64 build and a combined build of nine VM changes. It does not isolate the effect of one patch. This check used the prepared Pharo 15 image with the original skip removed.
+
+## Source
+
+https://github.com/pharo-project/pharo-vm/tree/0b4d5a5d8e817d5998b6944ed59fead8061ca383
+
+Use a separate checkout of the commit below. Set PATCH to the full path of vm-6-cog-named-primitive-not-found.patch.
+
+```sh
+git rev-parse HEAD
+# Expected 0b4d5a5d8e817d5998b6944ed59fead8061ca383
+git apply --check "$PATCH"
+git apply "$PATCH"
+```
+
+Regenerate the VM from its Smalltalk sources when applicable. Rebuild the core and affected plugins. Use the same image for both builds. VMMaker tests require the test methods in both simulator images. See the project README for the other changes present in the comparison.
+
+### Changed files
+
+- smalltalksrc/VMMaker/StackInterpreterPrimitives.class.st
+
+### Focused checks
+
+Each line lists the check, before and after. A dash means no result was recorded.
+
+- CodeSimulationTest>>testErrorCodeNotFound · 3 FAIL · 3 PASS
+
+Test conditions and limitations are at https://www.awohl.com/pharo_bugs1/methods.html
+
+AI-assisted review material. No upstream submission or acceptance is implied. Review each change independently and run the project’s own checks in a disposable checkout. This report is dated 13 December 2026.

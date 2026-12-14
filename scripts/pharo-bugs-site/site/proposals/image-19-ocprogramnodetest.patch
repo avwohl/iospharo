@@ -1,0 +1,39 @@
+diff --git a/src/AST-Core/OCAssignmentNode.class.st b/src/AST-Core/OCAssignmentNode.class.st
+--- a/src/AST-Core/OCAssignmentNode.class.st
++++ b/src/AST-Core/OCAssignmentNode.class.st
+@@ -232,3 +232,13 @@
+ 	self value: aValueNode.
+ 	assignment := anInteger
+ ]
++
++{ #category : 'querying' }
++OCAssignmentNode >> bestNodeFor: anInterval [
++
++	| node |
++	node := super bestNodeFor: anInterval.
++	^ (node == value and: [ anInterval first >= self start and: [ anInterval first < value start ] ])
++		ifTrue: [ self ]
++		ifFalse: [ node ]
++]
+diff --git a/src/AST-Core-Tests/OCProgramNodeTest.class.st b/src/AST-Core-Tests/OCProgramNodeTest.class.st
+--- a/src/AST-Core-Tests/OCProgramNodeTest.class.st
++++ b/src/AST-Core-Tests/OCProgramNodeTest.class.st
+@@ -460,9 +460,7 @@
+ 
+ { #category : 'tests - bestNodeFor' }
+ OCProgramNodeTest >> testBestNodeForReturnAStatementWhenIntervalInStatementWithoutLeftPart [
+-	<expectedFailure>
+-	"This tests shows that when the selection is not close to variable but to the colon 
+-	the assignment is not returned but a literal (the righ value)"
++	"When the selection is not close to the variable but to the colon, the assignment is returned, not the literal (the right value)"
+ 	| ast start body |
+ 	body := 
+ 'm
+@@ -477,7 +475,6 @@
+ 	ast := (OCParser parseMethod: body) bestNodeFor: (start + 2 to: start + 6).
+ 	self assert: ast isAssignment.
+ 	self assert: ast sourceCode equals: 'a := 1111111111111111'.
+-	
+ ]
+ 
+ { #category : 'tests - bestNodeForPosition' }

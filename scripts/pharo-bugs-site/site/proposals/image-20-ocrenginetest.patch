@@ -1,0 +1,18 @@
+diff --git a/src/Refactoring-Transformations-Tests/OCRengineTest.class.st b/src/Refactoring-Transformations-Tests/OCRengineTest.class.st
+--- a/src/Refactoring-Transformations-Tests/OCRengineTest.class.st
++++ b/src/Refactoring-Transformations-Tests/OCRengineTest.class.st
+@@ -528,14 +528,11 @@
+ OCRengineTest >> testWhichUNodesDefinesBlockArg [
+ 
+ 	| ast |
+-	self skip.
+ 	ast := OCParser parseMethod: 'whoDefines
+ 
+ [ :each | ^ each ]	
+ 	'.
+ 	self assert: (ast body children first body children first value whichUpNodeDefines: 'each') class equals: OCBlockNode
+-
+-	
+ ]
+ 
+ { #category : 'tests - whodefines' }

@@ -1,0 +1,30 @@
+diff --git a/src/Rubric-Tests/RubEditingAreaTest.class.st b/src/Rubric-Tests/RubEditingAreaTest.class.st
+--- a/src/Rubric-Tests/RubEditingAreaTest.class.st
++++ b/src/Rubric-Tests/RubEditingAreaTest.class.st
+@@ -70,7 +70,6 @@
+ { #category : 'tests - accessing selection' }
+ RubEditingAreaTest >> testEmbeddedAnchorInTextAreDrawn [
+ 	| circle text canvas|
+-	self skip. "Somehow this test fails in the CI"
+ 	circle := CircleMorph new extent: 50 @ 50;color: Color blue.
+ 
+ 	self assert: circle owner isNil.
+@@ -89,7 +88,6 @@
+ { #category : 'tests' }
+ RubEditingAreaTest >> testEmbeddedAnchorInTextAreDrawnAtRightPosition [
+ 	| circle longTextWithCircleAtEnd canvas|
+-	self skip. "The test fails in CI"
+ 	circle := CircleMorphCounter new extent: 50 @ 50;color: Color blue.
+ 	longTextWithCircleAtEnd := ((String loremIpsum: 10000),
+ 		(String value: 1)) asText
+diff --git a/src/Rubric-Tests/RubScrolledTextMorphTest.class.st b/src/Rubric-Tests/RubScrolledTextMorphTest.class.st
+--- a/src/Rubric-Tests/RubScrolledTextMorphTest.class.st
++++ b/src/Rubric-Tests/RubScrolledTextMorphTest.class.st
+@@ -27,7 +27,6 @@
+ { #category : 'tests' }
+ RubScrolledTextMorphTest >> testEmbeddedAnchorInTextAreDrawnAtRightPosition [
+ 	| circle longTextWithCircleAtEnd canvas|
+-	self skip. "Test fail in CI"
+ 	circle := CircleMorphCounter new extent: 50 @ 50;color: Color blue.
+ 	longTextWithCircleAtEnd := ((String loremIpsum: 10000),
+ 		(String value: 1)) asText

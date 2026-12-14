@@ -1,0 +1,26 @@
+diff --git a/src/NewTools-Spotter/StSpotter.class.st b/src/NewTools-Spotter/StSpotter.class.st
+--- a/src/NewTools-Spotter/StSpotter.class.st
++++ b/src/NewTools-Spotter/StSpotter.class.st
+@@ -330,7 +330,7 @@
+ 
+ 	contentsLayout 	add: (previewContainer := SpBoxLayout newTopToBottom).
+ 	resultList whenSelectionChangedDo: [ :selection | 
+-		self showPreview: selection selectedItem ]
++		updating ifFalse: [ self showPreview: selection selectedItem ] ]
+ ]
+ 
+ { #category : 'initialization' }
+@@ -737,9 +737,13 @@
+ 			nextSelectablePresenter: resultList selectedItem
+ 			oldPresenters: resultList presenters
+ 			newPresenters: presenters.
++		[ | previous |
++		previous := resultList selectedItem.
+ 		resultList presenters: presenters.
+ 		selectedPresenter 
+ 			ifNotNil: [ resultList selectItem: selectedPresenter ].
++		(previewContainer notNil and: [ previous ~~ resultList selectedItem ])
++			ifTrue: [ self showPreview: resultList selectedItem ] ] value.
+ 	]
+ 	ensure: [ 
+ 		updating := false ]

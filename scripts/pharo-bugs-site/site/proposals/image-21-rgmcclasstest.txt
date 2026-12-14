@@ -1,0 +1,40 @@
+﻿# Image 21 · RGMCClassTest
+
+https://www.awohl.com/pharo_bugs1/image.html#image-21
+
+Revisit skipped Ring tests for classes with traits. Check the fixture against the current class model.
+
+## Review status
+
+Timing sensitive. Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Before uses the test-side changes alone. After includes the rest of the diff. The default ten-second run timed out twice after the change. The table is a separate 120-second comparison. The passing run took 16.9 seconds.
+
+## Source
+
+https://github.com/pharo-project/pharo/tree/11d2a2696d4b42de13641c92f0e85de564d76a1f
+
+Use a separate checkout of the commit below. Set PATCH to the full path of image-21-rgmcclasstest.patch.
+
+```sh
+git rev-parse HEAD
+# Expected 11d2a2696d4b42de13641c92f0e85de564d76a1f
+git apply --check "$PATCH"
+git apply "$PATCH"
+```
+
+Load the changed definitions into a fresh image. For a behavioral comparison, load the same test definitions on the baseline first. Run the listed SUnit selectors with their parameters and compare results. Review setup, skip and expectation changes independently.
+
+### Changed files
+
+- src/Ring-Monticello-Tests/RGMCClassTest.class.st
+- src/Ring-Monticello-Tests/RGMCTest.class.st
+- src/Ring-Monticello/MCClassDefinition.extension.st
+
+### Focused checks
+
+Each line lists the check, before and after. A dash means no result was recorded.
+
+- RGMCClassTest>>testClassesWithTraits · FAIL · PASS
+
+Test conditions and limitations are at https://www.awohl.com/pharo_bugs1/methods.html
+
+AI-assisted review material. No upstream submission or acceptance is implied. Review each change independently and run the project’s own checks in a disposable checkout. This report is dated 13 December 2026.

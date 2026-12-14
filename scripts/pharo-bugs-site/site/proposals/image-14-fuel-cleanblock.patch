@@ -1,0 +1,104 @@
+diff --git a/src/Fuel-Core-Tests/FLFullHeaderSerializationTest.class.st b/src/Fuel-Core-Tests/FLFullHeaderSerializationTest.class.st
+--- a/src/Fuel-Core-Tests/FLFullHeaderSerializationTest.class.st
++++ b/src/Fuel-Core-Tests/FLFullHeaderSerializationTest.class.st
+@@ -37,7 +37,7 @@
+ FLFullHeaderSerializationTest >> testPostMaterializationActions [
+ 
+ 	| aClass |
+-	Smalltalk compiler compilationContext optionCleanBlockClosure ifTrue: [ ^ self skip ].
++	
+ 
+ 	aClass := self classFactory make: [ :aBuilder | aBuilder sharedVariables: #(TestClassVariable TestClassVariable2) ].
+ 	self classFactory
+@@ -70,7 +70,7 @@
+ FLFullHeaderSerializationTest >> testPreMaterializationActions [
+ 
+ 	| aClass |
+-	Smalltalk compiler compilationContext optionCleanBlockClosure ifTrue: [ ^ self skip ].
++	
+ 
+ 	aClass := self classFactory make: [ :aBuilder | aBuilder sharedVariables: #(TestClassVariable TestClassVariable2) ].
+ 	self classFactory
+diff --git a/src/Fuel-Core-Tests/FLHeaderSerializationTest.class.st b/src/Fuel-Core-Tests/FLHeaderSerializationTest.class.st
+--- a/src/Fuel-Core-Tests/FLHeaderSerializationTest.class.st
++++ b/src/Fuel-Core-Tests/FLHeaderSerializationTest.class.st
+@@ -40,7 +40,7 @@
+ FLHeaderSerializationTest >> testPostMaterializationActions [
+ 
+ 	| aClass |
+-	Smalltalk compiler compilationContext optionCleanBlockClosure ifTrue: [ ^ self skip ].
++	
+ 
+ 	aClass := self classFactory make: [ :aBuilder | aBuilder sharedVariables: #(TestClassVariable TestClassVariable2) ].
+ 	self classFactory
+@@ -73,7 +73,7 @@
+ FLHeaderSerializationTest >> testPreMaterializationActions [
+ 
+ 	| aClass |
+-	Smalltalk compiler compilationContext optionCleanBlockClosure ifTrue: [ ^ self skip ].
++	
+ 
+ 	aClass := self classFactory make: [ :aBuilder | aBuilder sharedVariables: #(TestClassVariable TestClassVariable2) ].
+ 	self classFactory
+diff --git a/src/Fuel-Core-Tests/FLSortedCollectionSerializationTest.class.st b/src/Fuel-Core-Tests/FLSortedCollectionSerializationTest.class.st
+--- a/src/Fuel-Core-Tests/FLSortedCollectionSerializationTest.class.st
++++ b/src/Fuel-Core-Tests/FLSortedCollectionSerializationTest.class.st
+@@ -54,7 +54,7 @@
+ 	self assert: x ~= y"
+ 
+ 	| aSortBlock aSortedCollection materialized |
+-	Smalltalk compiler compilationContext optionCleanBlockClosure ifTrue: [ ^ self skip ].
++	
+ 
+ 	aSortBlock := [ :a :b | a >= b ].
+ 	aSortedCollection := SortedCollection sortBlock: aSortBlock.
+@@ -72,7 +72,7 @@
+ 	"Tests serialization of a SortedCollection whose sortBlock has a reference to a class variable and its value is changed. See also FLBlockClosureSerializationTest >> testBlockClosureWithClassVariableChanges  and FLCompiledMethodSerializationTest >> testMethodChangingClassVariable"
+ 
+ 	| aSortedCollection materialized compiledBlock index literalHolder |
+-	Smalltalk compiler compilationContext optionCleanBlockClosure ifTrue: [ ^ self skip ].
++	
+ 
+ 	ClassVariableForTesting := false.
+ 	
+@@ -103,7 +103,7 @@
+ 	self assert: x ~= y"
+ 
+ 	| aSortedCollection materialized |
+-	Smalltalk compiler compilationContext optionCleanBlockClosure ifTrue: [ ^ self skip ].
++	
+ 
+ 	ClassVariableForTesting := false.
+ 
+diff --git a/src/Fuel-Core-Tests/FLUserGuidesTest.class.st b/src/Fuel-Core-Tests/FLUserGuidesTest.class.st
+--- a/src/Fuel-Core-Tests/FLUserGuidesTest.class.st
++++ b/src/Fuel-Core-Tests/FLUserGuidesTest.class.st
+@@ -66,7 +66,7 @@
+ { #category : 'tests - getting started' }
+ FLUserGuidesTest >> testDemo [
+ 	| sourceArray loadedArray |
+-	Smalltalk compiler compilationContext optionCleanBlockClosure ifTrue: [ ^ self skip ].
++	
+ 
+ 	sourceArray := Array
+ 		with: 'a string'
+diff --git a/src/Fuel-Core-Tests/FLGlobalEnvironmentTest.class.st b/src/Fuel-Core-Tests/FLGlobalEnvironmentTest.class.st
+--- a/src/Fuel-Core-Tests/FLGlobalEnvironmentTest.class.st
++++ b/src/Fuel-Core-Tests/FLGlobalEnvironmentTest.class.st
+@@ -62,15 +62,13 @@
+ 	Else, raise a proper error."
+ 	
+ 	| classA classB |
+-	Smalltalk compiler compilationContext optionCleanBlockClosure ifTrue: [ ^ self skip ].
+-
+ 	classA := self classFactory silentlyNewClass.
+ 	self classFactory
+ 		silentlyCompile:  'm  ^ 42'
+ 		in: classA.
+ 	classB := self classFactory silentlyNewClass.
+ 	self classFactory
+-		silentlyCompile: 'm  ^ [ 42 yourself ]'
++		silentlyCompile: 'm  ^ [ 42 yourself ] value'
+ 		in: classB.
+ 
+ 	self materializer environment: (Dictionary new

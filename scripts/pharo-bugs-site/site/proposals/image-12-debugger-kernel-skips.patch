@@ -1,0 +1,146 @@
+diff --git a/src/DebugInfo/OnlineSourceDebugInfo.class.st b/src/DebugInfo/OnlineSourceDebugInfo.class.st
+--- a/src/DebugInfo/OnlineSourceDebugInfo.class.st
++++ b/src/DebugInfo/OnlineSourceDebugInfo.class.st
+@@ -255,19 +255,40 @@
+ { #category : 'api' }
+ OnlineSourceDebugInfo >> shouldStopAt: aBytecodePC [
+ 
++	"Stop at all returns (the compiler inserts some, and the debugger has to stop there)
++	 and at the first bytecode of each message or assignment node of the source.
++	 The other bytecodes of the expansion of such a node are compiler-inserted and are
++	 not stop points: the store of the loop variable, the comparison, the increment and
++	 the jumps of an inlined to:do:, the closure creation, and the pushes of copied variables."
++	| node |
++	(self isSourceReturn: aBytecodePC) ifTrue: [ ^ true ].
++	node := self privateSourceNodeForPC: aBytecodePC.
++	node ifNil: [ ^ false ].
++	(node isMessage or: [ node isAssignment ]) ifFalse: [ ^ false ].
++	^ (bytecodeToASTCache firstBcOffsetForNode: node) = aBytecodePC
++]
++
++{ #category : 'accessing' }
++OnlineSourceDebugInfo >> sourceCode [
++	
++	^ compiledCode sourceCode
++]
++
++{ #category : 'accessing' }
++OnlineSourceDebugInfo >> variableNamesAt: aBytecodePC [
++
++	^ (self debugScopeAt: aBytecodePC) variableNames
++]
++
++{ #category : 'api' }
++OnlineSourceDebugInfo >> shouldStepStopAt: aBytecodePC [
++
++	"The stop points of the stepping of the debugger: every send, return, store, closure creation
++	 and jump bytecode, the ones that the compiler inserts included.  This is the old behavior of
++	 shouldStopAt:, which now answers the stop points of the source only.  The Sindarin debugger
++	 steps over these stop points.  Merge this with shouldStopAt: when Sindarin is changed."
++
+ 	^ (self isSourceSend: aBytecodePC) or: [
+ 			  (self isSourceReturn: aBytecodePC) or: [
+ 				  (self isSourceStore: aBytecodePC) or: [ (self isSourceBlockCreation: aBytecodePC) or: [ self isSourceJump: aBytecodePC ] ] ] ]
+ ]
+-
+-{ #category : 'accessing' }
+-OnlineSourceDebugInfo >> sourceCode [
+-	
+-	^ compiledCode sourceCode
+-]
+-
+-{ #category : 'accessing' }
+-OnlineSourceDebugInfo >> variableNamesAt: aBytecodePC [
+-
+-	^ (self debugScopeAt: aBytecodePC) variableNames
+-]
+diff --git a/src/DebugInfo-Tests/DebugInfoTest.class.st b/src/DebugInfo-Tests/DebugInfoTest.class.st
+--- a/src/DebugInfo-Tests/DebugInfoTest.class.st
++++ b/src/DebugInfo-Tests/DebugInfoTest.class.st
+@@ -396,12 +396,6 @@
+ DebugInfoTest >> testNotStopAtAllButFirstBytecodeOfOptimizedSend [
+ 
+ 	| debugInfo methodToTest send todoPCs |
+-	
+-	"This test is only valid when shouldStopAt: does not stop at
+-	  - compiler only inserted stores
+-	  - closure creations"
+-	self skip.
+-	
+ 	methodToTest := self class >> #methodWithOptimizedSend.
+ 	debugInfo := self newDebugInfoFor: methodToTest.
+ 
+@@ -418,12 +412,6 @@
+ DebugInfoTest >> testNotStopAtConstantBlockCreation [
+ 
+ 	| debugInfo methodToTest blockNode blockCreationPC |
+-	
+-	"This test is only valid when shouldStopAt: does not stop at
+-	  - compiler only inserted stores
+-	  - closure creations"
+-	self skip.
+-	
+ 	methodToTest := self class >> #methodWithConstantBlockReturn.
+ 	debugInfo := self newDebugInfoFor: methodToTest.
+ 
+@@ -452,12 +440,6 @@
+ DebugInfoTest >> testNotStopAtFullBlockCreation [
+ 
+ 	| debugInfo methodToTest blockNode blockCreationPCs |
+-	
+-	"This test is only valid when shouldStopAt: does not stop at
+-	  - compiler only inserted stores
+-	  - closure creations"
+-	self skip.
+-	
+ 	methodToTest := self class >> #methodWithFullBlockReturn.
+ 	debugInfo := self newDebugInfoFor: methodToTest.
+ 
+@@ -465,7 +447,7 @@
+ 	"A block may have many PCs: the creation of the block but also the creation of the temp verctor and the copied vars
+ 	None of them are stop points."
+ 	blockCreationPCs := blockNode methodNode pcsForNode: blockNode.
+-	self assert: blockCreationPCs isNotEmpty.
++	self assert: blockCreationPCs notEmpty.
+ 
+ 	blockCreationPCs do: [ :e | self deny: (debugInfo shouldStopAt: e) ]
+ ]
+diff --git a/src/Debugger-Model-Tests/CodeSimulationTest.class.st b/src/Debugger-Model-Tests/CodeSimulationTest.class.st
+--- a/src/Debugger-Model-Tests/CodeSimulationTest.class.st
++++ b/src/Debugger-Model-Tests/CodeSimulationTest.class.st
+@@ -44,8 +44,6 @@
+ { #category : 'tests - primitives' }
+ CodeSimulationTest >> testErrorCodeNotFound [
+ 	| ctx result resultSimu |
+-	self skip.
+-
+ 	Smalltalk vm isRunningCog ifFalse: [ ^ self ].
+ 
+ 	result := self veryBasicAt: 1.
+diff --git a/src/Debugger-Model/DebugSession.class.st b/src/Debugger-Model/DebugSession.class.st
+--- a/src/Debugger-Model/DebugSession.class.st
++++ b/src/Debugger-Model/DebugSession.class.st
+@@ -627,7 +627,7 @@
+ 	bytecodeInterpreter := InstructionStream
+ 		                       on: aContext method
+ 		                       pc: aContext pc.
+-	[ debugInfo shouldStopAt: aContext pc ] whileFalse: [
++	[ debugInfo shouldStepStopAt: aContext pc ] whileFalse: [
+ 			context := bytecodeInterpreter interpretNextInstructionFor:
+ 				           aContext.
+ 			context == aContext ifFalse: [ "Caused all non-send, non-store, non-return instructions
+diff --git a/src/DebugInfo/OfflineSourceDebugInfo.class.st b/src/DebugInfo/OfflineSourceDebugInfo.class.st
+--- a/src/DebugInfo/OfflineSourceDebugInfo.class.st
++++ b/src/DebugInfo/OfflineSourceDebugInfo.class.st
+@@ -159,3 +159,11 @@
+ 
+ 	^ (self debugScopeAt: aBytecodePC) variables
+ ]
++
++{ #category : 'accessing' }
++OfflineSourceDebugInfo >> shouldStepStopAt: aBytecodePC [
++
++	"The stop table of an offline debug info holds the stop points of the source only, see OnlineSourceDebugInfo>>shouldStopAt:"
++
++	^ self shouldStopAt: aBytecodePC
++]

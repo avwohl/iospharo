@@ -1,0 +1,82 @@
+diff --git a/src/Calypso-SystemQueries-Tests/ClyConstantMethodQueryTest.class.st b/src/Calypso-SystemQueries-Tests/ClyConstantMethodQueryTest.class.st
+--- a/src/Calypso-SystemQueries-Tests/ClyConstantMethodQueryTest.class.st
++++ b/src/Calypso-SystemQueries-Tests/ClyConstantMethodQueryTest.class.st
+@@ -92,9 +92,10 @@
+ 
+ { #category : 'tests' }
+ ClyConstantMethodQueryTest >> testIsEmptyFromEmptyMethodScope [
+-	"Constant query do not depends on scope. So we redefine this method"
+-	<expectedFailure>
+-	super testIsEmptyFromEmptyMethodScope
++	"Constant query does not depend on the scope. The inherited test expects an empty result from an empty method scope; this query always returns its own methods, so the result is not empty."
++	query scope: (ClyMethodScope emptyIn: environment).
++
++	self deny: query checkEmptyResult
+ ]
+ 
+ { #category : 'tests' }
+diff --git a/src/Calypso-NavigationModel-Tests/ClyUnknownQueryTest.class.st b/src/Calypso-NavigationModel-Tests/ClyUnknownQueryTest.class.st
+--- a/src/Calypso-NavigationModel-Tests/ClyUnknownQueryTest.class.st
++++ b/src/Calypso-NavigationModel-Tests/ClyUnknownQueryTest.class.st
+@@ -57,7 +57,7 @@
+ 
+ { #category : 'tests' }
+ ClyUnknownQueryTest >> testIsBoundToEnvironmentWhenScopeIs [
+-	<expectedFailure>
+ 	"Unknown query is never bound to the environment"
+-	super testIsBoundToEnvironmentWhenScopeIs
++	self deny: query scope isBoundToEnvironment.
++	self deny: query isBoundToEnvironment
+ ]
+diff --git a/src/Calypso-SystemQueries-Tests/ClyRestUntaggedClassesQueryTest.class.st b/src/Calypso-SystemQueries-Tests/ClyRestUntaggedClassesQueryTest.class.st
+--- a/src/Calypso-SystemQueries-Tests/ClyRestUntaggedClassesQueryTest.class.st
++++ b/src/Calypso-SystemQueries-Tests/ClyRestUntaggedClassesQueryTest.class.st
+@@ -45,10 +45,10 @@
+ 
+ { #category : 'tests' }
+ ClyRestUntaggedClassesQueryTest >> testIsEmptyFromEmptyClassScope [
+-	"This query supports only package scope"
+-	<expectedFailure>
++	"This query supports only package scope, so the empty scope is a package scope"
++	query scope: (ClyPackageScope emptyIn: environment).
+ 
+-	super testIsEmptyFromEmptyClassScope
++	self assert: query checkEmptyResult
+ ]
+ 
+ { #category : 'tests' }
+diff --git a/src/Calypso-SystemPlugins-InheritanceAnalysis-Queries-Tests/ClyUnimplementedMethodsQueryTest.class.st b/src/Calypso-SystemPlugins-InheritanceAnalysis-Queries-Tests/ClyUnimplementedMethodsQueryTest.class.st
+--- a/src/Calypso-SystemPlugins-InheritanceAnalysis-Queries-Tests/ClyUnimplementedMethodsQueryTest.class.st
++++ b/src/Calypso-SystemPlugins-InheritanceAnalysis-Queries-Tests/ClyUnimplementedMethodsQueryTest.class.st
+@@ -90,9 +90,11 @@
+ { #category : 'tests' }
+ ClyUnimplementedMethodsQueryTest >> testIsEmptyFromEmptyMethodScope [
+ 	"This query only supports class, package and global scopes
+-	because it analyses classes and only then methods"
+-	<expectedFailure>
+-	super testIsEmptyFromEmptyMethodScope
++	because it analyses classes and only then methods.
++	So the empty scope is a package scope"
++	query scope: (ClyPackageScope emptyIn: environment).
++
++	self assert: query checkEmptyResult
+ ]
+ 
+ { #category : 'tests' }
+diff --git a/src/Calypso-SystemPlugins-Traits-Queries-Tests/ClyExtendingPackagesQueryTest.extension.st b/src/Calypso-SystemPlugins-Traits-Queries-Tests/ClyExtendingPackagesQueryTest.extension.st
+--- a/src/Calypso-SystemPlugins-Traits-Queries-Tests/ClyExtendingPackagesQueryTest.extension.st
++++ b/src/Calypso-SystemPlugins-Traits-Queries-Tests/ClyExtendingPackagesQueryTest.extension.st
+@@ -2,10 +2,9 @@
+ 
+ { #category : '*Calypso-SystemPlugins-Traits-Queries-Tests' }
+ ClyExtendingPackagesQueryTest >> testFromClassWhichTraitIsExtendedButNotItself [
+-	"I'm tagging this expected failure because I'm not sure now if it is appropriate to keep
+-	 or not with the removal of the 'traits-as-multiple-inheritance' stuff."
++	"The methods of a class include the methods that come from its traits (ClyLocalClassScope>>methodsDo: uses Behavior>>methods).
++	ClyClassWithTraits uses ClyTraitRoot1, which another package extends, so that package extends the methods of the class."
+ 
+-	<expectedFailure>
+ 	self queryFromScope: ClyClassScope of: ClyClassWithTraits.
+-	self assert: self resultItems size equals: 0
++	self assert: resultItems asSet equals: { (ClyTraitRoot1 >> #extensionMethodFromRoot1Trait) package } asSet
+ ]

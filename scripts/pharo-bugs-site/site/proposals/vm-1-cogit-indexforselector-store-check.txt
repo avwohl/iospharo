@@ -1,0 +1,39 @@
+﻿# VM 1 · Cogit literal forwarding and the remembered set
+
+https://www.awohl.com/pharo_bugs1/vm.html#vm-1
+
+The aarch64 simulation failed the remembered-set assertion after Cogit followed a young literal in an old method. The draft uses the store check on this path. No particular crash is attributed to this result.
+
+## Review status
+
+Combined build. The comparison is between a clean ARM64 build and a combined build of nine VM changes. It does not isolate the effect of one patch. VMMaker ran with the new regression tests on both variants. Its host image is Pharo 14. The JIT simulations use only the aarch64 case with Unicorn 2.1.4. An initial run could not locate the library. The rerun supplied its path and selected ARM64 in the test matrix. Other simulated ISAs remain unverified.
+
+## Source
+
+https://github.com/pharo-project/pharo-vm/tree/0b4d5a5d8e817d5998b6944ed59fead8061ca383
+
+Use a separate checkout of the commit below. Set PATCH to the full path of vm-1-cogit-indexforselector-store-check.patch.
+
+```sh
+git rev-parse HEAD
+# Expected 0b4d5a5d8e817d5998b6944ed59fead8061ca383
+git apply --check "$PATCH"
+git apply "$PATCH"
+```
+
+Regenerate the VM from its Smalltalk sources when applicable. Rebuild the core and affected plugins. Use the same image for both builds. VMMaker tests require the test methods in both simulator images. See the project README for the other changes present in the comparison.
+
+### Changed files
+
+- smalltalksrc/VMMaker/Cogit.class.st
+- smalltalksrc/VMMakerTests/VMCogitIndexForSelectorTest.class.st
+
+### Focused checks
+
+Each line lists the check, before and after. A dash means no result was recorded.
+
+- VMCogitIndexForSelectorTest>>testFollowedYoungLiteralOfOldMethodRemembersTheMethod · FAIL · PASS
+
+Test conditions and limitations are at https://www.awohl.com/pharo_bugs1/methods.html
+
+AI-assisted review material. No upstream submission or acceptance is implied. Review each change independently and run the project’s own checks in a disposable checkout. This report is dated 13 December 2026.

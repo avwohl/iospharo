@@ -1,0 +1,42 @@
+﻿# VM 7 · Callbacks and thread ownership
+
+https://www.awohl.com/pharo_bugs1/vm.html#vm-7
+
+Review the handling of a callback delivered on a different thread. A successful build does not settle callback lifetime or scheduling.
+
+## Review status
+
+Patched only. The stock binary skipped the same-thread case. The prepared image on the combined build opted in with PHARO_FFI_CALLBACK_FROM_OTHER_THREAD=1. There is no paired failure for that case.
+
+## Source
+
+https://github.com/pharo-project/pharo-vm/tree/0b4d5a5d8e817d5998b6944ed59fead8061ca383
+
+Use a separate checkout of the commit below. Set PATCH to the full path of vm-7-cog-same-thread-runner-callback-from-other-thread.patch.
+
+```sh
+git rev-parse HEAD
+# Expected 0b4d5a5d8e817d5998b6944ed59fead8061ca383
+git apply --check "$PATCH"
+git apply "$PATCH"
+```
+
+Regenerate the VM from its Smalltalk sources when applicable. Rebuild the core and affected plugins. Use the same image for both builds. VMMaker tests require the test methods in both simulator images. See the project README for the other changes present in the comparison.
+
+### Changed files
+
+- include/pharovm/ffi/callbacks.h
+- src/ffi/callbacks/callbackPrimitives.c
+- src/ffi/callbacks/callbacks.c
+- src/ffi/sameThread/sameThread.c
+
+### Focused checks
+
+Each line lists the check, before and after. A dash means no result was recorded.
+
+- TFUFFICallbackTest>>testCallbacksInOtherThread · same-thread runner · SKIP · PASS
+- Worker runner · PASS · PASS
+
+Test conditions and limitations are at https://www.awohl.com/pharo_bugs1/methods.html
+
+AI-assisted review material. No upstream submission or acceptance is implied. Review each change independently and run the project’s own checks in a disposable checkout. This report is dated 13 December 2026.

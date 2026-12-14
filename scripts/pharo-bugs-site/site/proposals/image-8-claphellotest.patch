@@ -1,0 +1,57 @@
+diff --git a/src/Clap-Examples/ClapCommandLineExamples.class.st b/src/Clap-Examples/ClapCommandLineExamples.class.st
+--- a/src/Clap-Examples/ClapCommandLineExamples.class.st
++++ b/src/Clap-Examples/ClapCommandLineExamples.class.st
+@@ -136,7 +136,7 @@
+ 
+ { #category : 'accessing' }
+ ClapCommandLineExamples >> shouting [
+-	^ self hasFlag: #shout
++	^ self latestVoiceFlag == #shout
+ ]
+ 
+ { #category : 'running' }
+@@ -180,5 +180,14 @@
+ 
+ { #category : 'accessing' }
+ ClapCommandLineExamples >> whispering [
+-	^ self hasFlag: #whisper
++	^ self latestVoiceFlag == #whisper
+ ]
++
++{ #category : 'accessing' }
++ClapCommandLineExamples >> latestVoiceFlag [
++	"The voice flag given last on the command line wins: --shout --whisper whispers, --whisper --shout shouts."
++	^ (self context lastSubcommand flags collect: [ :each | each specification identifier ])
++		reverse
++		detect: [ :id | id = #shout or: [ id = #whisper ] ]
++		ifNone: [ nil ]
++]
+diff --git a/src/Clap-Tests/ClapHelloTest.class.st b/src/Clap-Tests/ClapHelloTest.class.st
+--- a/src/Clap-Tests/ClapHelloTest.class.st
++++ b/src/Clap-Tests/ClapHelloTest.class.st
+@@ -19,8 +19,10 @@
+ { #category : 'tests' }
+ ClapHelloTest >> testHelloBothShoutingAndWhispering [
+ 	context := ClapCommandLineExamples hello activateWith: #('hello' '--shout' '--whisper').
+-	
+-	self skip: 'should probably fail or obey the latest flag'
++	self assertSuccess.
++	self
++		assert: self outputString
++		equals: '(hello, world)' , self lineEnding
+ ]
+ 
+ { #category : 'tests' }
+@@ -82,3 +84,12 @@
+ 		assert: self outputString
+ 		equals: '(hello, world)' , self lineEnding
+ ]
++
++{ #category : 'tests' }
++ClapHelloTest >> testHelloBothWhisperingAndShouting [
++	context := ClapCommandLineExamples hello activateWith: #('hello' '--whisper' '--shout').
++	self assertSuccess.
++	self
++		assert: self outputString
++		equals: 'HELLO, WORLD' , 33 asCharacter asString , self lineEnding
++]

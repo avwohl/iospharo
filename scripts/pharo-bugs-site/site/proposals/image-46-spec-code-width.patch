@@ -1,0 +1,20 @@
+diff --git a/src/Spec2-Code-Tests/SpCodePresenterTest.class.st b/src/Spec2-Code-Tests/SpCodePresenterTest.class.st
+--- a/src/Spec2-Code-Tests/SpCodePresenterTest.class.st
++++ b/src/Spec2-Code-Tests/SpCodePresenterTest.class.st
+@@ -13,15 +13,7 @@
+ 
+ { #category : 'testing' }
+ SpCodePresenterTest >> expectedFailures [
+-
+-	"This test do not pass on CI because headless image has display size = 0@0 and then 
+-	 morphic behaves weird. PropagateNaturalHeight/Width is weak on Morphic because of 
+-	 this (if not, see the algoritm I was forced to do), but for now passes (just, not on CI :)"
+-	Smalltalk isInteractive ifFalse: [ ^ #() ].
+-
+-	"This test will not work on SpCodePresenter because it uses a monospaced font (and this 
+-	 fails in morphic)"
+-	^ #(testPropagateNaturalWidth)
++	^ super expectedFailures
+ ]
+ 
+ { #category : 'initialization' }

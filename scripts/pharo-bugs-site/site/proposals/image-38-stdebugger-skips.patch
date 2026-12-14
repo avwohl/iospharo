@@ -1,0 +1,237 @@
+diff --git a/src/NewTools-Debugger-Tests/StDebuggerContextPredicateTest.class.st b/src/NewTools-Debugger-Tests/StDebuggerContextPredicateTest.class.st
+--- a/src/NewTools-Debugger-Tests/StDebuggerContextPredicateTest.class.st
++++ b/src/NewTools-Debugger-Tests/StDebuggerContextPredicateTest.class.st
+@@ -46,13 +46,15 @@
+ 
+ { #category : 'tests' }
+ StDebuggerContextPredicateTest >> testPrintDescription [
+-	self skip.
+-	self assert: predicate printDescription equals: '0'
++
++	self assert: predicate printDescription equals: context printString
+ ]
+ 
+ { #category : 'tests' }
+ StDebuggerContextPredicateTest >> testPrintPostMortemDescription [
+-	self skip.
++
+ 	predicate postMortem: true.
+-	self assert: predicate printDescription equals: '[Post-mortem] 0'
++	self
++		assert: predicate printDescription
++		equals: '[Post-mortem] ' , context printString
+ ]
+diff --git a/src/NewTools-Debugger-Tests/StDebuggerClientModelTest.class.st b/src/NewTools-Debugger-Tests/StDebuggerClientModelTest.class.st
+--- a/src/NewTools-Debugger-Tests/StDebuggerClientModelTest.class.st
++++ b/src/NewTools-Debugger-Tests/StDebuggerClientModelTest.class.st
+@@ -289,9 +289,6 @@
+ StDebuggerClientModelTest >> testComputeInitialTopContext [
+ 
+ 	| newSession dummyActionModel |
+-	self flag:
+-		'We suspect this test to make the production CI fail so we skip it for now'.
+-	self skip.
+ 	dummyActionModel := StTestDebuggerProvider new
+ 		                    debuggerWithMissingSubclassResponsibilityContext
+ 		                    debuggerClientModel.
+diff --git a/src/NewTools-Debugger-Tests/StDebuggerTest.class.st b/src/NewTools-Debugger-Tests/StDebuggerTest.class.st
+--- a/src/NewTools-Debugger-Tests/StDebuggerTest.class.st
++++ b/src/NewTools-Debugger-Tests/StDebuggerTest.class.st
+@@ -713,9 +713,9 @@
+ { #category : 'tests' }
+ StDebuggerTest >> testGenerateAndProceed [
+ 
+-	| baseSourceCode expectedSourceCode adapter |
+-	self skip:
+-		'Does not work, I do not know why it looks like my test is executed several times with the same debugger'.
++	| baseSourceCode expectedSourceCode adapter provider created createdSignal normalized |
++	"The image keeps method sources with CR line ends; compare without that difference."
++	normalized := [ :text | text withLineEndings: String cr ].
+ 	baseSourceCode := 'methodThatGeneratesCode
+ 
+ 	| asserter |
+@@ -728,13 +728,23 @@
+ 	| asserter |
+ 	asserter := TestAsserter new.
+ 	
+-	asserter see: 42 + 66 + 3 equals: 111'.
+-
+-	debugger := StTestDebuggerProvider new
+-		            debuggerWithGeneratingCodeContext
+-		            application: self debuggerClass currentApplication;
+-		            initialize;
+-		            yourself.
++	asserter assert: 42 + 66 + 3 equals: 111'.
++
++	"The debugger session wraps the context that signalled StGenerateCode.  Its
++	sender chain must not be the chain of this test: proceeding the session
++	resumes that chain in a new process, which would run the rest of this test
++	method a second time (this is why the test used to be skipped).  So the
++	context is created in a process of its own, and this method keeps the
++	debugger in its own variable, which the resumed chain cannot reach."
++	provider := StTestDebuggerProvider new.
++	createdSignal := Semaphore new.
++	[ created := provider debuggerWithGeneratingCodeContext.
++	createdSignal signal ] forkAt: Processor userSchedulingPriority.
++	(createdSignal wait: 10 seconds) ifTrue: [ self fail: 'debugger was not created' ].
++	debugger := created.
++	debugger
++		application: self debuggerClass currentApplication;
++		initialize.
+ 	"just things necessary to use debugger's code presenter, which we need in this test"
+ 	adapter := SpMorphicCodeAdapter new.
+ 	adapter adapt: debugger code.
+@@ -744,15 +754,19 @@
+ 	self assert: debugger canGenerateAndProceed.
+ 	self assert: debugger exception isGeneratingCode.
+ 	self
+-		assert: debugger interruptedContext sender sourceCode
+-		equals: baseSourceCode.
++		assert: (normalized value: debugger interruptedContext sender sourceCode)
++		equals: (normalized value: baseSourceCode).
+ 
+ 	oldMethodToSourceDictionary
+ 		at: debugger interruptedContext sender method
+ 		put: baseSourceCode.
+ 
+-	debugger saveGeneratedCodeAndProceed
+-	"self assert: debugger interruptedContext isNil"
++	debugger saveGeneratedCodeAndProceed.
++	"StGenerateAssertEqualsCode>>generatedCodeFromDebugger: replaces the see: send
++	by assert:...equals: with the value that was seen."
++	self
++		assert: (normalized value: (StTestDebuggerProvider >> #methodThatGeneratesCode) sourceCode)
++		equals: (normalized value: expectedSourceCode)
+ ]
+ 
+ { #category : 'tests - code pane' }
+@@ -1058,15 +1072,37 @@
+ 
+ { #category : 'tests - raw inspection' }
+ StDebuggerTest >> testRestoreReceiverRawInspectionSelection [
+-	self skip.
+-	self flag: #DBG_TEST
++
++	| context |
++	dbg := self debuggerOn: session.
++	context := dbg currentContext.
++	self assert: dbg inspector getRawInspectorSelectedPath equals: #(  ).
++
++	dbg inspector rawInspectionSelectionCache
++		at: context receiver class -> context selector
++		put: #( 5 ).
++	dbg inspector restoreRawInspectionSelectionForContext: context.
++
++	self assert: dbg inspector getRawInspectorSelectedPath equals: #( 5 )
+ ]
+ 
+ { #category : 'tests - raw inspection' }
+ StDebuggerTest >> testRestoreReceiverRawInspectionSelectionAfterContextChange [
+ 
+-	self skip.
+-	self flag: #DBG_TEST
++	| firstContext |
++	dbg := self debuggerOn: session.
++	dbg stepInto. "Still in the same context, the raw inspector is updated"
++	firstContext := dbg currentContext.
++	dbg inspector getRawInspectorPresenterOrNil selectPath: #( 5 ).
++
++	dbg stepInto. "We enter another context"
++	self deny: dbg currentContext identicalTo: firstContext.
++	self deny: dbg inspector getRawInspectorSelectedPath equals: #( 5 ).
++
++	"Back to the first context: its selection is restored"
++	dbg stackTable selectItem: dbg stackTable items last.
++	self assert: dbg currentContext identicalTo: firstContext.
++	self assert: dbg inspector getRawInspectorSelectedPath equals: #( 5 )
+ ]
+ 
+ { #category : 'tests - code pane' }
+@@ -1091,8 +1127,38 @@
+ 
+ { #category : 'tests - session' }
+ StDebuggerTest >> testReturnEnteredValue [
+-	self skip.
+-	self flag: #DBG_TEST
++
++	| requestClass applicationClass application context sender |
++	requestClass := Object newAnonymousSubclass.
++	requestClass addInstVarNamed: 'answer'.
++	requestClass compile: 'answer: anObject answer := anObject'.
++	requestClass compile: 'title: aString ^ self'.
++	requestClass compile: 'openModal ^ answer'.
++	applicationClass := StPharoApplication newAnonymousSubclass.
++	applicationClass addInstVarNamed: 'request'.
++	applicationClass compile: 'request: anObject request := anObject'.
++	applicationClass compile: 'newRequest ^ request'.
++	application := applicationClass new.
++
++	dbg := self debugger
++		       session: session;
++		       application: application;
++		       initialize;
++		       yourself.
++	dbg stepInto; stepInto. "We enter the squared method"
++	context := dbg interruptedContext.
++	sender := context sender. "a returned context has no sender any more"
++
++	"The user cancels the request: nothing is returned"
++	application request: (requestClass new answer: nil; yourself).
++	dbg returnEnteredValue.
++	self assert: dbg interruptedContext identicalTo: context.
++
++	"The user enters an expression: its value is returned to the sender"
++	application request: (requestClass new answer: '0'; yourself).
++	dbg returnEnteredValue.
++	self assert: dbg interruptedContext identicalTo: sender.
++	self assert: dbg interruptedContext top equals: 0
+ ]
+ 
+ { #category : 'tests - code pane' }
+@@ -1122,15 +1188,42 @@
+ { #category : 'tests - raw inspection' }
+ StDebuggerTest >> testSaveReceiverRawInspectionSelection [
+ 
+-	self skip.
+-	self flag: #DBG_TEST
++	| context |
++	"Paths 1 (self) and 5 (the temporary i of the block) can be read in the context of
++	the session; the nodes 2 to 4 are temporaries of the method that created the
++	session, which has returned, and a returned context cannot be read."
++	dbg := self debuggerOn: session.
++	context := dbg currentContext.
++
++	dbg inspector getRawInspectorPresenterOrNil selectPath: #( 1 ).
++	dbg inspector saveRawInspectionSelectionForContext: context.
++
++	self
++		assert: (dbg inspector rawInspectionSelectionCache
++				 at: context receiver class -> context selector)
++		equals: #( 1 ).
++	self
++		assert:
++		(dbg inspector rawInspectionSelectionCache at: context receiver class)
++		equals: #( 1 )
+ ]
+ 
+ { #category : 'tests - raw inspection' }
+ StDebuggerTest >> testSaveReceiverRawInspectionSelectionAfterContextChange [
+ 
+-	self skip.
+-	self flag: #DBG_TEST
++	| context |
++	dbg := self debuggerOn: session.
++	dbg stepInto. "Still in the same context, the raw inspector is updated"
++	context := dbg currentContext.
++
++	dbg inspector getRawInspectorPresenterOrNil selectPath: #( 5 ).
++	dbg stepInto. "We enter another context: the selection of the old one is saved"
++
++	self deny: dbg currentContext identicalTo: context.
++	self
++		assert: (dbg inspector rawInspectionSelectionCache
++				 at: context receiver class -> context selector)
++		equals: #( 5 )
+ ]
+ 
+ { #category : 'tests - accepting faulty code' }

@@ -1,0 +1,76 @@
+diff --git a/smalltalksrc/VMMaker/Cogit.class.st b/smalltalksrc/VMMaker/Cogit.class.st
+index fca60e8..694636d 100644
+--- a/smalltalksrc/VMMaker/Cogit.class.st
++++ b/smalltalksrc/VMMaker/Cogit.class.st
+@@ -8095,8 +8095,11 @@ Cogit >> indexForSelector: selector in: cogMethod at: mcpc [
+ 				                 + objectMemory baseHeaderSize + methodOop.
+ 			(objectMemory isOopForwarded: methodLiteral) ifTrue: [ 
+ 				methodLiteral := objectMemory followForwarded: methodLiteral.
+-				objectMemory longAt: (i * objectMemory bytesPerOop
+-				                 + objectMemory baseHeaderSize + methodOop) put: methodLiteral].
++				"The method is usually old and the followed literal can be young (a become
++				 of an old object into a young one).  Only storePointer:ofObject:withValue:
++				 adds the method to the remembered set; a plain longAt:put: leaves the method
++				 pointing at a young object that the next scavenge moves."
++				objectMemory storePointer: i ofObject: methodOop withValue: methodLiteral].
+ 
+ 			methodLiteral = selector ifTrue: [ 
+ 				self assert:
+diff --git a/smalltalksrc/VMMakerTests/VMCogitIndexForSelectorTest.class.st b/smalltalksrc/VMMakerTests/VMCogitIndexForSelectorTest.class.st
+new file mode 100644
+index 0000000..00999bf
+--- /dev/null
++++ b/smalltalksrc/VMMakerTests/VMCogitIndexForSelectorTest.class.st
+@@ -0,0 +1,52 @@
++Class {
++	#name : 'VMCogitIndexForSelectorTest',
++	#superclass : 'VMSimpleStackBasedCogitAbstractTest',
++	#category : 'VMMakerTests-JitTests',
++	#package : 'VMMakerTests',
++	#tag : 'JitTests'
++}
++
++{ #category : 'tests' }
++VMCogitIndexForSelectorTest >> testFollowedYoungLiteralOfOldMethodRemembersTheMethod [
++
++	"A literal of an old method is a forwarder (left by a become:) to a young object.
++	 indexForSelector:in:at: follows the forwarder and writes the followed literal back
++	 into the method.  The write must go through the store check: else the old method
++	 refers to a young object without being in the remembered set."
++
++	| method forwarder selector cogMethod index |
++	self setUpCogMethodEntry.
++
++	"The special selectors are searched first: give them an array of nil."
++	memory coInterpreter specialSelectorArray:
++		(self newOldSpaceObjectWithSlots: 64 "two slots for each of the 32 special selectors").
++
++	selector := self newObjectWithSlots: 0.
++	forwarder := self newOldSpaceObjectWithSlots: 1.
++	memory forward: forwarder to: selector.
++
++	method := methodBuilder
++		          literalAt: 1 put: forwarder;
++		          buildMethod.
++	cogMethod := self
++		             generateCogMethod: [ cogit RetN: 0 ]
++		             selector: memory nilObject.
++	cogMethod methodHeader: (cogit coInterpreter rawHeaderOf: method).
++	cogit coInterpreter rawHeaderOf: method put: cogMethod asInteger.
++	cogMethod methodObject: method.
++
++	self assert: (memory isOld: method).
++	self assert: (memory isYoung: selector).
++	self assert: (memory isForwarded: forwarder).
++	self deny: (memory isRemembered: method).
++
++	index := cogit
++		         indexForSelector: selector
++		         in: cogMethod
++		         at: cogMethod address + (cogit sizeof: CogMethod).
++
++	self
++		assert: (memory fetchPointer: index + 1 ofObject: method)
++		equals: selector.
++	self assert: (memory isRemembered: method)
++]
