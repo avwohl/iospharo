@@ -27,6 +27,21 @@ of lines directly from the patch and checks that they stay in one hunk.
 When a patch changes, review both the excerpt and the interpretation of the
 test results.
 
+## Reproducing the 14 December regression tests
+
+VM 2, 3, 6, 7, 8 and 9 and Image 29, 33, 36, 41 and 43 include a **Tests only**
+link. Apply that diff to a clean checkout at the recorded commit. Apply the
+full **Git patch** to another checkout of the same commit. The full patch
+already contains the tests. The proposal text lists the commands or SUnit
+selectors, the expected results and the limits of the comparison.
+
+Each corresponding archive directory contains `regression-tests.patch`,
+`change.patch` and `regression-results.tsv`. The renderer checks that the full
+patch ends with the exact test patch. The six image test classes also have
+one run per variant in `class-results.tsv`. The eight VM checks and six image
+tests each ran three times per variant on macOS ARM64. The 13 December
+combined VM comparison and package results remain separate.
+
 ## December 2026 snapshot
 
 The comparison uses Pharo 15 build 257 (0428306) and a stock ARM64 Cog
@@ -49,7 +64,8 @@ are distinct from the runtime snapshots.
   the unmodified package. There are 163 complete three-runtime rows and
   37 incomplete rows.
 - The [archive manifest](site/archives/manifest.tsv) records 205 repositories,
-  79 Git diffs across 28 repositories, and 50 guarded Smalltalk adaptations.
+  79 proposals across 28 repositories, and 50 guarded Smalltalk adaptations.
+  Test-only downloads are part of those proposals.
   An archive without either type of change is an observation record. Every
   diff was checked individually with both `git apply --check` and
   `git apply --cached --check` at the recorded revision. Those checks

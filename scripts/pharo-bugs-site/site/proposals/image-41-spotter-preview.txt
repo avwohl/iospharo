@@ -2,9 +2,25 @@
 
 https://www.awohl.com/pharo_bugs1/image.html#image-41
 
-Avoid rebuilding the preview for intermediate selections during a list update. Refresh once if the final selection changed.
+## Regression tests · 14 December 2026
 
-## Review status
+A recording presenter caught an unwanted preview request during an intermediate selection. The test checks that the request is suppressed during the update and that a subsequent ordinary selection still requests a preview. It runs without opening a window.
+
+Each comparison used this proposal alone on macOS ARM64. Results are listed in the order before and after.
+
+- `StSpotterTest>>testIntermediateSelectionDoesNotRefreshPreview` · 3 FAIL → 3 PASS
+
+Full classes, one run per variant
+
+- `StSpotterTest` · 3 PASS, 1 FAIL → 4 PASS
+
+Use two clean checkouts of the revision below. In the first, apply only `image-41-spotter-preview-tests.diff` using `git apply`. In the second, follow the full patch instructions below. The full patch already includes the new tests.
+
+Load the changed Tonel definitions for each checkout into separate copies of Pharo 15 build 257 with stock ARM64 Cog. The recorded runs used the same headless display setup on each side. Run each selector above three times in SUnit, then run its full test class once. The full class counts include the new tests.
+
+## Earlier review · 13 December 2026
+
+Avoid rebuilding the preview for intermediate selections during a list update. Refresh once if the final selection changed.
 
 Tested draft. Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Focused checks ran after loading. The full runs use a different combination of changes.
 
@@ -26,6 +42,8 @@ Load the changed definitions into a fresh image. For a behavioral comparison, lo
 ### Changed files
 
 - src/NewTools-Spotter/StSpotter.class.st
+- src/NewTools-Spotter-Tests/StSpotterPreviewRecorder.class.st
+- src/NewTools-Spotter-Tests/StSpotterTest.class.st
 
 ### Focused checks
 
@@ -35,4 +53,4 @@ Each line lists the check, before and after. A dash means no result was recorded
 
 Test conditions and limitations are at https://www.awohl.com/pharo_bugs1/methods.html
 
-AI-assisted review material. No upstream submission or acceptance is implied. Review each change independently and run the project’s own checks in a disposable checkout. This report is dated 13 December 2026.
+AI-assisted review material. No upstream submission or acceptance is implied. Review each change independently and run the project’s own checks in a disposable checkout. Original review on 13 December 2026. Regression tests added on 14 December 2026.

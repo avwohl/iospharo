@@ -637,8 +637,8 @@
     "keys": [
       "pharo-spec-spec"
     ],
-    "tag": "Source loaded",
-    "note": "Review the Easy list and tree presenters against the API exercised by the shared adapter tests.",
+    "tag": "Paired tests",
+    "note": "The original Easy presenters raised MessageNotUnderstood on sort notification registration and nested path lookup. The new tests check one forwarded sort notification and a round trip between index and item paths. The six existing skips are unchanged. These checks do not exercise a native widget.",
     "fix": "20-SpEasy-skips",
     "tests": [
       "SpEasyListViewPresenterTest>>testDisableActivationDuring",
@@ -835,8 +835,8 @@
     "keys": [
       "pharo"
     ],
-    "tag": "Source loaded",
-    "note": "Review worker shutdown while a task is pending. This draft touches queue behavior and should be checked for overlap with the separate queue change.",
+    "tag": "Paired tests",
+    "note": "A queue pauses a worker just after it claims a task. The original pool removed that worker while shrinking. With the change, the worker stays in the pool and the future returns 42. This covers one controlled scheduling window. Image 1 also changes AtomicSharedQueue.",
     "fix": "25-taskit-worker-pool-race",
     "tests": [
       "TKTCommonQueueWorkerPoolTest>>testWorkerPoolDoesNotExceedPoolSizeWhenSchedulingTasksInParallel",
@@ -949,8 +949,8 @@
     "keys": [
       "pharo"
     ],
-    "tag": "Mixed evidence",
-    "note": "Check uninstalling object-specific links with colliding nodes. Review both skipped nodes and repeated method removal.",
+    "tag": "Paired tests",
+    "note": "With two equivalent parse trees registered, the original lookup returned the wrong object for one of them. The new test checks both identities and the fallback to an equivalent node. The two earlier uninstall tests passed on both sides, so the separate removal-order change still lacks a failing control.",
     "fix": "33-metalink-uninstall-order",
     "tests": [
       "LinkInstallerTest>>testLinkOnTempVarForObject",
@@ -1089,8 +1089,8 @@
     "keys": [
       "pharo-spec-newtools"
     ],
-    "tag": "Tested draft",
-    "note": "Avoid rebuilding the preview for intermediate selections during a list update. Refresh once if the final selection changed.",
+    "tag": "Paired tests",
+    "note": "A recording presenter caught an unwanted preview request during an intermediate selection. The test checks that the request is suppressed during the update and that a subsequent ordinary selection still requests a preview. It runs without opening a window.",
     "fix": "39-spotter-preview",
     "tests": [
       "StSpotterTest>>testOpenSpotterRefreshesPreviewOnce"
@@ -1163,8 +1163,8 @@
     "keys": [
       "pharo-vm"
     ],
-    "tag": "Combined build",
-    "note": "The Unix socket plugin returned 0.0.0.0 on this Mac. The combined build returned a usable interface address. Address selection with multiple interfaces and IPv6 needs separate coverage.",
+    "tag": "Paired tests",
+    "note": "A simulated active adapter named en7 has the address 192.0.2.1. The original resolver ignored it. The patched resolver returns the address and rejects down and loopback interfaces. The fixture does not establish route selection when several adapters are active.",
     "fix": "socket-local-address-any-interface",
     "tests": []
   },
@@ -1187,8 +1187,8 @@
     "keys": [
       "pharo-vm"
     ],
-    "tag": "Combined build",
-    "note": "The prepared image enables CodeSimulationTest>>testErrorCodeNotFound. The original core failed the assertion in three runs. The combined build passed all three with the revised missing-primitive error path.",
+    "tag": "Paired tests",
+    "note": "The direct call reported a missing primitive, while the simulation returned nil for the error code. The test invokes the fixture directly so a skip cannot count as a pass. With this VM change alone, simulation returns the failure token and the same error code as the direct call.",
     "fix": "cog-named-primitive-not-found",
     "tests": []
   },
@@ -1211,8 +1211,8 @@
     "keys": [
       "pharo-vm"
     ],
-    "tag": "Patched only",
-    "note": "Review the handling of a callback delivered on a different thread. A successful build does not settle callback lifetime or scheduling.",
+    "tag": "Paired tests",
+    "note": "The C test lets a callback finish before its caller begins waiting. The original runner called both interpreter hooks. The patched runner wakes the caller without invoking either hook. The hooks are stand-ins. Nested callbacks, real interpreter state and shutdown still need separate coverage.",
     "fix": "cog-same-thread-runner-callback-from-other-thread",
     "tests": []
   },
@@ -1223,8 +1223,8 @@
     "keys": [
       "pharo-vm"
     ],
-    "tag": "Combined build",
-    "note": "A second UDP socket did not acquire an occupied port, but the call returned without an error. The combined build reported SocketError. The probe concerns local port binding.",
+    "tag": "Paired tests",
+    "note": "The original plugin let a second UDP bind return without reporting that the port was occupied. The test keeps the first socket open and expects SocketError. A separate C test makes bind succeed and listen fail. The original code still registered an accept handler. The patch records the error and returns before registration.",
     "fix": "socket-listen-bind-result",
     "tests": []
   },
@@ -1235,8 +1235,8 @@
     "keys": [
       "pharo-vm"
     ],
-    "tag": "Combined build",
-    "note": "On this Mac both UDP and TCP returned 0 for SO_LINGER after a request for 5. The combined build returned 5. The table also records SO_RCVBUF. Operating systems may adjust buffer sizes.",
+    "tag": "Paired tests",
+    "note": "The original TCP socket returned zero after setting linger to five. It also gave different receive-buffer sizes for 0x800 and 2048. Separate tests check that linger can be enabled and disabled and that equal numeric requests give equal sizes, allowing for kernel adjustments.",
     "fix": "cog-socket-option-values",
     "tests": []
   },
@@ -1265,8 +1265,8 @@
     "keys": [
       "pharo-vm"
     ],
-    "tag": "Build only",
-    "note": "The defensive checks were included in the combined build. Boundary behavior was not independently exercised. No fault-inducing reproducer is distributed.",
+    "tag": "Paired tests",
+    "note": "The original Unix implementation accepted a writable mapping request while a read-only mapping was active. The test expects rejection, then requests a writable mapping after releasing the reader. It uses a private temporary file. Other handle and buffer checks and the Windows implementation remain untested here.",
     "fix": "cog-newfile-plugin-buffer-and-handle-checks",
     "tests": []
   },
@@ -2474,8 +2474,8 @@
     "keys": [
       "pharo"
     ],
-    "tag": "Tested draft",
-    "note": "Review the scheduling window between a worker finishing its work and its process terminating. A yield-based change needs stress testing across schedulers.",
+    "tag": "Paired tests",
+    "note": "A ready process yields once before finishing. The original cleanup returned while the process was still pending. With the change the process terminated before cleanup returned. This checks one same-priority schedule. A second yield cannot guarantee that every worker finishes.",
     "fix": "42-process-monitor-yield",
     "tests": [
       "ProcessMonitorTestServiceTest>>testFailTestWhenItIsCompletedWithRunningProcesses",

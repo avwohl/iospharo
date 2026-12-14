@@ -42,3 +42,32 @@ diff --git a/src/SUnit-Core/ProcessMonitorTestService.class.st b/src/SUnit-Core/
  ]
  
  { #category : 'accessing' }
+diff --git a/src/SUnit-Tests/ProcessMonitorTestServiceTest.class.st b/src/SUnit-Tests/ProcessMonitorTestServiceTest.class.st
+index 90c7d0d..d74c0d3 100644
+--- a/src/SUnit-Tests/ProcessMonitorTestServiceTest.class.st
++++ b/src/SUnit-Tests/ProcessMonitorTestServiceTest.class.st
+@@ -510,3 +510,24 @@ ProcessMonitorTestServiceTest >> testSuspendBackgroundWarning [
+ 	self assert: suspendedError class equals: UnhandledError.
+ 	self assert: suspendedError exception identicalTo: warning
+ ]
++
++{ #category : 'tests' }
++ProcessMonitorTestServiceTest >> testReadyProcessCanFinishAfterYieldingOnce [
++	"On its first turn after the signal the worker gives control back.
++	 It needs one more turn to terminate."
++
++	| gate process finished |
++	gate := Semaphore new.
++	finished := false.
++	process := self fork: [
++		gate wait.
++		Processor yield.
++		finished := true ].
++	[
++		process priority: Processor activePriority.
++		gate signal.
++		testService allowRunningProcessesToFinish.
++		self assert: finished.
++		self assert: process isTerminated
++	] ensure: [ process terminate ]
++]

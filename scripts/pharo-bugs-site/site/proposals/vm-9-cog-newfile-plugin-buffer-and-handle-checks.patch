@@ -968,3 +968,66 @@ index 8e8bed0..a7ed070 100644
  		self cCode: 'NewFile_memoryUnmap(filePointer)'
  	].
  	interpreterProxy failed ifFalse: [ interpreterProxy pop: 1  "pop file; leave rcvr on stack" ].
+diff --git a/tests/newFileMapping.c b/tests/newFileMapping.c
+new file mode 100644
+index 0000000..ea3fae8
+--- /dev/null
++++ b/tests/newFileMapping.c
+@@ -0,0 +1,41 @@
++/* Only valid mappings of a private, nonempty file are requested. */
++#include "NewFile.h"
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++#include <unistd.h>
++
++int main(void) {
++    char path[] = "mapping-test-XXXXXX";
++    int fd = mkstemp(path);
++    if (fd < 0) return 2;
++    int initialized = write(fd, "test", 4) == 4;
++    close(fd);
++    NewFile_t *file = NewFile_open(path, strlen(path), NewFileOpenModeReadWrite,
++        NewFileCreationDispositionOpenExisting, NewFileOpenFlagsNone);
++    unlink(path);
++    if (!file) return 2;
++    int result = 2;
++    if (initialized && NewFile_memoryMap(file, NewFileMemMapProtectionReadOnly)) {
++        /* A shared read-only map cannot satisfy a writable request. */
++        void *writable = NewFile_memoryMap(file, NewFileMemMapProtectionReadWrite);
++        if (writable) {
++            fprintf(stderr, "FAIL: writable request accepted while mapped read-only\n");
++            NewFile_memoryUnmap(file);
++            result = 1;
++        } else {
++            result = 0;
++        }
++        NewFile_memoryUnmap(file);
++        /* A fresh write mapping must work once the reader releases it. */
++        if (NewFile_memoryMap(file, NewFileMemMapProtectionReadWrite))
++            NewFile_memoryUnmap(file);
++        else {
++            fprintf(stderr, "FAIL: could not map for writing after final release\n");
++            result = 1;
++        }
++    }
++    NewFile_close(file);
++    if (result == 0) puts("PASS: mapping protection and final release");
++    return result;
++}
+diff --git a/tests/newFileMapping.sh b/tests/newFileMapping.sh
+new file mode 100644
+index 0000000..f04c48c
+--- /dev/null
++++ b/tests/newFileMapping.sh
+@@ -0,0 +1,10 @@
++#!/bin/sh
++# Run from the VM source checkout on macOS.
++set -eu
++cd "$(dirname "$0")/.."
++work=$(mktemp -d)
++trap 'rm -rf "$work"' EXIT
++cc -Iplugins/NewFilePlugin/include/common plugins/NewFilePlugin/src/unix/UnixFile.c \
++    tests/newFileMapping.c -o "$work/test"
++cd "$work"
++./test

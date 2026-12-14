@@ -2,9 +2,25 @@
 
 https://www.awohl.com/pharo_bugs1/vm.html#vm-6
 
-The prepared image enables CodeSimulationTest>>testErrorCodeNotFound. The original core failed the assertion in three runs. The combined build passed all three with the revised missing-primitive error path.
+## Regression tests · 14 December 2026
 
-## Review status
+The direct call reported a missing primitive, while the simulation returned nil for the error code. The test invokes the fixture directly so a skip cannot count as a pass. With this VM change alone, simulation returns the failure token and the same error code as the direct call.
+
+Each comparison used this proposal alone on macOS ARM64. Results are listed in the order before and after.
+
+- `tests/missingNamedPrimitive.st` · 3 FAIL → 3 PASS
+
+Use two clean checkouts of the revision below. In the first, apply only `vm-6-cog-named-primitive-not-found-tests.diff` using `git apply`. In the second, follow the full patch instructions below. The full patch already includes the new tests.
+
+Build the VM at the recorded revision on macOS ARM64 for each variant. Set PHARO to the VM executable with that build’s core and plugins and IMAGE to a fresh full Pharo 15 build 257 image. Run each command three times from the checkout root. A test failure exits with a nonzero status. Check the failure message to exclude setup errors.
+
+```sh
+"$PHARO" --headless "$IMAGE" st --quit tests/missingNamedPrimitive.st
+```
+
+## Earlier review · 13 December 2026
+
+The prepared image enables CodeSimulationTest>>testErrorCodeNotFound. The original core failed the assertion in three runs. The combined build passed all three with the revised missing-primitive error path.
 
 Combined build. The comparison is between a clean ARM64 build and a combined build of nine VM changes. It does not isolate the effect of one patch. This check used the prepared Pharo 15 image with the original skip removed.
 
@@ -26,6 +42,7 @@ Regenerate the VM from its Smalltalk sources when applicable. Rebuild the core a
 ### Changed files
 
 - smalltalksrc/VMMaker/StackInterpreterPrimitives.class.st
+- tests/missingNamedPrimitive.st
 
 ### Focused checks
 
@@ -35,4 +52,4 @@ Each line lists the check, before and after. A dash means no result was recorded
 
 Test conditions and limitations are at https://www.awohl.com/pharo_bugs1/methods.html
 
-AI-assisted review material. No upstream submission or acceptance is implied. Review each change independently and run the project’s own checks in a disposable checkout. This report is dated 13 December 2026.
+AI-assisted review material. No upstream submission or acceptance is implied. Review each change independently and run the project’s own checks in a disposable checkout. Original review on 13 December 2026. Regression tests added on 14 December 2026.

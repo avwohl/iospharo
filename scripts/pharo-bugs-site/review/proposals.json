@@ -171,10 +171,12 @@
       "added": []
     },
     "25-taskit-worker-pool-race": {
-      "note": "Review worker shutdown while a task is pending. This draft touches queue behavior and should be checked for overlap with the separate queue change.",
-      "grade": "Source loaded",
+      "note": "A queue pauses a worker just after it claims a task. The original pool removed that worker while shrinking. With the change, the worker stays in the pool and the future returns 42. This covers one controlled scheduling window. Image 1 also changes AtomicSharedQueue.",
+      "grade": "Paired tests",
       "scope": "Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. ",
-      "added": []
+      "added": [
+        "src/TaskIt-Tests/TKTQueueWithClaimBarrier.class.st"
+      ]
     },
     "26-taskit-first-complete-tests": {
       "note": "Separate the order in which tasks complete from the order in which their callbacks run.",
@@ -195,10 +197,12 @@
       "added": []
     },
     "33-metalink-uninstall-order": {
-      "note": "Check uninstalling object-specific links with colliding nodes. Review both skipped nodes and repeated method removal.",
-      "grade": "Mixed evidence",
-      "scope": "Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Before uses the test-side changes alone. After includes the rest of the diff. Both focused tests also passed on the unmodified implementation. The proposed fix lacks a failing control here.",
-      "added": []
+      "note": "With two equivalent parse trees registered, the original lookup returned the wrong object for one of them. The new test checks both identities and the fallback to an equivalent node. The two earlier uninstall tests passed on both sides, so the separate removal-order change still lacks a failing control.",
+      "grade": "Paired tests",
+      "scope": "Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Before uses the test-side changes alone. After includes the rest of the diff. Both focused tests also passed on the unmodified implementation. These two tests do not isolate a failing uninstall order.",
+      "added": [
+        "src/Reflectivity-Tests/MetaLinkNodesMapperTest.class.st"
+      ]
     },
     "36-taskit-newprocess-runner-tests": {
       "note": "Read the actual process from each future and compare process identities directly in the runner tests.",
@@ -213,8 +217,8 @@
       "added": []
     },
     "42-process-monitor-yield": {
-      "note": "Review the scheduling window between a worker finishing its work and its process terminating. A yield-based change needs stress testing across schedulers.",
-      "grade": "Tested draft",
+      "note": "A ready process yields once before finishing. The original cleanup returned while the process was still pending. With the change the process terminated before cleanup returned. This checks one same-priority schedule. A second yield cannot guarantee that every worker finishes.",
+      "grade": "Paired tests",
       "scope": "Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Focused checks ran after loading. The full runs use a different combination of changes. ",
       "added": []
     }
@@ -229,16 +233,23 @@
       ]
     },
     "socket-listen-bind-result": {
-      "note": "A second UDP socket did not acquire an occupied port, but the call returned without an error. The combined build reported SocketError. The probe concerns local port binding.",
-      "grade": "Combined build",
+      "note": "The original plugin let a second UDP bind return without reporting that the port was occupied. The test keeps the first socket open and expects SocketError. A separate C test makes bind succeed and listen fail. The original code still registered an accept handler. The patch records the error and returns before registration.",
+      "grade": "Paired tests",
       "scope": "The comparison is between a clean ARM64 build and a combined build of nine VM changes. It does not isolate the effect of one patch.",
-      "added": []
+      "added": [
+        "tests/tcpListenFailure.c",
+        "tests/tcpListenFailure.sh",
+        "tests/udpBindFailure.st"
+      ]
     },
     "socket-local-address-any-interface": {
-      "note": "The Unix socket plugin returned 0.0.0.0 on this Mac. The combined build returned a usable interface address. Address selection with multiple interfaces and IPv6 needs separate coverage.",
-      "grade": "Combined build",
+      "note": "A simulated active adapter named en7 has the address 192.0.2.1. The original resolver ignored it. The patched resolver returns the address and rejects down and loopback interfaces. The fixture does not establish route selection when several adapters are active.",
+      "grade": "Paired tests",
       "scope": "The comparison is between a clean ARM64 build and a combined build of nine VM changes. It does not isolate the effect of one patch.",
-      "added": []
+      "added": [
+        "tests/interfaceSelection.c",
+        "tests/interfaceSelection.sh"
+      ]
     },
     "spur-low-space-before-limit": {
       "note": "The control failed the simulator assertion about repeated requests for old-space growth in four configurations. The draft adjusts when low space is signalled. This check does not reproduce an operating-system memory exhaustion event.",
@@ -253,29 +264,39 @@
       "added": []
     },
     "cog-named-primitive-not-found": {
-      "note": "The prepared image enables CodeSimulationTest>>testErrorCodeNotFound. The original core failed the assertion in three runs. The combined build passed all three with the revised missing-primitive error path.",
-      "grade": "Combined build",
+      "note": "The direct call reported a missing primitive, while the simulation returned nil for the error code. The test invokes the fixture directly so a skip cannot count as a pass. With this VM change alone, simulation returns the failure token and the same error code as the direct call.",
+      "grade": "Paired tests",
       "scope": "The comparison is between a clean ARM64 build and a combined build of nine VM changes. It does not isolate the effect of one patch. This check used the prepared Pharo 15 image with the original skip removed.",
-      "added": []
+      "added": [
+        "tests/missingNamedPrimitive.st"
+      ]
     },
     "cog-same-thread-runner-callback-from-other-thread": {
-      "note": "Review the handling of a callback delivered on a different thread. A successful build does not settle callback lifetime or scheduling.",
-      "grade": "Patched only",
+      "note": "The C test lets a callback finish before its caller begins waiting. The original runner called both interpreter hooks. The patched runner wakes the caller without invoking either hook. The hooks are stand-ins. Nested callbacks, real interpreter state and shutdown still need separate coverage.",
+      "grade": "Paired tests",
       "scope": "The stock binary skipped the same-thread case. The prepared image on the combined build opted in with PHARO_FFI_CALLBACK_FROM_OTHER_THREAD=1. There is no paired failure for that case.",
-      "added": []
+      "added": [
+        "tests/foreignCallback.c",
+        "tests/foreignCallback.sh"
+      ]
     },
     "cog-socket-option-values": {
-      "note": "On this Mac both UDP and TCP returned 0 for SO_LINGER after a request for 5. The combined build returned 5. The table also records SO_RCVBUF. Operating systems may adjust buffer sizes.",
-      "grade": "Combined build",
+      "note": "The original TCP socket returned zero after setting linger to five. It also gave different receive-buffer sizes for 0x800 and 2048. Separate tests check that linger can be enabled and disabled and that equal numeric requests give equal sizes, allowing for kernel adjustments.",
+      "grade": "Paired tests",
       "scope": "The comparison is between a clean ARM64 build and a combined build of nine VM changes. It does not isolate the effect of one patch. Values in the table are the subsequent get results. Kernel buffer policies vary by platform.",
-      "added": []
+      "added": [
+        "tests/socketLinger.st",
+        "tests/socketOptionValues.st"
+      ]
     },
     "cog-newfile-plugin-buffer-and-handle-checks": {
-      "note": "The defensive checks were included in the combined build. Boundary behavior was not independently exercised. No fault-inducing reproducer is distributed.",
-      "grade": "Build only",
+      "note": "The original Unix implementation accepted a writable mapping request while a read-only mapping was active. The test expects rejection, then requests a writable mapping after releasing the reader. It uses a private temporary file. Other handle and buffer checks and the Windows implementation remain untested here.",
+      "grade": "Paired tests",
       "scope": "The comparison is between a clean ARM64 build and a combined build of nine VM changes. It does not isolate the effect of one patch.",
       "added": [
-        "plugins/NewFilePlugin/include/common/NewFileHandles.h"
+        "plugins/NewFilePlugin/include/common/NewFileHandles.h",
+        "tests/newFileMapping.c",
+        "tests/newFileMapping.sh"
       ]
     }
   },
@@ -305,10 +326,12 @@
       "added": []
     },
     "39-spotter-preview": {
-      "note": "Avoid rebuilding the preview for intermediate selections during a list update. Refresh once if the final selection changed.",
-      "grade": "Tested draft",
+      "note": "A recording presenter caught an unwanted preview request during an intermediate selection. The test checks that the request is suppressed during the update and that a subsequent ordinary selection still requests a preview. It runs without opening a window.",
+      "grade": "Paired tests",
       "scope": "Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Focused checks ran after loading. The full runs use a different combination of changes. ",
-      "added": []
+      "added": [
+        "src/NewTools-Spotter-Tests/StSpotterPreviewRecorder.class.st"
+      ]
     }
   },
   "pharo-contributions-geometry": {
@@ -327,8 +350,8 @@
       "added": []
     },
     "20-SpEasy-skips": {
-      "note": "Review the Easy list and tree presenters against the API exercised by the shared adapter tests.",
-      "grade": "Source loaded",
+      "note": "The original Easy presenters raised MessageNotUnderstood on sort notification registration and nested path lookup. The new tests check one forwarded sort notification and a round trip between index and item paths. The six existing skips are unchanged. These checks do not exercise a native widget.",
+      "grade": "Paired tests",
       "scope": "Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. ",
       "added": []
     },

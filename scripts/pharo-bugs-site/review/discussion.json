@@ -9,13 +9,13 @@
     "excerpt": "-bind(SOCKET",
     "lines": 2,
     "change": "SocketPlugin discarded the return values from bind() and listen(). The draft saves the system error, fails the primitive and returns immediately if either call fails. This lets the image report the failure to the caller.",
-    "review": "A second UDP socket could appear to succeed on an occupied port. The combined build reported SocketError. This probe exercises bind(). A separate TCP test should cover a listen() failure."
+    "review": "The original plugin let a second UDP bind return without reporting that the port was occupied. The test keeps the first socket open and expects SocketError. A separate C test makes bind succeed and listen fail. The original code still registered an accept handler. The patch records the error and returns before registration."
   },
   "socket-local-address-any-interface": {
     "excerpt": "+if (!(ifa->ifa_flags",
     "lines": 2,
     "change": "The Unix plugin looked only for eth0 and wlan0. The draft considers active, non-loopback IPv4 interfaces by flags, prefers a running interface with a non-link-local address and keeps the first eligible interface as a fallback.",
-    "review": "On the tested Mac, the result changed from 0.0.0.0 to a usable address. On a host with a VPN or multiple adapters, the first matching interface may differ from the one used for a particular route."
+    "review": "A simulated active adapter named en7 has the address 192.0.2.1. The original resolver ignored it. The patched resolver returns the address and rejects down and loopback interfaces. The fixture does not establish route selection when several adapters are active."
   },
   "spur-low-space-before-limit": {
     "excerpt": "+lowMark :=",
@@ -33,25 +33,25 @@
     "excerpt": "-addr = 0 ifTrue:",
     "lines": 2,
     "change": "When lookup of a named primitive returned address zero, the simulation path used the generic error code −1. The draft returns PrimErrNotFound so the simulated call and the direct external call can report the same failure.",
-    "review": "The image normally skipped this assertion. With it enabled, the control failed three times and the combined build passed three times. The image patch also changes debugger stepping, which needs separate review."
+    "review": "The direct call reported a missing primitive, while the simulation returned nil for the error code. The test invokes the fixture directly so a skip cannot count as a pass. With this VM change alone, simulation returns the failure token and the same error code as the direct call."
   },
   "cog-same-thread-runner-callback-from-other-thread": {
     "excerpt": "+returned->wait(returned)",
     "lines": 2,
     "change": "The same-thread runner records the VM thread and checks which thread delivered a callback. A foreign caller waits on a semaphore while the VM thread handles the queued invocation. The draft also locks updates to the callback stack.",
-    "review": "The same-thread case was skipped on the control and passed when explicitly enabled on the combined build. The worker case passed on both. Nested callbacks and shutdown while a caller is waiting still need stress tests."
+    "review": "The C test lets a callback finish before its caller begins waiting. The original runner called both interpreter hooks. The patched runner wakes the caller without invoking either hook. The hooks are stand-ins. Nested callbacks, real interpreter state and shutdown still need separate coverage."
   },
   "cog-socket-option-values": {
     "excerpt": "+lin.l_onoff=",
     "lines": 2,
     "change": "The old integer conversion depended on the number of characters in the option value. The draft parses longer integer strings too. For SO_LINGER it writes a struct linger and reads back the timeout in seconds, returning zero when disabled.",
-    "review": "For both TCP and UDP on this Mac, setting five seconds returned zero on the control and five on the combined build. The receive-buffer result also changed. Other kernels may adjust buffer sizes differently."
+    "review": "The original TCP socket returned zero after setting linger to five. It also gave different receive-buffer sizes for 0x800 and 2048. Separate tests check that linger can be enabled and disabled and that equal numeric requests give equal sizes, allowing for kernel adjustments."
   },
   "cog-newfile-plugin-buffer-and-handle-checks": {
     "excerpt": "+(bufferOffset <= bufferSize",
     "lines": 2,
     "change": "The draft checks the buffer type, remaining byte count and destination writability before file transfers. It tracks live file handles on Unix and Windows and checks the file size before reusing a memory mapping.",
-    "review": "This change was built as part of the macOS comparison. It has no independent behavioral result. The Windows implementation and the effects on valid reads, writes, closes and mappings still need testing."
+    "review": "The original Unix implementation accepted a writable mapping request while a read-only mapping was active. The test expects rejection, then requests a writable mapping after releasing the reader. It uses a private temporary file. Other handle and buffer checks and the Windows implementation remain untested here."
   },
   "atomic-shared-queue-wakeups": {
     "excerpt": "+keepWaiting ] whileTrue:",
@@ -225,7 +225,7 @@
     "excerpt": "-removing := free anyOne.",
     "lines": 2,
     "change": "A worker listed as free may already be taking a task. The draft checks whether its process is waiting on the queue semaphore, checks again without preemption and suspends it only while it is still waiting. If no worker qualifies, the pool keeps its size.",
-    "review": "The changed methods loaded. A behavioral test still needs to enqueue work during pool shrinkage and verify that every task completes exactly once. This draft and Image 1 both touch AtomicSharedQueue."
+    "review": "A queue pauses a worker just after it claims a task. The original pool removed that worker while shrinking. With the change, the worker stays in the pool and the future returns 42. This covers one controlled scheduling window. Image 1 also changes AtomicSharedQueue."
   },
   "26-taskit-first-complete-tests": {
     "excerpt": "+first waitForCompletion: 1 second.",
@@ -249,7 +249,7 @@
     "excerpt": "+((aMetaLink nodes includes:",
     "lines": 2,
     "change": "Uninstalling a link can remove nodes while the installer is still walking them. The draft iterates over snapshots, checks that a node is still linked before removing it and prefers the requested node when it is already in the object’s node set.",
-    "review": "Both focused tests passed on the original and changed implementations. A useful next check would force a removal order that fails on the original code and verify the final link and method state."
+    "review": "With two equivalent parse trees registered, the original lookup returned the wrong object for one of them. The new test checks both identities and the fallback to an equivalent node. The two earlier uninstall tests passed on both sides, so the separate removal-order change still lacks a failing control."
   },
   "36-taskit-newprocess-runner-tests": {
     "excerpt": "+processes := IdentitySet new.",
@@ -267,7 +267,7 @@
     "excerpt": "+(remaining anySatisfy:",
     "lines": 3,
     "change": "A worker can finish its work and still be ready to run its final termination step. If the first yield makes no progress and a peer is ready, the monitor yields once more before deciding which processes remain. It still declines to wait across different priorities.",
-    "review": "All three focused cases passed. A second yield gives the scheduler another chance without guaranteeing completion. Repetition under load would show how often a finished worker is still reported."
+    "review": "A ready process yields once before finishing. The original cleanup returned while the process was still pending. With the change the process terminated before cleanup returned. This checks one same-priority schedule. A second yield cannot guarantee that every worker finishes."
   },
   "20-CavWindowStrategyTest": {
     "excerpt": "-self skip.",
@@ -297,7 +297,7 @@
     "excerpt": "-self showPreview: selection selectedItem ]",
     "lines": 2,
     "change": "Replacing Spotter’s list can emit selection changes for intermediate items. The draft suppresses those preview updates, remembers the previous selection and refreshes once when the final selected object differs and a preview container exists.",
-    "review": "The focused check for a single refresh passed. An unchanged selection and a refresh that clears the selection are useful additional cases for this guard."
+    "review": "A recording presenter caught an unwanted preview request during an intermediate selection. The test checks that the request is suppressed during the update and that a subsequent ordinary selection still requests a preview. It runs without opening a window."
   },
   "20-SpCodePresenterTest": {
     "excerpt": "-classToBrowse := self class environment",
@@ -309,7 +309,7 @@
     "excerpt": "+contentView whenSortingBlockChangedDo:",
     "lines": 1,
     "change": "The Easy column presenter forwards sorting-block notifications to its content view. The Easy tree presenter delegates conversion between paths of indices and paths of items to its content view too.",
-    "review": "The definitions loaded. A behavioral check should sort a populated view and round-trip a nested path through both conversions. The source load alone cannot establish the widget behavior."
+    "review": "The original Easy presenters raised MessageNotUnderstood on sort notification registration and nested path lookup. The new tests check one forwarded sort notification and a round trip between index and item paths. The six existing skips are unchanged. These checks do not exercise a native widget."
   },
   "20-SpRadioButtonInteractionTest": {
     "excerpt": "+self openInstance.",

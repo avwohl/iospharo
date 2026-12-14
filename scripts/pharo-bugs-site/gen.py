@@ -233,10 +233,27 @@ def load_material():
         for change, info in sources[k].items():
             prefix = "changes/" + change + "/"
             delta = entries[prefix + "change.patch"].decode()
+            test_patch = entries.get(prefix + "regression-tests.patch", b"").decode()
+            paired = read_table(entries.get(prefix + "regression-results.tsv", b""))
+            if bool(test_patch) != bool(paired):
+                raise ValueError(f"Missing regression patch or results for {change}")
+            if test_patch and (
+                not test_patch.startswith("diff --git ")
+                or not delta.endswith("\n" + test_patch)
+                or info["grade"] != "Paired tests"
+                or any(
+                    len(row) != 3 or row[1] not in ("3 FAIL", "3 ERROR")
+                    or row[2] != "3 PASS" for row in paired
+                )
+            ):
+                raise ValueError(f"Inconsistent regression tests for {change}")
             info.update(
                 id=change,
                 repo=k,
                 patch=delta,
+                test_patch=test_patch,
+                paired=paired,
+                paired_classes=read_table(entries.get(prefix + "class-results.tsv", b"")),
                 proposal=entries[prefix + "PROPOSAL.md"].decode(),
                 files=re.findall(r"^diff --git a/(.*?) b/", delta, re.MULTILINE),
                 tests=read_table(entries.get(prefix + "focused-checks.tsv", b"")),
@@ -394,8 +411,9 @@ def tag(s):
     return f'<span class="badge {cls}">{E(s)}</span>'
 
 
-def page(f, title, body):
+def page(f, title, body, *, followup=False):
     pre = "../" if "/" in f else ""
+    dates = "13–14 December 2026" if followup else "13 December 2026"
     nav = "".join(
         anchor(pre + dest, label)
         for label, dest in [
@@ -411,7 +429,7 @@ def page(f, title, body):
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(title)} · Pharo maintenance reports</title><link rel="stylesheet" href="{pre}style.css"><script defer src="{pre}filter.js"></script></head>
 <body><header><div><a class="identity" href="{pre}index.html">Pharo maintenance reports</a><nav>{nav}</nav></div></header>
-<main>{body}</main><footer>Independent, AI-assisted review · 13 December 2026 · No upstream pull requests submitted through this review. {anchor(pre + "methods.html", "Methods and limitations")}</footer></body></html>''',
+<main>{body}</main><footer>Independent, AI-assisted review · {dates} · No upstream pull requests submitted through this review. {anchor(pre + "methods.html", "Methods and limitations")}</footer></body></html>''',
     )
 
 
@@ -526,6 +544,7 @@ def proposal_files(entry):
         anchor(base + ".txt", "Proposal text")
         + " · "
         + anchor(base + ".patch", "Git patch")
+        + (" · " + anchor(base + "-tests.diff", "Tests only") if entry["has_tests"] else "")
     )
 
 
@@ -566,6 +585,19 @@ def proposal_discussion(d, note):
         line[6:] for line in reversed(lines[:start]) if line.startswith("+++ b/")
     )
     n = len(d["files"])
+    results = ""
+    if d["paired"]:
+        count = len(d["paired"])
+        checks = "1 new test" if count == 1 else f"{count} new tests"
+        outcomes = Counter(row[1] for row in d["paired"])
+        before = ", ".join(
+            f"{3 * occurrences} {'errors' if status == '3 ERROR' else 'failures'}"
+            for status, occurrences in outcomes.items()
+        )
+        results = para(
+            f"{checks} · {before} before · {3 * count} passes after · macOS ARM64",
+            "muted",
+        )
     return (
         para(note["change"], "change")
         + '<figure class="excerpt"><figcaption>'
@@ -574,6 +606,7 @@ def proposal_discussion(d, note):
         + show_diff(sample)
         + "</figure>"
         + para(note["review"], "review")
+        + results
         + '<details class="patch"><summary>View full diff · '
         + str(n)
         + (" file" if n == 1 else " files")
@@ -646,11 +679,15 @@ def render_proposals():
         base = "proposals/" + name
         entries[number] = dict(
             report=r, title=title_text, base=base, repo=d["repo"],
+            has_tests=bool(d["test_patch"]),
             discussion=proposal_discussion(d, discussions.pop(change)),
         )
         # Keep the patch byte-identical and adapt the archive instructions.
         write(S / (base + ".patch"), d["patch"])
         text = d["proposal"].replace("the adjacent change.patch", name + ".patch")
+        if d["test_patch"]:
+            write(S / (base + "-tests.diff"), d["test_patch"])
+            text = text.replace("regression-tests.patch", name + "-tests.diff")
         text = text.replace(
             "# ",
             f"# {proposal_label(number)} · ",
@@ -697,6 +734,10 @@ def render_proposals():
             "Select a number for a permanent link or a title for the test report. Each excerpt comes from the local draft. Lines marked − are removed and lines marked + are added. Expand the full diff to see every file.",
             "muted",
         )
+        body += para(
+            "Where available, apply “Tests only” to the original revision to reproduce the failure. Apply “Git patch” to a separate clean checkout to run the same tests with the proposed fix. The proposal text gives the steps.",
+            "muted",
+        )
         body += (
             '<details class="jump" id="contents"><summary>Jump to a proposal</summary>'
             + "".join(
@@ -707,7 +748,7 @@ def render_proposals():
         )
         if area == "vm":
             body += para(
-                "The VM comparison used all nine changes together on ARM64. Its results cannot isolate the effect of a single patch.",
+                "The original ARM64 comparison used all nine changes together. The 14 December tests below checked individual VM proposals separately on macOS ARM64.",
                 "muted",
             )
         if len(groups) > 1:
@@ -725,7 +766,7 @@ def render_proposals():
                 )
                 + "</ol>"
             )
-        page(area + ".html", page_title, body)
+        page(area + ".html", page_title, body, followup=True)
     return {e["report"]["slug"]: n for n, e in entries.items()}
 
 
@@ -786,12 +827,12 @@ def render():
     repoct = sum(bool(sources[k]) for k in projects)
     index = title(
         "Pharo 15 test reports",
-        "13 December 2026 · Independent review",
+        "13–14 December 2026 · Independent review",
         "Reproducible test comparisons, proposed changes and unresolved observations for Pharo, its virtual machine and add-on packages.",
     )
     index += stats(
         (sum(r["tag"] == "Paired tests" for r in R), "Reports with paired tests"),
-        (sum(r["tag"] == "Combined build" for r in R), "VM comparisons"),
+        (len(vmorder), "VM proposals"),
         (patchcount, "Reviewable Git diffs"),
         (200, "Packages checked"),
     )
@@ -804,7 +845,7 @@ def render():
         + "</div>"
     )
     index += para(
-        "Paired tests show at least one failure or error before an image change and a pass afterward. VM comparisons use nine changes together. A successful load, a changed expectation or a skipped test cannot establish a fix.",
+        "Paired tests show at least one failure or error before a change and a pass afterward. The original VM comparison used nine changes together. Six VM proposals now also have individual regression tests.",
         "muted",
     )
     index += (
@@ -820,7 +861,7 @@ def render():
         )
         + table(["Report", "Area", "Evidence"], idx, True, fields)
     )
-    page("index.html", "Pharo 15 test reports", index)
+    page("index.html", "Pharo 15 test reports", index, followup=True)
     proj = title(
         "Project archives",
         "Downloads · SHA-256",
@@ -841,7 +882,7 @@ def render():
         + "</div>"
     )
     proj += para(
-        "Apply each diff separately to its recorded commit. Image drafts are guarded Smalltalk changes for disposable images. Evidence-only archives contain no proposed code. The archives contain AI-assisted drafts for human review.",
+        "Apply each proposal separately to its recorded commit. Eleven proposals include a test-only patch for the control. The complete patch includes the same tests. Image drafts are guarded Smalltalk changes for disposable images. The archives contain AI-assisted drafts for human review.",
         "muted",
     )
     idx = []
@@ -882,7 +923,7 @@ def render():
     ) + table(
         ["Project and reports", "Source revision", "Download"], idx, True, fields
     )
-    page("projects.html", "Project archives", proj)
+    page("projects.html", "Project archives", proj, followup=True)
     packpage = title(
         "Add-on package results",
         "12–13 December 2026 · macOS",
@@ -1076,6 +1117,17 @@ def render():
             )
             if d["note"] != r["note"]:
                 content += para(d["note"])
+            if d["paired"]:
+                content += (
+                    "<h3>Regression tests · 14 December 2026</h3>"
+                    + para("Each check ran three times on macOS ARM64 with the tests alone and three times with this proposal. The archive includes regression-tests.patch for the control and change.patch for the complete change.")
+                    + table(["Test", "Before", "After"], d["paired"])
+                )
+                if d["paired_classes"]:
+                    content += "<h3>Full classes · one run each</h3>" + table(
+                        ["Class", "Before", "After"], d["paired_classes"]
+                    )
+                content += "<h3>Earlier checks · 13 December 2026</h3>"
             content += para(d["scope"])
             for h, v in [
                 ("Focused comparison", d["tests"]),
@@ -1190,7 +1242,10 @@ def render():
             + anchor("../projects.html", "All project archives")
             + "</p>"
         )
-        page("bugs/" + slug + ".html", r["title"], content)
+        page(
+            "bugs/" + slug + ".html", r["title"], content,
+            followup=any(d["paired"] for d in mapped[slug]),
+        )
     runlabels = [
         "Stock Cog · original image",
         "Stock Cog · prepared image",
@@ -1215,7 +1270,7 @@ def render():
     )
     t = title(
         "Test environment and limits",
-        "13 December 2026 · Review notes",
+        "13–14 December 2026 · Review notes",
         "The downloadable patches are separate proposals. The full sweeps test combinations. Use a report’s focused comparison to decide which change to reproduce.",
     )
     t += "<h2>Full image runs</h2>" + table(labels, summary)
@@ -1256,6 +1311,11 @@ def render():
             for k in ["pharo", "pharo-vm"]
         ],
         True,
+    )
+    t += "<h2>Individual regression tests · 14 December</h2>" + para(
+        "Eight VM checks and six image tests ran three times per variant on macOS ARM64. The control included the new tests alone. Each comparison used one proposal at a time. The four native C checks compiled the affected source with a small harness. The four VM integration scripts ran in Pharo 15 build 257. The SUnit tests ran in separate headless copies of that image on stock ARM64 Cog with the changed Tonel definitions loaded. The six SUnit classes also ran once per variant."
+    ) + para(
+        "The numbered pages link to test-only diffs. The full Git patch already includes those tests. Proposal text lists the commands or SUnit selectors and the limitations of each check. This follow-up did not repeat the suite or package sweeps or exercise Windows or x86-64."
     )
     t += "<h2>VM build comparison</h2>" + para(
         "Two ARM64 CMake builds used the same pharo-12 revision. The second included the following changes together. Each build supplied the VM core, SocketPlugin and NewFilePlugin in a copy of the stock app. Third-party libraries came from that app. A passing probe narrows the behavior observed in this combination. It does not assign causality to one diff."
@@ -1315,7 +1375,7 @@ def render():
     t += para(
         "Archives are plain tar.gz files. Verify the external SHA-256, then inspect the internal checksum list, README, PROPOSAL.md and change.patch where supplied. The site distributes suggested changes for review. No approval from any project is implied."
     )
-    page("methods.html", "Methods and limits", t)
+    page("methods.html", "Methods and limits", t, followup=True)
 
 
 def main():

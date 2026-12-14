@@ -2,9 +2,25 @@
 
 https://www.awohl.com/pharo_bugs1/vm.html#vm-7
 
-Review the handling of a callback delivered on a different thread. A successful build does not settle callback lifetime or scheduling.
+## Regression tests · 14 December 2026
 
-## Review status
+The C test lets a callback finish before its caller begins waiting. The original runner called both interpreter hooks. The patched runner wakes the caller without invoking either hook. The hooks are stand-ins. Nested callbacks, real interpreter state and shutdown still need separate coverage.
+
+Each comparison used this proposal alone on macOS ARM64. Results are listed in the order before and after.
+
+- `tests/foreignCallback.c` · 3 FAIL → 3 PASS
+
+Use two clean checkouts of the revision below. In the first, apply only `vm-7-cog-same-thread-runner-callback-from-other-thread-tests.diff` using `git apply`. In the second, follow the full patch instructions below. The full patch already includes the new tests.
+
+Build the VM at the recorded revision on macOS ARM64 for each variant. Set B to the absolute path of that variant’s completed 64-bit CMake build directory. The C test uses the generated headers and compiles the source under test directly. Run each command three times from the checkout root. A test failure exits with a nonzero status. Check the failure message to exclude setup errors.
+
+```sh
+sh tests/foreignCallback.sh "$B"
+```
+
+## Earlier review · 13 December 2026
+
+Review the handling of a callback delivered on a different thread. A successful build does not settle callback lifetime or scheduling.
 
 Patched only. The stock binary skipped the same-thread case. The prepared image on the combined build opted in with PHARO_FFI_CALLBACK_FROM_OTHER_THREAD=1. There is no paired failure for that case.
 
@@ -29,6 +45,8 @@ Regenerate the VM from its Smalltalk sources when applicable. Rebuild the core a
 - src/ffi/callbacks/callbackPrimitives.c
 - src/ffi/callbacks/callbacks.c
 - src/ffi/sameThread/sameThread.c
+- tests/foreignCallback.c
+- tests/foreignCallback.sh
 
 ### Focused checks
 
@@ -39,4 +57,4 @@ Each line lists the check, before and after. A dash means no result was recorded
 
 Test conditions and limitations are at https://www.awohl.com/pharo_bugs1/methods.html
 
-AI-assisted review material. No upstream submission or acceptance is implied. Review each change independently and run the project’s own checks in a disposable checkout. This report is dated 13 December 2026.
+AI-assisted review material. No upstream submission or acceptance is implied. Review each change independently and run the project’s own checks in a disposable checkout. Original review on 13 December 2026. Regression tests added on 14 December 2026.

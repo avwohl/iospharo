@@ -2,9 +2,25 @@
 
 https://www.awohl.com/pharo_bugs1/image.html#image-29
 
-Review worker shutdown while a task is pending. This draft touches queue behavior and should be checked for overlap with the separate queue change.
+## Regression tests · 14 December 2026
 
-## Review status
+A queue pauses a worker just after it claims a task. The original pool removed that worker while shrinking. With the change, the worker stays in the pool and the future returns 42. This covers one controlled scheduling window. Image 1 also changes AtomicSharedQueue.
+
+Each comparison used this proposal alone on macOS ARM64. Results are listed in the order before and after.
+
+- `TKTCommonQueueWorkerPoolTest>>testShrinkPreservesTaskBetweenDequeueAndExecution` · 3 FAIL → 3 PASS
+
+Full classes, one run per variant
+
+- `TKTCommonQueueWorkerPoolTest` · 7 PASS, 1 FAIL → 8 PASS
+
+Use two clean checkouts of the revision below. In the first, apply only `image-29-taskit-worker-pool-race-tests.diff` using `git apply`. In the second, follow the full patch instructions below. The full patch already includes the new tests.
+
+Load the changed Tonel definitions for each checkout into separate copies of Pharo 15 build 257 with stock ARM64 Cog. The recorded runs used the same headless display setup on each side. Run each selector above three times in SUnit, then run its full test class once. The full class counts include the new tests.
+
+## Earlier review · 13 December 2026
+
+Review worker shutdown while a task is pending. This draft touches queue behavior and should be checked for overlap with the separate queue change.
 
 Source loaded. Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources.
 
@@ -29,7 +45,9 @@ Load the changed definitions into a fresh image. For a behavioral comparison, lo
 - src/TaskIt/TKTWorkerProcess.class.st
 - src/TaskIt/TKTWorker.class.st
 - src/TaskIt/TKTCommonQueueWorkerPool.class.st
+- src/TaskIt-Tests/TKTCommonQueueWorkerPoolTest.class.st
+- src/TaskIt-Tests/TKTQueueWithClaimBarrier.class.st
 
 Test conditions and limitations are at https://www.awohl.com/pharo_bugs1/methods.html
 
-AI-assisted review material. No upstream submission or acceptance is implied. Review each change independently and run the project’s own checks in a disposable checkout. This report is dated 13 December 2026.
+AI-assisted review material. No upstream submission or acceptance is implied. Review each change independently and run the project’s own checks in a disposable checkout. Original review on 13 December 2026. Regression tests added on 14 December 2026.

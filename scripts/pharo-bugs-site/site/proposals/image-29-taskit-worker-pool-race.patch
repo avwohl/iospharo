@@ -73,3 +73,84 @@ diff --git a/src/TaskIt/TKTCommonQueueWorkerPool.class.st b/src/TaskIt/TKTCommon
  	workers remove: removing.
  	removing stop
  ]
+diff --git a/src/TaskIt-Tests/TKTCommonQueueWorkerPoolTest.class.st b/src/TaskIt-Tests/TKTCommonQueueWorkerPoolTest.class.st
+index b055d9f..4fb42a7 100644
+--- a/src/TaskIt-Tests/TKTCommonQueueWorkerPoolTest.class.st
++++ b/src/TaskIt-Tests/TKTCommonQueueWorkerPoolTest.class.st
+@@ -101,3 +101,26 @@ TKTCommonQueueWorkerPoolTest >> testWorkerPoolWorkersProcessesAreTerminatedAfter
+ 	pool := nil.
+ 	self assertWithGarbageCollect: [ workerProcess isTerminated ]
+ ]
++
++{ #category : 'tests' }
++TKTCommonQueueWorkerPoolTest >> testShrinkPreservesTaskBetweenDequeueAndExecution [
++	"Pause immediately after next, before executeTask: records the task.
++	 The worker reports free during this interval but owns a pending task."
++
++	| pool queue worker future |
++	pool := TKTCommonQueueWorkerPool new.
++	queue := TKTQueueWithClaimBarrier new.
++	pool instVarNamed: #taskQueue put: queue.
++	[
++		pool privateNewWorker.
++		worker := pool workers anyOne.
++		future := worker future: [ 42 ].
++		self deny: (queue claimed wait: 2 seconds).
++		self assert: worker isFree.
++		self assert: queue isEmpty.
++		pool privateRemoveIdleWorkerIfNeeded.
++		self assert: (pool workers includes: worker).
++		queue release signal.
++		self assert: (future synchronizeTimeout: 2 seconds) equals: 42
++	] ensure: [ pool stop ]
++]
+diff --git a/src/TaskIt-Tests/TKTQueueWithClaimBarrier.class.st b/src/TaskIt-Tests/TKTQueueWithClaimBarrier.class.st
+new file mode 100644
+index 0000000..1216aae
+--- /dev/null
++++ b/src/TaskIt-Tests/TKTQueueWithClaimBarrier.class.st
+@@ -0,0 +1,44 @@
++"
++I let a worker pool test stop a reader between claiming and executing a task.
++"
++Class {
++	#name : 'TKTQueueWithClaimBarrier',
++	#superclass : 'AtomicSharedQueue',
++	#instVars : [
++		'claimed',
++		'release'
++	],
++	#category : 'TaskIt-Tests-Worker',
++	#package : 'TaskIt-Tests',
++	#tag : 'Worker'
++}
++
++{ #category : 'accessing' }
++TKTQueueWithClaimBarrier >> claimed [
++
++	^ claimed
++]
++
++{ #category : 'initialization' }
++TKTQueueWithClaimBarrier >> initialize [
++
++	super initialize.
++	claimed := Semaphore new.
++	release := Semaphore new
++]
++
++{ #category : 'accessing' }
++TKTQueueWithClaimBarrier >> next [
++
++	| task |
++	task := super next.
++	claimed signal.
++	release wait.
++	^ task
++]
++
++{ #category : 'accessing' }
++TKTQueueWithClaimBarrier >> release [
++
++	^ release
++]

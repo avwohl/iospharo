@@ -75,3 +75,77 @@ index 4e662cd..0a959c3 100644
      }
  
      freeifaddrs(ifaddr);
+diff --git a/tests/interfaceSelection.c b/tests/interfaceSelection.c
+new file mode 100644
+index 0000000..ccb920c
+--- /dev/null
++++ b/tests/interfaceSelection.c
+@@ -0,0 +1,47 @@
++/* Compile with SocketPlugin's include directories and defines on Unix.
++   Replace only interface enumeration. No live adapter or network is needed. */
++#include <arpa/inet.h>
++#include <ifaddrs.h>
++#include <net/if.h>
++#include <stdio.h>
++#include <stdlib.h>
++
++static struct ifaddrs *interfaces;
++static int releases;
++static int enumerateInterfaces(struct ifaddrs **out) {
++    *out = interfaces;
++    return 0;
++}
++static void releaseInterfaces(struct ifaddrs *list) {
++    if (list != interfaces) abort();
++    ++releases;
++}
++
++#define getifaddrs enumerateInterfaces
++#define freeifaddrs releaseInterfaces
++#include "../plugins/SocketPlugin/src/common/SocketPluginImpl.c"
++#undef getifaddrs
++#undef freeifaddrs
++
++struct VirtualMachine *interpreterProxy;
++void logMessage(int level, const char *file, const char *function, int line, ...) {}
++
++int main(void) {
++    struct sockaddr_in address = { .sin_family = AF_INET };
++    struct ifaddrs adapter = {
++        .ifa_name = "en7", .ifa_flags = IFF_UP | IFF_RUNNING,
++        .ifa_addr = (struct sockaddr *)&address
++    };
++    address.sin_addr.s_addr = htonl(0xc0000201); /* 192.0.2.1 */
++    interfaces = &adapter;
++    if (sqResolverLocalAddress() != 0xc0000201) {
++        fprintf(stderr, "FAIL: usable IPv4 address on en7 was ignored\n");
++        return 1;
++    }
++    adapter.ifa_flags = 0;
++    if (sqResolverLocalAddress() != 0) return 1;
++    adapter.ifa_flags = IFF_UP | IFF_LOOPBACK;
++    if (sqResolverLocalAddress() != 0 || releases != 3) return 1;
++    puts("PASS: arbitrary interface name, down and loopback cases");
++    return 0;
++}
+diff --git a/tests/interfaceSelection.sh b/tests/interfaceSelection.sh
+new file mode 100644
+index 0000000..52af402
+--- /dev/null
++++ b/tests/interfaceSelection.sh
+@@ -0,0 +1,15 @@
++#!/bin/sh
++# Run from the VM source checkout on macOS.
++set -eu
++cd "$(dirname "$0")/.."
++B=${1:?Pass the absolute path to a completed 64-bit CMake build directory}
++work=$(mktemp -d)
++trap 'rm -rf "$work"' EXIT
++cc -DLSB_FIRST=1 -O1 -ffunction-sections -fdata-sections -Wl,-dead_strip \
++    -Iinclude -Iinclude/pharovm -Iinclude/pharovm/common \
++    -Iinclude/pharovm/unix -Iinclude/pharovm/osx \
++    -I"$B/build/include/pharovm" -I"$B/generated/64/vm/include" \
++    -Iplugins/SocketPlugin/include/common -Iplugins/SocketPlugin/include/osx \
++    tests/interfaceSelection.c -o "$work/test"
++cd "$work"
++./test

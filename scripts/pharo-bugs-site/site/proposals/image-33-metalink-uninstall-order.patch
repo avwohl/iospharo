@@ -100,3 +100,36 @@ diff --git a/src/Reflectivity-Tests/LinkInstallerTest.class.st b/src/Reflectivit
 +	self errorNoFreeSpace'.
 +	^ setClass new
 +]
+diff --git a/src/Reflectivity-Tests/MetaLinkNodesMapperTest.class.st b/src/Reflectivity-Tests/MetaLinkNodesMapperTest.class.st
+new file mode 100644
+index 0000000..d2a874a
+--- /dev/null
++++ b/src/Reflectivity-Tests/MetaLinkNodesMapperTest.class.st
+@@ -0,0 +1,27 @@
++"
++I check node identity when the same method is parsed more than once.
++"
++Class {
++	#name : 'MetaLinkNodesMapperTest',
++	#superclass : 'TestCase',
++	#category : 'Reflectivity-Tests',
++	#package : 'Reflectivity-Tests'
++}
++
++{ #category : 'tests' }
++MetaLinkNodesMapperTest >> testFindPrefersEachRegisteredNodeToAnEquivalentNode [
++
++	| mapper owner first second |
++	mapper := MetaLinkNodesMapper new.
++	owner := Object new.
++	first := OCParser parseMethod: 'example ^ 42'.
++	second := OCParser parseMethod: 'example ^ 42'.
++	self deny: first identicalTo: second.
++	self assert: (first isEquivalentTo: second).
++	mapper addNode: first forObject: owner.
++	self assert: (mapper findNodeLike: second forObject: owner) identicalTo: first.
++	mapper addNode: second forObject: owner.
++	"Check both, so the iteration order of the identity set cannot hide the bug."
++	self assert: (mapper findNodeLike: first forObject: owner) identicalTo: first.
++	self assert: (mapper findNodeLike: second forObject: owner) identicalTo: second
++]

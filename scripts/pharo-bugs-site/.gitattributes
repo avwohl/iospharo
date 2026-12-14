@@ -2,6 +2,7 @@
 site/** -text
 # Keep the exact diff bytes from the checksummed December archives.
 site/proposals/*.patch -whitespace
+site/proposals/*.diff -whitespace
 # Preserve original patch context lines and whitespace inside Smalltalk strings
 # in the archived November downloads.
 site/files/packages/fixes/*.st -whitespace

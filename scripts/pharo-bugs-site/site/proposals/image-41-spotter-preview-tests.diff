@@ -1,0 +1,64 @@
+diff --git a/src/NewTools-Spotter-Tests/StSpotterPreviewRecorder.class.st b/src/NewTools-Spotter-Tests/StSpotterPreviewRecorder.class.st
+new file mode 100644
+index 0000000..c5329f1
+--- /dev/null
++++ b/src/NewTools-Spotter-Tests/StSpotterPreviewRecorder.class.st
+@@ -0,0 +1,30 @@
++"
++I record preview requests during a Spotter list update without opening a window.
++"
++Class {
++	#name : 'StSpotterPreviewRecorder',
++	#superclass : 'StSpotter',
++	#instVars : [
++		'requests'
++	],
++	#category : 'NewTools-Spotter-Tests',
++	#package : 'NewTools-Spotter-Tests'
++}
++
++{ #category : 'testing' }
++StSpotterPreviewRecorder >> isShowingPreview [
++
++	^ true
++]
++
++{ #category : 'accessing' }
++StSpotterPreviewRecorder >> requests [
++
++	^ requests ifNil: [ requests := OrderedCollection new ]
++]
++
++{ #category : 'private - actions' }
++StSpotterPreviewRecorder >> showPreview: aPresenter [
++
++	self requests add: aPresenter
++]
+diff --git a/src/NewTools-Spotter-Tests/StSpotterTest.class.st b/src/NewTools-Spotter-Tests/StSpotterTest.class.st
+index 9b1264e..f5541e6 100644
+--- a/src/NewTools-Spotter-Tests/StSpotterTest.class.st
++++ b/src/NewTools-Spotter-Tests/StSpotterTest.class.st
+@@ -63,3 +63,23 @@ StSpotterTest >> testSearchingString [
+ 	spotter searchText text: '#Classes Test a thing #Implementors'.
+ 	self assert: spotter searchingString equals: 'Test a thing'.
+ ]
++
++{ #category : 'tests' }
++StSpotterTest >> testIntermediateSelectionDoesNotRefreshPreview [
++
++	| list first second |
++	spotter := StSpotterPreviewRecorder new.
++	list := spotter instVarNamed: #resultList.
++	first := SpLabelPresenter new.
++	second := SpLabelPresenter new.
++	list presenters: { first. second }.
++	list selectItem: first.
++	spotter requests removeAll.
++	spotter instVarNamed: #updating put: true.
++	[ list selectItem: second ]
++		ensure: [ spotter instVarNamed: #updating put: false ].
++	self assert: list selectedItem identicalTo: second.
++	self assertEmpty: spotter requests.
++	list selectItem: first.
++	self assert: spotter requests asArray equals: { first }
++]
