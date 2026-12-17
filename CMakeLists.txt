@@ -197,6 +197,19 @@ if(PHARO_WITH_CRYPTO)
     # TLS 1.2 — see docs/sunit-3way-comparison.md and the SqueakSSL notes.)
     if(APPLE)
         list(APPEND PLUGIN_C_SOURCES src/vm/plugins/sqMacSSL.c)
+        # Only use the public declaration. Some older SDKs export the symbol
+        # without declaring it in Security.framework.
+        include(CheckSymbolExists)
+        include(CMakePushCheckState)
+        cmake_push_check_state(RESET)
+        set(CMAKE_REQUIRED_LIBRARIES "-framework Security")
+        check_symbol_exists(SecIdentityCreate "Security/Security.h" HAVE_SEC_IDENTITY_CREATE)
+        cmake_pop_check_state()
+        if(HAVE_SEC_IDENTITY_CREATE)
+            list(APPEND PLUGIN_C_SOURCES src/vm/plugins/sqMacSSLIdentity.c)
+            set_property(SOURCE src/vm/plugins/sqMacSSL.c APPEND PROPERTY
+                COMPILE_DEFINITIONS HAVE_SEC_IDENTITY_CREATE=1)
+        endif()
     else()
         list(APPEND PLUGIN_C_SOURCES src/vm/plugins/sqGenericSSL.c)
     endif()
@@ -779,6 +792,10 @@ endif()
 if(NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
     add_executable(test_load_image src/vm/test_load_image.cpp)
     target_link_libraries(test_load_image PharoVMCore)
+    if(PHARO_WITH_CRYPTO AND (NOT APPLE OR HAVE_SEC_IDENTITY_CREATE))
+        add_executable(test_ssl_pem src/vm/test_ssl_pem.c)
+        target_link_libraries(test_ssl_pem PharoVMCore)
+    endif()
 
     # Windows: copy the LLVM-MinGW runtime DLLs next to the exe so it runs
     # self-contained from any NATIVE Windows shell (cmd/PowerShell/Git Bash) —
