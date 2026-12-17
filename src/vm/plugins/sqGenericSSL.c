@@ -13,7 +13,9 @@
 
 #include <openssl/ssl.h>
 #include <openssl/err.h>
+#include <openssl/pem.h>
 #include <openssl/x509v3.h>
+#include "sqSSLPEM.h"
 #include <string.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -164,16 +166,63 @@ sqInt sqConnectSSL(sqInt handle, char *srcBuf, sqInt srcLen, char *dstBuf, sqInt
     return SQSSL_OK;
 }
 
+/* Accept runs on the VM thread. Never let OpenSSL prompt on stdin. */
+static int rejectPassword(char *buf, int size, int writing, void *user) {
+    (void)buf; (void)size; (void)writing; (void)user;
+    return -1;
+}
+
+static int loadServerIdentity(sqSSL *ssl) {
+    size_t size;
+    char *pem = sqReadPEM(ssl->certName, &size);
+    if (!pem) return 0;
+    BIO *bio = BIO_new_mem_buf(pem, (int)size);
+    STACK_OF(X509_INFO) *items = bio ? PEM_X509_INFO_read_bio(bio, NULL, rejectPassword, NULL) : NULL;
+    BIO_free(bio);
+    sqFreePEM(pem, size);
+    STACK_OF(X509) *chain = sk_X509_new_null();
+    X509 *leaf = NULL;
+    EVP_PKEY *key = NULL;
+    int ok = 0;
+    if (!items || !chain) goto done;
+    for (int i = 0; i < sk_X509_INFO_num(items); i++) {
+        X509_INFO *item = sk_X509_INFO_value(items, i);
+        if (item->enc_data) goto done;
+        if (item->x_pkey) {
+            if (key || !item->x_pkey->dec_pkey) goto done;
+            key = item->x_pkey->dec_pkey;
+        }
+        if (item->x509) {
+            if (!leaf) leaf = item->x509;
+            else if (!sk_X509_push(chain, item->x509)) goto done;
+        }
+    }
+    /* Install the matching pair on this connection only. The stack borrows
+       the certificates from items and SSL takes its own references. */
+    ok = leaf && key && SSL_use_cert_and_key(ssl->ssl, leaf, key, chain, 1) == 1;
+done:
+    sk_X509_free(chain);
+    sk_X509_INFO_pop_free(items, X509_INFO_free);
+    return ok;
+}
+
 sqInt sqAcceptSSL(sqInt handle, char *srcBuf, sqInt srcLen, char *dstBuf, sqInt dstLen) {
     sqSSL *ssl = sslFromHandle(handle);
     if (!ssl) return SQSSL_INVALID_STATE;
     if (ssl->state != SQSSL_UNUSED && ssl->state != SQSSL_ACCEPTING)
         return SQSSL_INVALID_STATE;
     if (ssl->state == SQSSL_UNUSED) {
+        if (ssl->certName && !loadServerIdentity(ssl)) {
+            if (ssl->loglevel > 0)
+                fprintf(stderr, "SqueakSSL: cannot load server PEM identity\n");
+            ERR_clear_error();
+            return SQSSL_GENERIC_ERROR;
+        }
         ssl->state = SQSSL_ACCEPTING;
         SSL_set_accept_state(ssl->ssl);
     }
     if (srcLen > 0) BIO_write(ssl->bioIn, srcBuf, (int)srcLen);
+    ERR_clear_error();
     int rc = SSL_accept(ssl->ssl);
     if (rc <= 0) {
         int err = SSL_get_error(ssl->ssl, rc);
@@ -232,9 +281,11 @@ char *sqGetStringPropertySSL(sqInt handle, int propID) {
 sqInt sqSetStringPropertySSL(sqInt handle, int propID, char *propName, sqInt propLen) {
     sqSSL *ssl = sslFromHandle(handle);
     if (!ssl) return 0;
+    if (propLen < 0 || (propLen && (!propName || memchr(propName, 0, propLen))))
+        return 0;
     char *val = NULL;
     if (propName && propLen > 0) {
-        val = (char *)malloc(propLen + 1);
+        val = (char *)malloc((size_t)propLen + 1);
         if (!val) return 0;
         memcpy(val, propName, propLen);
         val[propLen] = '\0';

@@ -1,0 +1,2 @@
+# Preserve the upstream CRLF file without flagging every edited line.
+sqMacSSL.c -text whitespace=cr-at-eol

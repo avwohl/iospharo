@@ -25,7 +25,7 @@ jobs:
     steps:
       # submodules: recursive is the point of this job -- it proves the pins
       # resolve for someone who is not us.  A dangling pin fails HERE.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: recursive
           fetch-depth: 0
@@ -54,11 +54,14 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            build-essential cmake pkg-config libffi-dev libsdl2-dev libssl-dev
+            build-essential cmake pkg-config libffi-dev libsdl2-dev libssl-dev openssl
 
       # LTO off: CI wants a fast signal, not an optimised binary.
       - name: Build
         run: PHARO_DISABLE_LTO=1 ./scripts/build-linux.sh
+
+      - name: SqueakSSL PEM server handshakes
+        run: python3 scripts/test_ssl_pem.py build/test_ssl_pem
 
       - name: Built artifact exists
         run: |
@@ -116,7 +119,7 @@ jobs:
     # CI loudly and forces this file and docs/vm-compat-bugs.md to be updated
     # together.  Flip EXPECT_ERRORS to 0 in the same commit as the fix.
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: recursive
 
@@ -181,7 +184,7 @@ jobs:
     steps:
       # Full history: the autosave check below has to see every commit a push
       # introduces, not just the tip.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 

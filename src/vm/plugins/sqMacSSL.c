@@ -22,6 +22,10 @@
 #import <Security/Security.h>
 #import <Security/SecureTransport.h>
 
+#ifdef HAVE_SEC_IDENTITY_CREATE
+#include "sqMacSSLIdentity.h"
+#endif
+
 typedef struct sqSSL {
     int state;
     int certFlags;
@@ -121,7 +125,7 @@ static int logStatus(OSStatus status, const char* restrict format, ...)
 /* sqSSLFromHandle: Maps a handle to an SSL */
 static sqSSL* sqSSLFromHandle(sqInt handle)
 {
-    return handle < handleMax ? handleBuf[handle] : NULL;
+    return handle > 0 && handle < handleMax ? handleBuf[handle] : NULL;
 }
 
 /* sqSetupSSL: Common SSL setup task */
@@ -142,6 +146,8 @@ OSStatus sqSetupSSL(sqSSL* ssl, int isServer)
         return status;
     }
 #endif // MAC_OS_X_VERSION_MAX_ALLOWED >= 1080
+
+    if (!ssl->ctx) return errSecAllocate;
 
     /* Set the connection ref */
     status = SSLSetConnection(ssl->ctx, ssl);
@@ -213,28 +219,41 @@ OSStatus sqSetupSSL(sqSSL* ssl, int isServer)
     }
 
     if (ssl->certName) {
-        CFStringRef certName = CFStringCreateWithCString(kCFAllocatorDefault, ssl->certName, kCFStringEncodingASCII);
-        if (certName == NULL)
-            return SQSSL_GENERIC_ERROR;
-        CFMutableDictionaryRef query = CFDictionaryCreateMutable(kCFAllocatorDefault, 0, &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
-        if (query == NULL) {
-            CFRelease(certName);
-            return SQSSL_GENERIC_ERROR;
-        }
-        CFDictionarySetValue(query, kSecMatchLimit, kSecMatchLimitOne);
-        CFDictionarySetValue(query, kSecReturnRef, kCFBooleanTrue);
-        CFDictionarySetValue(query, kSecClass, kSecClassIdentity);
-#if TARGET_OS_OSX && !TARGET_OS_MACCATALYST
-        CFDictionarySetValue(query, kSecMatchSubjectWholeString, certName);
+        SecIdentityRef identity = NULL;
+        if (isServer && ssl->certName[0] == '/') {
+            /* Zodiac passes an absolute PEM path. Never try a keychain
+               identity when this path is missing or unusable. */
+#ifdef HAVE_SEC_IDENTITY_CREATE
+            identity = sqCopyPEMIdentity(ssl->certName);
 #endif
-        CFDictionarySetValue(query, kSecMatchValidOnDate, kCFNull);
-        CFRelease(certName);
-        SecIdentityRef identity;
-        status = SecItemCopyMatching(query, (CFTypeRef*) &identity);
-        CFRelease(query);
-        if (status != noErr) {
-            logStatus(status, status == errSecItemNotFound ? "SecItemCopyMatching had no results" : "SecItemCopyMatching failed");
-            return status;
+            if (!identity) {
+                if (ssl->loglevel > 0)
+                    fprintf(stderr, "SqueakSSL: cannot load server PEM identity\n");
+                return SQSSL_GENERIC_ERROR;
+            }
+        } else {
+            CFStringRef certName = CFStringCreateWithCString(kCFAllocatorDefault, ssl->certName, kCFStringEncodingASCII);
+            if (certName == NULL)
+                return SQSSL_GENERIC_ERROR;
+            CFMutableDictionaryRef query = CFDictionaryCreateMutable(kCFAllocatorDefault, 0, &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
+            if (query == NULL) {
+                CFRelease(certName);
+                return SQSSL_GENERIC_ERROR;
+            }
+            CFDictionarySetValue(query, kSecMatchLimit, kSecMatchLimitOne);
+            CFDictionarySetValue(query, kSecReturnRef, kCFBooleanTrue);
+            CFDictionarySetValue(query, kSecClass, kSecClassIdentity);
+#if TARGET_OS_OSX && !TARGET_OS_MACCATALYST
+            CFDictionarySetValue(query, kSecMatchSubjectWholeString, certName);
+#endif
+            CFDictionarySetValue(query, kSecMatchValidOnDate, kCFNull);
+            CFRelease(certName);
+            status = SecItemCopyMatching(query, (CFTypeRef*) &identity);
+            CFRelease(query);
+            if (status != noErr) {
+                logStatus(status, status == errSecItemNotFound ? "SecItemCopyMatching had no results" : "SecItemCopyMatching failed");
+                return status;
+            }
         }
         CFArrayRef certs = CFArrayCreate(kCFAllocatorDefault, (const void **)&identity, 1, &kCFTypeArrayCallBacks);
         CFRelease(identity);
@@ -320,6 +339,7 @@ static OSStatus sqGetPeerCertificates(sqSSL* ssl)
                                                 certCount,
                                                 &kCFTypeArrayCallBacks);
     if (ca == NULL) {
+        CFRelease(trust);
         return errSecAllocate;
     } else {
         for (CFIndex i = 0; i < certCount; i++) {
@@ -411,7 +431,7 @@ OSStatus SqueakSSLRead(SSLConnectionRef connection, void* data,
     if (ssl->dataLen < sz) {
         sz = ssl->dataLen;
     }
-    memcpy(data, ssl->dataBuf, sz);
+    if (sz) memcpy(data, ssl->dataBuf, sz);
 
     /* Did we have enough data? */
     if (sz == *dataLength) {
@@ -470,7 +490,7 @@ sqInt sqCreateSSL(void)
 
 
     ssl = calloc(1, sizeof(sqSSL));
-    ssl->loglevel = 0;
+    if (!ssl) return 0;
 
     /* Find a free handle */
     for (handle = 1; handle < handleMax; handle++) {
@@ -482,8 +502,9 @@ sqInt sqCreateSSL(void)
     if (handle >= handleMax) {
         const int delta = 100;
         /* Resize the handle buffer */
-        handleBuf = (sqSSL**)realloc(handleBuf,
-                                     (handleMax + delta) * sizeof(sqSSL*));
+        sqSSL** grown = realloc(handleBuf, (handleMax + delta) * sizeof(*handleBuf));
+        if (!grown) { free(ssl); return 0; }
+        handleBuf = grown;
         for (int i = handleMax; i < handleMax + delta; i++) {
             handleBuf[i] = NULL;
         }
@@ -526,9 +547,30 @@ sqInt sqDestroySSL(sqInt handle)
         ssl->serverName = NULL;
     }
 
+    free(ssl->dataBuf);
+    if (ssl->certs) CFRelease(ssl->certs);
     free(ssl);
     handleBuf[handle] = NULL;
     return 1;
+}
+
+/* Preserve the old buffer and length if growing it fails. A first client
+   handshake can have no incoming bytes and no allocated buffer. */
+static sqInt appendInput(sqSSL* ssl, const char* src, sqInt len)
+{
+    if (!len) return SQSSL_OK;
+    if (len < 0 || len > INT_MAX - ssl->dataLen) return SQSSL_INPUT_TOO_LARGE;
+    int needed = ssl->dataLen + (int)len;
+    if (needed > ssl->dataMax) {
+        int capacity = needed < 4096 ? 4096 : needed;
+        char* buffer = realloc(ssl->dataBuf, capacity);
+        if (!buffer) return SQSSL_OUT_OF_MEMORY;
+        ssl->dataBuf = buffer;
+        ssl->dataMax = capacity;
+    }
+    memcpy(ssl->dataBuf + ssl->dataLen, src, len);
+    ssl->dataLen = needed;
+    return SQSSL_OK;
 }
 
 /* sqConnectSSL: Start/continue an SSL client handshake.
@@ -546,7 +588,7 @@ sqInt sqConnectSSL(sqInt handle, char* srcBuf, sqInt srcLen, char* dstBuf,
     OSStatus status;
     sqSSL* ssl = sqSSLFromHandle(handle);
 
-#ifdef DEBUG
+#if DEBUG
     fprintf(stderr, "[SSL] sqConnectSSL: ssl=%p state=%d srcLen=%d\n",
             (void*)ssl, ssl ? ssl->state : -1, (int)srcLen);
 #endif
@@ -562,17 +604,8 @@ sqInt sqConnectSSL(sqInt handle, char* srcBuf, sqInt srcLen, char* dstBuf,
     ssl->outLen = 0;
     ssl->outMax = dstLen;
 
-    if (ssl->dataLen + srcLen > ssl->dataMax) {
-        /* resize the data buffer */
-        ssl->dataMax += (srcLen < 4096) ? (4096) : (srcLen + 1024);
-        ssl->dataBuf = realloc(ssl->dataBuf, ssl->dataMax);
-        if (!ssl->dataBuf) {
-            return SQSSL_OUT_OF_MEMORY;
-        }
-    }
-    logTrace("sqConnectSSL: input token %" PRIdSQINT " bytes\n", srcLen);
-    memcpy(ssl->dataBuf + ssl->dataLen, srcBuf, srcLen);
-    ssl->dataLen += srcLen;
+    sqInt inputStatus = appendInput(ssl, srcBuf, srcLen);
+    if (inputStatus != SQSSL_OK) return inputStatus;
 
     /* Establish initial connection */
     if (ssl->state == SQSSL_UNUSED) {
@@ -585,18 +618,18 @@ sqInt sqConnectSSL(sqInt handle, char* srcBuf, sqInt srcLen, char* dstBuf,
     }
 
     status = SSLHandshake(ssl->ctx);
-#ifdef DEBUG
+#if DEBUG
     fprintf(stderr, "[SSL] SSLHandshake returned %d (dataLen=%d outLen=%d)\n",
             (int)status, ssl->dataLen, ssl->outLen);
 #endif
 #if MAC_OS_X_VERSION_MAX_ALLOWED >= 1080
     if (status == errSSLServerAuthCompleted) {
-#ifdef DEBUG
+#if DEBUG
         fprintf(stderr, "[SSL] Server auth completed, verifying cert\n");
 #endif
         OSStatus secStatus = sqVerifyCert(ssl, true);
         if(secStatus != noErr) {
-#ifdef DEBUG
+#if DEBUG
             fprintf(stderr, "[SSL] sqVerifyCert failed: %d\n", (int)secStatus);
 #endif
             // we should but currently _cannot_ return here.
@@ -604,7 +637,7 @@ sqInt sqConnectSSL(sqInt handle, char* srcBuf, sqInt srcLen, char* dstBuf,
         }
         // Continue Handshake
         status = SSLHandshake(ssl->ctx);
-#ifdef DEBUG
+#if DEBUG
         fprintf(stderr, "[SSL] SSLHandshake(2) returned %d (dataLen=%d outLen=%d)\n",
                 (int)status, ssl->dataLen, ssl->outLen);
 #endif
@@ -612,19 +645,19 @@ sqInt sqConnectSSL(sqInt handle, char* srcBuf, sqInt srcLen, char* dstBuf,
 #endif // MAC_OS_X_VERSION_MAX_ALLOWED >= 1080
     if (status == errSSLWouldBlock) {
         /* Return token to caller */
-#ifdef DEBUG
+#if DEBUG
         fprintf(stderr, "[SSL] WouldBlock, produced %d token bytes\n", ssl->outLen);
 #endif
         return ssl->outLen ? ssl->outLen : SQSSL_NEED_MORE_DATA;
     } else if (status != noErr) {
-#ifdef DEBUG
+#if DEBUG
         fprintf(stderr, "[SSL] SSLHandshake FAILED: %d\n", (int)status);
 #endif
         logStatus(status, "sqConnectSSL: SSLHandshake");
         return SQSSL_GENERIC_ERROR;
     }
     ssl->state = SQSSL_CONNECTED;
-#ifdef DEBUG
+#if DEBUG
     fprintf(stderr, "[SSL] CONNECTED!\n");
 #endif
 
@@ -662,26 +695,20 @@ sqInt sqAcceptSSL(sqInt handle, char* srcBuf, sqInt srcLen, char* dstBuf,
     ssl->outLen = 0;
     ssl->outMax = dstLen;
 
-    if (ssl->dataLen + srcLen > ssl->dataMax) {
-        /* resize the data buffer */
-        ssl->dataMax += (srcLen < 4096) ? (4096) : (srcLen + 1024);
-        ssl->dataBuf = realloc(ssl->dataBuf, ssl->dataMax);
-        if (!ssl->dataBuf) {
-            return SQSSL_OUT_OF_MEMORY;
-        }
-    }
-    logTrace("sqConnectSSL: input token %" PRIdSQINT " bytes\n", srcLen);
-    memcpy(ssl->dataBuf + ssl->dataLen, srcBuf, srcLen);
-    ssl->dataLen += srcLen;
+    sqInt inputStatus = appendInput(ssl, srcBuf, srcLen);
+    if (inputStatus != SQSSL_OK) return inputStatus;
 
     /* Establish initial connection */
     if (ssl->state == SQSSL_UNUSED) {
-        ssl->state = SQSSL_ACCEPTING;
         logTrace("sqAcceptSSL: Setting up SSL\n");
         status = sqSetupSSL(ssl, 1);
         if (status != noErr) {
+            if (ssl->ctx) CFRelease(ssl->ctx);
+            ssl->ctx = NULL;
+            ssl->dataLen = 0;
             return SQSSL_GENERIC_ERROR;
         }
+        ssl->state = SQSSL_ACCEPTING;
         logTrace("sqAcceptSSL: setting accept state\n");
     }
 
@@ -732,7 +759,7 @@ sqInt sqEncryptSSL(sqInt handle, char* srcBuf, sqInt srcLen, char* dstBuf,
         || status == errSSLClosedGraceful) {
         return ssl->outLen;
     }
-#ifdef DEBUG
+#if DEBUG
     fprintf(stderr, "[SSL] SSLWrite FAILED: %d\n", (int)status);
 #endif
     logStatus(status, "sqDecryptSSL: SSLWrite");
@@ -759,23 +786,15 @@ sqInt sqDecryptSSL(sqInt handle, char* srcBuf, sqInt srcLen, char* dstBuf,
         return SQSSL_INVALID_STATE;
     }
 
-    if (ssl->dataLen + srcLen > ssl->dataMax) {
-        /* resize the read buffer */
-        ssl->dataMax += (srcLen < 4096) ? (4096) : (srcLen + 1024);
-        ssl->dataBuf = realloc(ssl->dataBuf, ssl->dataMax);
-        if (!ssl->dataBuf) {
-            return SQSSL_OUT_OF_MEMORY;
-        }
-    }
-    memcpy(ssl->dataBuf + ssl->dataLen, srcBuf, srcLen);
-    ssl->dataLen += srcLen;
+    sqInt inputStatus = appendInput(ssl, srcBuf, srcLen);
+    if (inputStatus != SQSSL_OK) return inputStatus;
 
     status = SSLRead(ssl->ctx, dstBuf, dstLen, &nbytes);
     if (status == errSSLWouldBlock || status == noErr
         || status == errSSLClosedGraceful) {
         return nbytes;
     }
-#ifdef DEBUG
+#if DEBUG
     fprintf(stderr, "[SSL] SSLRead FAILED: %d\n", (int)status);
 #endif
     logStatus(status, "sqDecryptSSL: SSLRead");
@@ -823,8 +842,11 @@ sqInt sqSetStringPropertySSL(sqInt handle, int propID, char* propName,
 
     if (ssl == NULL) return 0;
 
+    if (propLen < 0 || (propLen && (!propName || memchr(propName, 0, propLen))))
+        return 0;
     if (propLen) {
-        property = malloc(propLen + 1);
+        property = malloc((size_t)propLen + 1);
+        if (!property) return 0;
         memcpy(property, propName, propLen);
         property[propLen] = '\0';
     }
