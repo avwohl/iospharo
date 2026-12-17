@@ -1,0 +1,1380 @@
+{
+  "20-BlockClosureTest": [
+    {
+      "cls": "BlockClosureTest",
+      "selector": "testOnForkErrorTakesLessThanOneSecond",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "BlockClosureTest",
+      "selector": "testOnForkSplit",
+      "kind": "modify",
+      "source_status": "matched"
+    }
+  ],
+  "20-CavWindowStrategyTest": [
+    {
+      "cls": "CavWindowStrategyTest",
+      "selector": "testExactReplaceStrategyDoesNotChangeExtentAndPosition",
+      "kind": "modify",
+      "source_status": "matched"
+    }
+  ],
+  "20-ClapHelloTest": [
+    {
+      "cls": "ClapCommandLineExamples",
+      "selector": "latestVoiceFlag",
+      "kind": "add",
+      "source_status": "matched"
+    },
+    {
+      "cls": "ClapCommandLineExamples",
+      "selector": "shouting",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "ClapCommandLineExamples",
+      "selector": "whispering",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "ClapHelloTest",
+      "selector": "testHelloBothShoutingAndWhispering",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "ClapHelloTest",
+      "selector": "testHelloBothWhisperingAndShouting",
+      "kind": "add",
+      "source_status": "matched"
+    }
+  ],
+  "20-Cly-async-results": [
+    {
+      "cls": "ClyAsyncQueryResultTest",
+      "selector": "testItemsChangedNotificationShouldResetItems",
+      "kind": "modify",
+      "source_status": "matched"
+    }
+  ],
+  "20-Cly-misc-queries": [
+    {
+      "cls": "ClyConstantMethodQueryTest",
+      "selector": "testIsEmptyFromEmptyMethodScope",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "ClyUnknownQueryTest",
+      "selector": "testIsBoundToEnvironmentWhenScopeIs",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "ClyRestUntaggedClassesQueryTest",
+      "selector": "testIsEmptyFromEmptyClassScope",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "ClyUnimplementedMethodsQueryTest",
+      "selector": "testIsEmptyFromEmptyMethodScope",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "ClyExtendingPackagesQueryTest",
+      "selector": "testFromClassWhichTraitIsExtendedButNotItself",
+      "kind": "modify",
+      "source_status": "matched"
+    }
+  ],
+  "20-Cly-wrapper-queries": [
+    {
+      "cls": "ClyWrapQueryTest",
+      "selector": "testIsExecutedFromMultipleScopeWhenSubqueriesAreFromScopesOfDifferentObjects",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "ClyWrapQueryTest",
+      "selector": "testIsExecutedFromSingleScopeWhenSubqueriesAreFromDifferentScopesOfSameObject",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "ClyWrapQueryTest",
+      "selector": "testNotExecutedFromMultipleScopeWhenAllSubqueriesAreFromEmptyScope",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "ClyWrapQueryTest",
+      "selector": "testNotExecutedFromMultipleScopeWhenSubqueriesAreFromDifferentScopesOfSameObject",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "ClyWrapQueryTest",
+      "selector": "testNotExecutedFromSingleScopeWhenAllSubqueriesAreFromEmptyScope",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "ClyWrapQueryTest",
+      "selector": "testNotExecutedFromSingleScopeWhenSubqueriesAreFromScopesOfDifferentObjects",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "ClyWrapQueryTest",
+      "selector": "testHasCompositeScopeFromSubqueries",
+      "kind": "modify",
+      "source_status": "matched"
+    }
+  ],
+  "20-Debugger-kernel-skips": [
+    {
+      "cls": "OnlineSourceDebugInfo",
+      "selector": "shouldStopAt:",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "DebugInfoTest",
+      "selector": "testNotStopAtAllButFirstBytecodeOfOptimizedSend",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "DebugInfoTest",
+      "selector": "testNotStopAtConstantBlockCreation",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "DebugInfoTest",
+      "selector": "testNotStopAtFullBlockCreation",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "CodeSimulationTest",
+      "selector": "testErrorCodeNotFound",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "OnlineSourceDebugInfo",
+      "selector": "shouldStepStopAt:",
+      "kind": "add",
+      "source_status": "matched"
+    },
+    {
+      "cls": "DebugSession",
+      "selector": "stepToFirstInterestingBytecodeInContext:",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "OfflineSourceDebugInfo",
+      "selector": "shouldStepStopAt:",
+      "kind": "add",
+      "source_status": "matched"
+    }
+  ],
+  "20-FloatTest": [
+    {
+      "cls": "FloatTest",
+      "selector": "testNaNCompare",
+      "kind": "modify",
+      "source_status": "matched"
+    }
+  ],
+  "20-Fuel-cleanblock": [
+    {
+      "cls": "FLFullHeaderSerializationTest",
+      "selector": "testPostMaterializationActions",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "FLFullHeaderSerializationTest",
+      "selector": "testPreMaterializationActions",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "FLHeaderSerializationTest",
+      "selector": "testPostMaterializationActions",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "FLHeaderSerializationTest",
+      "selector": "testPreMaterializationActions",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "FLSortedCollectionSerializationTest",
+      "selector": "testSortedCollection",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "FLSortedCollectionSerializationTest",
+      "selector": "testSortedCollectionWithClassVariableChanges",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "FLSortedCollectionSerializationTest",
+      "selector": "testSortedCollectionWithClassVariableReference",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "FLUserGuidesTest",
+      "selector": "testDemo",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "FLGlobalEnvironmentTest",
+      "selector": "testCompiledMethodChanged",
+      "kind": "modify",
+      "source_status": "matched"
+    }
+  ],
+  "20-Fuel-widestring-globals": [
+    {
+      "cls": "FLGlobalCluster",
+      "selector": "encodeGlobalName:on:",
+      "kind": "add",
+      "source_status": "matched"
+    },
+    {
+      "cls": "FLGlobalCluster",
+      "selector": "nextGlobalNameFrom:",
+      "kind": "add",
+      "source_status": "matched"
+    },
+    {
+      "cls": "FLGlobalCluster",
+      "selector": "serializeGlobalClass:on:",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "FLGlobalCluster",
+      "selector": "serializeGlobalAssociationKeyed:on:",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "FLGlobalCluster",
+      "selector": "materializeGlobalAssociationFrom:",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "FLGlobalCluster",
+      "selector": "materializeGlobalClassFrom:",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "FLBasicSerializationTest",
+      "selector": "testWideStringGlobal",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "FLSerializationTest",
+      "selector": "expectedFailures",
+      "kind": "modify",
+      "source_status": "matched"
+    }
+  ],
+  "20-Geometry-intersections": [
+    {
+      "cls": "GEllipse",
+      "selector": "intersectionsWithEllipse:",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "GArcTest",
+      "selector": "testIntersectionsWithArc",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "GArcTest",
+      "selector": "testIntersectionsWithEllipse",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "GEllipseTest",
+      "selector": "testIntersectionsWithArc",
+      "kind": "modify",
+      "source_status": "matched"
+    }
+  ],
+  "20-NA-platform-windows": [
+    {
+      "cls": "Win32EnvironmentTest",
+      "selector": "testExistingEnvironmentVariableLongerThanBufferShouldReturnValue",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "Win32EnvironmentTest",
+      "selector": "testExistingEnvironmentVariableShouldReturnValue",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "Win32EnvironmentTest",
+      "selector": "testNonExistingEnvironmentVariableShouldGenerateException",
+      "kind": "modify",
+      "source_status": "matched"
+    }
+  ],
+  "20-NavigationInteractionTest": [
+    {
+      "cls": "ClyBrowserMorph",
+      "selector": "browseImplementorsOf:inNameResolver:",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "ClyBrowserMorph",
+      "selector": "spawnQueryBrowserOn:withState:",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "NavigationInteractionTest",
+      "selector": "testBrowseMethodViaImplementorActuallyBrowseTheClass",
+      "kind": "modify",
+      "source_status": "matched"
+    }
+  ],
+  "20-OCArrayLiteralTest": [
+    {
+      "cls": "OCASTTranslator",
+      "selector": "stackDepthOfBraceArrayElement:",
+      "kind": "add",
+      "source_status": "matched"
+    },
+    {
+      "cls": "OCASTTranslator",
+      "selector": "visitArrayNode:",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "OCArrayLiteralTest",
+      "selector": "testLiteralArrayLongHavingAnotherArrayLong",
+      "kind": "modify",
+      "source_status": "matched"
+    }
+  ],
+  "20-OCParserTest": [
+    {
+      "cls": "OCParserTest",
+      "selector": "testUnclosedTemporariesErrorNodeContainsRightValue",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "OCParserTest",
+      "selector": "testParseExpressionDontFreeze",
+      "kind": "modify",
+      "source_status": "matched"
+    }
+  ],
+  "20-OCProgramNodeTest": [
+    {
+      "cls": "OCAssignmentNode",
+      "selector": "bestNodeFor:",
+      "kind": "add",
+      "source_status": "matched"
+    },
+    {
+      "cls": "OCProgramNodeTest",
+      "selector": "testBestNodeForReturnAStatementWhenIntervalInStatementWithoutLeftPart",
+      "kind": "modify",
+      "source_status": "matched"
+    }
+  ],
+  "20-OCRengineTest": [
+    {
+      "cls": "OCRengineTest",
+      "selector": "testWhichUNodesDefinesBlockArg",
+      "kind": "modify",
+      "source_status": "matched"
+    }
+  ],
+  "20-RGMCClassTest": [
+    {
+      "cls": "RGMCClassTest",
+      "selector": "testClassesWithTraits",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "RGMCTest",
+      "selector": "testClass:",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "MCClassDefinition",
+      "selector": "ensureRingDefinitionIn:",
+      "kind": "modify",
+      "source_status": "matched"
+    }
+  ],
+  "20-ReflectivityOnStackTest": [
+    {
+      "cls": "ReflectivityOnStackTest",
+      "selector": "testExecuteWithWaitingWithLinkInstalledInOuterMethodAfterExecutionOfMethodAfterExecutionOfEmbeddedBlockChangeMethodManually",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "CompiledMethod",
+      "selector": "sourceNodeForPC:",
+      "kind": "add",
+      "source_status": "matched"
+    }
+  ],
+  "20-ReleaseTest": [
+    {
+      "cls": "ReleaseTest",
+      "selector": "testRatioOfCommentedClasses",
+      "kind": "modify",
+      "source_status": "matched"
+    }
+  ],
+  "20-Ring2ChunkImporterTest": [
+    {
+      "cls": "BehaviorOwnedChunk",
+      "selector": "isMetaclassTrait",
+      "kind": "add",
+      "source_status": "matched"
+    },
+    {
+      "cls": "BehaviorOwnedChunk",
+      "selector": "isMetaclassTrait:",
+      "kind": "add",
+      "source_status": "matched"
+    },
+    {
+      "cls": "ChunkFileFormatParserV100",
+      "selector": "parseMethodDeclarations:",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "RGChunkImporter",
+      "selector": "visitMethodChunk:",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "Ring2ChunkImporterTest",
+      "selector": "testStandardMethodInNewMetaclassTrait",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "Ring2ChunkImporterTest",
+      "selector": "testMultipleMixedChunksInStrangeOrderWithMetaclassTrait",
+      "kind": "modify",
+      "source_status": "matched"
+    }
+  ],
+  "20-Rubric-anchors": [
+    {
+      "cls": "RubEditingAreaTest",
+      "selector": "testEmbeddedAnchorInTextAreDrawn",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "RubEditingAreaTest",
+      "selector": "testEmbeddedAnchorInTextAreDrawnAtRightPosition",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "RubScrolledTextMorphTest",
+      "selector": "testEmbeddedAnchorInTextAreDrawnAtRightPosition",
+      "kind": "modify",
+      "source_status": "matched"
+    }
+  ],
+  "20-RunnerLongDurationTest": [
+    {
+      "cls": "RunnerLongDurationTest",
+      "selector": "testRunningFromAClass",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "RunnerLongDurationTest",
+      "selector": "testRunningFromACollectionOfClasses",
+      "kind": "modify",
+      "source_status": "matched"
+    }
+  ],
+  "20-SettingsStonReaderTest": [
+    {
+      "cls": "SettingsStonReader",
+      "selector": "load",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "SettingsStonReaderTest",
+      "selector": "testNonExistingStoredSettingVariable",
+      "kind": "modify",
+      "source_status": "matched"
+    }
+  ],
+  "20-SlotErrorsTest": [
+    {
+      "cls": "SlotErrorsTest",
+      "selector": "testCannotBeRecompiled",
+      "kind": "modify",
+      "source_status": "matched"
+    }
+  ],
+  "20-SpCodePresenterTest": [
+    {
+      "cls": "SpCodePresenter",
+      "selector": "evaluate:onCompileError:onError:permitUndeclared:",
+      "kind": "add",
+      "source_status": "matched"
+    },
+    {
+      "cls": "SpCodePresenter",
+      "selector": "evaluate:onCompileError:onError:",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "SpCodePresenter",
+      "selector": "doBrowseClass",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "SpCodePresenterTest",
+      "selector": "testDoBrowseClassNotFound",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "SpCodePresenterTest",
+      "selector": "testDoBrowseMethodReferences",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "SpCodePresenterTest",
+      "selector": "testEnvironment",
+      "kind": "modify",
+      "source_status": "matched"
+    }
+  ],
+  "20-SpEasy-skips": [
+    {
+      "cls": "SpEasyColumnViewPresenter",
+      "selector": "whenSortingBlockChangedDo:",
+      "kind": "add",
+      "source_status": "matched"
+    },
+    {
+      "cls": "SpAbstractEasyTreeListViewPresenter",
+      "selector": "pathIndexOf:",
+      "kind": "add",
+      "source_status": "matched"
+    },
+    {
+      "cls": "SpAbstractEasyTreeListViewPresenter",
+      "selector": "pathItemOf:",
+      "kind": "add",
+      "source_status": "matched"
+    }
+  ],
+  "20-SpMorphPresenterTest": [
+    {
+      "cls": "SpMorphicMorphAdapter",
+      "selector": "applyHelpTo:",
+      "kind": "add",
+      "source_status": "matched"
+    },
+    {
+      "cls": "SpMorphicMorphAdapter",
+      "selector": "buildWidget",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "SpMorphicMorphAdapter",
+      "selector": "updateMorph:",
+      "kind": "modify",
+      "source_status": "matched"
+    }
+  ],
+  "20-SpRadioButtonInteractionTest": [
+    {
+      "cls": "SpRadioButtonInteractionTest",
+      "selector": "testHidePresenterHidesWidget",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "SpRadioButtonInteractionTest",
+      "selector": "testShowPresenterShowsWidget",
+      "kind": "modify",
+      "source_status": "matched"
+    }
+  ],
+  "20-SpTree-selection-skips": [
+    {
+      "cls": "SpTreeAdapterSingleSelectionTest",
+      "selector": "testSelectPresenterItemSetsSelectedIndexInWidget",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "SpTreeAdapterSingleSelectionTest",
+      "selector": "testUnselectPresenterItemUnselectsIndexInWidget",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "SpTreeTableAdapterSingleSelectionTest",
+      "selector": "testSelectPresenterItemSetsSelectedIndexInWidget",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "SpTreeTableAdapterSingleSelectionTest",
+      "selector": "testUnselectPresenterItemUnselectsIndexInWidget",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "SpTreeAdapterMultipleSelectionTest",
+      "selector": "testSelectPresenterItemSetsSelectedIndexInWidget",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "SpTreeTableAdapterMultipleSelectionTest",
+      "selector": "testSelectPresenterItemSetsSelectedIndexInWidget",
+      "kind": "modify",
+      "source_status": "matched"
+    }
+  ],
+  "20-St-evaluate-declare-global": [
+    {
+      "cls": "StObjectContextPresenterTest",
+      "selector": "testDoEvaluateDeclareGlobal",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "StPlaygroundPagePresenterTest",
+      "selector": "testDoEvaluateDeclareGlobal",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "OCCodeReparator",
+      "selector": "openMenu",
+      "kind": "modify",
+      "source_status": "matched"
+    }
+  ],
+  "20-StDebugger-skips": [
+    {
+      "cls": "StDebuggerContextPredicateTest",
+      "selector": "testPrintDescription",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "StDebuggerContextPredicateTest",
+      "selector": "testPrintPostMortemDescription",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "StDebuggerClientModelTest",
+      "selector": "testComputeInitialTopContext",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "StDebuggerTest",
+      "selector": "testGenerateAndProceed",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "StDebuggerTest",
+      "selector": "testSaveReceiverRawInspectionSelection",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "StDebuggerTest",
+      "selector": "testSaveReceiverRawInspectionSelectionAfterContextChange",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "StDebuggerTest",
+      "selector": "testRestoreReceiverRawInspectionSelection",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "StDebuggerTest",
+      "selector": "testRestoreReceiverRawInspectionSelectionAfterContextChange",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "StDebuggerTest",
+      "selector": "testReturnEnteredValue",
+      "kind": "modify",
+      "source_status": "matched"
+    }
+  ],
+  "20-StObjectTranscriptPresenterTest": [
+    {
+      "cls": "StObjectTranscriptPresenterTest",
+      "selector": "testTrueShowInspectorShowsInspector",
+      "kind": "modify",
+      "source_status": "matched"
+    }
+  ],
+  "20-StSettingsBrowserTest": [
+    {
+      "cls": "StSettingsBrowserTest",
+      "selector": "testSimulateCategoryPopulation",
+      "kind": "modify",
+      "source_status": "matched"
+    }
+  ],
+  "20-TFFI-disabled-tests": [
+    {
+      "cls": "FFICallbackParametersTest",
+      "selector": "testIdentityStruct",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "TFCallbacksTest",
+      "selector": "testCallbackNotRespectingLIFOOrderFailsReturn",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "TFUFFIFunctionCallTest",
+      "selector": "testLongCalloutDoesNotBlockImage",
+      "kind": "modify",
+      "source_status": "matched"
+    }
+  ],
+  "20-WeakAnnouncerTest": [
+    {
+      "cls": "AnnouncementSubscription",
+      "selector": "makeWeak",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "WeakAnnouncerTest",
+      "selector": "testNoWeakBlock",
+      "kind": "modify",
+      "source_status": "matched"
+    }
+  ],
+  "20-WriteBarrierTest": [
+    {
+      "cls": "TFFIBackend",
+      "selector": "on:float64At:put:",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "TFFIBackend",
+      "selector": "on:float32At:put:",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "WriteBarrierTest",
+      "selector": "testMutateByteArrayUsingDoubleAtPut",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "WriteBarrierTest",
+      "selector": "testMutateByteArrayUsingFloatAtPut",
+      "kind": "modify",
+      "source_status": "matched"
+    }
+  ],
+  "20-network-tests": [
+    {
+      "cls": "NetNameResolver class",
+      "selector": "localHostAddress",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "NetNameResolverTest",
+      "selector": "testLocalHostAddress",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "ZnHTTPSTest",
+      "selector": "testSNIPage",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "ZnHTTPSTest",
+      "selector": "testGetPharoVersion",
+      "kind": "modify",
+      "source_status": "matched"
+    }
+  ],
+  "20-platform-unix-resolver": [
+    {
+      "cls": "UnixResolverTest",
+      "selector": "testGetTempFromTMPDIR",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "UnixResolverTest",
+      "selector": "testXdgParseUserDirLineDocuments",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "UnixResolverTest",
+      "selector": "testXdgParseUserDirLineNotRoot",
+      "kind": "modify",
+      "source_status": "matched"
+    }
+  ],
+  "20-presenter-examples": [
+    {
+      "cls": "SpDemo class",
+      "selector": "example",
+      "kind": "add",
+      "source_status": "matched"
+    },
+    {
+      "cls": "SpComponentListSelectionExample class",
+      "selector": "example",
+      "kind": "add",
+      "source_status": "matched"
+    },
+    {
+      "cls": "SpCodeEditorPresenter class",
+      "selector": "example",
+      "kind": "add",
+      "source_status": "matched"
+    },
+    {
+      "cls": "MicTextPresenter class",
+      "selector": "example",
+      "kind": "add",
+      "source_status": "matched"
+    },
+    {
+      "cls": "MicrodownPresenter class",
+      "selector": "example",
+      "kind": "add",
+      "source_status": "matched"
+    },
+    {
+      "cls": "SpToolbarToggleButtonPresenter class",
+      "selector": "example",
+      "kind": "add",
+      "source_status": "matched"
+    },
+    {
+      "cls": "SpMenuItemPresenter class",
+      "selector": "example",
+      "kind": "add",
+      "source_status": "matched"
+    },
+    {
+      "cls": "SpMenuPresenter class",
+      "selector": "example",
+      "kind": "add",
+      "source_status": "matched"
+    }
+  ],
+  "22-interactive-session-tests": [
+    {
+      "cls": "SimulateMouseTest",
+      "selector": "testSimulateRightClick",
+      "kind": "modify",
+      "source_status": "matched"
+    }
+  ],
+  "23-defects-the-standard-runner-shows": [
+    {
+      "cls": "OutOfMemoryTest",
+      "selector": "setUp",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "ManifestCollectionsUnordered class",
+      "selector": "manuallyResolvedDependencies",
+      "kind": "modify",
+      "source_status": "matched"
+    }
+  ],
+  "24-stale-executable-comment": [
+    {
+      "cls": "Context class",
+      "selector": "tallyInstructions:",
+      "kind": "modify",
+      "source_status": "matched"
+    }
+  ],
+  "25-taskit-worker-pool-race": [
+    {
+      "cls": "AtomicSharedQueue",
+      "selector": "isProcessWaiting:",
+      "kind": "add",
+      "source_status": "matched"
+    },
+    {
+      "cls": "TKTWorkerProcess",
+      "selector": "isWaitingForTask",
+      "kind": "add",
+      "source_status": "matched"
+    },
+    {
+      "cls": "TKTWorker",
+      "selector": "isWaitingForTask",
+      "kind": "add",
+      "source_status": "matched"
+    },
+    {
+      "cls": "TKTWorkerProcess",
+      "selector": "suspendIfWaitingForTask",
+      "kind": "add",
+      "source_status": "matched"
+    },
+    {
+      "cls": "TKTWorker",
+      "selector": "suspendIfWaitingForTask",
+      "kind": "add",
+      "source_status": "matched"
+    },
+    {
+      "cls": "TKTCommonQueueWorkerPool",
+      "selector": "privateRemoveIdleWorkerIfNeeded",
+      "kind": "modify",
+      "source_status": "matched"
+    }
+  ],
+  "26-taskit-first-complete-tests": [
+    {
+      "cls": "TKTFutureTest",
+      "selector": "testFutureFirstCompleteOfSuccessIfFirstSuccessFaster",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "TKTFutureTest",
+      "selector": "testFutureFirstCompleteOfSuccessIfSecondSuccessFaster",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "TKTFutureTest",
+      "selector": "testFutureFirstCompleteOfFailsIfFirstFailsFaster",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "TKTFutureTest",
+      "selector": "testFutureFirstCompleteOfFailsIfSecondFailsFaster",
+      "kind": "modify",
+      "source_status": "matched"
+    }
+  ],
+  "27-atomic-shared-queue-wakeups": [
+    {
+      "cls": "WaitfreeQueue",
+      "selector": "nextIfNone:",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "AtomicSharedQueue",
+      "selector": "nextIfNone:",
+      "kind": "add",
+      "source_status": "matched"
+    },
+    {
+      "cls": "AtomicSharedQueue",
+      "selector": "next",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "AtomicSharedQueueTest",
+      "selector": "testSecondReaderGetsItemWhenFirstReaderHadTheLock",
+      "kind": "add",
+      "source_status": "source not located"
+    },
+    {
+      "cls": "AtomicSharedQueueTest",
+      "selector": "testReaderGetsItemThatCameWhileItResetTheSignals",
+      "kind": "add",
+      "source_status": "source not located"
+    },
+    {
+      "cls": "AtomicSharedQueueTest",
+      "selector": "testQueueIsFreeAfterReaderIsTerminatedInARead",
+      "kind": "add",
+      "source_status": "source not located"
+    }
+  ],
+  "28-simple-formatter-comments": [
+    {
+      "cls": "OCSimpleFormatter",
+      "selector": "basicFormatCommentFor:",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "OCSimpleFormatter",
+      "selector": "format:",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "OCSimpleFormatter",
+      "selector": "formatStatementCommentsFor:",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "OCSimpleFormatter",
+      "selector": "hoistedCommentsFor:",
+      "kind": "add",
+      "source_status": "matched"
+    },
+    {
+      "cls": "OCSimpleFormatter",
+      "selector": "collectHoistedCommentsOf:into:",
+      "kind": "add",
+      "source_status": "matched"
+    },
+    {
+      "cls": "OCSimpleFormatter",
+      "selector": "formatCommentsFor:",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "OCSimpleFormatter",
+      "selector": "formatBlock:",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "OCSimpleFormatter",
+      "selector": "formatArray:",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "OCSimpleFormatter",
+      "selector": "privateFormatMethodPatternMonoLineFor:",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "OCCodeSnippet class",
+      "selector": "simpleFormattedCodes",
+      "kind": "add",
+      "source_status": "matched"
+    },
+    {
+      "cls": "OCCodeSnippet",
+      "selector": "simpleFormattedCode",
+      "kind": "add",
+      "source_status": "matched"
+    },
+    {
+      "cls": "OCParseCodeSnippetTest",
+      "selector": "testSimpleFormattedCode",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "OCCodeSnippet class",
+      "selector": "badComments",
+      "kind": "modify",
+      "source_status": "matched"
+    }
+  ],
+  "29-code-importer-snippets": [
+    {
+      "cls": "CodeImporterCodeSnippetTest",
+      "selector": "testCodeImporter",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "OCCodeSnippet class",
+      "selector": "badExpressions",
+      "kind": "modify",
+      "source_status": "matched"
+    }
+  ],
+  "32-duration-wait-rounds-up": [
+    {
+      "cls": "Duration",
+      "selector": "asDelay",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "DurationTest",
+      "selector": "testAsDelayDoesNotRoundDown",
+      "kind": "add",
+      "source_status": "matched"
+    }
+  ],
+  "33-metalink-uninstall-order": [
+    {
+      "cls": "MetaLinkInstaller",
+      "selector": "uninstallFromAllAnonymousNodes:",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "MetaLinkNodesMapper",
+      "selector": "findNodeLike:forObject:",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "LinkInstallerTest",
+      "selector": "nodeSetHomedAt:",
+      "kind": "add",
+      "source_status": "matched"
+    },
+    {
+      "cls": "LinkInstallerTest",
+      "selector": "testUninstallVisitsEveryNodeWhenTheNodeSetCollides",
+      "kind": "add",
+      "source_status": "matched"
+    },
+    {
+      "cls": "LinkInstallerTest",
+      "selector": "testUninstallDoesNotRemoveTheMethodTwiceAfterASkippedNode",
+      "kind": "add",
+      "source_status": "matched"
+    }
+  ],
+  "34-znurl-query-order": [
+    {
+      "cls": "ZnUrl",
+      "selector": "equals:",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "ZnUrlTest",
+      "selector": "testEqualsWithQueryFieldsInAnotherOrder",
+      "kind": "add",
+      "source_status": "matched"
+    }
+  ],
+  "35-taskit-andthen-order": [
+    {
+      "cls": "TKTFutureStateWithRegistrationHook",
+      "selector": "hook:",
+      "kind": "add",
+      "source_status": "source not located"
+    },
+    {
+      "cls": "TKTFutureStateWithRegistrationHook",
+      "selector": "onSuccessDo:inFuture:",
+      "kind": "add",
+      "source_status": "source not located"
+    },
+    {
+      "cls": "TKTFuture",
+      "selector": "criticalLock",
+      "kind": "add",
+      "source_status": "matched"
+    },
+    {
+      "cls": "TKTFuture",
+      "selector": "initialize",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "TKTFuture",
+      "selector": "deploySuccess:",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "TKTFuture",
+      "selector": "deployFailure:",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "TKTFuture",
+      "selector": "onSuccessDo:",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "TKTFuture",
+      "selector": "onFailureDo:",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "TKTFuture",
+      "selector": "andThen:",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "TKTFutureTest",
+      "selector": "testFutureAndThenExecutesInOrderWithSlowFirstCallback",
+      "kind": "add",
+      "source_status": "matched"
+    },
+    {
+      "cls": "TKTFutureTest",
+      "selector": "testFutureAndThenRunsLaterBlocksWhenABlockEndsItsProcess",
+      "kind": "add",
+      "source_status": "matched"
+    },
+    {
+      "cls": "TKTFutureTest",
+      "selector": "testCallbackRegisteredWhileAnotherProcessDeploysIsScheduled",
+      "kind": "add",
+      "source_status": "matched"
+    }
+  ],
+  "36-taskit-newprocess-runner-tests": [
+    {
+      "cls": "TKTNewProcessTaskRunnerTest",
+      "selector": "testNewProcessTaskRunnerRunsInNewProcessEveryTime",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "TKTNewProcessTaskRunnerTest",
+      "selector": "testNewProcessTaskRunnerRunsNeverInLocalProcess",
+      "kind": "modify",
+      "source_status": "matched"
+    }
+  ],
+  "37-znbuffered-build-guard": [
+    {
+      "cls": "ZnBufferedReadWriteStreamTest",
+      "selector": "testReadThenWrite",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "ZnBufferedReadWriteStreamTest",
+      "selector": "testWriteThenRead",
+      "kind": "modify",
+      "source_status": "matched"
+    }
+  ],
+  "38-mc-load-keeps-method-stamp": [
+    {
+      "cls": "MCMethodDefinition",
+      "selector": "loadWithLoader:",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "MCPackageLoader",
+      "selector": "basicLoad",
+      "kind": "modify",
+      "source_status": "matched"
+    }
+  ],
+  "39-spotter-preview": [
+    {
+      "cls": "StSpotter",
+      "selector": "addPreviewPanelTo:",
+      "kind": "modify",
+      "source_status": "matched"
+    },
+    {
+      "cls": "StSpotter",
+      "selector": "queuedUpdateResultList",
+      "kind": "modify",
+      "source_status": "matched"
+    }
+  ],
+  "40-udp-broadcast": [
+    {
+      "cls": "UDPSocketTest",
+      "selector": "testUDPBroadcastError",
+      "kind": "modify",
+      "source_status": "matched"
+    }
+  ],
+  "41-spec-code-width": [
+    {
+      "cls": "SpCodePresenterTest",
+      "selector": "expectedFailures",
+      "kind": "modify",
+      "source_status": "matched"
+    }
+  ],
+  "42-process-monitor-yield": [
+    {
+      "cls": "ProcessMonitorTestService",
+      "selector": "allowRunningProcessesToFinish",
+      "kind": "modify",
+      "source_status": "matched"
+    }
+  ]
+}

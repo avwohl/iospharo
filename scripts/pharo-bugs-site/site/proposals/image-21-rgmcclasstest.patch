@@ -1,0 +1,57 @@
+diff --git a/src/Ring-Monticello-Tests/RGMCClassTest.class.st b/src/Ring-Monticello-Tests/RGMCClassTest.class.st
+--- a/src/Ring-Monticello-Tests/RGMCClassTest.class.st
++++ b/src/Ring-Monticello-Tests/RGMCClassTest.class.st
+@@ -8,13 +8,10 @@
+ { #category : 'tests' }
+ RGMCClassTest >> testClassesWithTraits [
+ 
+-	"classes without special slots"
+-
+-	self skip.
+-	"skip because of https://pharo.fogbugz.com/f/cases/22080/Monticello-wrongly-resolves-names-for-instance-variables-in-classes-that-contain-slots"
++	"classes with traits"
+ 
+ 	Smalltalk allClasses
+-		select: [ :each | each isTrait not and: [each traits isNotEmpty or: [ each class traits isNotEmpty ]] ]
++		select: [ :each | each isTrait not and: [each traits notEmpty or: [ each class traits notEmpty ]] ]
+ 		thenDo: [ :each | self testClass: each ]
+ ]
+ 
+diff --git a/src/Ring-Monticello-Tests/RGMCTest.class.st b/src/Ring-Monticello-Tests/RGMCTest.class.st
+--- a/src/Ring-Monticello-Tests/RGMCTest.class.st
++++ b/src/Ring-Monticello-Tests/RGMCTest.class.st
+@@ -55,8 +55,9 @@
+ 	self assert: def layout class equals: (self layoutClassesMapping at: aClass classLayout class).
+ 
+ 	def layout isPointerLayout ifTrue: [
+-		self assert: (def layout slots collect: [:each | each name]) equals: aClass instVarNames.].
+-	self assert: (def metaclass layout slots collect: [:each | each name]) equals: aClass class instVarNames.
++		"Monticello keeps only the slots the class defines itself, not the ones from its traits"
++		self assert: (def layout slots collect: [:each | each name]) asArray equals: (aClass localSlots collect: [:each | each name]) asArray.].
++	self assert: (def metaclass layout slots collect: [:each | each name]) asArray equals: (aClass class localSlots collect: [:each | each name]) asArray.
+ 	self assert: (def classVariables collect: [:each | each name]) equals: aClass classVarNames.
+ 	self assert: (def sharedPoolNames asArray) equals: aClass sharedPoolNames asArray.
+ 
+diff --git a/src/Ring-Monticello/MCClassDefinition.extension.st b/src/Ring-Monticello/MCClassDefinition.extension.st
+--- a/src/Ring-Monticello/MCClassDefinition.extension.st
++++ b/src/Ring-Monticello/MCClassDefinition.extension.st
+@@ -31,16 +31,16 @@
+ 		self variables do: [ :each |
+ 			(each class type = #instance) ifTrue: [
+ 				(each name includes: $>)
+-					ifFalse: [ def layout addSlot: (RGInstanceVariableSlot named: each name parent: def layout)]
++					ifFalse: [ def layout addSlot: (RGInstanceVariableSlot named: (each name copyWithout: $#) trimBoth parent: def layout)]
+ 					ifTrue: [
+ 						| unknownSlot |
+ 						unknownSlot := RGUnknownSlot named: ((each name copyUpTo: $=) copyWithout: $#) trimBoth parent: def layout.
+ 						unknownSlot expression: (each name copyAfter: $>) trimBoth.
+ 						def layout addSlot: unknownSlot]].
+ 			(each class type = #class) ifTrue: [
+-				def addClassVariable: (RGClassVariable named: each name parent: def)].
++				def addClassVariable: (RGClassVariable named: ((each name copyUpTo: $=) copyWithout: $#) trimBoth parent: def)].
+ 			(each class type = #classInstance) ifTrue: [
+-				metaclassDef layout addSlot: (RGInstanceVariableSlot named: each name parent: metaclassDef layout)].
++				metaclassDef layout addSlot: (RGInstanceVariableSlot named: (each name copyWithout: $#) trimBoth parent: metaclassDef layout)].
+ 			(each class type = #pool) ifTrue: [
+ 				def addSharedPool: (RGPoolVariable named: each name parent: def)]. ].
+ 		def]

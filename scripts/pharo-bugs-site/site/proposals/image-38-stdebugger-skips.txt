@@ -1,0 +1,69 @@
+﻿# Image 38 · StDebugger skips
+
+## Problem
+
+Debugger tests use stale context descriptions and fixtures that cannot reliably exercise resuming, stepping and modal requests.
+
+## Proposed fix
+
+Derive descriptions from the context, use a separate resumable process, verify inspector selections while stepping and supply a test response for the modal request.
+
+### Changed lines · `src/NewTools-Debugger-Tests/StDebuggerContextPredicateTest.class.st` (excerpt)
+
+```diff
+-	self skip.
+-	self assert: predicate printDescription equals: '0'
++
++	self assert: predicate printDescription equals: context printString
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/image-38-stdebugger-skips.patch
+
+Report · https://www.awohl.com/pharo_bugs1/image.html#image-38
+
+---
+
+Revisit debugger descriptions and inspector assertions. Some guards for earlier sources no longer match the current image.
+
+## Review status
+
+Tested draft. Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Focused checks ran after loading. The full runs use a different combination of changes.
+
+## Source
+
+https://github.com/pharo-spec/NewTools/tree/12ee0109349d7e16a2d9cf096fccfb83fa54f012
+
+Use a separate checkout of the commit below. Set PATCH to the full path of image-38-stdebugger-skips.patch.
+
+```sh
+git rev-parse HEAD
+# Expected 12ee0109349d7e16a2d9cf096fccfb83fa54f012
+git apply --check "$PATCH"
+git apply "$PATCH"
+```
+
+Load the changed definitions into a fresh image. For a behavioral comparison, load the same test definitions on the baseline first. Run the listed SUnit selectors with their parameters and compare results. Review setup, skip and expectation changes independently.
+
+### Changed files
+
+- src/NewTools-Debugger-Tests/StDebuggerContextPredicateTest.class.st
+- src/NewTools-Debugger-Tests/StDebuggerClientModelTest.class.st
+- src/NewTools-Debugger-Tests/StDebuggerTest.class.st
+
+### Focused checks
+
+Each line lists the check, before and after. A dash means no result was recorded.
+
+- StDebuggerClientModelTest>>testComputeInitialTopContext · — · PASS
+- StDebuggerContextPredicateTest>>testPrintDescription · — · PASS
+- StDebuggerContextPredicateTest>>testPrintPostMortemDescription · — · PASS
+- StDebuggerTest>>testGenerateAndProceed · — · PASS
+- StDebuggerTest>>testRestoreReceiverRawInspectionSelection · — · PASS
+- StDebuggerTest>>testRestoreReceiverRawInspectionSelectionAfterContextChange · — · PASS
+- StDebuggerTest>>testReturnEnteredValue · — · PASS
+- StDebuggerTest>>testSaveReceiverRawInspectionSelection · — · PASS
+- StDebuggerTest>>testSaveReceiverRawInspectionSelectionAfterContextChange · — · PASS
+
+Test conditions and limitations are at https://www.awohl.com/pharo_bugs1/methods.html
+
+AI-assisted review material. No upstream submission or acceptance is implied. Review each change independently and run the project’s own checks in a disposable checkout. This report is dated 13 December 2026.

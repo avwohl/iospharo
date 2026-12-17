@@ -1,0 +1,151 @@
+diff --git a/plugins/SocketPlugin/src/common/SocketPluginImpl.c b/plugins/SocketPlugin/src/common/SocketPluginImpl.c
+index 4e662cd..0a959c3 100644
+--- a/plugins/SocketPlugin/src/common/SocketPluginImpl.c
++++ b/plugins/SocketPlugin/src/common/SocketPluginImpl.c
+@@ -107,6 +107,7 @@ struct sockaddr_un
+ # include <arpa/inet.h>
+ # include <netdb.h>
+ #include <ifaddrs.h>
++#include <net/if.h>
+ 
+ #define closesocket(x) close(x)
+ #define SD_SEND 	SHUT_WR
+@@ -1716,12 +1717,17 @@ sqInt sqResolverLocalAddress(void) {
+ #ifndef _WIN32
+ 
+ 	/*
+-	 * TODO: Check all this code, because is does not work if you have more than one network interface.
++	 * Answer the IPv4 address of the first network interface that is up and is
++	 * not the loopback.  An interface that is also running, with an address
++	 * outside the link-local range 169.254/16, wins over one that is only up.
++	 *
++	 * Before, this function accepted only the interface names "eth0" and
++	 * "wlan0".  The answer was 0.0.0.0 on macOS (en0, en1, ...) and on a Linux
++	 * with predictable interface names (enp3s0, wlp2s0, ...).
+ 	 */
+ 
+ 	struct ifaddrs *ifaddr, *ifa;
+-    int s;
+-    char host[NI_MAXHOST];
++	struct ifaddrs *best = NULL, *fallback = NULL, *pick;
+     sqInt localAddr = 0;
+ 
+     if (getifaddrs(&ifaddr) == -1) {
+@@ -1732,25 +1738,27 @@ sqInt sqResolverLocalAddress(void) {
+ 
+     for (ifa = ifaddr; ifa != NULL; ifa = ifa->ifa_next) 
+     {
+-        if (ifa->ifa_addr == NULL)
+-            continue;  
++        unsigned char *bytes;
+ 
+-        s=getnameinfo(ifa->ifa_addr,sizeof(struct sockaddr_in),host, NI_MAXHOST, NULL, 0, NI_NUMERICHOST);
++        if (ifa->ifa_addr == NULL || ifa->ifa_addr->sa_family != AF_INET)
++            continue;
++        if (!(ifa->ifa_flags & IFF_UP) || (ifa->ifa_flags & IFF_LOOPBACK))
++            continue;
+ 
+-        if(((strcmp(ifa->ifa_name,"eth0")==0)||(strcmp(ifa->ifa_name,"wlan0")==0))&&(ifa->ifa_addr->sa_family==AF_INET))
+-        {
+-            if (s != 0)
+-            {
+-                success(false);
+-                return 0;
+-            }
+-            logTrace( "\tInterface : <%s>\n",ifa->ifa_name );
+-            logTrace( "\t IP       : <%s>\n", inet_ntoa(((struct sockaddr_in *)(ifa->ifa_addr))->sin_addr));
+-            if(localAddr == 0) { /* take the first plausible answer */
+-                localAddr = ((struct sockaddr_in *)(ifa->ifa_addr))->sin_addr.s_addr;
+-            }
+-           
++        bytes = (unsigned char *)&((struct sockaddr_in *)(ifa->ifa_addr))->sin_addr;
++        if ((ifa->ifa_flags & IFF_RUNNING) && !(bytes[0] == 169 && bytes[1] == 254)) {
++            best = ifa; /* take the first plausible answer */
++            break;
+         }
++        if (fallback == NULL)
++            fallback = ifa;
++    }
++
++    pick = (best != NULL) ? best : fallback;
++    if (pick != NULL) {
++        logTrace( "\tInterface : <%s>\n", pick->ifa_name );
++        logTrace( "\t IP       : <%s>\n", inet_ntoa(((struct sockaddr_in *)(pick->ifa_addr))->sin_addr));
++        localAddr = ((struct sockaddr_in *)(pick->ifa_addr))->sin_addr.s_addr;
+     }
+ 
+     freeifaddrs(ifaddr);
+diff --git a/tests/interfaceSelection.c b/tests/interfaceSelection.c
+new file mode 100644
+index 0000000..ccb920c
+--- /dev/null
++++ b/tests/interfaceSelection.c
+@@ -0,0 +1,47 @@
++/* Compile with SocketPlugin's include directories and defines on Unix.
++   Replace only interface enumeration. No live adapter or network is needed. */
++#include <arpa/inet.h>
++#include <ifaddrs.h>
++#include <net/if.h>
++#include <stdio.h>
++#include <stdlib.h>
++
++static struct ifaddrs *interfaces;
++static int releases;
++static int enumerateInterfaces(struct ifaddrs **out) {
++    *out = interfaces;
++    return 0;
++}
++static void releaseInterfaces(struct ifaddrs *list) {
++    if (list != interfaces) abort();
++    ++releases;
++}
++
++#define getifaddrs enumerateInterfaces
++#define freeifaddrs releaseInterfaces
++#include "../plugins/SocketPlugin/src/common/SocketPluginImpl.c"
++#undef getifaddrs
++#undef freeifaddrs
++
++struct VirtualMachine *interpreterProxy;
++void logMessage(int level, const char *file, const char *function, int line, ...) {}
++
++int main(void) {
++    struct sockaddr_in address = { .sin_family = AF_INET };
++    struct ifaddrs adapter = {
++        .ifa_name = "en7", .ifa_flags = IFF_UP | IFF_RUNNING,
++        .ifa_addr = (struct sockaddr *)&address
++    };
++    address.sin_addr.s_addr = htonl(0xc0000201); /* 192.0.2.1 */
++    interfaces = &adapter;
++    if (sqResolverLocalAddress() != 0xc0000201) {
++        fprintf(stderr, "FAIL: usable IPv4 address on en7 was ignored\n");
++        return 1;
++    }
++    adapter.ifa_flags = 0;
++    if (sqResolverLocalAddress() != 0) return 1;
++    adapter.ifa_flags = IFF_UP | IFF_LOOPBACK;
++    if (sqResolverLocalAddress() != 0 || releases != 3) return 1;
++    puts("PASS: arbitrary interface name, down and loopback cases");
++    return 0;
++}
+diff --git a/tests/interfaceSelection.sh b/tests/interfaceSelection.sh
+new file mode 100644
+index 0000000..52af402
+--- /dev/null
++++ b/tests/interfaceSelection.sh
+@@ -0,0 +1,15 @@
++#!/bin/sh
++# Run from the VM source checkout on macOS.
++set -eu
++cd "$(dirname "$0")/.."
++B=${1:?Pass the absolute path to a completed 64-bit CMake build directory}
++work=$(mktemp -d)
++trap 'rm -rf "$work"' EXIT
++cc -DLSB_FIRST=1 -O1 -ffunction-sections -fdata-sections -Wl,-dead_strip \
++    -Iinclude -Iinclude/pharovm -Iinclude/pharovm/common \
++    -Iinclude/pharovm/unix -Iinclude/pharovm/osx \
++    -I"$B/build/include/pharovm" -I"$B/generated/64/vm/include" \
++    -Iplugins/SocketPlugin/include/common -Iplugins/SocketPlugin/include/osx \
++    tests/interfaceSelection.c -o "$work/test"
++cd "$work"
++./test

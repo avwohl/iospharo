@@ -1,0 +1,148 @@
+diff --git a/src/Calypso-NavigationModel-Tests/ClyWrapQueryTest.class.st b/src/Calypso-NavigationModel-Tests/ClyWrapQueryTest.class.st
+--- a/src/Calypso-NavigationModel-Tests/ClyWrapQueryTest.class.st
++++ b/src/Calypso-NavigationModel-Tests/ClyWrapQueryTest.class.st
+@@ -21,10 +21,13 @@
+ 
+ { #category : 'tests' }
+ ClyWrapQueryTest >> testHasCompositeScopeFromSubqueries [
+-	<expectedFailure>
+-	"Async query must be created on single subquery.
+-	And in that case scope will be same as scope of this subquery"
+-	super testHasCompositeScopeFromSubqueries
++	"A wrapper query wraps exactly one subquery, so its scope is the scope of that subquery,
++	not a ClyCompositeScope (ClyWrapperQuery>>subqueries: refuses several subqueries)."
++	| scope subscope |
++	scope := query scope.
++	subscope := query subqueries anyOne scope.
++	self deny: scope class equals: ClyCompositeScope.
++	self assert: scope equals: subscope
+ ]
+ 
+ { #category : 'tests' }
+@@ -35,48 +38,102 @@
+ 
+ { #category : 'tests' }
+ ClyWrapQueryTest >> testIsExecutedFromMultipleScopeWhenSubqueriesAreFromScopesOfDifferentObjects [
+-	<expectedFailure>
+-	"Async query forbid creation on several subqueries.
+-	It shoud always wrap single query"
+-	super testIsExecutedFromMultipleScopeWhenSubqueriesAreFromScopesOfDifferentObjects
++	"A wrapper query wraps exactly one subquery (ClyWrapperQuery>>subqueries:), so the
++	multi-subquery setup of the inherited composite test must be refused."
++	| subqueriesBefore |
++	subqueriesBefore := query subqueries.
++	self
++		should: [ query subqueries: {
++		self subqueryFromScopeOf: self class.
++		self subqueryFromScopeOf: self class superclass.
++	} ]
++		raise: Error
++		whoseDescriptionIncludes: 'single subquery'
++		description: 'A wrapper query must refuse several subqueries'.
++	self assert: query subqueries equals: subqueriesBefore
+ ]
+ 
+ { #category : 'tests' }
+ ClyWrapQueryTest >> testIsExecutedFromSingleScopeWhenSubqueriesAreFromDifferentScopesOfSameObject [
+-	<expectedFailure>
+-	"Async query forbid creation on several subqueries.
+-	It shoud always wrap single query"
+-	super testIsExecutedFromSingleScopeWhenSubqueriesAreFromDifferentScopesOfSameObject
++	"A wrapper query wraps exactly one subquery (ClyWrapperQuery>>subqueries:), so the
++	multi-subquery setup of the inherited composite test must be refused."
++	| subqueriesBefore |
++	subqueriesBefore := query subqueries.
++	self
++		should: [ query subqueries: {
++		self subqueryFromScope: ClyExampleScope of: self class.
++		self subqueryFromScope: ClyExample2Scope of: self class.
++	} ]
++		raise: Error
++		whoseDescriptionIncludes: 'single subquery'
++		description: 'A wrapper query must refuse several subqueries'.
++	self assert: query subqueries equals: subqueriesBefore
+ ]
+ 
+ { #category : 'tests' }
+ ClyWrapQueryTest >> testNotExecutedFromMultipleScopeWhenAllSubqueriesAreFromEmptyScope [
+-	<expectedFailure>
+-	"Async query forbid creation on several subqueries.
+-	It shoud always wrap single query"
+-	super testNotExecutedFromMultipleScopeWhenAllSubqueriesAreFromEmptyScope
++	"A wrapper query wraps exactly one subquery (ClyWrapperQuery>>subqueries:), so the
++	multi-subquery setup of the inherited composite test must be refused."
++	| subqueriesBefore |
++	subqueriesBefore := query subqueries.
++	self
++		should: [ query subqueries: {
++		self subqueryFromScope: ClyExampleScope empty.
++		self subqueryFromScope: ClyExample2Scope empty.
++	} ]
++		raise: Error
++		whoseDescriptionIncludes: 'single subquery'
++		description: 'A wrapper query must refuse several subqueries'.
++	self assert: query subqueries equals: subqueriesBefore
+ ]
+ 
+ { #category : 'tests' }
+ ClyWrapQueryTest >> testNotExecutedFromMultipleScopeWhenSubqueriesAreFromDifferentScopesOfSameObject [
+-	<expectedFailure>
+-	"Async query forbid creation on several subqueries.
+-	It shoud always wrap single query"
+-	super testNotExecutedFromMultipleScopeWhenSubqueriesAreFromDifferentScopesOfSameObject
++	"A wrapper query wraps exactly one subquery (ClyWrapperQuery>>subqueries:), so the
++	multi-subquery setup of the inherited composite test must be refused."
++	| subqueriesBefore |
++	subqueriesBefore := query subqueries.
++	self
++		should: [ query subqueries: {
++		self subqueryFromScope: ClyExampleScope of: self class.
++		self subqueryFromScope: ClyExample2Scope of: self class.
++	} ]
++		raise: Error
++		whoseDescriptionIncludes: 'single subquery'
++		description: 'A wrapper query must refuse several subqueries'.
++	self assert: query subqueries equals: subqueriesBefore
+ ]
+ 
+ { #category : 'tests' }
+ ClyWrapQueryTest >> testNotExecutedFromSingleScopeWhenAllSubqueriesAreFromEmptyScope [
+-	<expectedFailure>
+-	"Async query forbid creation on several subqueries.
+-	It shoud always wrap single query"
+-	super testNotExecutedFromSingleScopeWhenAllSubqueriesAreFromEmptyScope
++	"A wrapper query wraps exactly one subquery (ClyWrapperQuery>>subqueries:), so the
++	multi-subquery setup of the inherited composite test must be refused."
++	| subqueriesBefore |
++	subqueriesBefore := query subqueries.
++	self
++		should: [ query subqueries: {
++		self subqueryFromScope: ClyExampleScope empty.
++		self subqueryFromScope: ClyExample2Scope empty.
++	} ]
++		raise: Error
++		whoseDescriptionIncludes: 'single subquery'
++		description: 'A wrapper query must refuse several subqueries'.
++	self assert: query subqueries equals: subqueriesBefore
+ ]
+ 
+ { #category : 'tests' }
+ ClyWrapQueryTest >> testNotExecutedFromSingleScopeWhenSubqueriesAreFromScopesOfDifferentObjects [
+-	<expectedFailure>
+-	"Async query forbid creation on several subqueries.
+-	It shoud always wrap single query"
+-	super testNotExecutedFromSingleScopeWhenSubqueriesAreFromScopesOfDifferentObjects
++	"A wrapper query wraps exactly one subquery (ClyWrapperQuery>>subqueries:), so the
++	multi-subquery setup of the inherited composite test must be refused."
++	| subqueriesBefore |
++	subqueriesBefore := query subqueries.
++	self
++		should: [ query subqueries: {
++		self subqueryFromScopeOf: self class.
++		self subqueryFromScopeOf: self class superclass.
++	} ]
++		raise: Error
++		whoseDescriptionIncludes: 'single subquery'
++		description: 'A wrapper query must refuse several subqueries'.
++	self assert: query subqueries equals: subqueriesBefore
+ ]

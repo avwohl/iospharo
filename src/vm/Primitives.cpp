@@ -24896,11 +24896,24 @@ PrimitiveResult Interpreter::primitiveWarpBits(int argCount) {
 
     if (!destForm.isObject() || !sourceForm.isObject()) return PrimitiveResult::Failure;
 
-    // The receiver's own colorMap was ignored outright, so a WarpBlt carrying one
-    // produced unmapped output. Fail so Smalltalk applies the map rather than
-    // writing wrong colours — same reasoning as the sourceMap check above.
-    if (!memory_.fetchPointer(BBColorMap, warpBlt).isNil())
-        return PrimitiveResult::Failure;
+    // The receiver's destination map indexes the averaged RGB components.
+    // Pharo's mixPix: fallback includes alpha in that index, which overflows
+    // these three-channel tables for opaque pixels.
+    const uint32_t* map = nullptr;
+    int channelBits = 0;
+    Oop colorMap = memory_.followForwarded(memory_.fetchPointer(BBColorMap, warpBlt));
+    if (!colorMap.isNil()) {
+        if (!colorMap.isObject()) return PrimitiveResult::Failure;
+        const auto* header = colorMap.asObjectPtr();
+        if (header->format() != ObjectFormat::Indexable32) return PrimitiveResult::Failure;
+        switch (header->byteSize() / sizeof(uint32_t)) {
+            case 512:   channelBits = 3; break;
+            case 4096:  channelBits = 4; break;
+            case 32768: channelBits = 5; break;
+            default: return PrimitiveResult::Failure;
+        }
+        map = reinterpret_cast<const uint32_t*>(header->bytes());
+    }
 
     if (width < 1 || height < 1) {
         popN(2); // pop args, leave receiver
@@ -24965,23 +24978,39 @@ PrimitiveResult Interpreter::primitiveWarpBits(int argCount) {
     intptr_t nStepsH = std::max(height - 1, (intptr_t)1);
     intptr_t nStepsW = std::max(width - 1, (intptr_t)1);
 
-    // WarpBlt quad corners: p1=TL, p2=BL, p3=BR, p4=TR (CCW from top-left)
-    // Left edge:  lerp(p1, p2, y/h)  — top-left to bottom-left
-    // Right edge: lerp(p4, p3, y/h)  — top-right to bottom-right
-    // Each scanline: lerp(pA, pB, x/w)
+    // WarpBlt names the first and last source pixels, both inclusive.
+    // Match deltaFrom:to:nSteps: and startFrom:to:offset: in the image.
+    // Reversing a span must visit the same samples in the opposite order.
+    struct Span { intptr_t start, step; };
+    auto span = [&](intptr_t from, intptr_t to, intptr_t steps) -> Span {
+        if (from == to) return {from, 0};
+        const intptr_t step = (std::abs(to - from) + FP_ONE) / (steps + 1) + 1;
+        if (from < to) return {from, step};
+        return {to + steps * step, -step};
+    };
+    const Span leftX = span(p1x, p2x, nStepsH), leftY = span(p1y, p2y, nStepsH);
+    const Span rightX = span(p4x, p3x, nStepsH), rightY = span(p4y, p3y, nStepsH);
 
-    auto clampSrc = [&](intptr_t sx, intptr_t sy) -> uint32_t {
-        if (sx < 0) sx = 0;
-        if (sy < 0) sy = 0;
-        if (sx >= srcWidth) sx = srcWidth - 1;
-        if (sy >= srcHeight) sy = srcHeight - 1;
-        size_t idx = static_cast<size_t>(sy * srcWidth + sx);
-        if (idx * 4 + 4 > srcBitsSize) return 0;
+    auto sample = [&](intptr_t px, intptr_t py) -> uint32_t {
+        if (px < 0 || py < 0) return 0;
+        const intptr_t sx = px / FP_ONE, sy = py / FP_ONE;
+        if (sx >= srcWidth || sy >= srcHeight) return 0;
+        const size_t idx = static_cast<size_t>(sy * srcWidth + sx);
+        if (idx >= srcBitsSize / sizeof(uint32_t)) return 0;
         return srcPixels[idx];
     };
 
     // Combination rule helper for writing pixels
     auto writePixel = [&](uint32_t* dst, uint32_t src) {
+        if (map) {
+            const int shift = 8 - channelBits;
+            const uint32_t r = ((src >> 16) & 0xff) >> shift;
+            const uint32_t g = ((src >> 8) & 0xff) >> shift;
+            const uint32_t b = (src & 0xff) >> shift;
+            const uint32_t index = (r << (2 * channelBits)) | (g << channelBits) | b;
+            // Cog reserves index zero for the completely transparent pixel.
+            src = map[index == 0 && src != 0 ? 1 : index];
+        }
         switch (combinationRule) {
             case 3:  *dst = src; break; // store
             case 34: { // alphaBlendScaled (premultiplied source-over)
@@ -25030,65 +25059,40 @@ PrimitiveResult Interpreter::primitiveWarpBits(int argCount) {
         }
     };
 
-    // Average n*n source pixels with proper alpha handling
-    auto sampleSmoothed = [&](intptr_t spx, intptr_t spy,
-                              intptr_t dspx, intptr_t dspy,
-                              intptr_t depy, intptr_t depx) -> uint32_t {
-        uint32_t sumA = 0, sumR = 0, sumG = 0, sumB = 0;
-        int nn = n * n;
-        for (int dy = 0; dy < n; dy++) {
-            for (int dx = 0; dx < n; dx++) {
-                intptr_t ssx = (spx + dspx * dx / n + depy * dy / n) / FP_ONE;
-                intptr_t ssy = (spy + dspy * dx / n + depx * dy / n) / FP_ONE;
-                uint32_t pix = clampSrc(ssx, ssy);
-                sumA += (pix >> 24) & 0xFF;
-                sumR += (pix >> 16) & 0xFF;
-                sumG += (pix >> 8)  & 0xFF;
-                sumB +=  pix        & 0xFF;
-            }
-        }
-        return ((sumA / nn) << 24) | ((sumR / nn) << 16) |
-               ((sumG / nn) << 8)  |  (sumB / nn);
-    };
-
     for (intptr_t y = cy0; y < cy1; y++) {
-        // Interpolation along y: fraction within dest rect
-        intptr_t fy = y - destY;
-
-        // Left edge source point at this row: lerp(p1, p2, fy/nStepsH)
-        intptr_t pAx = p1x + (p2x - p1x) * fy / nStepsH;
-        intptr_t pAy = p1y + (p2y - p1y) * fy / nStepsH;
-        // Right edge source point at this row: lerp(p4, p3, fy/nStepsH)
-        intptr_t pBx = p4x + (p3x - p4x) * fy / nStepsH;
-        intptr_t pBy = p4y + (p3y - p4y) * fy / nStepsH;
-
-        // Delta per column step
-        intptr_t dPx = (pBx - pAx) / nStepsW;
-        intptr_t dPy = (pBy - pAy) / nStepsW;
-
-        // Vertical delta (for smoothing subsampling — down the left edge)
-        intptr_t dVx = (p2x - p1x) / nStepsH;
-        intptr_t dVy = (p2y - p1y) / nStepsH;
-
+        const intptr_t fy = y - destY;
+        const Span rowX = span(leftX.start + leftX.step * fy, rightX.start + rightX.step * fy, nStepsW);
+        const Span rowY = span(leftY.start + leftY.step * fy, rightY.start + rightY.step * fy, nStepsW);
         uint32_t* dstRow = dstPixels + y * dstWidth;
 
         for (intptr_t x = cx0; x < cx1; x++) {
-            intptr_t fx = x - destX;
-            // Source point in fixed-point
-            intptr_t spx = pAx + dPx * fx;
-            intptr_t spy = pAy + dPy * fx;
-
+            const intptr_t fx = x - destX;
+            const intptr_t spx = rowX.start + rowX.step * fx;
+            const intptr_t spy = rowY.start + rowY.step * fx;
             if (n == 1) {
-                // No smoothing — just sample one pixel
-                intptr_t sx = spx / FP_ONE;
-                intptr_t sy = spy / FP_ONE;
-                uint32_t pix = clampSrc(sx, sy);
-                writePixel(&dstRow[x], pix);
-            } else {
-                // Smoothed: average n*n samples
-                uint32_t pix = sampleSmoothed(spx, spy, dPx, dPy, dVx, dVy);
-                writePixel(&dstRow[x], pix);
+                writePixel(&dstRow[x], sample(spx, spy));
+                continue;
             }
+
+            // Divide each increment once, retaining fixed-point coordinates
+            // until the lookup. pixPaint excludes transparent samples.
+            uint32_t sumA = 0, sumR = 0, sumG = 0, sumB = 0;
+            int count = 0;
+            for (int dy = 0; dy < n; dy++) {
+                for (int dx = 0; dx < n; dx++) {
+                    const uint32_t pix = sample(spx + (rowX.step / n) * dx + (leftX.step / n) * dy,
+                                                spy + (rowY.step / n) * dx + (leftY.step / n) * dy);
+                    if (combinationRule == 25 && pix == 0) continue;
+                    ++count;
+                    sumA += pix >> 24;
+                    sumR += (pix >> 16) & 0xFF;
+                    sumG += (pix >> 8) & 0xFF;
+                    sumB += pix & 0xFF;
+                }
+            }
+            if (count < n * n / 2) continue;
+            writePixel(&dstRow[x], ((sumA / count) << 24) | ((sumR / count) << 16) |
+                                   ((sumG / count) << 8) | (sumB / count));
         }
     }
 
@@ -34874,20 +34878,12 @@ PrimitiveResult Interpreter::primitiveSameThreadCallout(int argCount) {
         fflush(stderr);
     }
 
-    // Perform the FFI call on the current (VM) thread.
-    // The standard Pharo VM runs the interpreter on the main thread, but
-    // we run it on a background thread. We do NOT dispatch to the main
-    // thread because: (1) dispatching via dispatch_sync causes autoreleased
-    // ObjC objects to be freed between calls (the main thread's run loop
-    // drains its pool), turning ExternalAddress pointers into dangling refs;
-    // (2) AppKit methods that need the main thread are swizzled to no-ops
-    // on Mac Catalyst; (3) Foundation methods are thread-safe.
-    // The VM thread has a long-lived autorelease pool (pushed at startup)
-    // that keeps ObjC objects alive for the duration of the VM.
+    // Call on the VM thread except for desktop AppKit menu installation.
+    // Keep autoreleased objects alive across successive image callouts.
 #if __APPLE__
     {
         FFICallCtx ctx = {cif, funcPtr, returnHolder, argPtrs, returnSize};
-        if (!objc_guarded_call(doFFICall, &ctx)) {
+        if (!objc_guarded_ffi_call(doFFICall, &ctx, funcPtr, cif->nargs, argPtrs)) {
             memset(returnHolder, 0, returnSize);
         }
     }

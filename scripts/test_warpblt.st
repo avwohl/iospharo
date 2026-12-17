@@ -15,11 +15,8 @@
              R, G and B, dropping alpha. testSmoothedPreservesAlpha covers
              that path, which is the one taken whenever the primitive fails.
 
- testColorMapIsHonoured covers the 2026-08-16 change: primitiveWarpBits never
- read the receiver's colorMap and so produced unmapped output. It now fails to
- Smalltalk when a map is set. The test does not care which side does the work
- -- it asserts the mapped result, so it passes on a VM that implements mapped
- warping in the primitive and on one that falls back."!
+ Colour map tests check both the mapped output and how a 32-bit ARGB
+ pixel indexes each standard three-channel Bitmap table."!
 
 TestCase subclass: #WarpBltTest
   instanceVariableNames: ''
@@ -133,18 +130,45 @@ testSmoothedPreservesAlpha
   pixel := dst pixelValueAt: 16 @ 16.
   self assert: (pixel bitShift: -24) equals: 255! !
 
+!WarpBltTest methodsFor: 'tests - smoothing'!
+testReductionUsesWholeSource
+  "Each output pixel averages the corresponding 2 by 2 source cell.
+   Interpolating between pixel centres loses samples at the right and bottom."
+  | src dst |
+  src := Form extent: 8 @ 8 depth: 32.
+  1 to: 64 do: [ :i | src bits at: i put: (16rFF000000 + i - 1) ].
+  dst := Form extent: 4 @ 4 depth: 32.
+  self warp: src into: dst cellSize: 2.
+  0 to: 3 do: [ :y | 0 to: 3 do: [ :x |
+    self assert: (dst pixelValueAt: x @ y)
+      equals: (16rFF000004 + (y * 16) + (x * 2)) ] ]! !
+
+!WarpBltTest methodsFor: 'tests - colour map'!
+testColorMapIndex
+  "Black and near-black share index 1. Only a zero pixel uses index 0.
+   Check the high bits of each RGB channel independently of alpha."
+  | src dst warp map |
+  src := Form extent: 8 @ 8 depth: 32.
+  dst := Form extent: 8 @ 8 depth: 32.
+  #( (512 375) (4096 2766) (32768 22333) ) do: [ :spec |
+    map := Bitmap new: spec first.
+    1 to: map size do: [ :i | map at: i put: (16rFF000000 + i - 1) ].
+    #(1 2) do: [ :n |
+      warp := WarpBlt toForm: dst.
+      warp sourceForm: src; cellSize: n; colorMap: map; combinationRule: Form over.
+      warp sourceQuad: (0 @ 0 corner: src extent) innerCorners
+        destRect: (0 @ 0 extent: dst extent).
+      #(0 16rFF000000 16rFF000001 16r7FAACCEE 16rFFAACCEE)
+        with: {0. 1. 1. spec second. spec second}
+        do: [ :pixel :index |
+          src bits atAllPut: pixel.
+          dst bits atAllPut: 0.
+          warp warpBits.
+          self assert: (dst pixelValueAt: 4 @ 4) equals: (16rFF000000 + index) ] ] ]! !
+
 !WarpBltTest methodsFor: 'tests - colour map'!
 testColorMapIsHonouredWhenSmoothing
-  "A colorMap on the receiver maps each warped pixel through
-   mixPix:sourceMap:destMap:. Our VM primitive does not implement mapping;
-   since 2026-08-16 it fails when a map is set rather than quietly emitting
-   unmapped pixels, so Smalltalk performs the mapped warp. Before that fix
-   this answered red -- the source colour, straight through.
-
-   cellSize must be > 1: Pharo's own fallback only consults colorMap on the
-   smoothing path. At cellSize 1 it pokes source pixels across unmapped, so
-   there is no mapped behaviour to assert there.
-
+  "Map a solid red source to solid blue after smoothing.
    colorMap must be set *after* cellSize:, because cellSize: overwrites it
    with (Color colorMapIfNeededFrom: 32 to: destForm depth) for any size > 1."
   | src dst warp map blue |

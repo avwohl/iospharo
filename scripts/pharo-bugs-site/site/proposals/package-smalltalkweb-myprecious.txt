@@ -1,0 +1,54 @@
+﻿# SmalltalkWeb/MyPrecious · smalltalkweb myprecious
+
+## Problem
+
+A short read after the peer disconnects can leave the receiver looping on a closed socket.
+
+## Proposed fix
+
+Require the exact byte count for each part of the message and stop the reception service on closure. Keep listening after a timeout on an open connection.
+
+### Changed lines · `MyPreciousNet/MpSocketStreamConnection.class.st` (excerpt)
+
+```diff
++	bytes := socketStream next: count.
++	bytes size < count ifTrue: [ ^ MpConnectionFailed signal: 'Connection closed by the other side' ].
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/package-smalltalkweb-myprecious.patch
+
+Report · https://www.awohl.com/pharo_bugs1/bugs/pkg-myprecious.html
+
+---
+
+Review the socket connection and test deadline changes. These timings depend on host load.
+
+## Review status
+
+Source loaded. Loaded and checked the changed definitions in a disposable package image. The package table records the broader prepared run, which includes other setup changes.
+
+## Source
+
+https://github.com/SmalltalkWeb/MyPrecious/tree/90e021e1bd0215d35eca0f1afcc20df7c5023ab8
+
+Use a separate checkout of the commit below. Set PATCH to the full path of package-smalltalkweb-myprecious.patch.
+
+```sh
+git rev-parse HEAD
+# Expected 90e021e1bd0215d35eca0f1afcc20df7c5023ab8
+git apply --check "$PATCH"
+git apply "$PATCH"
+```
+
+Load the changed definitions into a fresh image. For a behavioral comparison, load the same test definitions on the baseline first. Run the listed SUnit selectors with their parameters and compare results. Review setup, skip and expectation changes independently.
+
+### Changed files
+
+- MyPreciousNet/MpSocketStreamConnection.class.st
+- MyPrecious/MpConnection.class.st
+- MyPreciousNetTests/MpTcpMiddlewareTest.class.st
+- MyPreciousTests/MpMiddlewareTest.class.st
+
+Test conditions and limitations are at https://www.awohl.com/pharo_bugs1/methods.html
+
+AI-assisted review material. No upstream submission or acceptance is implied. Review each change independently and run the project’s own checks in a disposable checkout. This report is dated 13 December 2026.

@@ -1,0 +1,68 @@
+﻿# VM 5 · Immutability of typed stores
+
+## Problem
+
+Four typed writes changed the bytes of a read-only receiver.
+
+## Proposed fix
+
+Check the destination in the interpreter and exit the JIT fast path for immutable receivers. Distinguish writing through an ExternalAddress from changing the address object.
+
+### Changed lines · `smalltalksrc/VMMaker/StackInterpreterPrimitives.class.st` (excerpt)
+
+```diff
++	(objectMemory isObjImmutable: rcvr) ifTrue: [ ^ self primitiveFailFor: PrimErrNoModification ].
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/vm-5-typed-stores-write-barrier.patch
+
+Report · https://www.awohl.com/pharo_bugs1/vm.html#vm-5
+
+---
+
+Four typed store operations changed a read-only receiver in the control build. The combined build rejected all four and preserved the bytes. The companion image tests exercise the higher-level accessors.
+
+## Review status
+
+Combined build. The comparison is between a clean ARM64 build and a combined build of nine VM changes. It does not isolate the effect of one patch. VMMaker ran with the new regression tests on both variants. Its host image is Pharo 14. The JIT simulations use only the aarch64 case with Unicorn 2.1.4. An initial run could not locate the library. The rerun supplied its path and selected ARM64 in the test matrix. Other simulated ISAs remain unverified. Some initial interpreter simulations errored in host methods. The direct stores and the image-side tests provide separate evidence.
+
+## Source
+
+https://github.com/pharo-project/pharo-vm/tree/0b4d5a5d8e817d5998b6944ed59fead8061ca383
+
+Use a separate checkout of the commit below. Set PATCH to the full path of vm-5-typed-stores-write-barrier.patch.
+
+```sh
+git rev-parse HEAD
+# Expected 0b4d5a5d8e817d5998b6944ed59fead8061ca383
+git apply --check "$PATCH"
+git apply "$PATCH"
+```
+
+Regenerate the VM from its Smalltalk sources when applicable. Rebuild the core and affected plugins. Use the same image for both builds. VMMaker tests require the test methods in both simulator images. See the project README for the other changes present in the comparison.
+
+### Changed files
+
+- smalltalksrc/VMMaker/CogObjectRepresentationForSpur.class.st
+- smalltalksrc/VMMaker/StackInterpreterPrimitives.class.st
+- smalltalksrc/VMMakerTests/VMByteArrayAccessPrimitive.class.st
+- smalltalksrc/VMMakerTests/VMJittedByteArrayAccessPrimitiveTest.class.st
+- smalltalksrc/VMMakerTests/VMPrimitiveTest.class.st
+
+### Focused checks
+
+Each line lists the check, before and after. A dash means no result was recorded.
+
+- VMByteArrayAccessPrimitive>>testFFIIntegerAtPut64bitFailsIfReceiverIsImmutable · 4 ERROR · 4 PASS
+- VMByteArrayAccessPrimitive>>testFFIIntegerAtPutFailsIfReceiverIsImmutable · 4 ERROR · 4 PASS
+- VMJittedByteArrayAccessPrimitiveTest>>testPrimitiveStoreFloat64DoesNotStoreIfReceiverIsImmutable · FAIL · PASS
+- VMJittedByteArrayAccessPrimitiveTest>>testPrimitiveStoreInt32DoesNotStoreIfReceiverIsImmutable · FAIL · PASS
+- VMJittedByteArrayAccessPrimitiveTest>>testPrimitiveStoreUInt64DoesNotStoreIfReceiverIsImmutable · FAIL · PASS
+- VMPrimitiveTest>>testPrimitiveStoreFloat64IntoBytesFailsIfObjectIsImmutable · 4 FAIL · 4 PASS
+- VMPrimitiveTest>>testPrimitiveStoreInt32IntoBytesFailsIfObjectIsImmutable · 4 ERROR · 4 PASS
+- VMPrimitiveTest>>testPrimitiveStoreUInt8IntoBytesFailsIfObjectIsImmutable · 4 ERROR · 4 PASS
+- Four typed-store checks in the running VM · 4 stores changed bytes · 4 rejected, bytes unchanged
+
+Test conditions and limitations are at https://www.awohl.com/pharo_bugs1/methods.html
+
+AI-assisted review material. No upstream submission or acceptance is implied. Review each change independently and run the project’s own checks in a disposable checkout. This report is dated 13 December 2026.

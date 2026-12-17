@@ -1,10 +1,41 @@
-# Pharo 13 and Pharo 14 image issues we patch
+# Pharo 13 through 15 image issues we patch
 
-This is the consolidated list of bugs in the standard Pharo 13 and Pharo 14 images
+This is the consolidated list of bugs in the standard Pharo images
 (`/tmp/harness/Pharo.image`, fetched via `https://get.pharo.org/64/130`)
 that we need to patch locally for our VM to work the same way as
 stock Cog.  See also `docs/vm-compat-bugs.md` for open VM-side defects, and
 `docs/deferred.md` for intentional platform gaps.
+
+## Pharo 15 build 257 on macOS (2026-12-13)
+
+The image preparation step applies these changes on both VMs. The source
+files are in `scripts/image-fixes/`. Run `python3 scripts/gen-image-fixes.py`
+after editing them.
+
+- **Spec sorting (20)**. The Pharo 14 and 15 list presenter already has the
+  sorting callback. Add the missing delegate to the column view in those
+  images. Installing it on the common ancestor left a duplicate method.
+- **TaskIt (36)**. Waiting for a future did not wait for its separately
+  scheduled callback. The tests now check the process objects returned by
+  the ten futures. A queue that is still empty cannot pass the second test.
+- **Spotter (39)**. Each batch of search results cleared the list selection
+  and reselected the same presenter. An Intel trace showed five preview
+  requests for the same object. Defer preview refresh until the end of
+  the batch and compare presenter identities. Direct selection changes
+  still refresh immediately.
+- **UDP (40)**. On this Mac the disabled send raised `NoBroadcastAllowed`,
+  and the enabled send raised Darwin `EHOSTUNREACH`. The test checks the
+  socket option on each socket and permits that routing error only on
+  the enabled path. It does not establish delivery on a live network.
+- **Spec width (41)**. The interactive desktop passes the inherited width
+  assertion. Pharo 15 still listed this method as an expected failure,
+  so SUnit reported the pass as a failure. Keep the original assertion.
+- **Process monitor (42)**. A timer can preempt a worker during
+  `Process>>doTerminationFromYourself`. The next monitor check saw it
+  in the ready queue and raised `TestLeftRunningProcess`. Allow a second
+  yield when the first one made no progress and a peer is still ready.
+  Blocked workers and a second turn without progress still reach the
+  leak check.
 
 
 ## TraitFileOutTest depends on IdentitySet order (2026-10-17, not patched)
@@ -497,6 +528,9 @@ The record of each repair (cause, fix and proof) is in `docs/upstream/pharo-imag
 | `32-duration-wait-rounds-up.st` | `Duration>>asDelay`, new `DurationTest>>testAsDelayDoesNotRoundDown` | A wait for a Duration can end up to 1 millisecond before the Duration has passed | image code | section "Defects that the package run found" below |
 | `33-metalink-uninstall-order.st` | `MetaLinkInstaller>>uninstallFromAllAnonymousNodes:`, `MetaLinkNodesMapper>>findNodeLike:forObject:`, two new tests of `LinkInstallerTest` | The uninstall of an object-specific link skips a node when two nodes collide in the node set of the link; a later uninstall for the same object removes the method two times (`KeyNotFound`) | image code | section "Defects that the package run found" |
 | `34-znurl-query-order.st` | `ZnUrl>>equals:`, new `ZnUrlTest>>testEqualsWithQueryFieldsInAnotherOrder` | Two URLs with the same query fields in another order are equal in Pharo 13 and not equal in Pharo 14 | image code | section "Defects that the package run found" |
+| `35-taskit-andthen-order.st` | `TKTFuture>>andThen:`, `deploySuccess:`, `deployFailure:`, `onSuccessDo:`, `onFailureDo:`, `initialize`; 3 new tests of `TKTFutureTest` | The blocks of several `andThen:` sends to one future run in any order; a callback that one process registers while another process deploys the result can be lost | image code | section "Defects that the package run found" |
+| `37-znbuffered-build-guard.st` | `ZnBufferedReadWriteStreamTest>>testReadThenWrite`, `>>testWriteThenRead` | The guard `SystemVersion current build < 690` skips the two tests in each Pharo 15 build before 690: the build number starts again for each Pharo version | test | [pharo15-check.md](pharo15-check.md) |
+| `38-mc-load-keeps-method-stamp.st` | `MCMethodDefinition>>loadWithLoader:`, `MCPackageLoader>>basicLoad` | A Monticello load of a snapshot of the image installs each method with no stamp.  Two causes: the loader gives the method installer the instance variable `timeStamp`, which stays nil for a definition with a lazy stamp; and the load runs inside `deferFlushDuring:`, where `FilesSourcesManager>>timeStampAt:for:` answers `''`.  `MCStWriterTest` fails after `MCPackageTest` in one image (Pharo 14 and 15) | image code | [pharo15-check.md](pharo15-check.md) |
 
 ### The code snippet skips (2026-11-17, repaired)
 
@@ -526,8 +560,9 @@ comment that the AST does not have.
 
 The tests of the image do not show the first two defects and the fourth
 one.  Tests of packages of the 200-package run showed them.  The third
-defect showed in some sweeps of our VM only, and is in this list because the
-same work found it.
+defect showed in some sweeps of our VM only, and the fifth in one sweep of
+the patched Cog; the two are in this list because the same work found
+them.
 
 - `RBNamespace>>renameClass:to:around:` (entry 31, found by Chanel).  The
   method adds the rename change to the changes of the namespace and keeps
@@ -598,6 +633,42 @@ same work found it.
   - Another place for the repair is `ZnMultiValueDictionary>>=`.  That also
     changes the equality of header collections, so entry 34 does the small
     change.
+- The order of `andThen:` blocks in TaskIt (entry 35, found by a sweep).
+  `TKTFutureTest>>testFutureAndThenExecutesInOrder` failed one time in a
+  sweep of the patched Cog ("Got #(2 3 1) instead of #(1 2 3)") and passed
+  in about ten sweeps before.
+  - The class comment of `TKTFuture` promises that the blocks of `andThen:`
+    run one after the other, and its example is a cascade of `andThen:`
+    sends to one future.  `andThen:` registers each block as a normal
+    callback, and the deployment schedules one task for each callback on a
+    pool with more than one worker.  So the blocks run in parallel.
+  - A loop of 1000 runs of the test does not show the defect on stock Cog
+    or on our VM.  A new test makes the first block wait 100 ms.  Before
+    the repair it fails 5 of 5 runs on each VM.
+  - The repair chains the blocks: a block runs after the future of the
+    block before it has its value.  That future gets its value in an
+    `ensure:`, so a block that ends its process does not stop the later
+    blocks.
+  - The chain registers a callback in one worker while another worker can
+    deploy.  In `TKTFuture` these two steps were not atomic: a deployment
+    between the test of the state and the registration lost the callback.
+    The entry puts the two steps under one mutex.  A new test forces the
+    interleaving with a state object that deploys from another process at
+    the registration.  Before the repair it fails 5 of 5 runs on each VM.
+  - After the repair: the three new tests pass 20 of 20 runs on stock Cog,
+    the patched Cog and our VM; 3000 cascades give the right order with no
+    future left unfinished on stock Cog and on our VM; the sweeps
+    `sweep14-new13` (our VM) and `sweepcogp14-new10` (patched Cog) each
+    have 39465 tests, 39377 pass, 0 failures and 0 errors.
+  - Not repaired: `valueSemaphore` gives one signal, so two processes that
+    wait for one future are not both woken.
+  - An observation with no cause yet: a test of `TKTFutureTest` that
+    compiled a method into an anonymous class had an error in a run of the
+    whole class as one suite from an eval, on the two VMs
+    (`shouldLogWithEpicea` sent to nil in the Epicea monitor).  The runners
+    of the sweeps set the test case of the test environment themselves, so
+    they do not show it.  The tests of entry 33 compile into an anonymous
+    class too and pass in the same kind of run.
 
 ## Upstream wishlist — verified image bugs we do NOT patch (2026-07-07)
 

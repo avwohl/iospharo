@@ -1,0 +1,51 @@
+﻿# JavierLarre/pharo-test-analysis · javierlarre pharo test analysis
+
+## Problem
+
+The baseline omits a debugger dependency and refers to the wrong test package.
+
+## Proposed fix
+
+Require RottenTestsDebugger for TestSmellsDetector, include RottenTestsDebugger-Tests in Tests and keep group declarations inside the platform block.
+
+### Changed lines · `src/BaselineOfFirstToFix/BaselineOfFirstToFix.class.st` (excerpt)
+
+```diff
+-				package: 'TestSmellsDetector';
++				package: 'TestSmellsDetector' with: [ spec requires: #('RottenTestsDebugger') ];
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/package-javierlarre-pharo-test-analysis.patch
+
+Report · https://www.awohl.com/pharo_bugs1/bugs/pkg-pharo-test-analysis.html
+
+---
+
+Review test group and dependency declarations in BaselineOfFirstToFix.
+
+## Review status
+
+Source check. The patch applies to the pinned source. Changed Tonel class and extension files were parsed in Pharo. Dependency resolution and a clean load of this specific checkout were not established.
+
+## Source
+
+https://github.com/JavierLarre/pharo-test-analysis/tree/cbc92d1312305a537813d2707d9e5dd07abc054e
+
+Use a separate checkout of the commit below. Set PATCH to the full path of package-javierlarre-pharo-test-analysis.patch.
+
+```sh
+git rev-parse HEAD
+# Expected cbc92d1312305a537813d2707d9e5dd07abc054e
+git apply --check "$PATCH"
+git apply "$PATCH"
+```
+
+Check the project baseline and dependency versions, then load the affected packages into a fresh image and run the project suite. Review any changed test groups before comparing counts.
+
+### Changed files
+
+- src/BaselineOfFirstToFix/BaselineOfFirstToFix.class.st
+
+Test conditions and limitations are at https://www.awohl.com/pharo_bugs1/methods.html
+
+AI-assisted review material. No upstream submission or acceptance is implied. Review each change independently and run the project’s own checks in a disposable checkout. This report is dated 13 December 2026.

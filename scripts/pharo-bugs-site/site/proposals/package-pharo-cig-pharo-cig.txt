@@ -1,0 +1,60 @@
+﻿# pharo-cig/pharo-cig · pharo cig pharo cig
+
+## Problem
+
+The binding models libclang’s CXString as an external object, losing the flags that travel with its data pointer.
+
+## Proposed fix
+
+Pass a CXStructure by value with data and private_flags fields. Use the complete structure for string access and disposal, then clear both fields.
+
+### Changed lines · `src/CIG-LibClang/CXString.class.st` (excerpt)
+
+```diff
+-
++
++{ #category : 'field definition' }
++CXString class >> fieldsDesc [
++
++	^ #(
++	void *data;
++	uint private_flags;
++	)
++]
++
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/package-pharo-cig-pharo-cig.patch
+
+Report · https://www.awohl.com/pharo_bugs1/bugs/package-pharo-cig-pharo-cig.html
+
+---
+
+Represent libclang’s CXString as a structure passed by value. The retest also supplied GNU C++ 14 headers and a platform SDK. A cold Intel import exceeded the default ten-second limit.
+
+## Review status
+
+Retested package. The patch applies to the pinned source. Changed Tonel class and extension files were parsed in Pharo. Dependency resolution and a clean load of this specific checkout were not established.
+
+## Source
+
+https://github.com/pharo-cig/pharo-cig/tree/e714f8fd0658f3f4976bc40d2831a5a68b577c55
+
+Use a separate checkout of the commit below. Set PATCH to the full path of package-pharo-cig-pharo-cig.patch.
+
+```sh
+git rev-parse HEAD
+# Expected e714f8fd0658f3f4976bc40d2831a5a68b577c55
+git apply --check "$PATCH"
+git apply "$PATCH"
+```
+
+Check the project baseline and dependency versions, then load the affected packages into a fresh image and run the project suite. Review any changed test groups before comparing counts.
+
+### Changed files
+
+- src/CIG-LibClang/CXString.class.st
+
+Test conditions and limitations are at https://www.awohl.com/pharo_bugs1/methods.html
+
+AI-assisted review material. No upstream submission or acceptance is implied. Review each change independently and run the project’s own checks in a disposable checkout. This report is dated 13 December 2026.

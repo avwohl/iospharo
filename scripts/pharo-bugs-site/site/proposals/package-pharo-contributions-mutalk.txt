@@ -1,0 +1,57 @@
+﻿# pharo-contributions/mutalk · pharo contributions mutalk
+
+## Problem
+
+A deliberately recursive mutant can exhaust the heap before the fixture’s normal timeout.
+
+## Proposed fix
+
+Limit the infinite-loop fixture to one second. The patch also updates PackageOrganizer use, enables an exporter test and adjusts timing thresholds.
+
+### Changed lines · `src/MuTalk-Tests/MTFakeInfiniteLoopsTest.class.st` (excerpt)
+
+```diff
++MTFakeInfiniteLoopsTest >> defaultTimeLimit [
++	"A mutant of the two methods under test is a loop or a recursion with no end.  Only this limit stops the mutant, and a recursion fills about 1 GB of memory each second."
++
++	^ 1 second
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/package-pharo-contributions-mutalk.patch
+
+Report · https://www.awohl.com/pharo_bugs1/bugs/pkg-mutalk.html
+
+---
+
+The retest uses a shorter time limit for the recursive mutant fixture and a prepared checkout. Confirm that mutant classification remains correct under slower scheduling.
+
+## Review status
+
+Source loaded. Loaded and checked the changed definitions in a disposable package image. The package table records the broader prepared run, which includes other setup changes.
+
+## Source
+
+https://github.com/pharo-contributions/mutalk/tree/a2b6019bf4204fed68091d328ab2faaf4e2e789b
+
+Use a separate checkout of the commit below. Set PATCH to the full path of package-pharo-contributions-mutalk.patch.
+
+```sh
+git rev-parse HEAD
+# Expected a2b6019bf4204fed68091d328ab2faaf4e2e789b
+git apply --check "$PATCH"
+git apply "$PATCH"
+```
+
+Load the changed definitions into a fresh image. For a behavioral comparison, load the same test definitions on the baseline first. Run the listed SUnit selectors with their parameters and compare results. Review setup, skip and expectation changes independently.
+
+### Changed files
+
+- src/MuTalk-Tests/MTFakeInfiniteLoopsTest.class.st
+- src/MuTalk-CI/MTCITonelJsonExporter.class.st
+- src/MuTalk-CI-Tests/MTCITonelJsonExporterTest.class.st
+- src/MuTalk-TestResources/MTAuxiliarTestClassForCompositeTestFilter.class.st
+- src/MuTalk-Tests/MTCompositeTestFilterTest.class.st
+
+Test conditions and limitations are at https://www.awohl.com/pharo_bugs1/methods.html
+
+AI-assisted review material. No upstream submission or acceptance is implied. Review each change independently and run the project’s own checks in a disposable checkout. This report is dated 13 December 2026.

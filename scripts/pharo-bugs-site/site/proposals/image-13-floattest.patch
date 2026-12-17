@@ -1,0 +1,11 @@
+diff --git a/src/Kernel-Tests/FloatTest.class.st b/src/Kernel-Tests/FloatTest.class.st
+--- a/src/Kernel-Tests/FloatTest.class.st
++++ b/src/Kernel-Tests/FloatTest.class.st
+@@ -774,7 +774,6 @@
+ 	This test does verify this rule"
+ 
+ 	| compareSelectors theNaN anotherNaN comparand brokenMethods warningMessage |
+-	self skip.
+ 	compareSelectors := #(#< #<= #> #>= #=).
+ 	theNaN := Float nan.
+ 	anotherNaN := Float infinity - Float infinity.

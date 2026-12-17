@@ -1,0 +1,40 @@
+diff --git a/src/System-Time-Tests/DurationTest.class.st b/src/System-Time-Tests/DurationTest.class.st
+index aa651e1..158bb41 100644
+--- a/src/System-Time-Tests/DurationTest.class.st
++++ b/src/System-Time-Tests/DurationTest.class.st
+@@ -67,6 +67,16 @@ DurationTest >> testAsDelay [
+ 	"want to come up with a more meaningful test"
+ ]
+ 
++{ #category : 'tests' }
++DurationTest >> testAsDelayDoesNotRoundDown [
++
++	self assert: (Duration nanoSeconds: 99980000) asDelay millisecondDelayDuration equals: 100.
++	self assert: (Duration nanoSeconds: 100000000) asDelay millisecondDelayDuration equals: 100.
++	self assert: (Duration nanoSeconds: 100000001) asDelay millisecondDelayDuration equals: 101.
++	self assert: (Duration nanoSeconds: 1) asDelay millisecondDelayDuration equals: 1.
++	self assert: Duration zero asDelay millisecondDelayDuration equals: 0
++]
++
+ { #category : 'tests' }
+ DurationTest >> testAsDuration [
+ 	self assert: aDuration asDuration equals: aDuration
+diff --git a/src/System-Time/Duration.class.st b/src/System-Time/Duration.class.st
+index f1a1a9b..624c276 100644
+--- a/src/System-Time/Duration.class.st
++++ b/src/System-Time/Duration.class.st
+@@ -231,8 +231,13 @@ Duration >> asDays [
+ 
+ { #category : 'converting' }
+ Duration >> asDelay [
++	"Answer a Delay that does not end before I have passed. A Delay counts whole milliseconds, so a part of a millisecond counts as one more millisecond. (asMilliSeconds rounds down.)"
+ 
+- 	^ Delay forMilliseconds: self asMilliSeconds
++	| nanoseconds |
++	nanoseconds := self asNanoSeconds.
++	^ Delay forMilliseconds: (nanoseconds negative
++			   ifTrue: [ nanoseconds // 1000000 ]
++			   ifFalse: [ nanoseconds + 999999 // 1000000 ])
+ ]
+ 
+ { #category : 'converting' }

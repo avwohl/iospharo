@@ -1,0 +1,44 @@
+diff --git a/smalltalksrc/VMMaker/StackInterpreterPrimitives.class.st b/smalltalksrc/VMMaker/StackInterpreterPrimitives.class.st
+index 9df5abd..247eea7 100644
+--- a/smalltalksrc/VMMaker/StackInterpreterPrimitives.class.st
++++ b/smalltalksrc/VMMaker/StackInterpreterPrimitives.class.st
+@@ -913,7 +913,7 @@ StackInterpreterPrimitives >> primitiveDoNamedPrimitiveWithArgs [
+ 				         addressOf: metaAccessorDepth
+ 				         put: [ :val | metaAccessorDepth := val ]).
+ 	addr = 0 ifTrue: [ metaAccessorDepth := -2 ].
+-	addr = 0 ifTrue: [ ^ self primitiveFailFor: -1 ]. "could not find function; answer generic failure (see below)"
++	addr = 0 ifTrue: [ ^ self primitiveFailFor: PrimErrNotFound ]. "could not find function; the same code as primitiveExternalCall gives for the real call"
+ 
+ 	"Cannot fail this primitive from now on.  Can only fail the external primitive."
+ 	tempOop := objectMemory
+diff --git a/tests/missingNamedPrimitive.st b/tests/missingNamedPrimitive.st
+new file mode 100644
+index 0000000..8bfd5fe
+--- /dev/null
++++ b/tests/missingNamedPrimitive.st
+@@ -0,0 +1,25 @@
++"Run with a full Pharo 15 image including CodeSimulationTest.
++ pharo --headless Pharo.image st --quit tests/missingNamedPrimitive.st
++ Use the intentionally absent primitive in the image test fixture.
++ The original test in the image can be skipped, so call the primitive directly."
++
++| test context simulated direct |
++test := CodeSimulationTest new.
++direct := test veryBasicAt: 1.
++test assert: direct equals: #'not found'.
++context := Context
++    sender: nil
++    receiver: nil
++    method: Object >> #at:
++    arguments: #(1).
++simulated := context
++    push: nil;
++    push: 1;
++    doPrimitive: 117
++        method: test class >> #veryBasicAt:
++        receiver: test
++        args: #(1).
++test assert: simulated isArray.
++test assert: simulated first identicalTo: Context primitiveFailToken first.
++test assert: simulated second equals: direct.
++Stdio stdout nextPutAll: 'PASS: simulated and direct named primitive failures agree'; lf

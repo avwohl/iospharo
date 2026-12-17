@@ -1,0 +1,63 @@
+﻿# alkalinan/pharo-openapi-generator · alkalinan pharo openapi generator
+
+## Problem
+
+The visitor test sends visit: to a mock that never dispatches to visitOpenAPI:, so it cannot check real traversal.
+
+## Proposed fix
+
+Use a recording OAVisitor subclass and assert which objects it visits. The patch also changes repository metadata, the Mocketry dependency, model classes and request tests.
+
+### Changed lines · `src/OpenAPI-Core-Tests/OAVisitorTest.class.st` (excerpt)
+
+```diff
++	spy := OAVisitorSpy new.
++	spy visit: openAPI.
++
++	self assert: spy visitedOpenAPIs asArray equals: { openAPI }
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/package-alkalinan-pharo-openapi-generator.patch
+
+Report · https://www.awohl.com/pharo_bugs1/bugs/pkg-pharo-openapi-generator.html
+
+---
+
+Review project layout, Mocketry dependency and OpenAPI request tests separately. The proposal drops a version constraint.
+
+## Review status
+
+Source check. The patch applies to the pinned source. Changed Tonel class and extension files were parsed in Pharo. Dependency resolution and a clean load of this specific checkout were not established.
+
+## Source
+
+https://github.com/alkalinan/pharo-openapi-generator/tree/f15210fd91631cb3dca0fea35001197f2097ae65
+
+Use a separate checkout of the commit below. Set PATCH to the full path of package-alkalinan-pharo-openapi-generator.patch.
+
+```sh
+git rev-parse HEAD
+# Expected f15210fd91631cb3dca0fea35001197f2097ae65
+git apply --check "$PATCH"
+git apply "$PATCH"
+```
+
+Check the project baseline and dependency versions, then load the affected packages into a fresh image and run the project suite. Review any changed test groups before comparing counts.
+
+### Changed files
+
+- .project
+- src/.properties
+- src/BaselineOfOpenAPI/BaselineOfOpenAPI.class.st
+- src/OpenAPI-Core-Tests/OARequestBuilderTest.class.st
+- src/OpenAPI-Core-Tests/OAVisitorSpy.class.st
+- src/OpenAPI-Core-Tests/OAVisitorTest.class.st
+- src/OpenAPI-Core/OAComponents.class.st
+- src/OpenAPI-Core/OAContact.class.st
+- src/OpenAPI-Core/OAInfo.class.st
+- src/OpenAPI-Core/OAOperation.class.st
+- src/OpenAPI-Core/OpenAPI.class.st
+
+Test conditions and limitations are at https://www.awohl.com/pharo_bugs1/methods.html
+
+AI-assisted review material. No upstream submission or acceptance is implied. Review each change independently and run the project’s own checks in a disposable checkout. This report is dated 13 December 2026.

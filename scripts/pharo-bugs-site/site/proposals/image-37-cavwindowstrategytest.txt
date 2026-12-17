@@ -1,0 +1,57 @@
+﻿# Image 37 · CavWindowStrategyTest
+
+## Problem
+
+A skipped replacement-window test leaves changes to window size and position undetected.
+
+## Proposed fix
+
+Remove the skip and revisit flag. Run the existing assertions for the replacement window’s extent and position.
+
+### Changed lines · `src/NewTools-Window-Profiles-Tests/CavWindowStrategyTest.class.st` (excerpt)
+
+```diff
+-	self skip.
+-	self flag: #revisitAlexis.
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/image-37-cavwindowstrategytest.patch
+
+Report · https://www.awohl.com/pharo_bugs1/image.html#image-37
+
+---
+
+Check window extent and position when replacing a window. This depends on the window manager.
+
+## Review status
+
+Tested draft. Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Focused checks ran after loading. The full runs use a different combination of changes.
+
+## Source
+
+https://github.com/pharo-spec/NewTools/tree/12ee0109349d7e16a2d9cf096fccfb83fa54f012
+
+Use a separate checkout of the commit below. Set PATCH to the full path of image-37-cavwindowstrategytest.patch.
+
+```sh
+git rev-parse HEAD
+# Expected 12ee0109349d7e16a2d9cf096fccfb83fa54f012
+git apply --check "$PATCH"
+git apply "$PATCH"
+```
+
+Load the changed definitions into a fresh image. For a behavioral comparison, load the same test definitions on the baseline first. Run the listed SUnit selectors with their parameters and compare results. Review setup, skip and expectation changes independently.
+
+### Changed files
+
+- src/NewTools-Window-Profiles-Tests/CavWindowStrategyTest.class.st
+
+### Focused checks
+
+Each line lists the check, before and after. A dash means no result was recorded.
+
+- CavWindowStrategyTest>>testExactReplaceStrategyDoesNotChangeExtentAndPosition · — · PASS
+
+Test conditions and limitations are at https://www.awohl.com/pharo_bugs1/methods.html
+
+AI-assisted review material. No upstream submission or acceptance is implied. Review each change independently and run the project’s own checks in a disposable checkout. This report is dated 13 December 2026.

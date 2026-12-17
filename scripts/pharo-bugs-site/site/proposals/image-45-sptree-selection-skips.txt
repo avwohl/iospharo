@@ -1,0 +1,68 @@
+﻿# Image 45 · SpTree selection skips
+
+## Problem
+
+Skipped tree tests leave the mapping between presenter selection and widget paths unchecked.
+
+## Proposed fix
+
+In both tree adapters, select item 20 and check for path #(2). Clear the selection and verify that no paths remain.
+
+### Changed lines · `src/Spec2-Backend-Tests/SpTreeAdapterSingleSelectionTest.class.st` (excerpt)
+
+```diff
+-	
+-	self skip. "No selectItem for the moment"
++
++	presenter selectItem: 20.
++	self assert: (self adapter selectedPaths includes: #(2))
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/image-45-sptree-selection-skips.patch
+
+Report · https://www.awohl.com/pharo_bugs1/image.html#image-45
+
+---
+
+Check that selecting and clearing a presenter item changes the selected paths in both tree adapters.
+
+## Review status
+
+Tested draft. Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Focused checks ran after loading. The full runs use a different combination of changes.
+
+## Source
+
+https://github.com/pharo-spec/Spec/tree/6b089f6402839fcb00149d9149676184318a1849
+
+Use a separate checkout of the commit below. Set PATCH to the full path of image-45-sptree-selection-skips.patch.
+
+```sh
+git rev-parse HEAD
+# Expected 6b089f6402839fcb00149d9149676184318a1849
+git apply --check "$PATCH"
+git apply "$PATCH"
+```
+
+Load the changed definitions into a fresh image. For a behavioral comparison, load the same test definitions on the baseline first. Run the listed SUnit selectors with their parameters and compare results. Review setup, skip and expectation changes independently.
+
+### Changed files
+
+- src/Spec2-Backend-Tests/SpTreeAdapterSingleSelectionTest.class.st
+- src/Spec2-Backend-Tests/SpTreeTableAdapterSingleSelectionTest.class.st
+- src/Spec2-Backend-Tests/SpTreeAdapterMultipleSelectionTest.class.st
+- src/Spec2-Backend-Tests/SpTreeTableAdapterMultipleSelectionTest.class.st
+
+### Focused checks
+
+Each line lists the check, before and after. A dash means no result was recorded.
+
+- SpTreeAdapterMultipleSelectionTest>>testSelectPresenterItemSetsSelectedIndexInWidget · — · 2 PASS
+- SpTreeAdapterSingleSelectionTest>>testSelectPresenterItemSetsSelectedIndexInWidget · — · 2 PASS
+- SpTreeAdapterSingleSelectionTest>>testUnselectPresenterItemUnselectsIndexInWidget · — · 2 PASS
+- SpTreeTableAdapterMultipleSelectionTest>>testSelectPresenterItemSetsSelectedIndexInWidget · — · 2 PASS
+- SpTreeTableAdapterSingleSelectionTest>>testSelectPresenterItemSetsSelectedIndexInWidget · — · 2 PASS
+- SpTreeTableAdapterSingleSelectionTest>>testUnselectPresenterItemUnselectsIndexInWidget · — · 2 PASS
+
+Test conditions and limitations are at https://www.awohl.com/pharo_bugs1/methods.html
+
+AI-assisted review material. No upstream submission or acceptance is implied. Review each change independently and run the project’s own checks in a disposable checkout. This report is dated 13 December 2026.

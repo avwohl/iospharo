@@ -1,0 +1,74 @@
+﻿# Image 1 · AtomicSharedQueue wakeups
+
+## Problem
+
+An AtomicSharedQueue reader can miss a wakeup and return nil even though an item is available.
+
+## Proposed fix
+
+Recheck the queue before waiting, wake another reader when items remain and restore the queue link if a read is interrupted.
+
+### Changed lines · `src/Collections-Atomic/AtomicSharedQueue.class.st` (excerpt)
+
+```diff
+-		keepWaiting ] whileTrue: [ self waitForNewItems ].
++		"Look again before the wait: a writer can have put an item in after this reader reset the signals. #isEmpty answers true for a locked queue, and the reader that has the lock gives a signal after its read."
++		keepWaiting ] whileTrue: [ self isEmpty ifTrue: [ self waitForNewItems ] ].
+```
+
+Submitted · PR #20569 · https://github.com/pharo-project/pharo/pull/20569
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/image-1-atomic-shared-queue-wakeups.patch
+
+Report · https://www.awohl.com/pharo_bugs1/image.html#image-1
+
+---
+
+Two reader tests returned nil where the fixture expected 2. A third check failed after terminating a reader during a read. Each failed in three runs with the new tests alone. The draft changes how waiting readers are signalled.
+
+## Review status
+
+Paired tests. On stock Cog the first run loaded only the test changes into a copy of build 257. The second run loaded the whole diff into a separate copy. Each focused test ran three times. Regression classes ran once per variant. The two additional queue classes FIFOQueueTest and WaitfreeQueueTest were absent from the initial images. Both were loaded from the pinned source into each variant for the regression checks.
+
+## Source
+
+https://github.com/pharo-project/pharo/tree/11d2a2696d4b42de13641c92f0e85de564d76a1f
+
+Use a separate checkout of the commit below. Set PATCH to the full path of image-1-atomic-shared-queue-wakeups.patch.
+
+```sh
+git rev-parse HEAD
+# Expected 11d2a2696d4b42de13641c92f0e85de564d76a1f
+git apply --check "$PATCH"
+git apply "$PATCH"
+```
+
+Load the changed definitions into a fresh image. For a behavioral comparison, load the same test definitions on the baseline first. Run the listed SUnit selectors with their parameters and compare results. Review setup, skip and expectation changes independently.
+
+### Changed files
+
+- src/Collections-Atomic-Tests/AtomicSharedQueueTest.class.st
+- src/Collections-Atomic/AtomicSharedQueue.class.st
+- src/Collections-Atomic/WaitfreeQueue.class.st
+
+### Focused checks
+
+Each line lists the check, before and after. A dash means no result was recorded.
+
+- AtomicSharedQueueTest>>testQueueIsFreeAfterReaderIsTerminatedInARead · 3 FAIL · 3 PASS
+- AtomicSharedQueueTest>>testReaderGetsItemThatCameWhileItResetTheSignals · 3 FAIL · 3 PASS
+- AtomicSharedQueueTest>>testSecondReaderGetsItemWhenFirstReaderHadTheLock · 3 FAIL · 3 PASS
+
+### Regression classes
+
+Each line lists the check, before and after. A dash means no result was recorded.
+
+- AtomicSharedQueueTest · 3 FAIL, PASS · 4 PASS
+- WaitfreeQueueTest · 5 PASS · 5 PASS
+- FIFOQueueTest · 9 PASS · 9 PASS
+- TKTWorkerPoolTest · 9 PASS · 9 PASS
+- TKTCommonQueueWorkerPoolTest · 7 PASS · 7 PASS
+
+Test conditions and limitations are at https://www.awohl.com/pharo_bugs1/methods.html
+
+AI-assisted review material. Review each change independently and run the project’s own checks in a disposable checkout. This report is dated 13 December 2026.

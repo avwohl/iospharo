@@ -43,3 +43,19 @@ fix value: #MTCITonelJsonExporterTest value: #testWorking
 	value: [ :source | source includesSubstring: 'self skip.' ]
 	value: ((MTCITonelJsonExporterTest >> #testWorking) sourceCode
 		copyReplaceAll: 'self skip.' with: '').
+
+"The composite filter checks that timing excludes testX3, while the
+ selector and pragma admit testX1. Cold SUnit dispatch alone took 85 ms
+ under Rosetta. Put the cutoff halfway between an empty test and the
+ delayed fixture. Keep the real analysis, filters and assertions together."
+
+((MTAuxiliarTestClassForCompositeTestFilter >> #testX3) sourceCode includesSubstring: '100 milliSeconds wait') ifTrue: [
+	((MTCompositeTestFilterTest >> #testWithCombinedTestFilters) sourceCode includesSubstring: 'MTTimeTestFilter for: 10 milliSeconds') ifTrue: [
+		fix value: #MTAuxiliarTestClassForCompositeTestFilter value: #testX3
+			value: [ :source | source includesSubstring: '100 milliSeconds wait' ]
+			value: ((MTAuxiliarTestClassForCompositeTestFilter >> #testX3) sourceCode
+				copyReplaceAll: '100 milliSeconds wait' with: '500 milliSeconds wait').
+		fix value: #MTCompositeTestFilterTest value: #testWithCombinedTestFilters
+			value: [ :source | source includesSubstring: 'MTTimeTestFilter for: 10 milliSeconds' ]
+			value: ((MTCompositeTestFilterTest >> #testWithCombinedTestFilters) sourceCode
+				copyReplaceAll: 'MTTimeTestFilter for: 10 milliSeconds' with: 'MTTimeTestFilter for: 250 milliSeconds') ] ].

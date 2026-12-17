@@ -1,0 +1,75 @@
+﻿# Image 41 · Spotter preview updates
+
+## Problem
+
+Spotter requests a preview for an intermediate selection while replacing the list.
+
+## Proposed fix
+
+Suppress previews during the update. Refresh once if the final selection differs from the previous one and a preview container exists.
+
+### Changed lines · `src/NewTools-Spotter/StSpotter.class.st` (excerpt)
+
+```diff
+-		self showPreview: selection selectedItem ]
++		updating ifFalse: [ self showPreview: selection selectedItem ] ]
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/image-41-spotter-preview.patch
+
+Report · https://www.awohl.com/pharo_bugs1/image.html#image-41
+
+---
+
+## Regression tests · 14 December 2026
+
+A recording presenter caught an unwanted preview request during an intermediate selection. The test checks that the request is suppressed during the update and that a subsequent ordinary selection still requests a preview. It runs without opening a window.
+
+Each comparison used this proposal alone on macOS ARM64. Results are listed in the order before and after.
+
+- `StSpotterTest>>testIntermediateSelectionDoesNotRefreshPreview` · 3 FAIL → 3 PASS
+
+Full classes, one run per variant
+
+- `StSpotterTest` · 3 PASS, 1 FAIL → 4 PASS
+
+Use two clean checkouts of the revision below. In the first, apply only `image-41-spotter-preview-tests.diff` using `git apply`. In the second, follow the full patch instructions below. The full patch already includes the new tests.
+
+Load the changed Tonel definitions for each checkout into separate copies of Pharo 15 build 257 with stock ARM64 Cog. The recorded runs used the same headless display setup on each side. Run each selector above three times in SUnit, then run its full test class once. The full class counts include the new tests.
+
+## Earlier review · 13 December 2026
+
+Avoid rebuilding the preview for intermediate selections during a list update. Refresh once if the final selection changed.
+
+Tested draft. Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Focused checks ran after loading. The full runs use a different combination of changes.
+
+## Source
+
+https://github.com/pharo-spec/NewTools/tree/12ee0109349d7e16a2d9cf096fccfb83fa54f012
+
+Use a separate checkout of the commit below. Set PATCH to the full path of image-41-spotter-preview.patch.
+
+```sh
+git rev-parse HEAD
+# Expected 12ee0109349d7e16a2d9cf096fccfb83fa54f012
+git apply --check "$PATCH"
+git apply "$PATCH"
+```
+
+Load the changed definitions into a fresh image. For a behavioral comparison, load the same test definitions on the baseline first. Run the listed SUnit selectors with their parameters and compare results. Review setup, skip and expectation changes independently.
+
+### Changed files
+
+- src/NewTools-Spotter/StSpotter.class.st
+- src/NewTools-Spotter-Tests/StSpotterPreviewRecorder.class.st
+- src/NewTools-Spotter-Tests/StSpotterTest.class.st
+
+### Focused checks
+
+Each line lists the check, before and after. A dash means no result was recorded.
+
+- StSpotterTest>>testOpenSpotterRefreshesPreviewOnce · — · PASS
+
+Test conditions and limitations are at https://www.awohl.com/pharo_bugs1/methods.html
+
+AI-assisted review material. No upstream submission or acceptance is implied. Review each change independently and run the project’s own checks in a disposable checkout. Original review on 13 December 2026. Regression tests added on 14 December 2026.

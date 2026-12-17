@@ -1,0 +1,59 @@
+﻿# Image 46 · Spec code presenter width
+
+## Problem
+
+An interactive expected-failure entry can hide a regression in code presenter width.
+
+## Proposed fix
+
+Inherit the normal expected-failure list so testPropagateNaturalWidth counts normally. The patch leaves width calculation unchanged.
+
+### Changed lines · `src/Spec2-Code-Tests/SpCodePresenterTest.class.st` (excerpt)
+
+```diff
+-
+-	"This test do not pass on CI because headless image has display size = 0@0 and then 
+-	 morphic behaves weird. PropagateNaturalHeight/Width is weak on Morphic because of 
+-	 this (if not, see the algoritm I was forced to do), but for now passes (just, not on CI :)"
+-	Smalltalk isInteractive ifFalse: [ ^ #() ].
+-
+-	"This test will not work on SpCodePresenter because it uses a monospaced font (and this 
+-	 fails in morphic)"
+-	^ #(testPropagateNaturalWidth)
++	^ super expectedFailures
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/image-46-spec-code-width.patch
+
+Report · https://www.awohl.com/pharo_bugs1/image.html#image-46
+
+---
+
+The local change removes an expected-failure entry for the width test. The desktop result matters because the headless run can skip this test.
+
+## Review status
+
+Source loaded. Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Both separate prepared desktop runs passed SpCodePresenterTest>>testPropagateNaturalWidth.
+
+## Source
+
+https://github.com/pharo-spec/Spec/tree/6b089f6402839fcb00149d9149676184318a1849
+
+Use a separate checkout of the commit below. Set PATCH to the full path of image-46-spec-code-width.patch.
+
+```sh
+git rev-parse HEAD
+# Expected 6b089f6402839fcb00149d9149676184318a1849
+git apply --check "$PATCH"
+git apply "$PATCH"
+```
+
+Load the changed definitions into a fresh image. For a behavioral comparison, load the same test definitions on the baseline first. Run the listed SUnit selectors with their parameters and compare results. Review setup, skip and expectation changes independently.
+
+### Changed files
+
+- src/Spec2-Code-Tests/SpCodePresenterTest.class.st
+
+Test conditions and limitations are at https://www.awohl.com/pharo_bugs1/methods.html
+
+AI-assisted review material. No upstream submission or acceptance is implied. Review each change independently and run the project’s own checks in a disposable checkout. This report is dated 13 December 2026.

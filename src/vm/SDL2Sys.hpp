@@ -41,6 +41,9 @@
 #include <sched.h>
 #include <sys/time.h>
 #include <unistd.h>
+#ifdef _WIN32
+#include "../platform/win_posix_compat.h"
+#endif
 
 namespace pharo {
 namespace sdl2 {
@@ -337,13 +340,20 @@ struct Thread {
 enum ThreadState : int { kThreadAlive = 0, kThreadDetached = 1, kThreadZombie = 2 };
 
 inline unsigned long currentThreadId() {
+#ifdef _WIN32
+    return GetCurrentThreadId();
+#else
     return reinterpret_cast<unsigned long>(pthread_self());
+#endif
 }
 
 inline void* threadMain(void* arg) {
     Thread* self = static_cast<Thread*>(arg);
     ThreadFunction function = self->function;
     void* data = self->data;
+    // Win64 pthread_t is wider than SDL_threadID. Publish the same ID
+    // that SDL_ThreadID reports before the creator returns.
+    self->id = currentThreadId();
     semPost(self->ready);   // the creator may now return
     // The thread function can be a Smalltalk callback.  The VM handler for a
     // foreign thread queues the call for the VM thread and parks this thread.
@@ -379,7 +389,6 @@ inline Thread* createThreadWithStackSize(ThreadFunction function, const char* na
         delete t;
         return nullptr;
     }
-    t->id = reinterpret_cast<unsigned long>(t->handle);
     semWait(t->ready);
     return t;
 }

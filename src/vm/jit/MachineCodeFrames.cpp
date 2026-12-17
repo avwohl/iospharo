@@ -29,6 +29,10 @@ namespace pharo {
 extern uint64_t g_stepNum;
 extern uint64_t g_objectMotionEpoch;   // ObjectMemory.cpp
 
+#if PHARO_JIT_ENABLED && !(defined(__aarch64__) || defined(__arm64__) || defined(__x86_64__) || defined(_M_X64))
+Interpreter::~Interpreter() = default;
+#endif
+
 #if PHARO_JIT_ENABLED && (defined(__aarch64__) || defined(__arm64__) || defined(__x86_64__) || defined(_M_X64))
 
 extern "C" void pharo_mcf_verify_eq(jit::JITState* st, uint64_t rcv, uint64_t arg,
@@ -1980,6 +1984,16 @@ void Interpreter::mcfClearMemos() {
     for (SavedFrame& r : seg_.recs) r.mcReturn = nullptr;
     pendingMcReturn_ = nullptr;
     poppedMcReturn_ = nullptr;
+}
+
+Interpreter::~Interpreter() {
+    if (g_mcfInterp != this) return;
+    // The next image gets a new heap and code zone. Cached entries and
+    // stubs with embedded addresses must not survive the owning VM.
+    jit::g_mcfClearMemosHook = nullptr;
+    g_mcfInterp = nullptr;
+    jit::mcfClearCallCache();
+    jit::mcfFreeStubs();
 }
 
 void Interpreter::mcfInit() {

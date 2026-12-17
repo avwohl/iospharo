@@ -1,0 +1,62 @@
+﻿# Image 47 · Geometry intersections
+
+## Problem
+
+The ellipse intersection operation is unimplemented, so arc and ellipse checks raise errors.
+
+## Proposed fix
+
+Sample one ellipse at 720 angles, test the other ellipse’s equation and refine crossings by bisection. Examine nearby extrema for tangencies.
+
+### Changed lines · `src/Geometry/GEllipse.class.st` (excerpt)
+
+```diff
++	n := 720.
++	h := Float twoPi / n.
++	tol := 1.0e-9.
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/image-47-geometry-intersections.patch
+
+Report · https://www.awohl.com/pharo_bugs1/image.html#image-47
+
+---
+
+Review the proposed numerical search for ellipse intersections. Sampling can miss closely spaced roots. More tests are needed for tangencies and nearly degenerate ellipses.
+
+## Review status
+
+Numerical draft. Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Before uses the test-side changes alone. After includes the rest of the diff.
+
+## Source
+
+https://github.com/pharo-contributions/Geometry/tree/479186c8e536c650f531c00f64c4f05fa073df6a
+
+Use a separate checkout of the commit below. Set PATCH to the full path of image-47-geometry-intersections.patch.
+
+```sh
+git rev-parse HEAD
+# Expected 479186c8e536c650f531c00f64c4f05fa073df6a
+git apply --check "$PATCH"
+git apply "$PATCH"
+```
+
+Load the changed definitions into a fresh image. For a behavioral comparison, load the same test definitions on the baseline first. Run the listed SUnit selectors with their parameters and compare results. Review setup, skip and expectation changes independently.
+
+### Changed files
+
+- src/Geometry/GEllipse.class.st
+- src/Geometry-Tests/GArcTest.class.st
+- src/Geometry-Tests/GEllipseTest.class.st
+
+### Focused checks
+
+Each line lists the check, before and after. A dash means no result was recorded.
+
+- GArcTest>>testIntersectionsWithArc · ERROR · PASS
+- GArcTest>>testIntersectionsWithEllipse · ERROR · PASS
+- GEllipseTest>>testIntersectionsWithArc · ERROR · PASS
+
+Test conditions and limitations are at https://www.awohl.com/pharo_bugs1/methods.html
+
+AI-assisted review material. No upstream submission or acceptance is implied. Review each change independently and run the project’s own checks in a disposable checkout. This report is dated 13 December 2026.

@@ -1,0 +1,77 @@
+﻿# Image 33 · Metalink uninstall order
+
+## Problem
+
+Metalink lookup can return the wrong object for equivalent parse trees. Uninstalling a link can also change the collection under iteration.
+
+## Proposed fix
+
+Prefer the requested node when present. Iterate over snapshots and check that each node is still linked before removing it.
+
+### Changed lines · `src/Reflectivity/MetaLinkInstaller.class.st` (excerpt)
+
+```diff
++			((aMetaLink nodes includes: node) and: [ linkToNodesMapper isNode: node ownedBy: object ])
++				ifTrue: [ self uninstall: aMetaLink fromNode: node forObject: object ] ] ]
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/image-33-metalink-uninstall-order.patch
+
+Report · https://www.awohl.com/pharo_bugs1/image.html#image-33
+
+---
+
+## Regression tests · 14 December 2026
+
+With two equivalent parse trees registered, the original lookup returned the wrong object for one of them. The new test checks both identities and the fallback to an equivalent node. The two earlier uninstall tests passed on both sides, so the separate removal-order change still lacks a failing control.
+
+Each comparison used this proposal alone on macOS ARM64. Results are listed in the order before and after.
+
+- `MetaLinkNodesMapperTest>>testFindPrefersEachRegisteredNodeToAnEquivalentNode` · 3 FAIL → 3 PASS
+
+Full classes, one run per variant
+
+- `MetaLinkNodesMapperTest` · 1 FAIL → 1 PASS
+
+Use two clean checkouts of the revision below. In the first, apply only `image-33-metalink-uninstall-order-tests.diff` using `git apply`. In the second, follow the full patch instructions below. The full patch already includes the new tests.
+
+Load the changed Tonel definitions for each checkout into separate copies of Pharo 15 build 257 with stock ARM64 Cog. The recorded runs used the same headless display setup on each side. Run each selector above three times in SUnit, then run its full test class once. The full class counts include the new tests.
+
+## Earlier review · 13 December 2026
+
+Check uninstalling object-specific links with colliding nodes. Review both skipped nodes and repeated method removal.
+
+Mixed evidence. Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Before uses the test-side changes alone. After includes the rest of the diff. Both focused tests also passed on the unmodified implementation. The proposed fix lacks a failing control here.
+
+## Source
+
+https://github.com/pharo-project/pharo/tree/11d2a2696d4b42de13641c92f0e85de564d76a1f
+
+Use a separate checkout of the commit below. Set PATCH to the full path of image-33-metalink-uninstall-order.patch.
+
+```sh
+git rev-parse HEAD
+# Expected 11d2a2696d4b42de13641c92f0e85de564d76a1f
+git apply --check "$PATCH"
+git apply "$PATCH"
+```
+
+Load the changed definitions into a fresh image. For a behavioral comparison, load the same test definitions on the baseline first. Run the listed SUnit selectors with their parameters and compare results. Review setup, skip and expectation changes independently.
+
+### Changed files
+
+- src/Reflectivity/MetaLinkInstaller.class.st
+- src/Reflectivity/MetaLinkNodesMapper.class.st
+- src/Reflectivity-Tests/LinkInstallerTest.class.st
+- src/Reflectivity-Tests/MetaLinkNodesMapperTest.class.st
+
+### Focused checks
+
+Each line lists the check, before and after. A dash means no result was recorded.
+
+- LinkInstallerTest>>testUninstallDoesNotRemoveTheMethodTwiceAfterASkippedNode · PASS · PASS
+- LinkInstallerTest>>testUninstallVisitsEveryNodeWhenTheNodeSetCollides · PASS · PASS
+
+Test conditions and limitations are at https://www.awohl.com/pharo_bugs1/methods.html
+
+AI-assisted review material. No upstream submission or acceptance is implied. Review each change independently and run the project’s own checks in a disposable checkout. Original review on 13 December 2026. Regression tests added on 14 December 2026.

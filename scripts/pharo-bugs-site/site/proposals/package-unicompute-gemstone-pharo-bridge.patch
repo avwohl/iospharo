@@ -1,0 +1,19 @@
+diff --git a/src/GemStone-Pharo-Tests/MockGbsSession.class.st b/src/GemStone-Pharo-Tests/MockGbsSession.class.st
+--- a/src/GemStone-Pharo-Tests/MockGbsSession.class.st
++++ b/src/GemStone-Pharo-Tests/MockGbsSession.class.st
+@@ -148,3 +148,15 @@
+ MockGbsSession >> stubs [
+ 	^ stubs ifNil: [ stubs := Dictionary new ]
+ ]
++
++{ #category : 'mocking' }
++MockGbsSession >> nativeStoreTraversalCapabilityReport [
++	^ self stubs at: #nativeStoreTraversalCapabilityReport ifAbsent: [
++		Dictionary new at: #nativeGciTransportsEnabled put: false; yourself ]
++]
++
++{ #category : 'mocking' }
++MockGbsSession >> nativeMaterializationTraversalCapabilityReport [
++	^ self stubs at: #nativeMaterializationTraversalCapabilityReport ifAbsent: [
++		Dictionary new at: #nativeGciTransportsEnabled put: false; yourself ]
++]

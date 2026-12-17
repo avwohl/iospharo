@@ -1,0 +1,92 @@
+diff --git a/tests/tcpListenFailure.c b/tests/tcpListenFailure.c
+new file mode 100644
+index 0000000..322ebc0
+--- /dev/null
++++ b/tests/tcpListenFailure.c
+@@ -0,0 +1,40 @@
++/* Exercise the TCP listen error independently of the UDP integration test.
++   Supply a successful bind and a deterministic listen error. */
++#include <sys/socket.h>
++#include <errno.h>
++#include <stdio.h>
++
++static int failedPrimitive, watches, calls;
++static int bindOK(int fd, const struct sockaddr *addr, socklen_t size) { return 0; }
++static int listenError(int fd, int backlog) {
++    ++calls;
++    errno = EOPNOTSUPP;
++    return -1;
++}
++
++#define bind bindOK
++#define listen listenError
++#include "../plugins/SocketPlugin/src/common/SocketPluginImpl.c"
++#undef bind
++#undef listen
++
++static sqInt recordStatus(sqInt ok) { failedPrimitive = !ok; return ok; }
++static struct VirtualMachine proxy = { .success = recordStatus };
++struct VirtualMachine *interpreterProxy = &proxy;
++void logMessage(int level, const char *file, const char *function, int line, ...) {}
++void aioEnable(sqInt fd, void *data, int flags) { ++watches; }
++void aioHandle(sqInt fd, aioHandler handler, int flags) { ++watches; }
++
++int main(void) {
++    privateSocketStruct info = { 0 };
++    SQSocket socket = { .sessionID = 1, .socketType = TCPSocketType, .privateSocketPtr = &info };
++    thisNetSession = socket.sessionID;
++    sqSocketListenOnPortBacklogSizeInterface(&socket, 0, 2, INADDR_ANY);
++    if (calls != 1 || !failedPrimitive || info.sockError != EOPNOTSUPP || watches) {
++        fprintf(stderr, "FAIL: expected listen failure with no accept handler (failed=%d, watches=%d)\n",
++            failedPrimitive, watches);
++        return 1;
++    }
++    puts("PASS: failed listen rejected before starting accept");
++    return 0;
++}
+diff --git a/tests/tcpListenFailure.sh b/tests/tcpListenFailure.sh
+new file mode 100644
+index 0000000..edd5743
+--- /dev/null
++++ b/tests/tcpListenFailure.sh
+@@ -0,0 +1,15 @@
++#!/bin/sh
++# Run from the VM source checkout on macOS.
++set -eu
++cd "$(dirname "$0")/.."
++B=${1:?Pass the absolute path to a completed 64-bit CMake build directory}
++work=$(mktemp -d)
++trap 'rm -rf "$work"' EXIT
++cc -DLSB_FIRST=1 -O1 -ffunction-sections -fdata-sections -Wl,-dead_strip \
++    -Iinclude -Iinclude/pharovm -Iinclude/pharovm/common \
++    -Iinclude/pharovm/unix -Iinclude/pharovm/osx \
++    -I"$B/build/include/pharovm" -I"$B/generated/64/vm/include" \
++    -Iplugins/SocketPlugin/include/common -Iplugins/SocketPlugin/include/osx \
++    tests/tcpListenFailure.c -o "$work/test"
++cd "$work"
++./test
+diff --git a/tests/udpBindFailure.st b/tests/udpBindFailure.st
+new file mode 100644
+index 0000000..50c48eb
+--- /dev/null
++++ b/tests/udpBindFailure.st
+@@ -0,0 +1,19 @@
++"Integration test with a Pharo 15 image.
++ pharo --headless Pharo.image st --quit tests/udpBindFailure.st
++ Keep the first socket open so no other process can claim its port."
++
++| owner contender port test |
++test := TestCase new.
++owner := Socket newUDP.
++[
++    owner setPort: 0.
++    port := owner localPort.
++    test assert: port > 0.
++    contender := Socket newUDP.
++    [
++        test should: [ contender setPort: port ] raise: SocketError.
++        test deny: contender localPort equals: port.
++        test assert: owner localPort equals: port
++    ] ensure: [ contender closeAndDestroy ]
++] ensure: [ owner closeAndDestroy ].
++Stdio stdout nextPutAll: 'PASS: duplicate UDP bind reports SocketError'; lf

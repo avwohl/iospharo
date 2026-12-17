@@ -587,10 +587,21 @@ void vm_runOnMainThread(void) {
     gRunning = false;
 }
 
+static void waitForWorkerStep() {
+#if defined(__APPLE__) && TARGET_OS_OSX
+    // A stop during startup can race a synchronous menu call on the worker.
+    if (pthread_main_np()) {
+        CFRunLoopRunInMode(kCFRunLoopDefaultMode, 0.01, true);
+        return;
+    }
+#endif
+    std::this_thread::sleep_for(std::chrono::milliseconds(10));
+}
+
 void vm_stop(void) {
     // Signal the interpreter to exit its main loop
     if (gInterpreter) {
-        gInterpreter->stop();
+        gInterpreter->requestStop();
     }
 
     // Wait for the interpreter to finish. We never join: the worker parks
@@ -613,7 +624,7 @@ void vm_stop(void) {
                                 " 2s after stop(); the worker is still running\n");
                 break;
             }
-            std::this_thread::sleep_for(std::chrono::milliseconds(10));
+            waitForWorkerStep();
         }
         if (!gRunning) {
             auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(
@@ -654,7 +665,7 @@ void vm_destroy(void) {
         auto start = std::chrono::steady_clock::now();
         while (gRunning &&
                std::chrono::steady_clock::now() - start < std::chrono::seconds(5)) {
-            std::this_thread::sleep_for(std::chrono::milliseconds(10));
+            waitForWorkerStep();
         }
     }
 

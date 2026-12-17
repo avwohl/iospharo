@@ -1,0 +1,27 @@
+diff --git a/src/Calypso-NavigationModel-Tests/ClyAsyncQueryResultTest.class.st b/src/Calypso-NavigationModel-Tests/ClyAsyncQueryResultTest.class.st
+--- a/src/Calypso-NavigationModel-Tests/ClyAsyncQueryResultTest.class.st
++++ b/src/Calypso-NavigationModel-Tests/ClyAsyncQueryResultTest.class.st
+@@ -94,11 +94,19 @@
+ 
+ { #category : 'tests' }
+ ClyAsyncQueryResultTest >> testItemsChangedNotificationShouldResetItems [
+-	<expectedFailure>
+-	"Async query should not reset own items which was already built.
+-	Another test describes that it should only reset actual result"
++	"The inherited test expects itemsChanged to reset the items. An async result must not:
++	ClyAsyncQueryResult>>initializeItems says it never resets existing items, so that the
++	browser can swap the items when the new result is ready. itemsChanged only marks the
++	result as needing a rebuild and keeps the items built so far."
+ 
+-	super testItemsChangedNotificationShouldResetItems
++	queryResult initializeItems.
++	self assert: queryResult isBuilt.
++
++	queryResult itemsChanged.
++
++	self assert: queryResult isBuilt.
++	self assert: queryResult items isNotNil.
++	self assert: queryResult needsRebuild
+ ]
+ 
+ { #category : 'tests' }

@@ -8,6 +8,59 @@ correctness bugs and measure speed vs Cog.
 See `docs/jit-test-packages.md` for the original ranking, load expressions, the
 measured results, and the bugs found so far.
 
+## Pharo 15 package compatibility
+
+The runner applies package patches to a disposable clone before loading.
+It applies files in `fixes/` to the test image after loading. A package
+loaded directly from GitHub does not pick up these changes.
+
+* **CIG** passes `CXString` by value. libclang reads the second field to
+  decide whether to release a buffer. The old single-pointer declaration
+  lost that field on return and supplied an arbitrary value on disposal.
+  The patch applies to pharo-cig revision `e714f8fd`. Reload the package
+  into a fresh image to rebuild the callouts. The importer also reuses
+  the node of a forward-declared class template when it reaches the
+  definition in a second header.
+* **GemStone Bridge** uses a mock session as its own server interface.
+  Its two native traversal reports now come from the mock. Without those
+  methods login recursed through the session and exhausted old space.
+* **Alexandrie** resets its FreeType test resource between cases. The
+  resource now drops its references and leaves cleanup to the existing
+  automatic release mechanism. Explicitly freeing the library during
+  teardown invalidated faces still referenced by Cairo. For pixel
+  comparisons, run both VMs with the same Cairo, FreeType and HarfBuzz
+  builds. Different Cairo versions can produce different reference pixels.
+* **MuTalk** checks the same three filters, with a 250 ms cutoff between
+  a no-op and a 500 ms wait. **MyPrecious** keeps two concurrent requests
+  and checks both replies. Its response deadline is two seconds and its
+  semaphore deadline is three seconds. These are test fixture changes.
+  They do not change the JIT or the production transport timeouts.
+
+When testing x86-64 on Apple silicon, check the architectures of the
+libraries that Pharo locates. This includes `libharfbuzz.0.dylib` for
+Alexandrie and `libclang.dylib` for CIG. A library with the correct
+architecture beside the executable can satisfy a lookup when the host
+path points to an ARM64-only library. Keep libclang's dependencies
+accessible relative to the library. The universal copy in the Android
+NDK was usable through a symlink in the Intel build directory.
+
+Five CIG tests import the real GNU C++ `<array>` header. The upstream
+configuration assumes a Linux installation under `/usr/include/c++`.
+On macOS with Homebrew GCC 14 installed, export the following before
+preparing the package image. Use a physical path so the expected
+filename matches the absolute path returned by libclang.
+
+```sh
+export PKG_CIG_CXX_INCLUDE="$(cd "$(brew --prefix gcc@14)/include/c++/14" && pwd -P)"
+export PKG_CIG_SDKROOT="$(xcrun --show-sdk-path)"
+```
+
+The package fix reads these paths at prep time. It checks the absolute
+filename and the result of resolving `array` by name. Keep the header
+tree and SDK available to all VMs that run the prepared image. Cold
+translation can exceed the ten-second SUnit default, especially under
+Rosetta. The verification run used `SUNIT_TIMEOUT_MULT=12`.
+
 ## The 200-package sweep
 
 `packages-200.tsv` is a manifest of **200 maintained Pharo packages with tests**

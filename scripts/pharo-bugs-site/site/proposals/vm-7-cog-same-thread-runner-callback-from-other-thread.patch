@@ -1,0 +1,307 @@
+diff --git a/include/pharovm/ffi/callbacks.h b/include/pharovm/ffi/callbacks.h
+index 2b9da6b..1b4287c 100644
+--- a/include/pharovm/ffi/callbacks.h
++++ b/include/pharovm/ffi/callbacks.h
+@@ -49,4 +49,8 @@ CallbackInvocation *queue_next_pending_callback();
+ 
+ void initilizeCallbacks(int pharo_semaphore_index);
+ 
++// The lock of the callback stacks of the runners (callbacks.c)
++void callbackStackLockAcquire(void);
++void callbackStackLockRelease(void);
++
+ #endif
+diff --git a/src/ffi/callbacks/callbackPrimitives.c b/src/ffi/callbacks/callbackPrimitives.c
+index 08f703f..3ed74ff 100644
+--- a/src/ffi/callbacks/callbackPrimitives.c
++++ b/src/ffi/callbacks/callbackPrimitives.c
+@@ -209,16 +209,21 @@ PrimitiveWithDepth(primitiveCallbackReturn, 2) {
+ 
+     // If the returning callback is not the last callback that entered, we cannot return
+     // Otherwise this would produce a stack corruption (returning to an older callback erasing/overriding the stack of newer ones)
++    // The test and the pop are one step: a callback from another thread can push at any time (callbackFrontend)
++    callbackStackLockAcquire();
+     if (callbackInvocation != runner->callbackStack){
++    	callbackStackLockRelease();
+     	primitiveEndReturn(falseObject());
+         return;
+     }
+ 
++    // If the callback was the last one, we need to pop it from the callback stack
++    runner->callbackStack = callbackInvocation->previous;
++    callbackStackLockRelease();
++
+     //We have to do this here. Because the callbackExitFunction may not return
+     //If we are in the samethread runner it does not return, as it uses a sig_longjmp to return to the caller of the callback!
+     primitiveEndReturn(trueObject());
+-    
+-    // If the callback was the last one, we need to pop it from the callback stack
+-    runner->callbackStack = runner->callbackStack->previous;
++
+     runner->callbackExitFunction(runner, callbackInvocation);
+ }
+diff --git a/src/ffi/callbacks/callbacks.c b/src/ffi/callbacks/callbacks.c
+index d86667e..ebfd616 100644
+--- a/src/ffi/callbacks/callbacks.c
++++ b/src/ffi/callbacks/callbacks.c
+@@ -3,11 +3,32 @@
+ 
+ TSQueue* callbackQueue = NULL;
+ 
++/*
++ * A callback can come from any thread (a worker runner, or a library that
++ * calls back from a thread of its own), and the VM thread pops the callback
++ * stack of a runner in primitiveCallbackReturn.  The lock makes the push and
++ * the put in the queue of pending callbacks one step, so the order of the
++ * stack is the order in which the image gets the invocations, and it makes
++ * the test and the pop of primitiveCallbackReturn one step.
++ * No thread waits for a callback while it has the lock.
++ */
++static Semaphore *callbackStackLock = NULL;
++
++void callbackStackLockAcquire(void){
++	callbackStackLock->wait(callbackStackLock);
++}
++
++void callbackStackLockRelease(void){
++	callbackStackLock->signal(callbackStackLock);
++}
++
+ void queue_add_pending_callback(CallbackInvocation *callback) {
+ 	threadsafe_queue_put(callbackQueue, callback);
+ }
+ 
+ void initilizeCallbacks(int pharo_semaphore_index){
++    if(callbackStackLock == NULL)
++        callbackStackLock = platform_semaphore_new(1);
+     callbackQueue = threadsafe_queue_new(pharo_semaphore_new(pharo_semaphore_index));
+ }
+ 
+@@ -21,12 +42,14 @@ static void callbackFrontend(ffi_cif *cif, void *ret, void* args[], void* cbPtr)
+     
+     // Push callback invocation into a callback stack
+     // This callback stack is used to validate that callbacks return in order
++    callbackStackLockAcquire();
+     invocation.previous = callback->runner->callbackStack;
+     callback->runner->callbackStack = &invocation;
+     
+     callback->runner->callbackPrepareInvocation(callback->runner, &invocation);
+ 
+     queue_add_pending_callback(&invocation);
++    callbackStackLockRelease();
+ 	
+ 	// Manage callouts while waiting this callback to return
+ 	callback->runner->callbackEnterFunction(callback->runner, &invocation);
+diff --git a/src/ffi/sameThread/sameThread.c b/src/ffi/sameThread/sameThread.c
+index b5a9f71..9c5b397 100644
+--- a/src/ffi/sameThread/sameThread.c
++++ b/src/ffi/sameThread/sameThread.c
+@@ -3,6 +3,22 @@
+ #include "pThreadedFFI.h"
+ #include "vmCallback.h"
+ #include "pharovm/macros.h"
++#include "pharovm/semaphores/pharoSemaphore.h"
++#include "pharovm/semaphores/platformSemaphore.h"
++
++#include <pthread.h>
++
++/*
++ * The VM thread, as the worker runner keeps its own thread: a pthread_t and
++ * pthread_equal.  ioVMThread is not usable here: it is set only in a build
++ * with PHARO_VM_IN_WORKER_THREAD, and on Windows its type (DWORD) cannot hold
++ * the value of pthread_self().
++ * primitiveGetSameThreadRunnerAddress sets the two variables.  A primitive
++ * runs in the VM thread, and no callback of this runner exists before the
++ * image has the address of the runner.
++ */
++static pthread_t sameThreadVMThread;
++static volatile int sameThreadVMThreadKnown = 0;
+ 
+ void sameThreadCallbackEnter(struct _Runner* runner, struct _CallbackInvocation* callback);
+ void sameThreadCallbackExit(struct _Runner* runner, struct _CallbackInvocation* callback);
+@@ -19,6 +35,9 @@ Primitive(primitiveGetSameThreadRunnerAddress) {
+ 
+ 	sqInt externalAddress;
+ 
++	sameThreadVMThread = pthread_self();
++	sameThreadVMThreadKnown = 1;
++
+ 	externalAddress = instantiateClassindexableSize(classExternalAddress(), sizeof(void*));
+     checkFailed();
+ 
+@@ -28,13 +47,43 @@ Primitive(primitiveGetSameThreadRunnerAddress) {
+     primitiveEndReturn(externalAddress);
+ }
+ 
++/*
++ * A callback can come from a thread that is not the VM thread: a library can
++ * call a callback from a thread that the library made.  Such a thread must
++ * not enter the interpreter.  The interpreter runs in the VM thread only, and
++ * an entry from another thread, while the VM thread runs, corrupts the state
++ * of the interpreter (a segmentation fault in
++ * TFUFFICallbackTest>>testCallbacksInOtherThread).
++ *
++ * callbackFrontend puts each invocation in the queue of pending callbacks, so
++ * the image runs the callback in the VM thread.  For a callback from another
++ * thread, the calling thread waits on a platform semaphore until the image
++ * returns from the callback (sameThreadCallbackExit).  The worker runner does
++ * the same for a callback from a thread that is not its own thread.
++ */
++typedef struct {
++	/* Not NULL: the callback came from a thread that is not the VM thread. */
++	Semaphore *returned;
++	/* The callback came from the VM thread: the state for the long jump. */
++	VMCallbackContext vmcc;
++} SameThreadCallbackState;
++
+ void sameThreadCallbackEnter(struct _Runner* runner, struct _CallbackInvocation* callback){
+ 
++	SameThreadCallbackState *state = (SameThreadCallbackState*)callback->payload;
+ 	VMCallbackContext *vmcc;
+ 
+-	vmcc = malloc(sizeof(VMCallbackContext));
++	if(state->returned != NULL){
++		/* The image can return from the callback before this thread comes
++		 * here: the semaphore then has the signal, and the wait ends at once. */
++		Semaphore *returned = state->returned;
++		returned->wait(returned);
++		returned->free(returned);
++		free(state);
++		return;
++	}
+ 
+-	callback->payload = vmcc;
++	vmcc = &state->vmcc;
+ 
+ 	if ((!sigsetjmp(vmcc->trampoline, 0))) {
+ 		//Used to mark that is a fake callback!
+@@ -47,18 +96,40 @@ void sameThreadCallbackEnter(struct _Runner* runner, struct _CallbackInvocation*
+ 		return;
+ 	}
+ 
+-	free(vmcc);
++	free(state);
+ 
+ }
+ 
+ void sameThreadCallbackExit(struct _Runner* runner, struct _CallbackInvocation* callback){
+ 
+-	VMCallbackContext *vmcc;
+-	vmcc = (VMCallbackContext*)callback->payload;
++	SameThreadCallbackState *state = (SameThreadCallbackState*)callback->payload;
++
++	if(state->returned != NULL){
++		/* The thread that made the callback waits in sameThreadCallbackEnter,
++		 * and frees the state after the signal: no use of state after it. */
++		Semaphore *returned = state->returned;
++		returned->signal(returned);
++		return;
++	}
+ 
+-	ptExitInterpreterToCallback(vmcc);
++	ptExitInterpreterToCallback(&state->vmcc);
+ }
+ 
+ void sameThreadPrepareCallback(struct _Runner* runner, struct _CallbackInvocation* callback){
+-	// I do not do nothing
++
++	SameThreadCallbackState *state = malloc(sizeof(SameThreadCallbackState));
++
++	if(state == NULL){
++		logError("Same thread runner: no memory for the state of a callback");
++		abort();
++	}
++
++	// threads should be compared using pthread_equal(), since binary comparison == is not portable
++	if(!sameThreadVMThreadKnown || pthread_equal(sameThreadVMThread, pthread_self())){
++		state->returned = NULL;
++	}else{
++		state->returned = platform_semaphore_new(0);
++	}
++
++	callback->payload = state;
+ }
+diff --git a/tests/foreignCallback.c b/tests/foreignCallback.c
+new file mode 100644
+index 0000000..53ed547
+--- /dev/null
++++ b/tests/foreignCallback.c
+@@ -0,0 +1,55 @@
++/* Link this test with sameThread.c and platformSemaphore.c, without an image.
++   Model the legal case where the VM finishes a queued callback before
++   the foreign caller starts waiting. Never enter a real interpreter. */
++#include "pThreadedFFI.h"
++#include <pthread.h>
++#include <unistd.h>
++
++void primitiveGetSameThreadRunnerAddress(void);
++static Runner *runner;
++static CallbackInvocation invocation;
++static Semaphore *prepared, *resumeCaller;
++static int entered, exited;
++
++/* Capture the runner returned by the primitive, stubbing the image stack. */
++sqInt classExternalAddress(void) { return 1; }
++sqInt instantiateClassindexableSize(sqInt cls, sqInt size) { return 2; }
++sqInt failed(void) { return 0; }
++void writeAddress(sqInt address, void *value) { runner = value; }
++sqInt methodArgumentCount(void) { return 0; }
++sqInt pop(sqInt count) { return 0; }
++void push(sqInt object) {}
++void logMessage(int level, const char *file, const char *function, int line, ...) {}
++sqInt ptEnterInterpreterFromCallback(void *ctx) { ++entered; return 0; }
++sqInt ptExitInterpreterToCallback(void *ctx) { ++exited; return 0; }
++
++static void *invoke(void *ignored) {
++    runner->callbackPrepareInvocation(runner, &invocation);
++    prepared->signal(prepared);
++    resumeCaller->wait(resumeCaller);
++    runner->callbackEnterFunction(runner, &invocation);
++    return NULL;
++}
++
++int main(void) {
++    pthread_t caller;
++    alarm(10); /* Fail a lost wakeup rather than hanging the test process. */
++    primitiveGetSameThreadRunnerAddress();
++    prepared = platform_semaphore_new(0);
++    resumeCaller = platform_semaphore_new(0);
++    if (!runner || !prepared || !resumeCaller || pthread_create(&caller, NULL, invoke, NULL))
++        return 2;
++    prepared->wait(prepared);
++    runner->callbackExitFunction(runner, &invocation);
++    resumeCaller->signal(resumeCaller);
++    if (pthread_join(caller, NULL)) return 2;
++    alarm(0);
++    prepared->free(prepared);
++    resumeCaller->free(resumeCaller);
++    if (entered || exited) {
++        fprintf(stderr, "FAIL: foreign callback used interpreter hooks (enter %d, exit %d)\n", entered, exited);
++        return 1;
++    }
++    puts("PASS: early callback return delivered without interpreter entry");
++    return 0;
++}
+diff --git a/tests/foreignCallback.sh b/tests/foreignCallback.sh
+new file mode 100644
+index 0000000..92243b7
+--- /dev/null
++++ b/tests/foreignCallback.sh
+@@ -0,0 +1,17 @@
++#!/bin/sh
++# Run from the VM source checkout on macOS.
++set -eu
++cd "$(dirname "$0")/.."
++B=${1:?Pass the absolute path to a completed 64-bit CMake build directory}
++work=$(mktemp -d)
++trap 'rm -rf "$work"' EXIT
++cc -DLSB_FIRST=1 -O1 -ffunction-sections -fdata-sections -Wl,-dead_strip \
++    -Iinclude -Iinclude/pharovm -Iinclude/pharovm/common \
++    -Iinclude/pharovm/unix -Iinclude/pharovm/osx \
++    -I"$B/build/include/pharovm" -I"$B/generated/64/vm/include" \
++    -Iinclude/pharovm/ffi -I"$(xcrun --show-sdk-path)/usr/include/ffi" \
++    -DFEATURE_THREADED_FFI=1 src/ffi/sameThread/sameThread.c \
++    src/semaphores/platformSemaphore.c \
++    tests/foreignCallback.c -o "$work/test"
++cd "$work"
++./test

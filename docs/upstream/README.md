@@ -1,5 +1,10 @@
 # Changes for upstream projects, for review by the owner
 
+For the [13 December Pharo 15 review](https://www.awohl.com/pharo_bugs1/)
+use the [project archives](https://www.awohl.com/pharo_bugs1/projects.html).
+The earlier drafts below use older source revisions. The new review records
+the tested revisions, comparison results and limitations for each proposal.
+
 This directory has the changes that this project prepared for the stock Cog
 VM (`pharo-project/pharo-vm`) and for the Pharo image.  The owner reviews
 each change before anyone sends it.  This project pushed no change of this
@@ -9,6 +14,14 @@ request.
 Each Cog change is also a local branch in `~/src/pharo-vm`, made from
 `origin/pharo-12`.  A patch file here is the copy that stays if that clone
 is lost.
+
+## Pull requests for Pharo 15 (2026-11-23)
+
+[prs/README.md](prs/README.md) has 11 pull requests for 10 defects of the
+Pharo 15 image and of Cog, each with a local branch, a patch file and the
+measured before and after results.  The Cog pull requests in `prs/` are
+made from the current `origin/pharo-12` head.  They replace the Cog
+branches of the table below for 5 of the defects.
 
 ## How to build stock Cog on this Mac
 
@@ -39,6 +52,7 @@ The stock VM in `/tmp/harness` comes from
 | SocketPlugin: an integer option value of each length, and `SO_LINGER` | `fix/socket-option-values` | `cog-socket-option-values.patch` | committed on the branch, tested |
 | Spur: low space before the old-space limit | `fix/low-space-signal-before-old-space-limit` | `cog-low-space-before-old-space-limit.patch` | committed on the branch, tested |
 | NewFilePlugin: checks of the buffer and of the handles | `fix/newfile-plugin-buffer-and-handle-checks` | `cog-newfile-plugin-buffer-and-handle-checks.patch` | committed on the branch (2 commits), tested |
+| Cogit: a followed literal goes back into the method with no store check (a segmentation fault in a full GC) | `fix/indexforselector-store-check` | `cog-indexforselector-store-check.patch` | committed on the branch, tested with the package row that showed the crash |
 
 The defect, the change and the test of each row are in
 [cog-changes.md](cog-changes.md).
@@ -50,3 +64,7 @@ The defect, the change and the test of each row are in
   port).  The cause is not known.
 - A segmentation fault of `MorphicWindowManagerTest` in an interactive
   session (1 of 3 runs).
+- A heap-corruption abort (`nanov2_guard_corruption_detected`) in the TLS
+  handshake of a libgit2 clone or fetch, in the stock VM v12.0.6-beta: 6
+  of 11 loads of the VMMaker dependencies in a Cog build (2026-11-23).
+  The cause is not known.

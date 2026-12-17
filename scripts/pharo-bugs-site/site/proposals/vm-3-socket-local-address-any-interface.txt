@@ -1,0 +1,78 @@
+﻿# VM 3 · SocketPlugin local interface selection
+
+## Problem
+
+The Unix resolver ignores active IPv4 adapters with names other than eth0 or wlan0, such as en7 on macOS.
+
+## Proposed fix
+
+Check interface flags instead of names. Prefer a running, non-loopback interface with a non-link-local address and keep the first eligible address as a fallback.
+
+### Changed lines · `plugins/SocketPlugin/src/common/SocketPluginImpl.c` (excerpt)
+
+```diff
+-        s=getnameinfo(ifa->ifa_addr,sizeof(struct sockaddr_in),host, NI_MAXHOST, NULL, 0, NI_NUMERICHOST);
++        if (ifa->ifa_addr == NULL || ifa->ifa_addr->sa_family != AF_INET)
++            continue;
++        if (!(ifa->ifa_flags & IFF_UP) || (ifa->ifa_flags & IFF_LOOPBACK))
++            continue;
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/vm-3-socket-local-address-any-interface.patch
+
+Report · https://www.awohl.com/pharo_bugs1/vm.html#vm-3
+
+---
+
+## Regression tests · 14 December 2026
+
+A simulated active adapter named en7 has the address 192.0.2.1. The original resolver ignored it. The patched resolver returns the address and rejects down and loopback interfaces. The fixture does not establish route selection when several adapters are active.
+
+Each comparison used this proposal alone on macOS ARM64. Results are listed in the order before and after.
+
+- `tests/interfaceSelection.c` · 3 FAIL → 3 PASS
+
+Use two clean checkouts of the revision below. In the first, apply only `vm-3-socket-local-address-any-interface-tests.diff` using `git apply`. In the second, follow the full patch instructions below. The full patch already includes the new tests.
+
+Build the VM at the recorded revision on macOS ARM64 for each variant. Set B to the absolute path of that variant’s completed 64-bit CMake build directory. The C test uses the generated headers and compiles the source under test directly. Run each command three times from the checkout root. A test failure exits with a nonzero status. Check the failure message to exclude setup errors.
+
+```sh
+sh tests/interfaceSelection.sh "$B"
+```
+
+## Earlier review · 13 December 2026
+
+The Unix socket plugin returned 0.0.0.0 on this Mac. The combined build returned a usable interface address. Address selection with multiple interfaces and IPv6 needs separate coverage.
+
+Combined build. The comparison is between a clean ARM64 build and a combined build of nine VM changes. It does not isolate the effect of one patch.
+
+## Source
+
+https://github.com/pharo-project/pharo-vm/tree/0b4d5a5d8e817d5998b6944ed59fead8061ca383
+
+Use a separate checkout of the commit below. Set PATCH to the full path of vm-3-socket-local-address-any-interface.patch.
+
+```sh
+git rev-parse HEAD
+# Expected 0b4d5a5d8e817d5998b6944ed59fead8061ca383
+git apply --check "$PATCH"
+git apply "$PATCH"
+```
+
+Regenerate the VM from its Smalltalk sources when applicable. Rebuild the core and affected plugins. Use the same image for both builds. VMMaker tests require the test methods in both simulator images. See the project README for the other changes present in the comparison.
+
+### Changed files
+
+- plugins/SocketPlugin/src/common/SocketPluginImpl.c
+- tests/interfaceSelection.c
+- tests/interfaceSelection.sh
+
+### Focused checks
+
+Each line lists the check, before and after. A dash means no result was recorded.
+
+- Primitive returns usable non-loopback IPv4 address · False · True
+
+Test conditions and limitations are at https://www.awohl.com/pharo_bugs1/methods.html
+
+AI-assisted review material. No upstream submission or acceptance is implied. Review each change independently and run the project’s own checks in a disposable checkout. Original review on 13 December 2026. Regression tests added on 14 December 2026.

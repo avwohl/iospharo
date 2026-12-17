@@ -1,0 +1,476 @@
+{
+  "image-blockclosuretest": [
+    [
+      "pharo",
+      "20-BlockClosureTest"
+    ]
+  ],
+  "image-cavwindowstrategytest": [
+    [
+      "pharo-spec-newtools",
+      "20-CavWindowStrategyTest"
+    ]
+  ],
+  "image-claphellotest": [
+    [
+      "pharo",
+      "20-ClapHelloTest"
+    ]
+  ],
+  "image-cly-async-results": [
+    [
+      "pharo",
+      "20-Cly-async-results"
+    ]
+  ],
+  "image-cly-misc-queries": [
+    [
+      "pharo",
+      "20-Cly-misc-queries"
+    ]
+  ],
+  "image-cly-wrapper-queries": [
+    [
+      "pharo",
+      "20-Cly-wrapper-queries"
+    ]
+  ],
+  "image-debugger-kernel-skips": [
+    [
+      "pharo",
+      "20-Debugger-kernel-skips"
+    ]
+  ],
+  "image-floattest": [
+    [
+      "pharo",
+      "20-FloatTest"
+    ]
+  ],
+  "image-fuel-cleanblock": [
+    [
+      "pharo",
+      "20-Fuel-cleanblock"
+    ]
+  ],
+  "image-fuel-widestring-globals": [
+    [
+      "pharo",
+      "20-Fuel-widestring-globals"
+    ]
+  ],
+  "image-geometry-intersections": [
+    [
+      "pharo-contributions-geometry",
+      "20-Geometry-intersections"
+    ]
+  ],
+  "image-navigationinteractiontest": [
+    [
+      "pharo",
+      "20-NavigationInteractionTest"
+    ]
+  ],
+  "image-ocarrayliteraltest": [
+    [
+      "pharo",
+      "20-OCArrayLiteralTest"
+    ]
+  ],
+  "image-ocparsertest": [
+    [
+      "pharo",
+      "20-OCParserTest"
+    ]
+  ],
+  "image-ocprogramnodetest": [
+    [
+      "pharo",
+      "20-OCProgramNodeTest"
+    ]
+  ],
+  "image-ocrenginetest": [
+    [
+      "pharo",
+      "20-OCRengineTest"
+    ]
+  ],
+  "image-platform-unix-resolver": [
+    [
+      "pharo",
+      "20-platform-unix-resolver"
+    ]
+  ],
+  "image-reflectivityonstacktest": [
+    [
+      "pharo",
+      "20-ReflectivityOnStackTest"
+    ]
+  ],
+  "image-rgmcclasstest": [
+    [
+      "pharo",
+      "20-RGMCClassTest"
+    ]
+  ],
+  "image-rubric-anchors": [
+    [
+      "pharo",
+      "20-Rubric-anchors"
+    ]
+  ],
+  "image-runnerlongdurationtest": [
+    [
+      "pharo",
+      "20-RunnerLongDurationTest"
+    ]
+  ],
+  "image-settingsstonreadertest": [
+    [
+      "pharo",
+      "settings-ston-stale-variable"
+    ]
+  ],
+  "image-sloterrorstest": [
+    [
+      "pharo",
+      "20-SlotErrorsTest"
+    ]
+  ],
+  "image-spcodepresentertest": [
+    [
+      "pharo-spec-spec",
+      "20-SpCodePresenterTest"
+    ]
+  ],
+  "image-speasy-skips": [
+    [
+      "pharo-spec-spec",
+      "20-SpEasy-skips"
+    ]
+  ],
+  "image-spradiobuttoninteractiontest": [
+    [
+      "pharo-spec-spec",
+      "20-SpRadioButtonInteractionTest"
+    ]
+  ],
+  "image-sptree-selection-skips": [
+    [
+      "pharo-spec-spec",
+      "20-SpTree-selection-skips"
+    ]
+  ],
+  "image-stdebugger-skips": [
+    [
+      "pharo-spec-newtools",
+      "20-StDebugger-skips"
+    ]
+  ],
+  "image-stobjecttranscriptpresentertest": [
+    [
+      "pharo-spec-newtools",
+      "20-StObjectTranscriptPresenterTest"
+    ]
+  ],
+  "image-stsettingsbrowsertest": [
+    [
+      "pharo-spec-newtools",
+      "20-StSettingsBrowserTest"
+    ]
+  ],
+  "image-writebarriertest": [
+    [
+      "pharo",
+      "write-barrier-typed-store-tests"
+    ]
+  ],
+  "image-taskit-worker-pool-race": [
+    [
+      "pharo",
+      "25-taskit-worker-pool-race"
+    ]
+  ],
+  "image-taskit-first-complete-tests": [
+    [
+      "pharo",
+      "26-taskit-first-complete-tests"
+    ]
+  ],
+  "image-atomicsharedqueue-wakeups": [
+    [
+      "pharo",
+      "atomic-shared-queue-wakeups"
+    ]
+  ],
+  "image-simple-formatter-comments": [
+    [
+      "pharo",
+      "28-simple-formatter-comments"
+    ]
+  ],
+  "image-code-importer-snippets": [
+    [
+      "pharo",
+      "29-code-importer-snippets"
+    ]
+  ],
+  "image-duration-wait-rounds-up": [
+    [
+      "pharo",
+      "duration-asdelay-rounds-up"
+    ]
+  ],
+  "image-metalink-uninstall-order": [
+    [
+      "pharo",
+      "33-metalink-uninstall-order"
+    ]
+  ],
+  "image-znurl-query-order": [
+    [
+      "pharo",
+      "znurl-equals-query-order"
+    ]
+  ],
+  "image-standard-runner-defects": [
+    [
+      "pharo",
+      "23-defects-the-standard-runner-shows"
+    ]
+  ],
+  "image-stale-executable-comment": [
+    [
+      "pharo",
+      "24-stale-executable-comment"
+    ]
+  ],
+  "open-taskit-newprocess-runner": [
+    [
+      "pharo",
+      "36-taskit-newprocess-runner-tests"
+    ]
+  ],
+  "open-stspotter-preview-once": [
+    [
+      "pharo-spec-newtools",
+      "39-spotter-preview"
+    ]
+  ],
+  "cog-socketplugin-local-address-from-any-interface-that-is-up": [
+    [
+      "pharo-vm",
+      "socket-local-address-any-interface"
+    ]
+  ],
+  "cog-typed-store-primitives-respect-the-write-barrier": [
+    [
+      "pharo-vm",
+      "typed-stores-write-barrier"
+    ]
+  ],
+  "cog-primitivedonamedprimitivewithargs-primerrnotfound": [
+    [
+      "pharo-vm",
+      "cog-named-primitive-not-found"
+    ]
+  ],
+  "cog-ffi-a-callback-from-another-thread-with-the-same-thread-runner": [
+    [
+      "pharo-vm",
+      "cog-same-thread-runner-callback-from-other-thread"
+    ]
+  ],
+  "cog-socketplugin-a-failed-bind-or-listen-of-the-listen-primitives-gives-an-error": [
+    [
+      "pharo-vm",
+      "socket-listen-bind-result"
+    ]
+  ],
+  "cog-socketplugin-an-integer-option-value-of-each-length-and-so-linger": [
+    [
+      "pharo-vm",
+      "cog-socket-option-values"
+    ]
+  ],
+  "cog-spur-low-space-before-the-old-space-limit": [
+    [
+      "pharo-vm",
+      "spur-low-space-before-limit"
+    ]
+  ],
+  "cog-newfileplugin-checks-of-the-buffer-and-of-the-handles": [
+    [
+      "pharo-vm",
+      "cog-newfile-plugin-buffer-and-handle-checks"
+    ]
+  ],
+  "cog-cogit-a-followed-literal-goes-back-into-the-method-with-no-store-check": [
+    [
+      "pharo-vm",
+      "cogit-indexforselector-store-check"
+    ]
+  ],
+  "pkg-buoy": [
+    [
+      "ba-st-buoy",
+      "source-ba-st-buoy"
+    ]
+  ],
+  "pkg-pharo-advent-of-code": [
+    [
+      "terryc321-pharo-advent-of-code",
+      "source-terryc321-pharo-advent-of-code"
+    ]
+  ],
+  "pkg-mutalk": [
+    [
+      "pharo-contributions-mutalk",
+      "pharo-contributions-mutalk"
+    ]
+  ],
+  "pkg-pharomisc": [
+    [
+      "bouraqadi-pharomisc",
+      "source-bouraqadi-pharomisc"
+    ]
+  ],
+  "pkg-pharowiki": [
+    [
+      "chicoary-pharowiki",
+      "source-chicoary-pharowiki"
+    ]
+  ],
+  "pkg-launchpad": [
+    [
+      "ba-st-launchpad",
+      "source-ba-st-launchpad"
+    ]
+  ],
+  "pkg-conduit": [
+    [
+      "nathanfrund-conduit",
+      "source-nathanfrund-conduit"
+    ]
+  ],
+  "pkg-pharo-test-analysis": [
+    [
+      "javierlarre-pharo-test-analysis",
+      "source-javierlarre-pharo-test-analysis"
+    ]
+  ],
+  "pkg-myprecious": [
+    [
+      "smalltalkweb-myprecious",
+      "smalltalkweb-myprecious"
+    ]
+  ],
+  "pkg-stardust": [
+    [
+      "ba-st-stardust",
+      "source-ba-st-stardust"
+    ]
+  ],
+  "pkg-kepler": [
+    [
+      "ba-st-kepler",
+      "source-ba-st-kepler"
+    ]
+  ],
+  "pkg-pharo-openapi-generator": [
+    [
+      "alkalinan-pharo-openapi-generator",
+      "source-alkalinan-pharo-openapi-generator"
+    ]
+  ],
+  "pkg-blenny": [
+    [
+      "nathanfrund-blenny",
+      "source-nathanfrund-blenny"
+    ]
+  ],
+  "pkg-kendrick": [
+    [
+      "kendrickorg-kendrick",
+      "source-kendrickorg-kendrick"
+    ]
+  ],
+  "pkg-heuristiccompletion-benchmarks": [
+    [
+      "omarabedelkader-heuristiccompletion-benchmarks",
+      "source-omarabedelkader-heuristiccompletion-benchmarks"
+    ]
+  ],
+  "pkg-pharo-enhancements": [
+    [
+      "seandenigris-pharo-enhancements",
+      "source-seandenigris-pharo-enhancements"
+    ]
+  ],
+  "pkg-row-153-reugalabf-openweatherapi4pharo": [
+    [
+      "reugalabf-openweatherapi4pharo",
+      "source-reugalabf-openweatherapi4pharo"
+    ]
+  ],
+  "image-znbuffered-build-guard": [
+    [
+      "pharo",
+      "37-znbuffered-build-guard"
+    ]
+  ],
+  "image-mc-load-keeps-method-stamp": [
+    [
+      "pharo",
+      "mc-load-method-stamp"
+    ]
+  ],
+  "image-spec-code-width": [
+    [
+      "pharo-spec-spec",
+      "41-spec-code-width"
+    ]
+  ],
+  "image-process-monitor-yield": [
+    [
+      "pharo",
+      "42-process-monitor-yield"
+    ]
+  ],
+  "package-opensmock-iconography": [
+    [
+      "opensmock-iconography",
+      "opensmock-iconography"
+    ]
+  ],
+  "package-unicompute-gemstone-pharo-bridge": [
+    [
+      "unicompute-gemstone-pharo-bridge",
+      "unicompute-gemstone-pharo-bridge"
+    ]
+  ],
+  "package-pharo-graphics-alexandrie": [
+    [
+      "pharo-graphics-alexandrie",
+      "pharo-graphics-alexandrie"
+    ]
+  ],
+  "package-pharo-cig-pharo-cig": [
+    [
+      "pharo-cig-pharo-cig",
+      "source-pharo-cig-pharo-cig"
+    ]
+  ],
+  "package-ba-st-dependencies-teapot": [
+    [
+      "ba-st-dependencies-teapot",
+      "source-ba-st-dependencies-teapot"
+    ]
+  ],
+  "package-moosetechnology-famix-fortran": [
+    [
+      "moosetechnology-famix-fortran",
+      "source-moosetechnology-famix-fortran"
+    ]
+  ]
+}

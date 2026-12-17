@@ -1,0 +1,58 @@
+﻿# terryc321/Pharo-Advent-Of-Code · terryc321 pharo advent of code
+
+## Problem
+
+The baseline requests a single AdventOfCode package, but the repository splits the code by year.
+
+## Proposed fix
+
+Declare the 2015, 2016, 2020 and 2025 packages separately and keep the PetitParser2 dependency on 2015.
+
+### Changed lines · `src/BaselineOfPharoAdventOfCode/BaselineOfPharoAdventOfCode.class.st` (excerpt)
+
+```diff
+-			package: 'AdventOfCode' with: [ spec requires: #( 'PetitParser2' ) ]]
+-		
+-		
+-			
+-		
++			package: 'Advent-Of-Code-2015' with: [ spec requires: #( 'PetitParser2' ) ];
++			package: 'Advent-Of-Code-2016';
++			package: 'Advent-Of-Code-2020';
++			package: 'AdventCode2025' ]
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/package-terryc321-pharo-advent-of-code.patch
+
+Report · https://www.awohl.com/pharo_bugs1/bugs/pkg-pharo-advent-of-code.html
+
+---
+
+Use the year-specific package names in the baseline. No puzzle inputs or solutions are included.
+
+## Review status
+
+Source check. The patch applies to the pinned source. Changed Tonel class and extension files were parsed in Pharo. Dependency resolution and a clean load of this specific checkout were not established.
+
+## Source
+
+https://github.com/terryc321/Pharo-Advent-Of-Code/tree/49850979f40a60b9218df2c378ace8302f27c804
+
+Use a separate checkout of the commit below. Set PATCH to the full path of package-terryc321-pharo-advent-of-code.patch.
+
+```sh
+git rev-parse HEAD
+# Expected 49850979f40a60b9218df2c378ace8302f27c804
+git apply --check "$PATCH"
+git apply "$PATCH"
+```
+
+Check the project baseline and dependency versions, then load the affected packages into a fresh image and run the project suite. Review any changed test groups before comparing counts.
+
+### Changed files
+
+- src/BaselineOfPharoAdventOfCode/BaselineOfPharoAdventOfCode.class.st
+
+Test conditions and limitations are at https://www.awohl.com/pharo_bugs1/methods.html
+
+AI-assisted review material. No upstream submission or acceptance is implied. Review each change independently and run the project’s own checks in a disposable checkout. This report is dated 13 December 2026.

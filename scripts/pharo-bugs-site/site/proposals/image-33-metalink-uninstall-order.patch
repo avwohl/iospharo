@@ -1,0 +1,135 @@
+diff --git a/src/Reflectivity/MetaLinkInstaller.class.st b/src/Reflectivity/MetaLinkInstaller.class.st
+--- a/src/Reflectivity/MetaLinkInstaller.class.st
++++ b/src/Reflectivity/MetaLinkInstaller.class.st
+@@ -401,10 +401,11 @@
+ 	| objectsForLink |
+ 	(linksRegistry isLinkObjectSpecific: aMetaLink) ifFalse: [ ^ self ].
+ 	objectsForLink := linksRegistry objectsForLink: aMetaLink.
+-	"Uninstalling removes the node from the link: go through a copy of the nodes so that none is skipped"
+-	objectsForLink do: [ :object |
+-		aMetaLink nodes copy do: [ :node |
+-			(linkToNodesMapper isNode: node ownedBy: object) ifTrue: [ self uninstall: aMetaLink fromNode: node forObject: object ] ] ]
++	"Walk copies.  uninstall:fromNode:forObject: removes the node from aMetaLink nodes (an IdentitySet).  A removal from a hashed collection moves later entries of the collision chain back, so a walk over the collection itself skipped a node: the node kept its entry in the mapper and its link until the end of MetaLink>>uninstall, and a later install found the old node."
++	objectsForLink asArray do: [ :object |
++		aMetaLink nodes asArray do: [ :node |
++			((aMetaLink nodes includes: node) and: [ linkToNodesMapper isNode: node ownedBy: object ])
++				ifTrue: [ self uninstall: aMetaLink fromNode: node forObject: object ] ] ]
+ ]
+ 
+ { #category : 'nodes' }
+diff --git a/src/Reflectivity/MetaLinkNodesMapper.class.st b/src/Reflectivity/MetaLinkNodesMapper.class.st
+--- a/src/Reflectivity/MetaLinkNodesMapper.class.st
++++ b/src/Reflectivity/MetaLinkNodesMapper.class.st
+@@ -24,8 +24,11 @@
+ 
+ { #category : 'mapping' }
+ MetaLinkNodesMapper >> findNodeLike: aNode forObject: anObject [
++	"The node itself when the object has it.  A node of an earlier installation at the same source position is equivalent too, and must not win."
++
+ 	| nodesForObject |
+ 	nodesForObject := nodesForObjects at: anObject ifAbsent: [ #() ].
++	(nodesForObject includes: aNode) ifTrue: [ ^ aNode ].
+ 	^ nodesForObject detect: [ :node | node isEquivalentTo: aNode ] ifNone: [ nil ]
+ ]
+ 
+diff --git a/src/Reflectivity-Tests/LinkInstallerTest.class.st b/src/Reflectivity-Tests/LinkInstallerTest.class.st
+--- a/src/Reflectivity-Tests/LinkInstallerTest.class.st
++++ b/src/Reflectivity-Tests/LinkInstallerTest.class.st
+@@ -1000,3 +1000,64 @@
+ 	obj4 exampleMethod.
+ 	self assert: counter equals: 1
+ ]
++
++{ #category : 'tests' }
++LinkInstallerTest >> testUninstallVisitsEveryNodeWhenTheNodeSetCollides [
++	"Two nodes of one link have the same home slot in the node set of the link.  MetaLink>>uninstall removes each node from this set while it walks the set; the walk used to skip the second node.  The object then stayed registered for the old node."
++
++	| link obj temp reads |
++	link := MetaLink new.
++	obj := ReflectivityExamples2 new.
++	temp := (ReflectivityExamples2 >> #methodWithTempVarAccess) lookupVar: #temp.
++	reads := (temp accessingNodesFor: #read) asSortedCollection: [ :a :b | a start <= b start ].
++	link instVarNamed: #nodes put: (self nodeSetHomedAt: '1').
++	reads do: [ :each | each link: link forObject: obj ].
++	self assert: link nodes size equals: 2.
++	link uninstall.
++	self assert: link nodes isEmpty.
++	self assert: (MetaLink linkInstaller linkToNodesMapper findNodesForObject: obj) isEmpty
++]
++
++{ #category : 'tests' }
++LinkInstallerTest >> testUninstallDoesNotRemoveTheMethodTwiceAfterASkippedNode [
++	"The three rounds of testLinkOnTempVarForObject with a node set that has a fixed layout.  Round 1: the two nodes have the same home slot (the old walk skipped the second node).  Round 2: the nodes leave in the other order and the method of the anonymous class is removed.  Round 3: the install finds the old node of round 1, which belongs to the old AST, and the uninstall removed the method a second time (KeyNotFound)."
++
++	| link obj temp reads writes |
++	link := MetaLink new.
++	obj := ReflectivityExamples2 new.
++	temp := (ReflectivityExamples2 >> #methodWithTempVarAccess) lookupVar: #temp.
++	reads := (temp accessingNodesFor: #read) asSortedCollection: [ :a :b | a start <= b start ].
++	writes := (temp accessingNodesFor: #write) asSortedCollection: [ :a :b | a start <= b start ].
++
++	[ link instVarNamed: #nodes put: (self nodeSetHomedAt: '1').
++	reads do: [ :each | each link: link forObject: obj ].
++	link uninstall.
++
++	link instVarNamed: #nodes put: (self nodeSetHomedAt: 'array size').
++	writes do: [ :each | each link: link forObject: obj ].
++	link uninstall.
++
++	link instVarNamed: #nodes put: (self nodeSetHomedAt: 'array size').
++	reads do: [ :each | each link: link forObject: obj ].
++	self shouldnt: [ link uninstall ] raise: KeyNotFound.
++	self assert: link nodes isEmpty.
++	self assert: (MetaLink linkInstaller linkToNodesMapper findNodesForObject: obj) isEmpty ]
++		ensure: [ link instVarNamed: #nodes put: IdentitySet new ]
++]
++
++{ #category : 'helpers' }
++LinkInstallerTest >> nodeSetHomedAt: aSlotExpression [
++	"An IdentitySet in which every element has the same home slot, so the layout does not depend on the identity hashes of the VM.  aSlotExpression is the source of the home slot: '1' (the first slot) or 'array size' (the last slot)."
++
++	| setClass |
++	setClass := IdentitySet newAnonymousSubclass.
++	setClass compile: 'scanFor: anObject
++	| index start |
++	index := start := ', aSlotExpression, '.
++	[ | element |
++		((element := array at: index) == nil or: [ element enclosedElement == anObject ])
++			ifTrue: [ ^ index ].
++		(index := index \\ array size + 1) = start ] whileFalse.
++	self errorNoFreeSpace'.
++	^ setClass new
++]
+diff --git a/src/Reflectivity-Tests/MetaLinkNodesMapperTest.class.st b/src/Reflectivity-Tests/MetaLinkNodesMapperTest.class.st
+new file mode 100644
+index 0000000..d2a874a
+--- /dev/null
++++ b/src/Reflectivity-Tests/MetaLinkNodesMapperTest.class.st
+@@ -0,0 +1,27 @@
++"
++I check node identity when the same method is parsed more than once.
++"
++Class {
++	#name : 'MetaLinkNodesMapperTest',
++	#superclass : 'TestCase',
++	#category : 'Reflectivity-Tests',
++	#package : 'Reflectivity-Tests'
++}
++
++{ #category : 'tests' }
++MetaLinkNodesMapperTest >> testFindPrefersEachRegisteredNodeToAnEquivalentNode [
++
++	| mapper owner first second |
++	mapper := MetaLinkNodesMapper new.
++	owner := Object new.
++	first := OCParser parseMethod: 'example ^ 42'.
++	second := OCParser parseMethod: 'example ^ 42'.
++	self deny: first identicalTo: second.
++	self assert: (first isEquivalentTo: second).
++	mapper addNode: first forObject: owner.
++	self assert: (mapper findNodeLike: second forObject: owner) identicalTo: first.
++	mapper addNode: second forObject: owner.
++	"Check both, so the iteration order of the identity set cannot hide the bug."
++	self assert: (mapper findNodeLike: first forObject: owner) identicalTo: first.
++	self assert: (mapper findNodeLike: second forObject: owner) identicalTo: second
++]

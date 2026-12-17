@@ -1,0 +1,92 @@
+diff --git a/src/Spec2-Backend-Tests/SpTreeAdapterSingleSelectionTest.class.st b/src/Spec2-Backend-Tests/SpTreeAdapterSingleSelectionTest.class.st
+--- a/src/Spec2-Backend-Tests/SpTreeAdapterSingleSelectionTest.class.st
++++ b/src/Spec2-Backend-Tests/SpTreeAdapterSingleSelectionTest.class.st
+@@ -45,8 +45,9 @@
+ 
+ { #category : 'tests - model-to-widget' }
+ SpTreeAdapterSingleSelectionTest >> testSelectPresenterItemSetsSelectedIndexInWidget [
+-	
+-	self skip. "No selectItem for the moment"
++
++	presenter selectItem: 20.
++	self assert: (self adapter selectedPaths includes: #(2))
+ ]
+ 
+ { #category : 'tests - model-to-widget' }
+@@ -148,8 +149,11 @@
+ 
+ { #category : 'tests - model-to-widget' }
+ SpTreeAdapterSingleSelectionTest >> testUnselectPresenterItemUnselectsIndexInWidget [
+-	
+-	self skip. "No selectItem for the moment"
++
++	presenter
++		selectItem: 20;
++		unselectItem: 20.
++	self assert: self adapter selectedPaths isEmpty
+ ]
+ 
+ { #category : 'tests - model-to-widget' }
+diff --git a/src/Spec2-Backend-Tests/SpTreeTableAdapterSingleSelectionTest.class.st b/src/Spec2-Backend-Tests/SpTreeTableAdapterSingleSelectionTest.class.st
+--- a/src/Spec2-Backend-Tests/SpTreeTableAdapterSingleSelectionTest.class.st
++++ b/src/Spec2-Backend-Tests/SpTreeTableAdapterSingleSelectionTest.class.st
+@@ -46,8 +46,9 @@
+ 
+ { #category : 'tests - model-to-widget' }
+ SpTreeTableAdapterSingleSelectionTest >> testSelectPresenterItemSetsSelectedIndexInWidget [
+-	
+-	self skip. "No selectItem for the moment"
++
++	presenter selectItem: 20.
++	self assert: (self adapter selectedPaths includes: #(2))
+ ]
+ 
+ { #category : 'tests - model-to-widget' }
+@@ -167,8 +168,11 @@
+ 
+ { #category : 'tests - model-to-widget' }
+ SpTreeTableAdapterSingleSelectionTest >> testUnselectPresenterItemUnselectsIndexInWidget [
+-	
+-	self skip. "No selectItem for the moment"
++
++	presenter
++		selectItem: 20;
++		unselectItem: 20.
++	self assert: self adapter selectedPaths isEmpty
+ ]
+ 
+ { #category : 'tests - model-to-widget' }
+diff --git a/src/Spec2-Backend-Tests/SpTreeAdapterMultipleSelectionTest.class.st b/src/Spec2-Backend-Tests/SpTreeAdapterMultipleSelectionTest.class.st
+--- a/src/Spec2-Backend-Tests/SpTreeAdapterMultipleSelectionTest.class.st
++++ b/src/Spec2-Backend-Tests/SpTreeAdapterMultipleSelectionTest.class.st
+@@ -57,10 +57,9 @@
+ 
+ { #category : 'tests - model-to-widget' }
+ SpTreeAdapterMultipleSelectionTest >> testSelectPresenterItemSetsSelectedIndexInWidget [
+-	"There is no selectedIndex in trees (but selectedPath).
+-	 This cancels superclass method"
+-	
+-	self skip
++
++	presenter selectItem: 20.
++	self assert: (self adapter selectedPaths includes: #(2))
+ ]
+ 
+ { #category : 'tests - model-to-widget' }
+diff --git a/src/Spec2-Backend-Tests/SpTreeTableAdapterMultipleSelectionTest.class.st b/src/Spec2-Backend-Tests/SpTreeTableAdapterMultipleSelectionTest.class.st
+--- a/src/Spec2-Backend-Tests/SpTreeTableAdapterMultipleSelectionTest.class.st
++++ b/src/Spec2-Backend-Tests/SpTreeTableAdapterMultipleSelectionTest.class.st
+@@ -47,10 +47,9 @@
+ 
+ { #category : 'tests - model-to-widget' }
+ SpTreeTableAdapterMultipleSelectionTest >> testSelectPresenterItemSetsSelectedIndexInWidget [
+-	"There is no selectedIndex in trees (but selectedPath).
+-	 This cancels superclass method"
+-	
+-	self skip
++
++	presenter selectItem: 20.
++	self assert: (self adapter selectedPaths includes: #(2))
+ ]
+ 
+ { #category : 'tests - model-to-widget' }

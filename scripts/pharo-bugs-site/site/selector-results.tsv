@@ -1,0 +1,286 @@
+Test	Stock Cog	Cog + image changes	Combined build	iospharo ARM64	iospharo x86-64
+AllTestFailTest>>testFail1	SKIP	SKIP	SKIP	SKIP	SKIP
+AllTestFailTest>>testFail2	SKIP	SKIP	SKIP	SKIP	SKIP
+AllTestFailTest>>testFail3	SKIP	SKIP	SKIP	SKIP	SKIP
+AllTestFailTest>>testFail4	SKIP	SKIP	SKIP	SKIP	SKIP
+AtomicSharedQueueTest>>testQueueIsFreeAfterReaderIsTerminatedInARead	—	PASS	PASS	PASS	PASS
+AtomicSharedQueueTest>>testReaderGetsItemThatCameWhileItResetTheSignals	—	PASS	PASS	PASS	PASS
+AtomicSharedQueueTest>>testSecondReaderGetsItemWhenFirstReaderHadTheLock	—	PASS	PASS	PASS	PASS
+BlockClosureTest>>testOnForkErrorTakesLessThanOneSecond	SKIP	PASS	PASS	PASS	PASS
+BlockClosureTest>>testOnForkSplit	SKIP	PASS	PASS	PASS	PASS
+CavWindowStrategyTest>>testExactReplaceStrategyDoesNotChangeExtentAndPosition	SKIP	PASS	PASS	PASS	PASS
+ChanelTestCaseNameCleanerTest>>testRenameTestCaseEndingWithTestsUpdateReferences	—	—	—	—	—
+ClapHelloTest>>testHelloBothShoutingAndWhispering	SKIP	PASS	PASS	PASS	PASS
+ClapHelloTest>>testHelloBothWhisperingAndShouting	—	PASS	PASS	PASS	PASS
+ClyAsyncQueryResultTest>>testItemsChangedNotificationShouldResetItems	XFAIL	PASS	PASS	PASS	PASS
+ClyAsyncQueryTest>>testHasCompositeScopeFromSubqueries	XFAIL	PASS	PASS	PASS	PASS
+ClyAsyncQueryTest>>testIsExecutedFromMultipleScopeWhenSubqueriesAreFromScopesOfDifferentObjects	XFAIL	PASS	PASS	PASS	PASS
+ClyAsyncQueryTest>>testIsExecutedFromSingleScopeWhenSubqueriesAreFromDifferentScopesOfSameObject	XFAIL	PASS	PASS	PASS	PASS
+ClyAsyncQueryTest>>testNotExecutedFromMultipleScopeWhenAllSubqueriesAreFromEmptyScope	XFAIL	PASS	PASS	PASS	PASS
+ClyAsyncQueryTest>>testNotExecutedFromMultipleScopeWhenSubqueriesAreFromDifferentScopesOfSameObject	XFAIL	PASS	PASS	PASS	PASS
+ClyAsyncQueryTest>>testNotExecutedFromSingleScopeWhenAllSubqueriesAreFromEmptyScope	XFAIL	PASS	PASS	PASS	PASS
+ClyAsyncQueryTest>>testNotExecutedFromSingleScopeWhenSubqueriesAreFromScopesOfDifferentObjects	XFAIL	PASS	PASS	PASS	PASS
+ClyConstantMethodQueryTest>>testIsEmptyFromEmptyMethodScope	XFAIL	PASS	PASS	PASS	PASS
+ClyExtendingPackagesQueryTest>>testFromClassWhichTraitIsExtendedButNotItself	XFAIL	PASS	PASS	PASS	PASS
+ClyFilterQueryTest>>testHasCompositeScopeFromSubqueries	XFAIL	PASS	PASS	PASS	PASS
+ClyFilterQueryTest>>testIsExecutedFromMultipleScopeWhenSubqueriesAreFromScopesOfDifferentObjects	XFAIL	PASS	PASS	PASS	PASS
+ClyFilterQueryTest>>testIsExecutedFromSingleScopeWhenSubqueriesAreFromDifferentScopesOfSameObject	XFAIL	PASS	PASS	PASS	PASS
+ClyFilterQueryTest>>testNotExecutedFromMultipleScopeWhenAllSubqueriesAreFromEmptyScope	XFAIL	PASS	PASS	PASS	PASS
+ClyFilterQueryTest>>testNotExecutedFromMultipleScopeWhenSubqueriesAreFromDifferentScopesOfSameObject	XFAIL	PASS	PASS	PASS	PASS
+ClyFilterQueryTest>>testNotExecutedFromSingleScopeWhenAllSubqueriesAreFromEmptyScope	XFAIL	PASS	PASS	PASS	PASS
+ClyFilterQueryTest>>testNotExecutedFromSingleScopeWhenSubqueriesAreFromScopesOfDifferentObjects	XFAIL	PASS	PASS	PASS	PASS
+ClyRestUntaggedClassesQueryTest>>testIsEmptyFromEmptyClassScope	XFAIL	PASS	PASS	PASS	PASS
+ClySemiAsyncQueryResultTest>>testItemsChangedNotificationShouldResetItems	XFAIL	PASS	PASS	PASS	PASS
+ClyTestedClassMockTest>>testExpectedFailure	XFAIL	XFAIL	XFAIL	XFAIL	XFAIL
+ClyUnimplementedMethodsQueryTest>>testIsEmptyFromEmptyMethodScope	XFAIL	PASS	PASS	PASS	PASS
+ClyUnionQueryTest>>testHasCompositeScopeFromSubqueries	PASS	PASS	PASS	PASS	PASS
+ClyUnionQueryTest>>testIsExecutedFromMultipleScopeWhenSubqueriesAreFromScopesOfDifferentObjects	PASS	PASS	PASS	PASS	PASS
+ClyUnionQueryTest>>testIsExecutedFromSingleScopeWhenSubqueriesAreFromDifferentScopesOfSameObject	PASS	PASS	PASS	PASS	PASS
+ClyUnionQueryTest>>testNotExecutedFromMultipleScopeWhenAllSubqueriesAreFromEmptyScope	PASS	PASS	PASS	PASS	PASS
+ClyUnionQueryTest>>testNotExecutedFromMultipleScopeWhenSubqueriesAreFromDifferentScopesOfSameObject	PASS	PASS	PASS	PASS	PASS
+ClyUnionQueryTest>>testNotExecutedFromSingleScopeWhenAllSubqueriesAreFromEmptyScope	PASS	PASS	PASS	PASS	PASS
+ClyUnionQueryTest>>testNotExecutedFromSingleScopeWhenSubqueriesAreFromScopesOfDifferentObjects	PASS	PASS	PASS	PASS	PASS
+ClyUnknownQueryTest>>testIsBoundToEnvironmentWhenScopeIs	XFAIL	PASS	PASS	PASS	PASS
+ClyWrapQueryTest>>testHasCompositeScopeFromSubqueries	—	—	—	—	—
+ClyWrapQueryTest>>testIsExecutedFromMultipleScopeWhenSubqueriesAreFromScopesOfDifferentObjects	—	—	—	—	—
+ClyWrapQueryTest>>testIsExecutedFromSingleScopeWhenSubqueriesAreFromDifferentScopesOfSameObject	—	—	—	—	—
+ClyWrapQueryTest>>testNotExecutedFromMultipleScopeWhenAllSubqueriesAreFromEmptyScope	—	—	—	—	—
+ClyWrapQueryTest>>testNotExecutedFromMultipleScopeWhenSubqueriesAreFromDifferentScopesOfSameObject	—	—	—	—	—
+ClyWrapQueryTest>>testNotExecutedFromSingleScopeWhenAllSubqueriesAreFromEmptyScope	—	—	—	—	—
+ClyWrapQueryTest>>testNotExecutedFromSingleScopeWhenSubqueriesAreFromScopesOfDifferentObjects	—	—	—	—	—
+CodeImporterCodeSnippetTest>>testCodeImporter	350 PASS, 3 SKIP	353 PASS	353 PASS	353 PASS	353 PASS
+CodeSimulationTest>>testErrorCodeNotFound	SKIP	FAIL	PASS	PASS	PASS
+DebugInfoTest>>testNotStopAtAllButFirstBytecodeOfOptimizedSend	2 SKIP	2 PASS	2 PASS	2 PASS	2 PASS
+DebugInfoTest>>testNotStopAtConstantBlockCreation	2 SKIP	2 PASS	2 PASS	2 PASS	2 PASS
+DebugInfoTest>>testNotStopAtFullBlockCreation	2 SKIP	2 PASS	2 PASS	2 PASS	2 PASS
+DependencyTest>>testDataIs10ThenIncrement	SKIP	SKIP	SKIP	SKIP	SKIP
+DependencyTest>>testDataIs11ThenIncrement	SKIP	SKIP	SKIP	SKIP	SKIP
+DependencyTest>>testDataIs12ThenIncrement	SKIP	SKIP	SKIP	SKIP	SKIP
+DependencyTest>>testDataIs13ThenIncrement	SKIP	SKIP	SKIP	SKIP	SKIP
+DependencyTest>>testDataIs14ThenIncrement	SKIP	SKIP	SKIP	SKIP	SKIP
+DependencyTest>>testDataIs15ThenIncrement	SKIP	SKIP	SKIP	SKIP	SKIP
+DocCommentsReleaseTest>>testIt	FAIL, 1400 PASS	1401 PASS	1401 PASS	1401 PASS	1401 PASS
+DurationTest>>testAsDelayDoesNotRoundDown	—	PASS	PASS	PASS	PASS
+EmptyTest>>test1	SKIP	SKIP	SKIP	SKIP	SKIP
+EmptyTest>>test2	SKIP	SKIP	SKIP	SKIP	SKIP
+EmptyTest>>test3	SKIP	SKIP	SKIP	SKIP	SKIP
+EmptyTest>>test4	SKIP	SKIP	SKIP	SKIP	SKIP
+FFICallbackParametersTest>>testIdentityStruct	SKIP	PASS	PASS	PASS	PASS
+FFIExternalStructurePlatformTest>>testStructureHasCorrectOffsets32bits	SKIP	SKIP	SKIP	SKIP	SKIP
+FFIExternalStructurePlatformTest>>testStructureHasCorrectSize32bits	SKIP	SKIP	SKIP	SKIP	SKIP
+FLBasicSerializationTest>>testWideStringGlobal	—	—	—	—	—
+FLBinaryFileStreamBasicSerializationTest>>testConsiderCustomWideSymbolGlobal	XFAIL	PASS	PASS	PASS	PASS
+FLBinaryFileStreamBasicSerializationTest>>testWideStringClassName	XFAIL	PASS	PASS	PASS	PASS
+FLBinaryFileStreamBasicSerializationTest>>testWideStringGlobal	XFAIL	PASS	PASS	PASS	PASS
+FLByteArrayBasicSerializationTest>>testConsiderCustomWideSymbolGlobal	XFAIL	PASS	PASS	PASS	PASS
+FLByteArrayBasicSerializationTest>>testWideStringClassName	XFAIL	PASS	PASS	PASS	PASS
+FLByteArrayBasicSerializationTest>>testWideStringGlobal	XFAIL	PASS	PASS	PASS	PASS
+FLFileReferenceStreamBasicSerializationTest>>testConsiderCustomWideSymbolGlobal	XFAIL	PASS	PASS	PASS	PASS
+FLFileReferenceStreamBasicSerializationTest>>testWideStringClassName	XFAIL	PASS	PASS	PASS	PASS
+FLFileReferenceStreamBasicSerializationTest>>testWideStringGlobal	XFAIL	PASS	PASS	PASS	PASS
+FLFullBasicSerializationTest>>testConsiderCustomWideSymbolGlobal	XFAIL	PASS	PASS	PASS	PASS
+FLFullBasicSerializationTest>>testWideStringClassName	XFAIL	PASS	PASS	PASS	PASS
+FLFullBasicSerializationTest>>testWideStringGlobal	XFAIL	PASS	PASS	PASS	PASS
+FLFullHeaderSerializationTest>>testPostMaterializationActions	SKIP	PASS	PASS	PASS	PASS
+FLFullHeaderSerializationTest>>testPreMaterializationActions	SKIP	PASS	PASS	PASS	PASS
+FLGZippedBasicSerializationTest>>testConsiderCustomWideSymbolGlobal	XFAIL	PASS	PASS	PASS	PASS
+FLGZippedBasicSerializationTest>>testWideStringClassName	XFAIL	PASS	PASS	PASS	PASS
+FLGZippedBasicSerializationTest>>testWideStringGlobal	XFAIL	PASS	PASS	PASS	PASS
+FLGlobalEnvironmentTest>>testCompiledMethodChanged	SKIP	PASS	PASS	PASS	PASS
+FLHeaderSerializationTest>>testPostMaterializationActions	SKIP	PASS	PASS	PASS	PASS
+FLHeaderSerializationTest>>testPreMaterializationActions	SKIP	PASS	PASS	PASS	PASS
+FLSortedCollectionSerializationTest>>testSortedCollection	SKIP	PASS	PASS	PASS	PASS
+FLSortedCollectionSerializationTest>>testSortedCollectionWithClassVariableChanges	SKIP	PASS	PASS	PASS	PASS
+FLSortedCollectionSerializationTest>>testSortedCollectionWithClassVariableReference	SKIP	PASS	PASS	PASS	PASS
+FLUserGuidesTest>>testDemo	SKIP	PASS	PASS	PASS	PASS
+FailThenPassTest>>testFailAtFirstRunning	SKIP	SKIP	SKIP	SKIP	SKIP
+FailThenPassTest>>testPass	SKIP	SKIP	SKIP	SKIP	SKIP
+FloatTest>>testNaNCompare	SKIP	PASS	PASS	PASS	PASS
+FreeTypeCacheTest>>testGlyphAccessIsThreadSafe	—	—	—	—	—
+FreeTypeCacheTest>>testGlyphAccessIsThreadSafeWhenAskingWidth	—	—	—	—	—
+GArcTest>>testIntersectionsWithArc	XFAIL	PASS	PASS	PASS	PASS
+GArcTest>>testIntersectionsWithEllipse	XFAIL	PASS	PASS	PASS	PASS
+GEllipseTest>>testIntersectionsWithArc	XFAIL	PASS	PASS	PASS	PASS
+GreenTest>>testPass	SKIP	SKIP	SKIP	SKIP	SKIP
+GreenTest>>testPassAgain	SKIP	SKIP	SKIP	SKIP	SKIP
+IntegerTest>>testCreationFromBytes1	SKIP	SKIP	SKIP	SKIP	SKIP
+IntegerTest>>testCreationFromBytes2	SKIP	SKIP	SKIP	SKIP	SKIP
+IntegerTest>>testCreationFromBytes3	SKIP	SKIP	SKIP	SKIP	SKIP
+KMCombinationTest>>testWindowsAndUnixMetaShouldBeCtrl	SKIP	SKIP	SKIP	SKIP	SKIP
+LinkInstallerTest>>testLinkOnTempVarForObject	PASS	PASS	PASS	PASS	PASS
+LinkInstallerTest>>testUninstallDoesNotRemoveTheMethodTwiceAfterASkippedNode	—	PASS	PASS	PASS	PASS
+LinkInstallerTest>>testUninstallVisitsEveryNodeWhenTheNodeSetCollides	—	PASS	PASS	PASS	PASS
+LongTest>>testIsTakingTooLong	SKIP	SKIP	SKIP	SKIP	SKIP
+MCMethodDefinitionTest>>testLoadKeepsTimeStampOfMethodFromImage	—	—	—	—	—
+MCMethodDefinitionTest>>testLoadTimeStampIsNotCachedWhileFlushIsDeferred	—	—	—	—	—
+MCMethodDefinitionTest>>testLoadWithPackageLoaderKeepsTimeStampOfMethodFromImage	—	—	—	—	—
+MicMetaDataBlockTest>>testCreatingAnInstanceInitializeTheMetadatDictionary	—	—	—	—	—
+MicTextPresenterTest>>testExample	SKIP	PASS	PASS	PASS	PASS
+MicrodownPresenterTest>>testExample	SKIP	PASS	PASS	PASS	PASS
+MorphicNativeWindowTest>>testMaximizeWindow	SKIP	SKIP	SKIP	SKIP	SKIP
+MorphicNativeWindowTest>>testMinimizeWindow	SKIP	SKIP	SKIP	SKIP	SKIP
+MorphicNativeWindowTest>>testNewWindowDefaultsIsNotMaximize	SKIP	SKIP	SKIP	SKIP	SKIP
+MorphicNativeWindowTest>>testNewWindowDefaultsIsNotMinimized	SKIP	SKIP	SKIP	SKIP	SKIP
+MorphicNativeWindowTest>>testRestoreWindow	SKIP	SKIP	SKIP	SKIP	SKIP
+MorphicWindowManagerTest>>testDeleteAWindowAndTaskBarActualized	SKIP	SKIP	SKIP	SKIP	SKIP
+MorphicWindowManagerTest>>testDeleteAllWindowToLeftOfAWindow	SKIP	SKIP	SKIP	SKIP	SKIP
+MorphicWindowManagerTest>>testDeleteAllWindowToRightOfAWindow	SKIP	SKIP	SKIP	SKIP	SKIP
+NavigationInteractionTest>>testBrowseMethodViaImplementorActuallyBrowseTheClass	SKIP	PASS	PASS	PASS	PASS
+NetNameResolverTest>>testLocalHostAddress	SKIP	PASS	PASS	PASS	PASS
+OCArrayLiteralTest>>testLiteralArrayLongHavingAnotherArrayLong	SKIP	PASS	PASS	PASS	PASS
+OCParseCodeSnippetTest>>testSimpleFormattedCode	330 PASS, 23 SKIP	353 PASS	353 PASS	353 PASS	353 PASS
+OCParserTest>>testParseExpressionDontFreeze	XFAIL	PASS	PASS	PASS	PASS
+OCParserTest>>testUnclosedTemporariesErrorNodeContainsRightValue	SKIP	PASS	PASS	PASS	PASS
+OCProgramNodeTest>>testBestNodeForReturnAStatementWhenIntervalInStatementWithoutLeftPart	XFAIL	PASS	PASS	PASS	PASS
+OCRengineTest>>testWhichUNodesDefinesBlockArg	SKIP	PASS	PASS	PASS	PASS
+OpenToolTest>>testImplementorsOfAt	SKIP	SKIP	SKIP	SKIP	SKIP
+OpenToolTest>>testInspectArray	SKIP	SKIP	SKIP	SKIP	SKIP
+OpenToolTest>>testInspectClass	SKIP	SKIP	SKIP	SKIP	SKIP
+OpenToolTest>>testInspectDictionary	SKIP	SKIP	SKIP	SKIP	SKIP
+OpenToolTest>>testInspectInteger	SKIP	SKIP	SKIP	SKIP	SKIP
+OpenToolTest>>testInspectTraitClass	SKIP	SKIP	SKIP	SKIP	SKIP
+OpenToolTest>>testOpenBrowseOnClass	SKIP	SKIP	SKIP	SKIP	SKIP
+OpenToolTest>>testOpenBrowseOnInstalledTraitMethod	SKIP	SKIP	SKIP	SKIP	SKIP
+OpenToolTest>>testOpenBrowseOnMethod	SKIP	SKIP	SKIP	SKIP	SKIP
+OpenToolTest>>testOpenBrowseOnTraitMethod	SKIP	SKIP	SKIP	SKIP	SKIP
+OpenToolTest>>testSendersOfAt	SKIP	SKIP	SKIP	SKIP	SKIP
+OutOfMemoryTest>>testSignalOfTheLowSpaceFromTheVM	TIMEOUT	PASS	PASS	PASS	PASS
+ProcessMonitorTestServiceTest>>testAllowRunningBackgroundProcessesToFinish	PASS	PASS	PASS	PASS	PASS
+ProcessMonitorTestServiceTest>>testAllowRunningBackgroundProcessesToFinishButFailTestIfItCant	PASS	PASS	PASS	PASS	PASS
+ProcessMonitorTestServiceTest>>testFailTestWhenItIsCompletedWithRunningProcesses	PASS	PASS	PASS	PASS	PASS
+RBTransformationsTest>>testRenameClassTransform	PASS	PASS	PASS	PASS	PASS
+RGMCClassTest>>testClassesWithTraits	SKIP	PASS	PASS	PASS	PASS
+RGMCTest>>testClass:	—	—	—	—	—
+RTFFakeTestClassTest>>testCallingSuperHelper	SKIP	SKIP	SKIP	SKIP	SKIP
+RTFFakeTestClassTest>>testFailingButNotConsideredAsRotten	SKIP	SKIP	SKIP	SKIP	SKIP
+RTFFakeTestClassTest>>testHelperHelperAssertHelper	SKIP	SKIP	SKIP	SKIP	SKIP
+RTFFakeTestClassTest>>testWithAssertionInHelperRun	SKIP	SKIP	SKIP	SKIP	SKIP
+RTFFakeTestClassTest>>testWithAssertionInSuperHelperRun	SKIP	SKIP	SKIP	SKIP	SKIP
+RTFFakeTestClassTest>>testWithAssertionRun	SKIP	SKIP	SKIP	SKIP	SKIP
+RTFFakeTestClassTest>>testWithHelperHelper	SKIP	SKIP	SKIP	SKIP	SKIP
+RTFFakeTestClassTest>>testWithNoAssertionInHelperRun	SKIP	SKIP	SKIP	SKIP	SKIP
+RTFFakeTestClassTest>>testWithNoAssertionInSuperHelperRun	SKIP	SKIP	SKIP	SKIP	SKIP
+RTFFakeTestClassTest>>testWithoutAssertionRun	SKIP	SKIP	SKIP	SKIP	SKIP
+ReRenameClassCommandTest>>testRenameClassCommandSuccess	PASS	PASS	PASS	PASS	PASS
+RedTest>>testFail	SKIP	SKIP	SKIP	SKIP	SKIP
+RedTest>>testPass	SKIP	SKIP	SKIP	SKIP	SKIP
+RedTest>>testWithError	SKIP	SKIP	SKIP	SKIP	SKIP
+ReflectivityOnStackTest>>testExecuteWithWaitingWithLinkInstalledInOuterMethodAfterExecutionOfMethodAfterExecutionOfEmbeddedBlockChangeMethodManually	SKIP	PASS	PASS	PASS	PASS
+ReleaseTest>>testRatioOfCommentedClasses	SKIP	PASS	PASS	PASS	PASS
+Ring2ChunkImporterTest>>testMultipleMixedChunksInStrangeOrderWithMetaclassTrait	XFAIL	PASS	PASS	PASS	PASS
+Ring2ChunkImporterTest>>testStandardMethodInNewMetaclassTrait	XFAIL	PASS	PASS	PASS	PASS
+RubEditingAreaTest>>testEmbeddedAnchorInTextAreDrawn	SKIP	PASS	PASS	PASS	PASS
+RubEditingAreaTest>>testEmbeddedAnchorInTextAreDrawnAtRightPosition	SKIP	PASS	PASS	PASS	PASS
+RubScrolledTextMorphTest>>testEmbeddedAnchorInTextAreDrawnAtRightPosition	SKIP	PASS	PASS	PASS	PASS
+RunnerLongDurationTest>>testRunningFromAClass	SKIP	PASS	PASS	PASS	PASS
+RunnerLongDurationTest>>testRunningFromACollectionOfClasses	SKIP	PASS	PASS	PASS	PASS
+SettingsStonReaderTest>>testNonExistingStoredSettingVariable	XFAIL	PASS	PASS	PASS	PASS
+SettingsStonReaderTest>>testSecureLoadNonExistingStoredSettingVariable	—	—	—	—	—
+SimulateMouseTest>>testSimulateClick	SKIP	SKIP	SKIP	SKIP	SKIP
+SimulateMouseTest>>testSimulateMiddleClick	SKIP	SKIP	SKIP	SKIP	SKIP
+SimulateMouseTest>>testSimulateRightClick	SKIP	SKIP	SKIP	SKIP	SKIP
+SlotErrorsTest>>testCannotBeRecompiled	XFAIL	PASS	PASS	PASS	PASS
+SpCodeEditorPresenterTest>>testExample	SKIP	PASS	PASS	PASS	PASS
+SpCodePresenterTest>>testDoBrowseClassNotFound	SKIP	PASS	PASS	PASS	PASS
+SpCodePresenterTest>>testDoBrowseMethodReferences	SKIP	PASS	PASS	PASS	PASS
+SpCodePresenterTest>>testEnvironment	SKIP	PASS	PASS	PASS	PASS
+SpCodePresenterTest>>testPropagateNaturalHeight	SKIP	SKIP	SKIP	SKIP	SKIP
+SpCodePresenterTest>>testPropagateNaturalHeightWithMultipleLines	SKIP	SKIP	SKIP	SKIP	SKIP
+SpCodePresenterTest>>testPropagateNaturalWidth	SKIP	SKIP	SKIP	SKIP	SKIP
+SpDemoTest>>testExample	SKIP	PASS	PASS	PASS	PASS
+SpEasyColumnViewPresenterTest>>testDisableActivationDuring	SKIP	PASS	PASS	PASS	PASS
+SpEasyColumnViewPresenterTest>>testSetSortingBlockBeforeItems	SKIP	PASS	PASS	PASS	PASS
+SpEasyColumnViewPresenterTest>>testSortingBlock	SKIP	PASS	PASS	PASS	PASS
+SpEasyListViewPresenterTest>>testDisableActivationDuring	SKIP	PASS	PASS	PASS	PASS
+SpEasyTreeColumnViewPresenterTest>>testDisableActivationDuring	SKIP	PASS	PASS	PASS	PASS
+SpEasyTreeColumnViewPresenterTest>>testPathIndexOf	SKIP	PASS	PASS	PASS	PASS
+SpEasyTreeColumnViewPresenterTest>>testPathItemOf	SKIP	PASS	PASS	PASS	PASS
+SpEasyTreeListViewPresenterTest>>testDisableActivationDuring	SKIP	PASS	PASS	PASS	PASS
+SpEasyTreeListViewPresenterTest>>testPathIndexOf	SKIP	PASS	PASS	PASS	PASS
+SpEasyTreeListViewPresenterTest>>testPathItemOf	SKIP	PASS	PASS	PASS	PASS
+SpMenuItemPresenterTest>>testExample	SKIP	PASS	PASS	PASS	PASS
+SpMenuPresenterTest>>testExample	SKIP	PASS	PASS	PASS	PASS
+SpMorphPresenterTest>>testChangingHelpAffectTheWidget	2 SKIP	2 PASS	2 PASS	2 PASS	2 PASS
+SpRadioButtonInteractionTest>>testHidePresenterHidesWidget	2 SKIP	2 PASS	2 PASS	2 PASS	2 PASS
+SpRadioButtonInteractionTest>>testShowPresenterShowsWidget	2 SKIP	2 PASS	2 PASS	2 PASS	2 PASS
+SpTextPresenterTest>>testPropagateNaturalHeight	SKIP	SKIP	SKIP	SKIP	SKIP
+SpTextPresenterTest>>testPropagateNaturalHeightWithMultipleLines	SKIP	SKIP	SKIP	SKIP	SKIP
+SpTextPresenterTest>>testPropagateNaturalWidth	SKIP	SKIP	SKIP	SKIP	SKIP
+SpToolbarToggleButtonMorphTest>>testExample	SKIP	PASS	PASS	PASS	PASS
+SpTransmissionWithComponentListTest>>testExample	SKIP	PASS	PASS	PASS	PASS
+SpTreeAdapterMultipleSelectionTest>>testSelectPresenterItemSetsSelectedIndexInWidget	2 SKIP	2 PASS	2 PASS	2 PASS	2 PASS
+SpTreeAdapterSingleSelectionTest>>testSelectPresenterItemSetsSelectedIndexInWidget	2 SKIP	2 PASS	2 PASS	2 PASS	2 PASS
+SpTreeAdapterSingleSelectionTest>>testUnselectPresenterItemUnselectsIndexInWidget	2 SKIP	2 PASS	2 PASS	2 PASS	2 PASS
+SpTreeTableAdapterMultipleSelectionTest>>testSelectPresenterItemSetsSelectedIndexInWidget	2 SKIP	2 PASS	2 PASS	2 PASS	2 PASS
+SpTreeTableAdapterSingleSelectionTest>>testSelectPresenterItemSetsSelectedIndexInWidget	2 SKIP	2 PASS	2 PASS	2 PASS	2 PASS
+SpTreeTableAdapterSingleSelectionTest>>testUnselectPresenterItemUnselectsIndexInWidget	2 SKIP	2 PASS	2 PASS	2 PASS	2 PASS
+StDebuggerClientModelTest>>testComputeInitialTopContext	SKIP	PASS	PASS	PASS	PASS
+StDebuggerContextPredicateTest>>testPrintDescription	SKIP	PASS	PASS	PASS	PASS
+StDebuggerContextPredicateTest>>testPrintPostMortemDescription	SKIP	PASS	PASS	PASS	PASS
+StDebuggerTest>>testGenerateAndProceed	SKIP	PASS	PASS	PASS	PASS
+StDebuggerTest>>testRestoreReceiverRawInspectionSelection	SKIP	PASS	PASS	PASS	PASS
+StDebuggerTest>>testRestoreReceiverRawInspectionSelectionAfterContextChange	SKIP	PASS	PASS	PASS	PASS
+StDebuggerTest>>testReturnEnteredValue	SKIP	PASS	PASS	PASS	PASS
+StDebuggerTest>>testSaveReceiverRawInspectionSelection	SKIP	PASS	PASS	PASS	PASS
+StDebuggerTest>>testSaveReceiverRawInspectionSelectionAfterContextChange	SKIP	PASS	PASS	PASS	PASS
+StObjectContextPresenterTest>>testDoEvaluateDeclareGlobal	SKIP	PASS	PASS	PASS	PASS
+StObjectTranscriptPresenterTest>>testOpenedLogIsSelectedLog	PASS	PASS	PASS	PASS	PASS
+StObjectTranscriptPresenterTest>>testTrueShowInspectorShowsInspector	SKIP	PASS	PASS	PASS	PASS
+StPlaygroundPagePresenterTest>>testDoEvaluateDeclareGlobal	SKIP	PASS	PASS	PASS	PASS
+StPlaygroundPageTest>>testContents	PASS	PASS	PASS	PASS	PASS
+StSettingsBrowserTest>>testSimulateCategoryPopulation	SKIP	PASS	PASS	PASS	PASS
+StSpotterTest>>testOpenSpotterRefreshesPreviewOnce	PASS	PASS	PASS	PASS	PASS
+StTarjanAlgorithmTest>>testNoOutgoingDependenciesAfterTarjan	FAIL	PASS	PASS	PASS	PASS
+TFBasicTypeSizeTest>>testSizeSignedLongWindows	2 SKIP	2 SKIP	2 SKIP	2 SKIP	2 SKIP
+TFBasicTypeSizeTest>>testSizeUnsignedLongWindows	2 SKIP	2 SKIP	2 SKIP	2 SKIP	2 SKIP
+TFBasicTypeTest>>testSignedLongWindows	2 SKIP	2 SKIP	2 SKIP	2 SKIP	2 SKIP
+TFBasicTypeTest>>testUnsignedLongWindows	2 SKIP	2 SKIP	2 SKIP	2 SKIP	2 SKIP
+TFCallbacksTest>>testCallbackNotRespectingLIFOOrderFailsReturn	2 SKIP	2 PASS	2 PASS	2 PASS	2 PASS
+TFFunctionCallTest>>testCallingFunctionWithW64CallingConvention	2 SKIP	2 SKIP	2 SKIP	2 SKIP	2 PASS
+TFUFFIBasicTypeSizeTest>>testSizeSignedLongWindows	2 SKIP	2 SKIP	2 SKIP	2 SKIP	2 SKIP
+TFUFFIBasicTypeSizeTest>>testSizeUnsignedLongWindows	2 SKIP	2 SKIP	2 SKIP	2 SKIP	2 SKIP
+TFUFFICallbackTest>>testCallbacksInOtherThread	PASS, SKIP	PASS, SKIP	PASS, SKIP	2 PASS	2 PASS
+TFUFFIDifferentCallingConventionFunctionCallTest>>testCallingFunctionWithW64CallingConvention	2 SKIP	2 SKIP	2 SKIP	2 SKIP	2 PASS
+TFUFFIFunctionCallTest>>testLongCalloutDoesNotBlockImage	PASS, SKIP	2 PASS	2 PASS	2 PASS	2 PASS
+TKTCommonQueueWorkerPoolTest>>testWorkerPoolDoesNotExceedPoolSizeWhenSchedulingTasksInParallel	PASS	PASS	PASS	PASS	PASS
+TKTFutureTest>>testCallbackRegisteredWhileAnotherProcessDeploysIsScheduled	—	PASS	PASS	PASS	PASS
+TKTFutureTest>>testFutureAndThenExecutesInOrder	PASS	PASS	PASS	PASS	PASS
+TKTFutureTest>>testFutureAndThenExecutesInOrderWithSlowFirstCallback	—	PASS	PASS	PASS	PASS
+TKTFutureTest>>testFutureAndThenRunsLaterBlocksWhenABlockEndsItsProcess	—	PASS	PASS	PASS	PASS
+TKTFutureTest>>testFutureFirstCompleteOfFailsIfFirstFailsFaster	PASS	PASS	PASS	PASS	PASS
+TKTFutureTest>>testFutureFirstCompleteOfFailsIfSecondFailsFaster	PASS	PASS	PASS	PASS	PASS
+TKTFutureTest>>testFutureFirstCompleteOfSuccessIfFirstSuccessFaster	PASS	PASS	PASS	PASS	PASS
+TKTFutureTest>>testFutureFirstCompleteOfSuccessIfSecondSuccessFaster	PASS	PASS	PASS	PASS	PASS
+TKTNewProcessTaskRunnerTest>>testNewProcessTaskRunnerRunsInNewProcessEveryTime	PASS	PASS	PASS	PASS	PASS
+TKTNewProcessTaskRunnerTest>>testNewProcessTaskRunnerRunsNeverInLocalProcess	PASS	PASS	PASS	PASS	PASS
+TkThreadTest>>testPeriodFixedDuration	—	—	—	—	—
+UDPSocketTest>>testUDPBroadcastError	ERROR	PASS	PASS	PASS	PASS
+UnixResolverTest>>testGetTempFromTMPDIR	SKIP	PASS	PASS	PASS	PASS
+UnixResolverTest>>testXdgParseUserDirLineDocuments	SKIP	PASS	PASS	PASS	PASS
+UnixResolverTest>>testXdgParseUserDirLineNotRoot	SKIP	PASS	PASS	PASS	PASS
+WeakAnnouncerTest>>testNoWeakBlock	XFAIL	PASS	PASS	PASS	PASS
+Win32EnvironmentTest>>testExistingEnvironmentVariableLongerThanBufferShouldReturnValue	SKIP	PASS	PASS	PASS	PASS
+Win32EnvironmentTest>>testExistingEnvironmentVariableShouldReturnValue	SKIP	PASS	PASS	PASS	PASS
+Win32EnvironmentTest>>testNonExistingEnvironmentVariableShouldGenerateException	SKIP	PASS	PASS	PASS	PASS
+Win32WideStringTest>>testCharactersAreEncodedInUnicode16Bits	SKIP	SKIP	SKIP	SKIP	SKIP
+Win32WideStringTest>>testConvertingInBothDirectionsGaveSameString	SKIP	SKIP	SKIP	SKIP	SKIP
+Win32WideStringTest>>testHandleIsAByteArray	SKIP	SKIP	SKIP	SKIP	SKIP
+Win32WideStringTest>>testUnderlayingByteArrayEndsInTwoZeros	SKIP	SKIP	SKIP	SKIP	SKIP
+Win32WideStringTest>>testUnderlayingByteArrayIsMultipleOf2	SKIP	SKIP	SKIP	SKIP	SKIP
+WinPlatformTest>>testGetTempPathFromTMP	SKIP	SKIP	SKIP	SKIP	SKIP
+WindowsResolverTest>>testResolveTempPathFromTMP	SKIP	SKIP	SKIP	SKIP	SKIP
+WriteBarrierTest>>testMutateByteArrayUsingDoubleAtPut	XFAIL	FAIL	PASS	PASS	PASS
+WriteBarrierTest>>testMutateByteArrayUsingDoubleAtPutInteger	—	—	—	—	—
+WriteBarrierTest>>testMutateByteArrayUsingFloatAtPut	XFAIL	FAIL	PASS	PASS	PASS
+WriteBarrierTest>>testMutateByteArrayUsingSignedShortAtPut	—	FAIL	PASS	PASS	PASS
+WriteBarrierTest>>testMutateByteArrayUsingUnsignedLongAtPut	—	FAIL	PASS	PASS	PASS
+WriteBarrierTest>>testMutateByteArrayUsingUnsignedLongLongAtPut	—	—	—	—	—
+YellowTest>>testFail	SKIP	SKIP	SKIP	SKIP	SKIP
+YellowTest>>testPass	SKIP	SKIP	SKIP	SKIP	SKIP
+ZnBufferedReadWriteStreamTest>>testReadThenWrite	SKIP	PASS	PASS	PASS	PASS
+ZnBufferedReadWriteStreamTest>>testWriteThenRead	SKIP	PASS	PASS	PASS	PASS
+ZnClientTest>>testQueryGoogle	—	—	—	—	—
+ZnHTTPSTest>>testGetPharoVersion	SKIP	PASS	PASS	PASS	PASS
+ZnHTTPSTest>>testSNIPage	SKIP	PASS	PASS	PASS	PASS
+ZnUrlTest>>testEqualsWithQueryFieldsInAnotherOrder	—	PASS	PASS	PASS	PASS
+ZnUrlTest>>testEqualsWithRepeatedQueryField	—	—	—	—	—

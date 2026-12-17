@@ -1,0 +1,88 @@
+﻿# OpenSmock/Iconography · opensmock iconography
+
+## Problem
+
+Icon test cleanup can try to remove methods before the first export has created them.
+
+## Proposed fix
+
+Check that each selector exists before removing it in both icon library fixtures.
+
+### Changed lines · `OpenSmock-Iconography-Tests/AntDesignIconsLibraryTest.class.st` (excerpt)
+
+```diff
+-AntDesignIconsLibraryTest >> removeGeneratedMethods [ 
+-
+-	"remove generated methods"
+-	SmockTestIconExport class removeSelector: #iconCheckCircleFilled32x32.
+-	SmockTestIconExport class removeSelector: #iconCheckCircleFilled32x16.
+-	SmockTestIconExport class removeSelector: #iconCheckCircleFilled16x16.
++AntDesignIconsLibraryTest >> removeGeneratedMethods [
++	"remove generated methods; remove only the selectors that exist (Pharo 14 removeSelector: fails on an absent selector)"
++	#(#iconCheckCircleFilled32x32 #iconCheckCircleFilled32x16 #iconCheckCircleFilled16x16) do: [ :each |
++		(SmockTestIconExport class includesSelector: each)
++			ifTrue: [ SmockTestIconExport class removeSelector: each ] ]
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/package-opensmock-iconography.patch
+
+Report · https://www.awohl.com/pharo_bugs1/bugs/package-opensmock-iconography.html
+
+---
+
+Remove generated icon methods only when they exist. The fixture can run before any export has generated these selectors.
+
+## Review status
+
+Tested draft. Loaded and checked the changed definitions in a disposable package image. The package table records the broader prepared run, which includes other setup changes. Focused checks ran after loading. The full runs use a different combination of changes.
+
+## Source
+
+https://github.com/OpenSmock/Iconography/tree/b6a6e252d3fb7ae9fb5a95fe8bbd75888767db47
+
+Use a separate checkout of the commit below. Set PATCH to the full path of package-opensmock-iconography.patch.
+
+```sh
+git rev-parse HEAD
+# Expected b6a6e252d3fb7ae9fb5a95fe8bbd75888767db47
+git apply --check "$PATCH"
+git apply "$PATCH"
+```
+
+Load the changed definitions into a fresh image. For a behavioral comparison, load the same test definitions on the baseline first. Run the listed SUnit selectors with their parameters and compare results. Review setup, skip and expectation changes independently.
+
+### Changed files
+
+- OpenSmock-Iconography-Tests/AntDesignIconsLibraryTest.class.st
+- OpenSmock-Iconography-Tests/MaterialDesignIcons4LibraryTest.class.st
+
+### Focused checks
+
+Each line lists the check, before and after. A dash means no result was recorded.
+
+- AntDesignIconsLibraryTest>>testAntDesignIconNamed · — · PASS
+- AntDesignIconsLibraryTest>>testAntDesignIconNamedStyle · — · PASS
+- AntDesignIconsLibraryTest>>testExists · — · PASS
+- AntDesignIconsLibraryTest>>testGetAndCacheIcon · — · PASS
+- AntDesignIconsLibraryTest>>testLibraryName · — · PASS
+- AntDesignIconsLibraryTest>>testNameWithSymbolOrString · — · PASS
+- AntDesignIconsLibraryTest>>testNotFoundIcon · — · PASS
+- AntDesignIconsLibraryTest>>testRasterImageFile · — · PASS
+- AntDesignIconsLibraryTest>>testReset · — · PASS
+- AntDesignIconsLibraryTest>>testSerializeAsFormMaxWidthMaxHeight · — · PASS
+- AntDesignIconsLibraryTest>>testSerializeAsFormWidthAndHeightProportional · — · PASS
+- AntDesignIconsLibraryTest>>testVectorialImageFile · — · PASS
+- MaterialDesignIcons4LibraryTest>>testExists · — · PASS
+- MaterialDesignIcons4LibraryTest>>testGetAndCacheIcon · — · PASS
+- MaterialDesignIcons4LibraryTest>>testLibraryName · — · PASS
+- MaterialDesignIcons4LibraryTest>>testMaterialDesignIconNamed · — · PASS
+- MaterialDesignIcons4LibraryTest>>testMaterialDesignIconNamedStyle · — · PASS
+- MaterialDesignIcons4LibraryTest>>testNameWithSymbolOrString · — · PASS
+- MaterialDesignIcons4LibraryTest>>testNotFoundIcon · — · PASS
+- MaterialDesignIcons4LibraryTest>>testRasterImageFile · — · PASS
+- MaterialDesignIcons4LibraryTest>>testReset · — · PASS
+- MaterialDesignIcons4LibraryTest>>testSerializeAsFormMaxWidthMaxHeight · — · PASS
+
+Test conditions and limitations are at https://www.awohl.com/pharo_bugs1/methods.html
+
+AI-assisted review material. No upstream submission or acceptance is implied. Review each change independently and run the project’s own checks in a disposable checkout. This report is dated 13 December 2026.

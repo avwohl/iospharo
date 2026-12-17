@@ -1495,3 +1495,320 @@ How to run one row again: `scripts/vmrun.sh pkgs --redo <outdir> <row>`.
   in the Famix model.
 - Result: 331 of 331 pass on the two VMs, in a run from a new load.
 
+## Iconography (`OpenSmock/Iconography`, row 124)
+
+- State before: 32 tests, 6 pass, 26 errors on the two VMs
+  (`KeyNotFound: key #iconCheckCircleFilled32x32 not found in
+  MethodDictionary`).
+- Cause: the setUp and the tearDown of two test classes
+  (`AntDesignIconsLibraryTest`, `MaterialDesignIcons4LibraryTest`) call
+  `removeGeneratedMethods`, which sends `removeSelector:` for three
+  selectors.  Only two tests make these methods, so in each other test the
+  selectors are absent.  `removeSelector:` of Pharo 14 signals an error for
+  an absent selector, so the setUp stops before the test starts.
+- Repair (`fixes/opensmock-iconography.st`): the two methods remove a
+  selector only when the class has it.
+- Result on stock Cog: 32 of 32 pass.
+- Result on our VM: 31 pass, 1 failure that Cog does not have:
+  `AntDesignIconsLibraryTest>>testSerializeAsFormMaxWidthMaxHeight` ("Got a
+  Bitmap of length 992 instead of a Bitmap of length 992": the same size,
+  other pixel values).
+- The cause is a defect of our VM, and not the Cairo library (an old note
+  said "a library difference"; nobody had measured that).  Measured:
+  - The Form that Cairo draws (1024 by 1025 pixels) is equal word for word
+    in three runs: stock Cog with its Cairo 1.18.4, stock Cog with the
+    Cairo 1.18.6 of Homebrew, and our VM with Cairo 1.18.6.
+  - The scaled Form is not equal: stock Cog gives the control Bitmap of the
+    test, and our VM differs in 138 of 992 words.
+  - `Form>>scaledToSize:` uses WarpBlt with smoothing.  Our primitive
+    (`primitiveWarpBits`) does not step and pick pixels as the stock plugin
+    does (`BitBltSimulation>>warpLoop`).  A probe with no icon differs in
+    each of 15 warp results.  With the primitive taken out, the Smalltalk
+    code of the image does the warp, and our VM passes 32 of 32.
+  - A second defect from the same probe: the alpha blend of the rules 24
+    and 34 of `copyBits` rounds in another way than the stock plugin.
+- The repair of our VM (a port of the stock warp loop and blend functions,
+  with a script that compares each case word for word with stock Cog) is in
+  work on the branch `warpblt-stock-algorithm`.
+
+## DebuggingSpy (`Pharo-XP-Tools/DebuggingSpy`, row 122)
+
+- State before: 113 tests, 71 pass, 2 failures, 38 errors, 2 skips on the
+  two VMs (`UndeclaredVariableRead` of `properties` and of `Breakpoint`,
+  compile errors).
+- Cause: the manifest row loaded the branch `P12`, the port of the package
+  for Pharo 12.  That code uses classes and variables that Pharo 14 does not
+  have.  The repository has a branch `P14`, its default branch, which the CI
+  of the repository runs on Pharo 14.
+- Repair: the manifest row loads the branch `P14` (and NeoJSON first, which
+  the tests use).  No change of the package.
+- Result: 227 of 227 pass on the two VMs.
+
+## Famix-ExecutionFlow (`moosetechnology/Famix-ExecutionFlow`, row 130)
+
+- State before: 8 tests, 8 errors on the two VMs (`UndeclaredVariableRead`
+  of `FamixEFDirectMethodCall`).
+- Cause: the baseline of the package does not name Famix.  The load gives
+  only warnings ("depends on the following classes": `MooseModel`,
+  `MooseEntity`, `FamixTMethod`), does not define the classes of three
+  packages, and ends with success.  The CI of the package uses a Moose
+  image, which has Famix.
+- Repair: the manifest row loads Famix (`Core`, `Basic`,
+  `EntitiesSmalltalk`) first.  For the owner of the package: the baseline
+  must name Famix.
+- Result: 8 of 8 pass on the two VMs.
+
+## gaussian-mixture-model (`pharo-ai/gaussian-mixture-model`, row 131)
+
+- State before: 9 tests, 5 pass, 4 errors on the two VMs
+  (`PMSingularMatrixError: lupInverse encountered a singular matrix`).
+- Causes, all in the package:
+  - The fit (the EM algorithm) does not regularise the covariance matrices.
+    In the data of the tests each cluster has the same x value for all its
+    points, so the covariance matrix of a cluster has a variance of 0 and no
+    inverse.  The tests passed in 2022 by the start points that the Random
+    generator of Pharo 9 gave for the seed 3.  Pharo 14 has another
+    generator.
+  - With a small variance the density of a far point is 0.0 for the two
+    clusters, and the responsibilities are 0.0 / 0.0 (NaN).  `labels` then
+    answers 0, which is no cluster.  The expected values of the tests
+    (`#(1 1 1 0 0 0)`, `#(1 0)`) have this 0.
+  - `labels` answered an OrderedCollection, and the test compares with an
+    Array.  The two are never equal, so `testLabels` could not pass.
+- Repair (`fixes/pharo-ai-gaussian-mixture-model.st`):
+  - `updateParametersFor:` adds 1e-6 to the diagonal of each covariance
+    matrix (the default of scikit-learn for the same algorithm).
+  - `calculateResponsibilitiesFor:` computes with logarithms.
+  - `labels` answers an Array.
+  - Three tests assert what the model must give and what does not depend on
+    the start points: the first three points have one label, the last three
+    have the other label, each label is 1 or 2, `predict:` of the fit data
+    gives the labels of the fit, and two new points get the label of their
+    cluster.  `testFitX` has two more checks.
+- For the owner of the package: the expected values of three tests changed.
+- Result: 9 of 9 pass on the two VMs.
+
+## PharoCodex (`StefanKrecher/PharoCodex`, row 132)
+
+- State before: 16 tests, 11 pass, 5 errors on the two VMs
+  (`UndeclaredVariableRead` of `NeoJSONWriter` and `NeoJSONReader`; one
+  "only integers should be used as indices" that comes from the same cause).
+- Cause: the baseline of the package does not name NeoJSON.
+- Repair: the manifest row loads NeoJSON first.  For the owner of the
+  package: the baseline must name NeoJSON.
+- The tests use no network service and no key: the transports of the tests
+  are stand-ins in memory.
+- Result: 16 of 16 pass on the two VMs.
+
+## AoC-in-Pharo (`shnarazk/AoC-in-Pharo`, row 119)
+
+- State before: 20 tests, 7 pass, 13 errors on the two VMs (`OSEnvironment`,
+  `Dictionary` and `Array` do not understand `#atGrid:`; `SmallInteger` does
+  not understand `#y`).
+- Causes, in the package:
+  - The last commit of the repository (20b89cf) renamed `at:` to `atGrid:`
+    also in code whose receiver is not a `GridArray`.  Only `GridArray` has
+    `atGrid:`.
+  - `GridArray>>x:y:` and `x:y:put:` gave an Integer to `atGrid:`, which
+    takes a Point.
+- Repair (`fixes/shnarazk-aoc-in-pharo.st`): the 10 methods send `at:`
+  again, and the two `GridArray` methods use `at:` and `at:put:`.
+- 6 tests cannot apply on this machine (`Y2025Day05Test`, `Y2025Day08Test`).
+  They read puzzle input files from a directory `data` under the home
+  directory.  The repository has no such file, and Advent of Code asks that
+  the puzzle text and the inputs are not copied.  The setUp of the two
+  classes skips the test with that reason when the file is absent.
+  `not-applicable/shnarazk-aoc-in-pharo.txt` has the proof.
+- For the owner of the package: the solution of day 8 of 2025 is not
+  complete (`part2` answers 0), so `testPart2` cannot pass with the input
+  file either.
+- Result: 14 pass and 6 skips on the two VMs; each skip is in the
+  not-applicable file.
+
+## Famix-Cpp (`moosetechnology/Famix-Cpp`, row 126)
+
+- State before: `LOAD-FAIL` (an `OCUndeclaredVariableNotice` for `FMOne` in a
+  slot of a trait).
+- Cause: the baseline of the package does not name Famix and TinyLogger.
+- Repair of the load: the manifest row loads Famix (`Core`, `Basic`) and
+  TinyLogger first.  For the owner of the package: the baseline must name
+  the two.
+- With the load: 30 tests, 20 pass, 10 expected failures on the two VMs.
+  The 10 are tests of a parser and an importer for CSV exports
+  (`Famix-Cpp-Parser`).  That code names classes that the metamodel of the
+  package no longer has (`FamixCppType`, `FamixCppFileAnchor`,
+  `FamixCppSourcedEntity`).  The test class marks the tests as expected
+  failures.
+- Open: a port of the parser and the importer to the present metamodel is
+  in work.
+
+## PharoSmalltalkInteropServer (`mumez/PharoSmalltalkInteropServer`, row 137)
+
+- State before: 44 tests.  Stock Cog passes 44.  Our VM passes 9, with 34
+  errors (`ConnectionClosed: Connection aborted to 127.0.0.1:8086`) and 1
+  failure (`testStatusStringWhenRunning`).
+- No defect of our VM.  Probes on the two VMs show that the socket plugin,
+  Zinc and Teapot work on our VM when the server runs.
+- Cause of the difference, in the eval mode of our VM (the test run of each
+  VM is an eval of the same runner file).  The image runs its deferred
+  start actions in a list.  The first action is the command line handler.
+  On stock Cog that action forks a process for the eval text, so the text
+  runs after each other action.  Our VM gives the eval text to the image as
+  a start script, and the image loads the script inside the first action.
+  So on our VM the tests started before the other actions.
+  `SisServer class>>startUp:` makes the server in such an action.  On our
+  VM the first test that sends `SisServer current` started the server
+  inside the test.  SUnit ends each process that a test started, so the
+  server stopped at the end of that test, and each later request had no
+  server.  The change of the eval mode is in work (see
+  [../WIP.md](../WIP.md)).
+- Defects of the package that the difference showed.  They are there on
+  each VM, when the first `SisServer current` is in a test or when one test
+  runs alone:
+  - `SisTest` has no setUp, so the tests depend on a server that something
+    else started.
+  - `testStatusStringWhenRunning` passed on stock Cog only after an earlier
+    test put a setting into the server.  `SisServer>>statusString` printed
+    an empty list of settings as `#()` and a list with entries as `{...}`.
+- Repair (`fixes/mumez-pharosmalltalkinteropserver.st`):
+  - a new `SisTest>>setUp` starts the server when it does not run.  The
+    start is inside `DefaultExecutionEnvironment beActiveDuring:`, so the
+    server processes do not belong to the test and SUnit does not end them.
+  - `statusString` prints `{}` for no settings.  The text for a list with
+    entries is the same as before.
+- Result: 44 of 44 pass on the two VMs.
+
+## HeuristicCompletion-Benchmarks (`omarabedelkader/HeuristicCompletion-Benchmarks`, row 142)
+
+- State before: the load gave 2 packages and no test class, so the row ran
+  no test.
+- Cause: the baseline of the repository has the package
+  `ExtendedHeuristicCompletion-Benchmarks-Tests` inside a comment, and does
+  not name the package `ExtendedHeuristicCompletion-Model`.
+- Repair (`patches/omarabedelkader-heuristiccompletion-benchmarks.patch`,
+  for the owner of the package): the baseline names the tests package and a
+  group `default` with the benchmarks and the tests.  The package `Model`
+  is in a group of its own: it uses names that Pharo 14 does not have, and
+  no test needs it.
+- Result: 14 of 14 pass on the two VMs.
+
+## pharo-dataset (`pharo-llm/pharo-dataset`, row 143)
+
+- State before: 14 tests, 13 pass, 1 error on the two VMs
+  (`CooCompletionDatasetExporter` does not understand
+  `#entriesAsCompletionJsonString`).
+- Cause: commit ff24157 of the repository deleted the method and left its
+  two senders (`writeToFileNamed:`, `writeToFileReference:`) and its test.
+- Repair (`fixes/pharo-llm-pharo-dataset.st`): the method is back, with the
+  body of the deleted method.
+- The tests use no network service and no key.
+- Result: 14 of 14 pass on the two VMs.
+
+## Pharotales_Books (`neAnasteisha/Pharotales_Books`, row 144)
+
+- State before: 22 tests, 21 pass, 1 failure on the two VMs ("Got 2026
+  instead of 2025").
+- Cause: `FairyTaleTest>>testInitialize` compares the year of a new object
+  with the fixed value 2025.  `FairyTale>>initialize` uses the year of
+  today.  The test passed only in 2025.
+- Repair (`fixes/neanasteisha-pharotales-books.st`): the test compares with
+  `Date today year`, as the test `testYearLimits` of the same class does.
+- Result: 22 of 22 pass on the two VMs.
+
+## Sindarin-DAP (`Pharo-XP-Tools/Sindarin-DAP`, row 145)
+
+- State before: 18 tests.  Our VM passed 18 in the run of the row.  Stock
+  Cog passed 17 and had 1 failure:
+  `DAPHistoryTest>>testMessagesShouldReturnInReverseChronologicalOrder`
+  ("Got 7 instead of 8").
+- No defect of a VM.  The test fails on the two VMs in repeated runs: 171 of
+  300 runs on stock Cog and 67 of 300 on our VM.  Our VM passed the run of
+  the row by accident.
+- Cause, in the package: `DAPHistory>>messages` sorts the messages by their
+  time stamp (`DateAndTime now`) with the block `[ tA >= tB ]`.  Messages
+  that arrive in one tick of the clock have the same time stamp, and the
+  sort then gives them in any order.  Measured: of 2000 time stamps taken
+  in a loop, 655 are distinct on stock Cog and 912 on our VM.
+- Repair (`fixes/pharo-xp-tools-sindarin-dap.st`): `addRequest:`,
+  `addEvent:` and `addResponse:` give each message an arrival number, and
+  `messages` sorts by the time stamp and then by the arrival number.  The
+  test is not changed.
+- Result: the test passes 300 of 300 runs on the two VMs, and the row
+  passes 18 of 18 on the two VMs.
+
+## pharo-agent (`pharo-llm/pharo-agent`, row 150)
+
+- State: `LOAD-FAIL` (`KeyNotFound: key 'BaselineOfLLMPharoAgent' not
+  found`).
+- The row cannot run.  The repository is a command line program in
+  TypeScript that talks to a Pharo image from outside.  It has no Smalltalk
+  package and no baseline:
+  - `git ls-files` at the head of the branch `main` lists 56 files, 35 of
+    them `.ts`, and no directory `src`;
+  - the one `.st` file is `examples/run-sunit.st`;
+  - the README gives a shell command for the install and no load of code
+    into an image.
+- The baseline name and the path of the manifest row were a guess.
+- For the owner: the row has no test to run in an image.  Another package
+  can take its place in the manifest.
+
+## Pharo-Enhancements (`seandenigris/Pharo-Enhancements`, row 149)
+
+- State before: `LOAD-FAIL` (`UndeclaredVariableRead` of
+  `RPackageOrganizer` in `BaselineOfPharoEnhancements>>isGTImage`).
+- Causes, in the package:
+  - The baseline reads the class `RPackageOrganizer`, which Pharo 12 and
+    later do not have.
+  - `TraitBuilderEnhancer.extension.st` replaces two methods of the image
+    with copies of an older Pharo.  The copy of `allSlotsForBuilder:` leaves
+    the slots of the superclass out.  Pharo 14 builds each class with that
+    method, so a load of the file breaks the build of classes after it.
+- Repair (`patches/seandenigris-pharo-enhancements.patch`, for the owner of
+  the package): the baseline uses `PackageOrganizer default`, and the
+  extension file of `TraitBuilderEnhancer` is gone (no code of the package
+  uses its two methods).
+- Result: the load ends with no error, and 4 of 4 tests pass on the two VMs.
+
+## CodeParadise (`ErikOnBike/CodeParadise`, row 121)
+
+- State before: 33 tests, 19 pass, 1 failure, 13 skips on the two VMs.  The
+  13 are tests with `self skip` as their first statement.
+- A first repair took the skips out with a stand-in for the client
+  environment.  A run showed that it was wrong: the tests then failed on
+  stock Cog, and one of them hung on our VM.  That repair is gone.
+- The hang, measured:
+  - `CpClientCommunicator>>checkConnection` with no URL calls `reconnect`,
+    which fails inside a handler that takes each Error and answers nil, and
+    calls `checkConnection` again.  The recursion has no end.
+  - The time limit of SUnit signals `TestTookTooMuchTime`, an Error.  The
+    same handler takes the signal when the signal comes inside it.  In 200
+    trials the signal ended the test in 41 on stock Cog and in 13 on our VM.
+  - Our VM then had a limit of 56000 frames for each process.  Its error
+    went into the same handler, a second one stopped the process with no
+    unwind, and the run had no end.  Since the deep recursion change of
+    2026-11-17 our VM has no such limit, and the test ends by the time
+    limit as on stock Cog.
+- Repair (`fixes/erikonbike-codeparadise.st`), with no stand-in:
+  - `checkConnection` does nothing when the communicator has no URL, and
+    `reconnect` asks the client environment only when one runs.
+  - 6 tests of `CpCommunicatorTest` run: the client comes from a helper,
+    three tests make their Semaphore before the connection (a race), and
+    setUp and tearDown stop the servers and close the clients.
+  - 2 of them were stale: commit 0fb2f0a (2021) made "always reconnect" the
+    default, and the tests assert the state with no reconnect strategy.
+    They now set that state.  Each assertion stays.
+  - `testLookAheadAt` was stale since commit 9f09c7f moved the index of
+    `ReadStream>>lookAheadAt:` by one.  It uses the present index.
+- 7 tests cannot apply in a server image
+  (`not-applicable/erikonbike-codeparadise.txt`, with the proof for each):
+  4 of `CpClientEnvironmentTest` and 3 of `CpEncodeDecodeObjectTest`.  The
+  code under test is the client side, which runs in a small image in the
+  browser.  The package refuses that code in an image with the server
+  classes.  Each of the 7 keeps its skip, with the reason as its text.
+- For the owner of the package: a reconnect that fails for a URL that is
+  set still calls `checkConnection` again at once.  And
+  `testSortedCollection` passes with a stand-in client environment; it is
+  in the list of 7 because the repair uses no stand-in.
+- Result, in a run from a new load: 26 pass and 7 skips on the two VMs; each
+  skip is in the not-applicable file.
+

@@ -666,6 +666,10 @@ elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
         message(STATUS "Using OpenSSL from pkg-config: ${OPENSSL_LIBRARIES}")
     endif()
 elseif(WIN32)
+    # Set the API level before the forced no_getenv.hpp include pulls in
+    # MinGW headers. GetCurrentThreadStackLimits requires Windows 8.
+    set_property(SOURCE src/platform/windows.cpp APPEND PROPERTY
+                 COMPILE_DEFINITIONS _WIN32_WINNT=0x0602)
     # Windows (LLVM-MinGW / MSYS2 CLANG64): libffi via pkg-config.  The pacman
     # package mingw-w64-clang-x86_64-libffi provides ffi.h with FFI_WIN64 as
     # FFI_DEFAULT_ABI — the correct ABI for x86-64 Windows.  No SDL2 or OpenSSL
@@ -682,7 +686,8 @@ elseif(WIN32)
     # winmm: waveOut audio backend (SoundPlugin.cpp).
     # dbghelp: backtrace_symbols via SymFromAddr (windows.cpp).
     # bcrypt: BCryptGenRandom CSPRNG for arc4random_buf (win_posix_compat.h).
-    target_link_libraries(PharoVMCore ws2_32 dl winmm dbghelp bcrypt)
+    # SDL's thread and synchronization functions use MinGW winpthreads.
+    target_link_libraries(PharoVMCore ws2_32 dl winmm dbghelp bcrypt winpthread)
     # SSL/TLS backend: real OpenSSL (sqGenericSSL.c) — now usable since the
     # winsock2 SocketPlugin works (TLS runs over our TCP sockets).  MSYS2
     # CLANG64 provides openssl via pkg-config (3.x).

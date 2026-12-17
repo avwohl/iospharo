@@ -1,0 +1,59 @@
+﻿# omarabedelkader/HeuristicCompletion-Benchmarks · omarabedelkader heuristiccompletion benchmarks
+
+## Problem
+
+The baseline comments out the test dependency and omits the model package.
+
+## Proposed fix
+
+Enable the benchmark tests, declare the model and provide separate default and model groups.
+
+### Changed lines · `src/BaselineOfExtendedHeuristicCompletionBenchmarks/BaselineOfExtendedHeuristicCompletionBenchmarks.class.st` (excerpt)
+
+```diff
+-				with: [ spec requires: #( 'ExtendedHeuristicCompletion-Benchmarks' ) ]" ]
++				with: [ spec requires: #( 'ExtendedHeuristicCompletion-Benchmarks' ) ].
++
++			spec package: 'ExtendedHeuristicCompletion-Model'.
++
++			spec
++				group: 'default'
++				with: #( 'ExtendedHeuristicCompletion-Benchmarks'
++						   'ExtendedHeuristicCompletion-Benchmarks-Tests' ).
++			spec group: 'model' with: #( 'ExtendedHeuristicCompletion-Model' ) ]
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/package-omarabedelkader-heuristiccompletion-benchmarks.patch
+
+Report · https://www.awohl.com/pharo_bugs1/bugs/pkg-heuristiccompletion-benchmarks.html
+
+---
+
+Review the benchmark, model and test groups, and their load order.
+
+## Review status
+
+Source check. The patch applies to the pinned source. Changed Tonel class and extension files were parsed in Pharo. Dependency resolution and a clean load of this specific checkout were not established.
+
+## Source
+
+https://github.com/omarabedelkader/HeuristicCompletion-Benchmarks/tree/af4da766301f0c787753b5bbbe734b780e32a25d
+
+Use a separate checkout of the commit below. Set PATCH to the full path of package-omarabedelkader-heuristiccompletion-benchmarks.patch.
+
+```sh
+git rev-parse HEAD
+# Expected af4da766301f0c787753b5bbbe734b780e32a25d
+git apply --check "$PATCH"
+git apply "$PATCH"
+```
+
+Check the project baseline and dependency versions, then load the affected packages into a fresh image and run the project suite. Review any changed test groups before comparing counts.
+
+### Changed files
+
+- src/BaselineOfExtendedHeuristicCompletionBenchmarks/BaselineOfExtendedHeuristicCompletionBenchmarks.class.st
+
+Test conditions and limitations are at https://www.awohl.com/pharo_bugs1/methods.html
+
+AI-assisted review material. No upstream submission or acceptance is implied. Review each change independently and run the project’s own checks in a disposable checkout. This report is dated 13 December 2026.

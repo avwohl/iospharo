@@ -1,0 +1,77 @@
+﻿# Image 36 · SUnit worker termination
+
+## Problem
+
+SUnit cleanup can return while a ready worker still needs one turn to terminate.
+
+## Proposed fix
+
+If the first yield makes no progress and a same-priority peer is ready, yield once more before checking for remaining processes.
+
+### Changed lines · `src/SUnit-Core/ProcessMonitorTestService.class.st` (excerpt)
+
+```diff
++			(remaining anySatisfy: [ :each | each state = #ready ])
++				ifFalse: [ ^ self ].
++			Processor yield.
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/image-36-process-monitor-yield.patch
+
+Report · https://www.awohl.com/pharo_bugs1/image.html#image-36
+
+---
+
+## Regression tests · 14 December 2026
+
+A ready process yields once before finishing. The original cleanup returned while the process was still pending. With the change the process terminated before cleanup returned. This checks one same-priority schedule. A second yield cannot guarantee that every worker finishes.
+
+Each comparison used this proposal alone on macOS ARM64. Results are listed in the order before and after.
+
+- `ProcessMonitorTestServiceTest>>testReadyProcessCanFinishAfterYieldingOnce` · 3 FAIL → 3 PASS
+
+Full classes, one run per variant
+
+- `ProcessMonitorTestServiceTest` · 48 PASS, 1 FAIL → 49 PASS
+
+Use two clean checkouts of the revision below. In the first, apply only `image-36-process-monitor-yield-tests.diff` using `git apply`. In the second, follow the full patch instructions below. The full patch already includes the new tests.
+
+Load the changed Tonel definitions for each checkout into separate copies of Pharo 15 build 257 with stock ARM64 Cog. The recorded runs used the same headless display setup on each side. Run each selector above three times in SUnit, then run its full test class once. The full class counts include the new tests.
+
+## Earlier review · 13 December 2026
+
+Review the scheduling window between a worker finishing its work and its process terminating. A yield-based change needs stress testing across schedulers.
+
+Tested draft. Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Focused checks ran after loading. The full runs use a different combination of changes.
+
+## Source
+
+https://github.com/pharo-project/pharo/tree/11d2a2696d4b42de13641c92f0e85de564d76a1f
+
+Use a separate checkout of the commit below. Set PATCH to the full path of image-36-process-monitor-yield.patch.
+
+```sh
+git rev-parse HEAD
+# Expected 11d2a2696d4b42de13641c92f0e85de564d76a1f
+git apply --check "$PATCH"
+git apply "$PATCH"
+```
+
+Load the changed definitions into a fresh image. For a behavioral comparison, load the same test definitions on the baseline first. Run the listed SUnit selectors with their parameters and compare results. Review setup, skip and expectation changes independently.
+
+### Changed files
+
+- src/SUnit-Core/ProcessMonitorTestService.class.st
+- src/SUnit-Tests/ProcessMonitorTestServiceTest.class.st
+
+### Focused checks
+
+Each line lists the check, before and after. A dash means no result was recorded.
+
+- ProcessMonitorTestServiceTest>>testAllowRunningBackgroundProcessesToFinish · — · PASS
+- ProcessMonitorTestServiceTest>>testAllowRunningBackgroundProcessesToFinishButFailTestIfItCant · — · PASS
+- ProcessMonitorTestServiceTest>>testFailTestWhenItIsCompletedWithRunningProcesses · — · PASS
+
+Test conditions and limitations are at https://www.awohl.com/pharo_bugs1/methods.html
+
+AI-assisted review material. No upstream submission or acceptance is implied. Review each change independently and run the project’s own checks in a disposable checkout. Original review on 13 December 2026. Regression tests added on 14 December 2026.

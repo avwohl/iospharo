@@ -1,0 +1,93 @@
+diff --git a/src/Fuel-Core/FLGlobalCluster.class.st b/src/Fuel-Core/FLGlobalCluster.class.st
+--- a/src/Fuel-Core/FLGlobalCluster.class.st
++++ b/src/Fuel-Core/FLGlobalCluster.class.st
+@@ -19,7 +19,7 @@
+ FLGlobalCluster >> materializeGlobalAssociationFrom: aDecoder [
+ 
+ 	| globalName |
+-	globalName := aDecoder nextEncodedString asSymbol.
++	globalName := self nextGlobalNameFrom: aDecoder.
+ 	^ aDecoder globalEnvironment
+ 		associationAt: globalName
+ 		ifAbsent: [ FLGlobalNotFound signalWithName: globalName ]
+@@ -29,17 +29,35 @@
+ FLGlobalCluster >> materializeGlobalClassFrom: aDecoder [
+ 
+ 	| className |
+-	className := aDecoder nextEncodedString asSymbol.
++	className := self nextGlobalNameFrom: aDecoder.
+ 	^ aDecoder classNamed: className
+ ]
+ 
+ { #category : 'serialize/materialize' }
+ FLGlobalCluster >> serializeGlobalAssociationKeyed: aSymbol on: anEncoder [
+-	
+-	anEncoder encodeString: aSymbol
++
++	self encodeGlobalName: aSymbol on: anEncoder
+ ]
+ 
+ { #category : 'serialize/materialize' }
+ FLGlobalCluster >> serializeGlobalClass: aClass on: anEncoder [
+-	anEncoder encodeString: aClass name
++	self encodeGlobalName: aClass name on: anEncoder
+ ]
++
++{ #category : 'serialization' }
++FLGlobalCluster >> nextGlobalNameFrom: aDecoder [
++	"Read a global name written by #encodeGlobalName:on:.  Bytes that are not valid UTF-8 come from an older file and are Latin-1."
++
++	| string |
++	string := aDecoder nextEncodedString.
++	^ ([ string asByteArray utf8Decoded ]
++		on: Error
++		do: [ :error | string ]) asSymbol
++]
++
++{ #category : 'serialization' }
++FLGlobalCluster >> encodeGlobalName: aName on: anEncoder [
++	"Write the name of a global as UTF-8.  Same bytes as encodeString: for an ASCII name."
++
++	anEncoder encodeString: aName asString utf8Encoded asString
++]
+diff --git a/src/Fuel-Core-Tests/FLBasicSerializationTest.class.st b/src/Fuel-Core-Tests/FLBasicSerializationTest.class.st
+--- a/src/Fuel-Core-Tests/FLBasicSerializationTest.class.st
++++ b/src/Fuel-Core-Tests/FLBasicSerializationTest.class.st
+@@ -810,10 +810,10 @@
+ { #category : 'tests - strings' }
+ FLBasicSerializationTest >> testWideStringGlobal [
+ 	| global globalValue |
+-	global := 'Foox' asWideString
++	global := ('Foox' asWideString
+ 		at: 4 put: (Character value: 265);
+-		yourself.
+-	globalValue := global , 'value'.
++		yourself) asSymbol.
++	globalValue := global asString , 'value'.
+ 	self environmentOfTest
+ 		at: global
+ 		put: globalValue.
+@@ -822,7 +822,7 @@
+ 
+ 	self shouldnt: [ self serialize: 'bar' -> globalValue ] raise: Error.
+ 	self assert: self materialized class equals: Association.
+-	self assert: self materialized value identicalTo: global
++	self assert: self materialized value identicalTo: globalValue
+ ]
+ 
+ { #category : 'tests - collections' }
+diff --git a/src/Fuel-Core-Tests/FLSerializationTest.class.st b/src/Fuel-Core-Tests/FLSerializationTest.class.st
+--- a/src/Fuel-Core-Tests/FLSerializationTest.class.st
++++ b/src/Fuel-Core-Tests/FLSerializationTest.class.st
+@@ -84,10 +84,7 @@
+ 
+ { #category : 'testing' }
+ FLSerializationTest >> expectedFailures [
+-	"Global values are expected to be of type String. We'd need to modify string
+-	encoding to support String and WideString or treat the value as an arbitrary
+-	object and let the engine decide how to serialize."
+-	^ #(testWideStringGlobal testConsiderCustomWideSymbolGlobal testWideStringClassName)
++	^ #()
+ ]
+ 
+ { #category : 'helpers' }

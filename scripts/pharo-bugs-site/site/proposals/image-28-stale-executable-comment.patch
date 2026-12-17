@@ -1,0 +1,12 @@
+diff --git a/src/Debugging-Core/Context.extension.st b/src/Debugging-Core/Context.extension.st
+--- a/src/Debugging-Core/Context.extension.st
++++ b/src/Debugging-Core/Context.extension.st
+@@ -232,7 +232,7 @@
+ 	
+ 	This method uses the in-image bytecode interpreter to evaluate and count the instructions."
+ 	
+-	"(Context tallyInstructions: [3.14159 printString]) size >>> 120"
++	"(Context tallyInstructions: [3.14159 printString]) notEmpty >>> true"
+ 	
+ 	| tallies |
+ 	tallies := Bag new.

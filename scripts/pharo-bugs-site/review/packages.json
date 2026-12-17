@@ -1,0 +1,3639 @@
+{
+  "pharo-contributions-xml-xmlparser": {
+    "row": 1,
+    "tests": [
+      {
+        "PASS": 6026,
+        "FAIL": 1
+      },
+      {
+        "PASS": 6026,
+        "FAIL": 1
+      },
+      {
+        "PASS": 6026,
+        "FAIL": 1
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "26a888381174c154b02e908f27d9d5eead3d04ec"
+  },
+  "eiichiroito-avr-pharo": {
+    "row": 2,
+    "tests": [
+      {
+        "PASS": 1705
+      },
+      {
+        "PASS": 1705
+      },
+      {
+        "PASS": 1705
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "5e92a916dfa02285139addae99f61d5a8b4507b7"
+  },
+  "pharo-rdbms-glorp": {
+    "row": 3,
+    "tests": [
+      {
+        "PASS": 262
+      },
+      {
+        "PASS": 262
+      },
+      {
+        "PASS": 262
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "520f5dbfcf6efe260b880e302f62d032f87c60cc"
+  },
+  "pharo-contributions-mutalk": {
+    "row": 4,
+    "tests": [
+      {
+        "PASS": 337
+      },
+      {
+        "PASS": 337
+      },
+      {
+        "PASS": 337
+      }
+    ],
+    "status": "retested",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "a2b6019bf4204fed68091d328ab2faaf4e2e789b"
+  },
+  "opensmock-opensmock": {
+    "row": 5,
+    "tests": [
+      {
+        "PASS": 1060
+      },
+      {
+        "PASS": 1060
+      },
+      {
+        "PASS": 1060
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "d3a67d66a05c1772f8f3c0af5ed1eaba0761a2d6"
+  },
+  "bouraqadi-pharomisc": {
+    "row": 6,
+    "tests": [
+      {
+        "PASS": 354,
+        "ERROR": 6,
+        "TIMEOUT": 1
+      },
+      {
+        "PASS": 355,
+        "ERROR": 6
+      },
+      {
+        "PASS": 355,
+        "ERROR": 6
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "pharo12",
+    "manifestCommit": "b5e1441544a5c3117cf60a003e06131fdc58550f"
+  },
+  "vonbecmann-earley-parser": {
+    "row": 7,
+    "tests": [
+      {
+        "PASS": 360
+      },
+      {
+        "PASS": 360
+      },
+      {
+        "PASS": 360
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "7106ceff6adf7668c66f0dc46455c5017f9181e4"
+  },
+  "terryc321-pharo-advent-of-code": {
+    "row": 8,
+    "tests": [
+      {
+        "PASS": 96
+      },
+      {
+        "PASS": 95,
+        "TIMEOUT": 1
+      },
+      {
+        "PASS": 92,
+        "TIMEOUT": 4
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "49850979f40a60b9218df2c378ace8302f27c804"
+  },
+  "vonbecmann-fisher-parser": {
+    "row": 9,
+    "tests": [
+      {
+        "PASS": 288
+      },
+      {
+        "PASS": 288
+      },
+      {
+        "PASS": 288
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "a17c3019cae5634f8c70b22d1ece8fb209f9d62c"
+  },
+  "ba-st-buoy": {
+    "row": 10,
+    "tests": [
+      {
+        "PASS": 615,
+        "FAIL": 1
+      },
+      {
+        "PASS": 615,
+        "FAIL": 1
+      },
+      {
+        "PASS": 615,
+        "FAIL": 1
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "release-candidate",
+    "manifestCommit": "461b86511b3920d81416c4692f27cc693a6960d1"
+  },
+  "pharo-ai-graph-algorithms": {
+    "row": 11,
+    "tests": [
+      {
+        "PASS": 184
+      },
+      {
+        "PASS": 184
+      },
+      {
+        "PASS": 184
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "49a30601a362c47ad0ee4e8663803345d8daef1b"
+  },
+  "vonbecmann-multi-valued-dictionary": {
+    "row": 12,
+    "tests": [
+      {
+        "PASS": 2136
+      },
+      {
+        "PASS": 2136
+      },
+      {
+        "PASS": 2136
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "6c3fc306cb401cea691e15ae7d1cca3153699d75"
+  },
+  "jecisc-chanel": {
+    "row": 13,
+    "tests": [
+      {
+        "PASS": 369
+      },
+      {
+        "PASS": 369
+      },
+      {
+        "PASS": 369
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "5b7bcc546b6f76a226d647b4ce796e8486df56ec"
+  },
+  "ba-st-launchpad": {
+    "row": 14,
+    "tests": [
+      {
+        "PASS": 47,
+        "FAIL": 1,
+        "ERROR": 75
+      },
+      {
+        "PASS": 47,
+        "FAIL": 1,
+        "ERROR": 75
+      },
+      {
+        "PASS": 47,
+        "FAIL": 1,
+        "ERROR": 75
+      }
+    ],
+    "status": "ok",
+    "deps": [
+      "ba-st-buoy"
+    ],
+    "manifestBranch": "release-candidate",
+    "manifestCommit": "6a0281c9d9f750e6844e21059264ad1ff92230c0"
+  },
+  "ba-st-hyperspace": {
+    "row": 15,
+    "tests": [
+      {
+        "PASS": 192,
+        "TIMEOUT": 5
+      },
+      {
+        "PASS": 192,
+        "TIMEOUT": 5
+      },
+      {
+        "PASS": 192,
+        "TIMEOUT": 5
+      }
+    ],
+    "status": "ok",
+    "deps": [
+      "ba-st-buoy"
+    ],
+    "manifestBranch": "release-candidate",
+    "manifestCommit": "8988161945b439aed8f9fc030ad8eecc3fc51ae0"
+  },
+  "moosetechnology-fame": {
+    "row": 16,
+    "tests": [
+      {
+        "PASS": 274
+      },
+      {
+        "PASS": 274
+      },
+      {
+        "PASS": 274
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "development",
+    "manifestCommit": "bbb078c890d0a2d98bff7e15735c9de5ca33e4e1"
+  },
+  "tinchodias-ficus": {
+    "row": 17,
+    "tests": [
+      {
+        "PASS": 77
+      },
+      {
+        "PASS": 77
+      },
+      {
+        "PASS": 77
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "mini",
+    "manifestCommit": "c8f4a94c63fcc643aae86a9768c7e9f124a6b7db"
+  },
+  "pharo-ai-decision-tree-model": {
+    "row": 18,
+    "tests": [
+      {
+        "PASS": 103
+      },
+      {
+        "PASS": 103
+      },
+      {
+        "PASS": 103
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "fa05c0413f7058c4952f76a4da6c991b2fcc0488"
+  },
+  "pharo-ai-edit-distances": {
+    "row": 19,
+    "tests": [
+      {
+        "PASS": 123
+      },
+      {
+        "PASS": 123
+      },
+      {
+        "PASS": 123
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "17325795d0c41df36691d638ab84dd19a6ca1fea"
+  },
+  "pharo-contributions-cssparser": {
+    "row": 20,
+    "tests": [
+      {
+        "PASS": 80
+      },
+      {
+        "PASS": 80
+      },
+      {
+        "PASS": 80
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "0535b8126a6fb6e31e7793d1d4c9ea2038157df7"
+  },
+  "vonbecmann-linked-list": {
+    "row": 21,
+    "tests": [
+      {
+        "PASS": 690
+      },
+      {
+        "PASS": 690
+      },
+      {
+        "PASS": 690
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "7f1da60ede6d2bc506e12b7a81e20f416cd6b01b"
+  },
+  "pharo-ai-moose-linear-algebra": {
+    "row": 22,
+    "tests": [
+      {
+        "PASS": 146
+      },
+      {
+        "PASS": 146
+      },
+      {
+        "PASS": 146
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "0a2a8ed89da34f3c562b0a37cc89e09e48b5867e"
+  },
+  "evref-bl-gitlab-pharo-api": {
+    "row": 23,
+    "tests": [
+      {
+        "PASS": 71
+      },
+      {
+        "PASS": 71
+      },
+      {
+        "PASS": 71
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "develop",
+    "manifestCommit": "c008922f5cae35804e928adb4f9ea90def9d0988"
+  },
+  "feenkcom-javascriptgenerator": {
+    "row": 24,
+    "tests": [
+      {
+        "PASS": 45
+      },
+      {
+        "PASS": 45
+      },
+      {
+        "PASS": 45
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "9cfc77d2693a62f2971c541fd9f2057434b74817"
+  },
+  "uca-argentina-2026-buscandoelpharo": {
+    "row": 25,
+    "tests": [
+      {
+        "PASS": 124
+      },
+      {
+        "PASS": 124
+      },
+      {
+        "PASS": 124
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "5558ba0f8b4b9c90d90a5925d34dcdaa6e885c61"
+  },
+  "chicoary-pharowiki": {
+    "row": 26,
+    "tests": [
+      {
+        "PASS": 77
+      },
+      {
+        "PASS": 77
+      },
+      {
+        "PASS": 77
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "222c302f1a7e3c2d1bbac82cf6a2d3d617e4e42c"
+  },
+  "rvillemeur-pharomcp": {
+    "row": 27,
+    "tests": [
+      {},
+      {},
+      {}
+    ],
+    "status": "NO-TEST-CLASSES packages=2",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "b92c51fb0edb407c1d1a5923439777b5dd0cf512"
+  },
+  "svenvc-neojson": {
+    "row": 28,
+    "tests": [
+      {
+        "PASS": 116
+      },
+      {
+        "PASS": 116
+      },
+      {
+        "PASS": 116
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "11e274dd96dc9636cab90929937b7cd09719de7c"
+  },
+  "pharo-project-pharo-beacon": {
+    "row": 29,
+    "tests": [
+      {
+        "PASS": 18,
+        "ERROR": 2
+      },
+      {
+        "PASS": 18,
+        "ERROR": 2
+      },
+      {
+        "PASS": 18,
+        "ERROR": 2
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "274f0e0cfb7ab45a233467513c81036de1082866"
+  },
+  "pharo-ai-a-priori": {
+    "row": 30,
+    "tests": [
+      {
+        "PASS": 58,
+        "FAIL": 2,
+        "ERROR": 1
+      },
+      {
+        "PASS": 58,
+        "FAIL": 2,
+        "ERROR": 1
+      },
+      {
+        "PASS": 58,
+        "FAIL": 2,
+        "ERROR": 1
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "3edf443aa63ce77caf6fb4a64a4c8512f999d9ac"
+  },
+  "pharo-contributions-deeptraverser": {
+    "row": 31,
+    "tests": [
+      {
+        "PASS": 53
+      },
+      {
+        "PASS": 53
+      },
+      {
+        "PASS": 53
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "development",
+    "manifestCommit": "14f02866220a859e9298f07de9fd30aacf717ed3"
+  },
+  "tesonep-parametrizedtests": {
+    "row": 32,
+    "tests": [
+      {},
+      {},
+      {}
+    ],
+    "status": "LOAD-FAIL rc=1",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "9c43791aae1dc11d140c01efb13026214121c82b"
+  },
+  "svenvc-ztimestamp": {
+    "row": 33,
+    "tests": [
+      {
+        "PASS": 80
+      },
+      {
+        "PASS": 80
+      },
+      {
+        "PASS": 80
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "f19566c08767c43727729ec3fbd190f7d5c455ac"
+  },
+  "polymathorg-vector-matrix": {
+    "row": 34,
+    "tests": [
+      {
+        "PASS": 190,
+        "FAIL": 14
+      },
+      {
+        "PASS": 190,
+        "FAIL": 14
+      },
+      {
+        "PASS": 190,
+        "FAIL": 14
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "0ea3cf08f108254578525d43305270e3cf4b32bd"
+  },
+  "pharo-ai-ngrammodel": {
+    "row": 35,
+    "tests": [
+      {
+        "PASS": 81
+      },
+      {
+        "PASS": 81
+      },
+      {
+        "PASS": 81
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "eebe2097616c9b1b594c098e335edfbc2f80af3b"
+  },
+  "tinchodias-sauco": {
+    "row": 36,
+    "tests": [
+      {
+        "PASS": 19
+      },
+      {
+        "PASS": 19
+      },
+      {
+        "PASS": 19
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "f14a13e4ff429e2604ad144a68f15e7a7baa1160"
+  },
+  "ba-st-mole": {
+    "row": 37,
+    "tests": [
+      {
+        "PASS": 74
+      },
+      {
+        "PASS": 74
+      },
+      {
+        "PASS": 74
+      }
+    ],
+    "status": "ok",
+    "deps": [
+      "ba-st-buoy"
+    ],
+    "manifestBranch": "release-candidate",
+    "manifestCommit": "9eaaa34d01403be9370307e8bd00c0f1e6c1c2bf"
+  },
+  "evref-bl-bitbucket-pharo-api": {
+    "row": 38,
+    "tests": [
+      {
+        "PASS": 30
+      },
+      {
+        "PASS": 30
+      },
+      {
+        "PASS": 30
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "develop",
+    "manifestCommit": "1ce3d22793c5aaf716044f2dc3e40ab9423acc2d"
+  },
+  "pharo-llm-pharo-acp": {
+    "row": 39,
+    "tests": [
+      {
+        "PASS": 99
+      },
+      {
+        "PASS": 99
+      },
+      {
+        "PASS": 99
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "52fb72d823bb2edcf1b71a054aeb538172970fbb"
+  },
+  "ducasse-comix2": {
+    "row": 40,
+    "tests": [
+      {
+        "PASS": 113
+      },
+      {
+        "PASS": 113
+      },
+      {
+        "PASS": 113
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "c8c7f58176141a89263ed49b1fc3824d48120ab4"
+  },
+  "pharo-ai-linear-models": {
+    "row": 41,
+    "tests": [
+      {
+        "PASS": 52
+      },
+      {
+        "PASS": 52
+      },
+      {
+        "PASS": 52
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "426877480dfd17b047cf8dd704e8ccfd87a06bc1"
+  },
+  "newapplesho-aws-sdk-smalltalk": {
+    "row": 42,
+    "tests": [
+      {
+        "PASS": 64
+      },
+      {
+        "PASS": 64
+      },
+      {
+        "PASS": 64
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "78b0238084472ee3f5cf02aa8097b8efcb9c0316"
+  },
+  "ducasse-osc": {
+    "row": 43,
+    "tests": [
+      {
+        "PASS": 38
+      },
+      {
+        "PASS": 38
+      },
+      {
+        "PASS": 38
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "aa40682e2247e8ed8364bc46c084cb4c845ae895"
+  },
+  "gabriel-darbord-opentelemetry-pharo": {
+    "row": 44,
+    "tests": [
+      {
+        "PASS": 1184
+      },
+      {
+        "PASS": 1184
+      },
+      {
+        "PASS": 1184
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "111cd4f7eba8d21a9da0550ca6355571255f0280"
+  },
+  "newapplesho-twilio-smalltalk": {
+    "row": 45,
+    "tests": [
+      {
+        "PASS": 5
+      },
+      {
+        "PASS": 5
+      },
+      {
+        "PASS": 5
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "80cf785f9b68b215ebad6085d6850fe26c28e74d"
+  },
+  "apptivegrid-fluxbase": {
+    "row": 46,
+    "tests": [
+      {
+        "PASS": 315
+      },
+      {
+        "PASS": 315
+      },
+      {
+        "PASS": 315
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "a08e96abbebbe9692bfddebcfe9859a619ece785"
+  },
+  "nathanfrund-nexus": {
+    "row": 47,
+    "tests": [
+      {
+        "PASS": 17
+      },
+      {
+        "PASS": 17
+      },
+      {
+        "PASS": 17
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "282851d2ed951a6fa55459fa6a28a75cba0e35a3"
+  },
+  "apptivegrid-pharodevs": {
+    "row": 48,
+    "tests": [
+      {
+        "PASS": 51
+      },
+      {
+        "PASS": 51
+      },
+      {
+        "PASS": 51
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "64c693b06bc8f76a57af36bc425911a7189e1126"
+  },
+  "evref-bl-pharocompatibility": {
+    "row": 49,
+    "tests": [
+      {
+        "PASS": 5
+      },
+      {
+        "PASS": 5
+      },
+      {
+        "PASS": 5
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "91196dc634d1e50814b7e664f368ca3f1b6b3161"
+  },
+  "ronsaldo-pharo-newfile": {
+    "row": 50,
+    "tests": [
+      {
+        "PASS": 42
+      },
+      {
+        "PASS": 42
+      },
+      {
+        "PASS": 42
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "1f0a535d74b5c129f5ae39b64166b5665f9bb1a0"
+  },
+  "georghagn-tsf-scheduler": {
+    "row": 51,
+    "tests": [
+      {},
+      {},
+      {}
+    ],
+    "status": "LOAD-FAIL rc=1",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": null
+  },
+  "svenvc-neocsv": {
+    "row": 52,
+    "tests": [
+      {
+        "PASS": 66
+      },
+      {
+        "PASS": 66
+      },
+      {
+        "PASS": 66
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "01948fcd7c1775f2254847a65410c49b2e7ad59b"
+  },
+  "pharo-contributions-methodproxies": {
+    "row": 53,
+    "tests": [
+      {
+        "PASS": 51
+      },
+      {
+        "PASS": 51
+      },
+      {
+        "PASS": 51
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "f68201c59ea2a3a01b2fac9d0a403afb86712005"
+  },
+  "pharo-containers-containers-trie": {
+    "row": 54,
+    "tests": [
+      {
+        "PASS": 41
+      },
+      {
+        "PASS": 41
+      },
+      {
+        "PASS": 41
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "86fb30fc780b2e391d4c045739517de248ac115e"
+  },
+  "pharo-containers-containers-array2d": {
+    "row": 55,
+    "tests": [
+      {
+        "PASS": 137
+      },
+      {
+        "PASS": 137
+      },
+      {
+        "PASS": 137
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "a03634a60a02c7f7e4868ad1db1dad734da5adc4"
+  },
+  "reugalabf-datasetutilities4pharo": {
+    "row": 56,
+    "tests": [
+      {
+        "PASS": 37
+      },
+      {
+        "PASS": 37
+      },
+      {
+        "PASS": 37
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "3638c6e8dc78998cd6e2dfcccc3eedc04d556a54"
+  },
+  "fouziray-escapeanalysispharo": {
+    "row": 57,
+    "tests": [
+      {
+        "PASS": 80,
+        "ERROR": 1,
+        "SKIP": 1
+      },
+      {
+        "PASS": 80,
+        "ERROR": 1,
+        "SKIP": 1
+      },
+      {
+        "PASS": 80,
+        "ERROR": 1,
+        "SKIP": 1
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "88c72ac7fa4a51b84c7446a125a8a68cd6727ce2"
+  },
+  "pharo-contributions-singularizepluralize": {
+    "row": 58,
+    "tests": [
+      {
+        "PASS": 180
+      },
+      {
+        "PASS": 180
+      },
+      {
+        "PASS": 180
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "0b3b48fb56a2b4c2594c151d3d02d5da1586b842"
+  },
+  "pharo-ai-data-partitioners": {
+    "row": 59,
+    "tests": [
+      {
+        "PASS": 5
+      },
+      {
+        "PASS": 5
+      },
+      {
+        "PASS": 5
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "8f17db1a4f77a6104b8171b7c85f664b1b077b9b"
+  },
+  "pharo-ai-stopwords": {
+    "row": 60,
+    "tests": [
+      {
+        "PASS": 6
+      },
+      {
+        "PASS": 6
+      },
+      {
+        "PASS": 6
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "01cf6115c3dbfa034f95b4e9953c2141f07cfee6"
+  },
+  "romashmyhelskyi-pharoathleteproject": {
+    "row": 61,
+    "tests": [
+      {
+        "PASS": 34
+      },
+      {
+        "PASS": 34
+      },
+      {
+        "PASS": 34
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "85d250828f69156571317c9cd4fcc8d6d5185519"
+  },
+  "georghagn-tsf-filerotator": {
+    "row": 62,
+    "tests": [
+      {},
+      {},
+      {}
+    ],
+    "status": "LOAD-FAIL rc=1",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": null
+  },
+  "ducasse-chrysal": {
+    "row": 63,
+    "tests": [
+      {
+        "PASS": 39
+      },
+      {
+        "PASS": 39
+      },
+      {
+        "PASS": 39
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "ca263e03661817396df78a6f2c411358f70b675a"
+  },
+  "nathanfrund-conduit": {
+    "row": 64,
+    "tests": [
+      {
+        "PASS": 14
+      },
+      {
+        "PASS": 14
+      },
+      {
+        "PASS": 14
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "a4ecdf44b2a3cd15eb5d9d2fe5c853af3f1c4b79"
+  },
+  "pharo-containers-containers-stack": {
+    "row": 65,
+    "tests": [
+      {
+        "PASS": 45
+      },
+      {
+        "PASS": 45
+      },
+      {
+        "PASS": 45
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "e7753595683cc97959e02e48bbbc169977ff54d6"
+  },
+  "georghagn-tsf-logger": {
+    "row": 66,
+    "tests": [
+      {},
+      {},
+      {}
+    ],
+    "status": "LOAD-FAIL rc=1",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": null
+  },
+  "akgrant43-geosphere": {
+    "row": 67,
+    "tests": [
+      {
+        "PASS": 11
+      },
+      {
+        "PASS": 11
+      },
+      {
+        "PASS": 11
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "c8b7ec4b156aa314e63cb979700f7991510880af"
+  },
+  "apptivegrid-canopy": {
+    "row": 68,
+    "tests": [
+      {
+        "PASS": 137
+      },
+      {
+        "PASS": 137
+      },
+      {
+        "PASS": 137
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "19dd707462b682aaf5d6ab0c0aadd550cf6d14b6"
+  },
+  "omarabedelkader-heuristiccompletion-prefix": {
+    "row": 69,
+    "tests": [
+      {
+        "PASS": 2
+      },
+      {
+        "PASS": 2
+      },
+      {
+        "PASS": 2
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "17acba7aa1f1852edb2eb15f3297ba9ea034f12b"
+  },
+  "hernanmd-biosmalltalk": {
+    "row": 70,
+    "tests": [
+      {},
+      {},
+      {}
+    ],
+    "status": "LOAD-FAIL rc=1",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "587d3f2f967b967a8f31d8ff4106f9b7bf8aaf80"
+  },
+  "pillar-markup-pillar": {
+    "row": 71,
+    "tests": [
+      {},
+      {},
+      {}
+    ],
+    "status": "PATCH-FAIL",
+    "deps": [],
+    "manifestBranch": "dev",
+    "manifestCommit": "252c25cef42d2f990462596f91b27e10cd26913e"
+  },
+  "pillar-markup-microdown": {
+    "row": 72,
+    "tests": [
+      {},
+      {},
+      {}
+    ],
+    "status": "LOAD-FAIL rc=1",
+    "deps": [],
+    "manifestBranch": "Pharo13",
+    "manifestCommit": "d3122acb0904dcc7a7401722cf132260c1830dd8"
+  },
+  "moosetechnology-famix": {
+    "row": 73,
+    "tests": [
+      {
+        "PASS": 1477
+      },
+      {
+        "PASS": 1477
+      },
+      {
+        "PASS": 1477
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "development",
+    "manifestCommit": "1c9ec365fbdcda04a035b34696ee3769f552db68"
+  },
+  "rko281-restoreforpharo": {
+    "row": 74,
+    "tests": [
+      {
+        "PASS": 2358
+      },
+      {
+        "PASS": 2358
+      },
+      {
+        "PASS": 2358
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "99b8a3174ce867b9cdb0e9123ecadf6851e0ef53"
+  },
+  "punt-labs-anthropic-sdk-pharo": {
+    "row": 75,
+    "tests": [
+      {
+        "PASS": 933,
+        "FAIL": 1,
+        "ERROR": 7,
+        "SKIP": 1
+      },
+      {
+        "PASS": 933,
+        "FAIL": 1,
+        "ERROR": 7,
+        "SKIP": 1
+      },
+      {
+        "PASS": 933,
+        "FAIL": 1,
+        "ERROR": 7,
+        "SKIP": 1
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "ed87622a4293e09d577679915863370235a272c8"
+  },
+  "moosetechnology-fast-java": {
+    "row": 76,
+    "tests": [
+      {
+        "PASS": 937
+      },
+      {
+        "PASS": 937
+      },
+      {
+        "PASS": 937
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "v4",
+    "manifestCommit": "218d97b52445c322bd59fd09901cf1bc7766e3db"
+  },
+  "remobidyc-remobidyc": {
+    "row": 77,
+    "tests": [
+      {
+        "PASS": 445
+      },
+      {
+        "PASS": 445
+      },
+      {
+        "PASS": 445
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "077128939b48861f7b2cb7e1754f64c4deefb8ce"
+  },
+  "koendehondt-hera-for-pharo": {
+    "row": 78,
+    "tests": [
+      {},
+      {},
+      {}
+    ],
+    "status": "PREP-FAIL rc=1",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "487fca81adf34790072f6decff2e3a45ff53e78d"
+  },
+  "ba-st-willow": {
+    "row": 79,
+    "tests": [
+      {},
+      {},
+      {}
+    ],
+    "status": "LOAD-FAIL rc=1",
+    "deps": [
+      "ba-st-buoy"
+    ],
+    "manifestBranch": "release-candidate",
+    "manifestCommit": "7b56bd4c4c7e9e3f5606161dbdbe60f9a2c0fdc2"
+  },
+  "polymathorg-polymath": {
+    "row": 80,
+    "tests": [
+      {
+        "PASS": 770,
+        "FAIL": 7
+      },
+      {
+        "PASS": 770,
+        "FAIL": 7
+      },
+      {
+        "PASS": 770,
+        "FAIL": 7
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "181bdf147d006f17852820daf8b5f114945b5ca3"
+  },
+  "ba-st-stargate": {
+    "row": 81,
+    "tests": [
+      {},
+      {},
+      {}
+    ],
+    "status": "LOAD-FAIL rc=1",
+    "deps": [
+      "ba-st-buoy",
+      "ba-st-dependencies-teapot",
+      "ba-st-launchpad"
+    ],
+    "manifestBranch": "release-candidate",
+    "manifestCommit": "248742d380d51182b2c2fd3155aaafd93bb4655f"
+  },
+  "evref-bl-mcp": {
+    "row": 82,
+    "tests": [
+      {
+        "PASS": 1512,
+        "SKIP": 2
+      },
+      {
+        "PASS": 1512,
+        "SKIP": 2
+      },
+      {
+        "PASS": 1512,
+        "SKIP": 2
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "494bb6531ba45e5da2f62202f26727bd1c2faf63"
+  },
+  "kendrickorg-kendrick": {
+    "row": 83,
+    "tests": [
+      {
+        "PASS": 240
+      },
+      {
+        "PASS": 240
+      },
+      {
+        "PASS": 240
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "4fced265970a9a323f74965f5e54984185fdfb12"
+  },
+  "apptivegrid-soil": {
+    "row": 84,
+    "tests": [
+      {
+        "PASS": 1518,
+        "FAIL": 1,
+        "SKIP": 13
+      },
+      {
+        "PASS": 1517,
+        "FAIL": 1,
+        "SKIP": 14
+      },
+      {
+        "PASS": 1518,
+        "FAIL": 1,
+        "SKIP": 13
+      }
+    ],
+    "status": "completed on retry",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "0a928eaeb884ce14d0639c60ffb15cf7176191a2"
+  },
+  "moosetechnology-carrefour": {
+    "row": 85,
+    "tests": [
+      {
+        "PASS": 77
+      },
+      {
+        "PASS": 77
+      },
+      {
+        "PASS": 77
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "v6",
+    "manifestCommit": "76116ee5e732c96c618bb22fd36a34879aeac031"
+  },
+  "opensmock-molecule": {
+    "row": 86,
+    "tests": [
+      {
+        "PASS": 315
+      },
+      {
+        "PASS": 315
+      },
+      {
+        "PASS": 315
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "18c9281cdbe68a28e929c55013afde5f2d663f62"
+  },
+  "ba-st-superluminal": {
+    "row": 87,
+    "tests": [
+      {},
+      {},
+      {}
+    ],
+    "status": "LOAD-FAIL rc=1",
+    "deps": [
+      "ba-st-buoy",
+      "ba-st-dependencies-teapot",
+      "ba-st-launchpad"
+    ],
+    "manifestBranch": "release-candidate",
+    "manifestCommit": "aea05837acebbd1e926a27d3dda433f20017a658"
+  },
+  "pharo-nosql-mongotalk": {
+    "row": 88,
+    "tests": [
+      {
+        "PASS": 88
+      },
+      {
+        "PASS": 88
+      },
+      {
+        "PASS": 88
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "a16fd7fc7cc69050d9b12ab405698e3633c444b7"
+  },
+  "zeroflag-teapot": {
+    "row": 89,
+    "tests": [
+      {
+        "PASS": 12,
+        "ERROR": 51,
+        "SKIP": 1,
+        "TIMEOUT": 15
+      },
+      {
+        "PASS": 12,
+        "ERROR": 65,
+        "SKIP": 1,
+        "TIMEOUT": 1
+      },
+      {
+        "PASS": 12,
+        "ERROR": 65,
+        "SKIP": 1,
+        "TIMEOUT": 1
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "e0e125da40bbde6cfddf38d1ebbf938d8f7eb3a5"
+  },
+  "javierlarre-pharo-test-analysis": {
+    "row": 90,
+    "tests": [
+      {
+        "PASS": 71
+      },
+      {
+        "PASS": 71
+      },
+      {
+        "PASS": 71
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "cbc92d1312305a537813d2707d9e5dd07abc054e"
+  },
+  "pavel-krivanek-turbo": {
+    "row": 91,
+    "tests": [
+      {
+        "PASS": 270
+      },
+      {
+        "PASS": 270
+      },
+      {
+        "PASS": 270
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "79c290ba6bd0dc0ec36ccde4e56024f51bdb2568"
+  },
+  "omarabedelkader-heuristiccompletion-history": {
+    "row": 92,
+    "tests": [
+      {
+        "PASS": 190
+      },
+      {
+        "PASS": 190
+      },
+      {
+        "PASS": 190
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "a5ded972bba2e911797bfb79ab53bbc7dc2bfe24"
+  },
+  "pharo-ai-metrics": {
+    "row": 93,
+    "tests": [
+      {
+        "PASS": 28
+      },
+      {
+        "PASS": 28
+      },
+      {
+        "PASS": 28
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "c04a47fcf982db8c04f0d8d8a637314756048a5f"
+  },
+  "pharo-llm-pharo-mcp": {
+    "row": 94,
+    "tests": [
+      {
+        "PASS": 173
+      },
+      {
+        "PASS": 173
+      },
+      {
+        "PASS": 173
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "7320346ce6e6631dafe2cc466d0bfc0ae95b1b3d"
+  },
+  "ba-st-willow-spinkit": {
+    "row": 95,
+    "tests": [
+      {},
+      {},
+      {}
+    ],
+    "status": "LOAD-FAIL rc=1",
+    "deps": [
+      "ba-st-buoy"
+    ],
+    "manifestBranch": "release-candidate",
+    "manifestCommit": "17700f7077d10eb6527243cc10771ae21418f8f4"
+  },
+  "koendehondt-iris-for-pharo": {
+    "row": 96,
+    "tests": [
+      {
+        "PASS": 127
+      },
+      {
+        "PASS": 127
+      },
+      {
+        "PASS": 127
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "f783db6f61fffc131b7e1672c0e548f6be08db54"
+  },
+  "pakarati-pharo-gsoc2025": {
+    "row": 97,
+    "tests": [
+      {
+        "PASS": 1470
+      },
+      {
+        "PASS": 1470
+      },
+      {
+        "PASS": 1470
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "09da04b90d94d02e835083b67e7b9fd6b78e7d72"
+  },
+  "thalesgroup-geotools": {
+    "row": 98,
+    "tests": [
+      {
+        "PASS": 121
+      },
+      {
+        "PASS": 121
+      },
+      {
+        "PASS": 121
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "982b534b5b06ce438c21755763728196615b7ce1"
+  },
+  "ba-st-boardwalk": {
+    "row": 99,
+    "tests": [
+      {},
+      {},
+      {}
+    ],
+    "status": "LOAD-FAIL rc=1",
+    "deps": [
+      "ba-st-buoy"
+    ],
+    "manifestBranch": "release-candidate",
+    "manifestCommit": "696df91337164cb9c7642bb4379acce997aea23b"
+  },
+  "ba-st-sagan": {
+    "row": 100,
+    "tests": [
+      {
+        "PASS": 132,
+        "ERROR": 1
+      },
+      {
+        "PASS": 132,
+        "ERROR": 1
+      },
+      {
+        "PASS": 132,
+        "ERROR": 1
+      }
+    ],
+    "status": "ok",
+    "deps": [
+      "ba-st-buoy"
+    ],
+    "manifestBranch": "release-candidate",
+    "manifestCommit": "0c7726317ada38f38fc724d8eadbb3c062b44d03"
+  },
+  "smalltalkweb-myprecious": {
+    "row": 101,
+    "tests": [
+      {
+        "PASS": 111
+      },
+      {
+        "PASS": 111
+      },
+      {
+        "PASS": 111
+      }
+    ],
+    "status": "retested",
+    "deps": [],
+    "manifestBranch": "pharo12",
+    "manifestCommit": "90e021e1bd0215d35eca0f1afcc20df7c5023ab8"
+  },
+  "ba-st-stardust": {
+    "row": 102,
+    "tests": [
+      {
+        "PASS": 71
+      },
+      {
+        "PASS": 71
+      },
+      {
+        "PASS": 71
+      }
+    ],
+    "status": "ok",
+    "deps": [
+      "ba-st-buoy"
+    ],
+    "manifestBranch": "release-candidate",
+    "manifestCommit": "3be6b2832035cc18876a347f6e8351f6da0daf7d"
+  },
+  "juliendelplanque-jrpc": {
+    "row": 103,
+    "tests": [
+      {
+        "PASS": 81
+      },
+      {
+        "PASS": 81
+      },
+      {
+        "PASS": 81
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "62b24b8c76da7e2c317e11a806ed6269ce8500d1"
+  },
+  "evref-bl-github-pharo-api": {
+    "row": 104,
+    "tests": [
+      {
+        "PASS": 50
+      },
+      {
+        "PASS": 50
+      },
+      {
+        "PASS": 50
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "156d0975b3cc7e894bdb4f529126335a95af85d2"
+  },
+  "moosetechnology-famixtagging": {
+    "row": 105,
+    "tests": [
+      {
+        "PASS": 115
+      },
+      {
+        "PASS": 115
+      },
+      {
+        "PASS": 115
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "development",
+    "manifestCommit": "3d77b96aec7e62fc05d6c27a53132ce4ef3e9d1b"
+  },
+  "j-brant-smacc": {
+    "row": 106,
+    "tests": [
+      {
+        "PASS": 564,
+        "FAIL": 1
+      },
+      {
+        "PASS": 564,
+        "FAIL": 1
+      },
+      {
+        "PASS": 563,
+        "FAIL": 1,
+        "TIMEOUT": 1
+      }
+    ],
+    "status": "completed on retry",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "d061540d5c870a39e74f37aab43547423277690b"
+  },
+  "ba-st-kepler": {
+    "row": 107,
+    "tests": [
+      {
+        "PASS": 41
+      },
+      {
+        "PASS": 41
+      },
+      {
+        "PASS": 41
+      }
+    ],
+    "status": "ok",
+    "deps": [
+      "ba-st-buoy"
+    ],
+    "manifestBranch": "release-candidate",
+    "manifestCommit": "a86e6794a8180a015bc869ad56fff6201436fef8"
+  },
+  "labordep-pharogameye": {
+    "row": 108,
+    "tests": [
+      {
+        "PASS": 82
+      },
+      {
+        "PASS": 82
+      },
+      {
+        "PASS": 82
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "12e31a891fd8d28219da7edc80c3b1cda0e22d88"
+  },
+  "moosetechnology-esope": {
+    "row": 109,
+    "tests": [
+      {
+        "PASS": 331
+      },
+      {
+        "PASS": 331
+      },
+      {
+        "PASS": 331
+      }
+    ],
+    "status": "ok",
+    "deps": [
+      "moosetechnology-famix-fortran"
+    ],
+    "manifestBranch": "master",
+    "manifestCommit": "951dcb15bbf1bef1910d1a1e62353fd5cb01dbd8"
+  },
+  "olekscode-microuml": {
+    "row": 110,
+    "tests": [
+      {
+        "PASS": 83
+      },
+      {
+        "PASS": 83
+      },
+      {
+        "PASS": 83
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "9179c686836cb7417bb8283a3172654c543105ae"
+  },
+  "moosetechnology-famixreplication": {
+    "row": 111,
+    "tests": [
+      {
+        "PASS": 43
+      },
+      {
+        "PASS": 43
+      },
+      {
+        "PASS": 43
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "cc4b230a9154bfc057313149c87fb81c290f4ca6"
+  },
+  "alkalinan-pharo-openapi-generator": {
+    "row": 112,
+    "tests": [
+      {
+        "PASS": 16
+      },
+      {
+        "PASS": 16
+      },
+      {
+        "PASS": 16
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "f15210fd91631cb3dca0fea35001197f2097ae65"
+  },
+  "svenvc-p3": {
+    "row": 113,
+    "tests": [
+      {
+        "PASS": 23,
+        "ERROR": 70,
+        "TIMEOUT": 3
+      },
+      {
+        "PASS": 23,
+        "ERROR": 70,
+        "TIMEOUT": 3
+      },
+      {
+        "PASS": 23,
+        "ERROR": 70,
+        "TIMEOUT": 3
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "52ee2e943208171194ec0fa5e0636ad9eea934f8"
+  },
+  "jordanmontt-illimani-memory-profiler": {
+    "row": 114,
+    "tests": [
+      {},
+      {},
+      {}
+    ],
+    "status": "LOAD-FAIL rc=1",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "b4f921634b7c534391d0af7da1cce354a2b75b15"
+  },
+  "pharo-contributions-ossubprocess": {
+    "row": 115,
+    "tests": [
+      {
+        "PASS": 126
+      },
+      {
+        "PASS": 126
+      },
+      {
+        "PASS": 126
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "f5f72f8b69a23da47bdd49f884073c75f92c698c"
+  },
+  "punt-labs-postern": {
+    "row": 116,
+    "tests": [
+      {
+        "PASS": 99,
+        "FAIL": 2
+      },
+      {
+        "PASS": 99,
+        "FAIL": 2
+      },
+      {
+        "PASS": 99,
+        "FAIL": 2
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "746675f1a077f1d0ac0368a48f1a6a639d29bd05"
+  },
+  "tomooda-honeyginger": {
+    "row": 117,
+    "tests": [
+      {
+        "PASS": 120
+      },
+      {
+        "PASS": 120
+      },
+      {
+        "PASS": 120
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "51118b94d998ea9e86ac1dd9c5c971d48b0c1b14"
+  },
+  "nathanfrund-blenny": {
+    "row": 118,
+    "tests": [
+      {
+        "PASS": 35
+      },
+      {
+        "PASS": 35
+      },
+      {
+        "PASS": 35
+      }
+    ],
+    "status": "ok",
+    "deps": [
+      "ba-st-buoy"
+    ],
+    "manifestBranch": "main",
+    "manifestCommit": "a222d54228ce5c521de6e6a1fe8891a42fc9e8f1"
+  },
+  "shnarazk-aoc-in-pharo": {
+    "row": 119,
+    "tests": [
+      {
+        "PASS": 14,
+        "SKIP": 6
+      },
+      {
+        "PASS": 14,
+        "SKIP": 6
+      },
+      {
+        "PASS": 14,
+        "SKIP": 6
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "20b89cfee7319e8a9644762b5573f4bf84b48ff0"
+  },
+  "mumez-ripple": {
+    "row": 120,
+    "tests": [
+      {},
+      {},
+      {}
+    ],
+    "status": "LOAD-FAIL rc=1",
+    "deps": [],
+    "manifestBranch": "develop",
+    "manifestCommit": "99a79b3e9e6322aefeb22746ee1fbb36679b3f53"
+  },
+  "erikonbike-codeparadise": {
+    "row": 121,
+    "tests": [
+      {},
+      {},
+      {}
+    ],
+    "status": "LOAD-FAIL rc=1",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "4eb4bd8bd452a1bf4180bfb29b2e289697e2e2d7"
+  },
+  "pharo-xp-tools-debuggingspy": {
+    "row": 122,
+    "tests": [
+      {
+        "PASS": 193,
+        "ERROR": 42
+      },
+      {
+        "PASS": 193,
+        "ERROR": 42
+      },
+      {
+        "PASS": 193,
+        "ERROR": 42
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "P14",
+    "manifestCommit": "a458184122af828755619d4406a03d0a18350525"
+  },
+  "pharo-llm-pharo-infer": {
+    "row": 123,
+    "tests": [
+      {
+        "PASS": 28
+      },
+      {
+        "PASS": 28
+      },
+      {
+        "PASS": 28
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "b16f0412dc086af28200f770efbb979c37c87157"
+  },
+  "opensmock-iconography": {
+    "row": 124,
+    "tests": [
+      {
+        "PASS": 32
+      },
+      {
+        "PASS": 32
+      },
+      {
+        "PASS": 32
+      }
+    ],
+    "status": "retested",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "b6a6e252d3fb7ae9fb5a95fe8bbd75888767db47"
+  },
+  "pharo-ai-hierarchical-clustering": {
+    "row": 125,
+    "tests": [
+      {
+        "PASS": 22
+      },
+      {
+        "PASS": 22
+      },
+      {
+        "PASS": 22
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "ccaa2d793e2a20dd896130367622dba3868befce"
+  },
+  "moosetechnology-famix-cpp": {
+    "row": 126,
+    "tests": [
+      {
+        "PASS": 20,
+        "XFAIL": 10
+      },
+      {
+        "PASS": 20,
+        "XFAIL": 10
+      },
+      {
+        "PASS": 20,
+        "XFAIL": 10
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "184488b09433951e3dc7c4b3b5a51374aec2ca70"
+  },
+  "lnuittutor-shapesbypharo": {
+    "row": 127,
+    "tests": [
+      {
+        "PASS": 21
+      },
+      {
+        "PASS": 21
+      },
+      {
+        "PASS": 21
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "26814fa0534b0aac436a58ba7a8bc3cec7fbdccc"
+  },
+  "tomooda-micromaid": {
+    "row": 128,
+    "tests": [
+      {
+        "PASS": 49
+      },
+      {
+        "PASS": 49
+      },
+      {
+        "PASS": 49
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "8a56112e5b102049de4bd0bbf4c56a1a97f158c3"
+  },
+  "thalesgroup-pharoows": {
+    "row": 129,
+    "tests": [
+      {
+        "PASS": 15,
+        "TIMEOUT": 1
+      },
+      {
+        "PASS": 15,
+        "TIMEOUT": 1
+      },
+      {
+        "PASS": 15,
+        "TIMEOUT": 1
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "1edf89d6ff788656dcd5862d6d535eb25455ce91"
+  },
+  "moosetechnology-famix-executionflow": {
+    "row": 130,
+    "tests": [
+      {
+        "PASS": 8
+      },
+      {
+        "PASS": 8
+      },
+      {
+        "PASS": 8
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "34f834fbfe3736f47207eb0e1652c07fa5674e34"
+  },
+  "pharo-ai-gaussian-mixture-model": {
+    "row": 131,
+    "tests": [
+      {
+        "PASS": 9
+      },
+      {
+        "PASS": 9
+      },
+      {
+        "PASS": 9
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "a768b2afc78294c4618c02792d4e811146c38d3d"
+  },
+  "stefankrecher-pharocodex": {
+    "row": 132,
+    "tests": [
+      {
+        "PASS": 16
+      },
+      {
+        "PASS": 16
+      },
+      {
+        "PASS": 16
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "8a2d33ee41fe79c6346360c45d439d4732624b19"
+  },
+  "evref-bl-bitbucketcloud-pharo-api": {
+    "row": 133,
+    "tests": [
+      {
+        "PASS": 15
+      },
+      {
+        "PASS": 15
+      },
+      {
+        "PASS": 15
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "develop",
+    "manifestCommit": "fc19149fd32f15ab8be8601c7c510110cbb704b2"
+  },
+  "omarabedelkader-pharo-lexicon": {
+    "row": 134,
+    "tests": [
+      {
+        "PASS": 51
+      },
+      {
+        "PASS": 51
+      },
+      {
+        "PASS": 51
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "bd31bc31a8bc482aa376657988a2a3d266da5f78"
+  },
+  "georghagn-tsf-nexio": {
+    "row": 135,
+    "tests": [
+      {},
+      {},
+      {}
+    ],
+    "status": "LOAD-FAIL rc=1",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": null
+  },
+  "noha-jsonwebtoken": {
+    "row": 136,
+    "tests": [
+      {
+        "PASS": 8
+      },
+      {
+        "PASS": 8
+      },
+      {
+        "PASS": 8
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "cd15dc58a09d96a925f13bd295108c278482a2cb"
+  },
+  "mumez-pharosmalltalkinteropserver": {
+    "row": 137,
+    "tests": [
+      {
+        "PASS": 54,
+        "FAIL": 2
+      },
+      {
+        "PASS": 54,
+        "FAIL": 2
+      },
+      {
+        "PASS": 54,
+        "FAIL": 2
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "67cb2e91c9f74141ac05a1740112e13a12362661"
+  },
+  "moosetechnology-fast": {
+    "row": 138,
+    "tests": [
+      {
+        "PASS": 55,
+        "FAIL": 2
+      },
+      {
+        "PASS": 55,
+        "FAIL": 2
+      },
+      {
+        "PASS": 55,
+        "FAIL": 2
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "v3",
+    "manifestCommit": "12580952d4ccd0ee2a690871609234d1f600f90f"
+  },
+  "nathanfrund-datastar-pharo-sdk": {
+    "row": 139,
+    "tests": [
+      {
+        "PASS": 32
+      },
+      {
+        "PASS": 32
+      },
+      {
+        "PASS": 32
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "dad74bdef461150cfaf41218f3bca65664a5793a"
+  },
+  "rko281-porpoise": {
+    "row": 140,
+    "tests": [
+      {
+        "PASS": 14
+      },
+      {
+        "PASS": 14
+      },
+      {
+        "PASS": 14
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "f15adcd9e00e2068a1517618c2cb116d9444d973"
+  },
+  "omarabedelkader-heuristiccompletion-analyser": {
+    "row": 141,
+    "tests": [
+      {
+        "PASS": 32
+      },
+      {
+        "PASS": 32
+      },
+      {
+        "PASS": 32
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "39627e37aad80ea9589dcb21667bb94dfde53942"
+  },
+  "omarabedelkader-heuristiccompletion-benchmarks": {
+    "row": 142,
+    "tests": [
+      {
+        "PASS": 14
+      },
+      {
+        "PASS": 14
+      },
+      {
+        "PASS": 14
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "af4da766301f0c787753b5bbbe734b780e32a25d"
+  },
+  "pharo-llm-pharo-dataset": {
+    "row": 143,
+    "tests": [
+      {
+        "PASS": 14
+      },
+      {
+        "PASS": 14
+      },
+      {
+        "PASS": 14
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "2dd572dca79d6837f74c5d332b0dcb3d1b1bfcb1"
+  },
+  "neanasteisha-pharotales-books": {
+    "row": 144,
+    "tests": [
+      {
+        "PASS": 22
+      },
+      {
+        "PASS": 22
+      },
+      {
+        "PASS": 22
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "f6aba7b3b584ced55dd1d932b1af0d46eb836f81"
+  },
+  "pharo-xp-tools-sindarin-dap": {
+    "row": 145,
+    "tests": [
+      {
+        "PASS": 18
+      },
+      {
+        "PASS": 18
+      },
+      {
+        "PASS": 18
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "570f86e7b8f7b7366894435920c4d95e84df8359"
+  },
+  "jordanmontt-pharo-instrumentation": {
+    "row": 146,
+    "tests": [
+      {
+        "PASS": 12,
+        "FAIL": 5
+      },
+      {
+        "PASS": 12,
+        "FAIL": 5
+      },
+      {
+        "PASS": 12,
+        "FAIL": 5
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "d978176a27670467be342c96227085f8d23980bd"
+  },
+  "svenvc-neoconsole": {
+    "row": 147,
+    "tests": [
+      {
+        "PASS": 7
+      },
+      {
+        "PASS": 4,
+        "ERROR": 3
+      },
+      {
+        "PASS": 7
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "d281b91e636a146cb2daead1d8f34da253d825ed"
+  },
+  "evref-bl-pharo-llmapi": {
+    "row": 148,
+    "tests": [
+      {
+        "PASS": 4
+      },
+      {
+        "PASS": 4
+      },
+      {
+        "PASS": 4
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "31b00dd2bb6384bdb631d57e72d4233ae41f867a"
+  },
+  "seandenigris-pharo-enhancements": {
+    "row": 149,
+    "tests": [
+      {
+        "PASS": 4
+      },
+      {
+        "PASS": 4
+      },
+      {
+        "PASS": 4
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "63f289547d994b62498ee5cdf5cfd5fca14cb38e"
+  },
+  "pharo-llm-pharo-agent": {
+    "row": 150,
+    "tests": [
+      {},
+      {},
+      {}
+    ],
+    "status": "LOAD-FAIL rc=1",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "784d0ebd0417ec1a95533526a481748ab7fc1947"
+  },
+  "kentbeck-smalltalkgenie": {
+    "row": 151,
+    "tests": [
+      {},
+      {},
+      {}
+    ],
+    "status": "PREP-FAIL rc=1",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "5f12d2e50a616301b3d89a91a12fb8cebf059bd7"
+  },
+  "evref-bl-ai4pharo": {
+    "row": 152,
+    "tests": [
+      {
+        "PASS": 3
+      },
+      {
+        "PASS": 3
+      },
+      {
+        "PASS": 3
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "ff090f0dfe74cfa2f8edadff3fbc7dfb8a2e0e9b"
+  },
+  "reugalabf-openweatherapi4pharo": {
+    "row": 153,
+    "tests": [
+      {
+        "PASS": 11
+      },
+      {
+        "PASS": 11
+      },
+      {
+        "PASS": 11
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "f7ed211da1cb5fdf3a16c685d1fc0f3976df7013"
+  },
+  "tomooda-viennatalk": {
+    "row": 154,
+    "tests": [
+      {},
+      {},
+      {}
+    ],
+    "status": "LOAD-FAIL rc=1",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "1bc8411c23bd816e986a6cf7acd927ff26d3deb8"
+  },
+  "pharo-spec-spec": {
+    "row": 155,
+    "tests": [
+      {
+        "PASS": 3093,
+        "FAIL": 2,
+        "ERROR": 2,
+        "SKIP": 6
+      },
+      {
+        "PASS": 3093,
+        "FAIL": 2,
+        "ERROR": 2,
+        "SKIP": 6
+      },
+      {
+        "PASS": 3093,
+        "FAIL": 2,
+        "ERROR": 2,
+        "SKIP": 6
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "Pharo14",
+    "manifestCommit": "60717c9cc1ae725c4f31a54466377ddb8eeb59c1"
+  },
+  "pharo-spec-newtools": {
+    "row": 156,
+    "tests": [
+      {},
+      {},
+      {}
+    ],
+    "status": "LOAD-FAIL rc=1",
+    "deps": [],
+    "manifestBranch": "v0.11.0",
+    "manifestCommit": "6af089ea114b0da47655620b5a8dcc9325c5eafd"
+  },
+  "pharo-graphics-bloc": {
+    "row": 157,
+    "tests": [
+      {
+        "PASS": 2048,
+        "SKIP": 5,
+        "XFAIL": 2
+      },
+      {
+        "PASS": 2048,
+        "SKIP": 5,
+        "XFAIL": 2
+      },
+      {
+        "PASS": 2048,
+        "SKIP": 5,
+        "XFAIL": 2
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "dev",
+    "manifestCommit": "67cd2667c7637d005d25f52d260000784ac8f21f"
+  },
+  "opensmock-pyramid": {
+    "row": 158,
+    "tests": [
+      {
+        "PASS": 474,
+        "FAIL": 1,
+        "SKIP": 5
+      },
+      {
+        "PASS": 474,
+        "FAIL": 1,
+        "SKIP": 5
+      },
+      {
+        "PASS": 474,
+        "FAIL": 1,
+        "SKIP": 5
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "58854e0080cac1c0326afb449647067df0560805"
+  },
+  "pharo-vcs-iceberg": {
+    "row": 159,
+    "tests": [
+      {
+        "PASS": 1370,
+        "ERROR": 780,
+        "SKIP": 116
+      },
+      {
+        "PASS": 1370,
+        "ERROR": 780,
+        "SKIP": 116
+      },
+      {
+        "PASS": 1370,
+        "ERROR": 780,
+        "SKIP": 116
+      }
+    ],
+    "status": "completed on retry",
+    "deps": [],
+    "manifestBranch": "Pharo14",
+    "manifestCommit": "966ba41a7c472fdbb085bd841e658780afcc76a2"
+  },
+  "moosetechnology-mooseide": {
+    "row": 160,
+    "tests": [
+      {
+        "PASS": 1616,
+        "ERROR": 3,
+        "SKIP": 116
+      },
+      {
+        "PASS": 1616,
+        "ERROR": 3,
+        "SKIP": 116
+      },
+      {
+        "PASS": 1614,
+        "FAIL": 1,
+        "ERROR": 4,
+        "SKIP": 116
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "development",
+    "manifestCommit": "622ffd3d382b95867c9f08dd94dde001c5e4bdc7"
+  },
+  "pharo-llm-chatpharo": {
+    "row": 161,
+    "tests": [
+      {
+        "PASS": 1439
+      },
+      {
+        "PASS": 1439
+      },
+      {
+        "PASS": 1439
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "c2f217bfdd1ccaaba11d195d344f062dadb5f16a"
+  },
+  "pharo-graphics-roassal": {
+    "row": 162,
+    "tests": [
+      {
+        "PASS": 816
+      },
+      {
+        "PASS": 816
+      },
+      {
+        "PASS": 816
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "Pharo14",
+    "manifestCommit": "fac18e9ddc9bda17f261f3983192f16443fb3e5f"
+  },
+  "alamvic-druid": {
+    "row": 163,
+    "tests": [
+      {
+        "PASS": 213,
+        "ERROR": 2,
+        "XFAIL": 1
+      },
+      {
+        "PASS": 213,
+        "ERROR": 2,
+        "XFAIL": 1
+      },
+      {
+        "PASS": 213,
+        "ERROR": 2,
+        "XFAIL": 1
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "11e6122668019526e6fd4d053b3bc9c19dd7adc9"
+  },
+  "fedeloch-ume": {
+    "row": 164,
+    "tests": [
+      {},
+      {},
+      {}
+    ],
+    "status": "LOAD-FAIL rc=1",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "698657eb8437200e4bf74121b19e97ce4d982b25"
+  },
+  "unicompute-gemstone-pharo-bridge": {
+    "row": 165,
+    "tests": [
+      {
+        "PASS": 1329,
+        "SKIP": 53
+      },
+      {
+        "PASS": 1329,
+        "SKIP": 53
+      },
+      {
+        "PASS": 1329,
+        "SKIP": 53
+      }
+    ],
+    "status": "retested",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "79e29f26df91de3c8615a6910cc139bd0705aa3c"
+  },
+  "moosetechnology-gitprojecthealth": {
+    "row": 166,
+    "tests": [
+      {
+        "PASS": 350,
+        "ERROR": 9
+      },
+      {
+        "PASS": 345,
+        "ERROR": 14
+      },
+      {
+        "PASS": 345,
+        "ERROR": 14
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "b5df60d0677cb4ede2e2827401da15c915ddff2d"
+  },
+  "pharo-spec-gtk-bindings": {
+    "row": 167,
+    "tests": [
+      {},
+      {},
+      {}
+    ],
+    "status": "NO-TEST-CLASSES packages=5",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "c240b1b992285348e92cc3981eb075b4617c3b99"
+  },
+  "gemtalk-jadeiteforpharo": {
+    "row": 168,
+    "tests": [
+      {},
+      {},
+      {}
+    ],
+    "status": "LOAD-FAIL rc=1",
+    "deps": [],
+    "manifestBranch": "main375",
+    "manifestCommit": "a7d1848ac67abfcc0d6c0363ab298aa7923ca195"
+  },
+  "thalesgroup-geoview": {
+    "row": 169,
+    "tests": [
+      {
+        "PASS": 329,
+        "ERROR": 48
+      },
+      {
+        "PASS": 329,
+        "ERROR": 48
+      },
+      {
+        "PASS": 329,
+        "ERROR": 48
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "4bdabe59fe6e89fa4b79cf8c7f1c43c3ff0696fe"
+  },
+  "pharo-cig-unifiedffi": {
+    "row": 170,
+    "tests": [
+      {},
+      {},
+      {}
+    ],
+    "status": "LOAD-FAIL rc=1",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "072a04671637257cea24a732f2cfd4f7751c1366"
+  },
+  "astares-pharo-os-windows": {
+    "row": 171,
+    "tests": [
+      {},
+      {},
+      {}
+    ],
+    "status": "LOAD-FAIL rc=1",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "8e4b65a6c3f7d7ea7974db327f022b8cbd8fbf1c"
+  },
+  "pharo-graphics-alexandrie": {
+    "row": 172,
+    "tests": [
+      {
+        "PASS": 302,
+        "SKIP": 3
+      },
+      {
+        "PASS": 302,
+        "SKIP": 3
+      },
+      {
+        "PASS": 302,
+        "SKIP": 3
+      }
+    ],
+    "status": "retested",
+    "deps": [],
+    "manifestBranch": "dev",
+    "manifestCommit": "8dbf947787f10c598676300a6a5a81ee21fc6505"
+  },
+  "pharo-cig-pharo-cig": {
+    "row": 173,
+    "tests": [
+      {
+        "SKIP": 24,
+        "PASS": 318
+      },
+      {
+        "SKIP": 24,
+        "PASS": 318
+      },
+      {
+        "SKIP": 24,
+        "PASS": 318
+      }
+    ],
+    "status": "retested",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "e714f8fd0658f3f4976bc40d2831a5a68b577c55"
+  },
+  "badetitou-casino": {
+    "row": 174,
+    "tests": [
+      {},
+      {},
+      {}
+    ],
+    "status": "LOAD-FAIL rc=1",
+    "deps": [],
+    "manifestBranch": "v3",
+    "manifestCommit": "8cd9283ec39e776fb59536b74bc9dd9bab7502e1"
+  },
+  "mumez-pharo-agentic-browser": {
+    "row": 175,
+    "tests": [
+      {
+        "PASS": 676,
+        "FAIL": 9,
+        "SKIP": 5
+      },
+      {
+        "PASS": 676,
+        "FAIL": 9,
+        "SKIP": 5
+      },
+      {
+        "PASS": 676,
+        "FAIL": 9,
+        "SKIP": 5
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "develop",
+    "manifestCommit": "2ad796aa3d219754e578312a2686512aa37ee699"
+  },
+  "kasperosterbye-pharoaiactions": {
+    "row": 176,
+    "tests": [
+      {},
+      {},
+      {}
+    ],
+    "status": "LOAD-FAIL rc=1",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "36d448891736a0a3d61f8b632dd6306cf4d43af5"
+  },
+  "feenkcom-pharolink": {
+    "row": 177,
+    "tests": [
+      {},
+      {},
+      {}
+    ],
+    "status": "LOAD-FAIL rc=1",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "0c5eb0a652ea36d485ce4c2a31d703dc9722bb05"
+  },
+  "cormas-cormas": {
+    "row": 178,
+    "tests": [
+      {
+        "PASS": 332
+      },
+      {
+        "PASS": 332
+      },
+      {
+        "PASS": 332
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "dc359bf815ae786aed1c1d8057bc877393922210"
+  },
+  "openponk-petrinets": {
+    "row": 179,
+    "tests": [
+      {
+        "PASS": 213,
+        "FAIL": 2
+      },
+      {
+        "PASS": 213,
+        "FAIL": 2
+      },
+      {
+        "PASS": 213,
+        "FAIL": 2
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "cc5223347930a582b6d20e99619dd46bec75fb10"
+  },
+  "pharo-llm-pharo-llmstudio": {
+    "row": 180,
+    "tests": [
+      {
+        "PASS": 171
+      },
+      {
+        "PASS": 171
+      },
+      {
+        "PASS": 171
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "3d2c73929c050b91dca90ba8811c59396bb8d350"
+  },
+  "maxwills-seekerdebugger": {
+    "row": 181,
+    "tests": [
+      {},
+      {},
+      {}
+    ],
+    "status": "LOAD-FAIL rc=1",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "28d57841b5cc036db6a807e2a80329be30aba9ec"
+  },
+  "opensmock-bloc-serialization": {
+    "row": 182,
+    "tests": [
+      {
+        "PASS": 292,
+        "FAIL": 5,
+        "ERROR": 2
+      },
+      {
+        "PASS": 292,
+        "FAIL": 5,
+        "ERROR": 2
+      },
+      {
+        "PASS": 292,
+        "FAIL": 5,
+        "ERROR": 2
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "0170e2028807781fe596ee667fe66edd84a1fbef"
+  },
+  "exercism-pharo-smalltalk-test-runner": {
+    "row": 183,
+    "tests": [
+      {},
+      {},
+      {}
+    ],
+    "status": "LOAD-FAIL rc=1",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "e21d2dfc63bf371e9e852fde022f20ecd8cc5ea3"
+  },
+  "ducasse-myg": {
+    "row": 184,
+    "tests": [
+      {
+        "PASS": 101,
+        "ERROR": 2,
+        "SKIP": 4
+      },
+      {
+        "PASS": 99,
+        "ERROR": 2,
+        "SKIP": 4,
+        "TIMEOUT": 2
+      },
+      {
+        "PASS": 101,
+        "ERROR": 2,
+        "SKIP": 4
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "9457c29cd93a88c8dd02df540dbcbef64214d009"
+  },
+  "driolar-soccertheory-pharo": {
+    "row": 185,
+    "tests": [
+      {
+        "PASS": 88,
+        "ERROR": 13
+      },
+      {
+        "PASS": 88,
+        "ERROR": 13
+      },
+      {
+        "PASS": 88,
+        "ERROR": 13
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "5e76c7f47c69258003ba140ae7e06082ed62e39a"
+  },
+  "olesia32-pharo-spec-components": {
+    "row": 186,
+    "tests": [
+      {
+        "PASS": 163
+      },
+      {
+        "PASS": 163
+      },
+      {
+        "PASS": 163
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "50293aa4b098a08e17419759d0482f07821e5ca2"
+  },
+  "feenkcom-jslink": {
+    "row": 187,
+    "tests": [
+      {},
+      {},
+      {}
+    ],
+    "status": "LOAD-FAIL rc=1",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "6d8c4c6a1cd5c76ddd36670dc51339f941153ead"
+  },
+  "pharo-graphics-pharo-sdl-experiments": {
+    "row": 188,
+    "tests": [
+      {
+        "PASS": 74,
+        "ERROR": 17
+      },
+      {
+        "PASS": 74,
+        "ERROR": 17
+      },
+      {
+        "PASS": 74,
+        "ERROR": 17
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "7fefd5fc518aa8e5496f63c8ea8c9a9bfae9336f"
+  },
+  "shingarov-pharo-archc": {
+    "row": 189,
+    "tests": [
+      {},
+      {},
+      {}
+    ],
+    "status": "LOAD-FAIL rc=1",
+    "deps": [],
+    "manifestBranch": "pure-z3",
+    "manifestCommit": "5056c2e9b5765c771ff1e0066b0e3890b491fc48"
+  },
+  "fuhrmanator-famixtypescript": {
+    "row": 190,
+    "tests": [
+      {},
+      {},
+      {}
+    ],
+    "status": "LOAD-FAIL rc=1",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "de43767b802588b14212fef65413a286bf24ba71"
+  },
+  "pharo-graphics-pharosdl3": {
+    "row": 191,
+    "tests": [
+      {
+        "PASS": 206,
+        "FAIL": 1,
+        "ERROR": 1
+      },
+      {
+        "PASS": 206,
+        "FAIL": 1,
+        "ERROR": 1
+      },
+      {
+        "PASS": 206,
+        "FAIL": 1,
+        "ERROR": 1
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "dev",
+    "manifestCommit": "64698818002b5e3e92ce75674aed0988d8de304e"
+  },
+  "lucretiomsp-coypu": {
+    "row": 192,
+    "tests": [
+      {
+        "PASS": 300,
+        "FAIL": 2,
+        "ERROR": 31
+      },
+      {
+        "PASS": 300,
+        "FAIL": 2,
+        "ERROR": 31
+      },
+      {
+        "PASS": 300,
+        "FAIL": 2,
+        "ERROR": 31
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "134efb44a46cfe4b36b633b9678537e1b9a2a303"
+  },
+  "mumez-redistick": {
+    "row": 193,
+    "tests": [
+      {
+        "PASS": 36,
+        "FAIL": 26,
+        "ERROR": 12
+      },
+      {
+        "PASS": 36,
+        "FAIL": 26,
+        "ERROR": 12
+      },
+      {
+        "PASS": 36,
+        "FAIL": 26,
+        "ERROR": 12
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "f8f63980e66fc8a48172f1d7e24a837efe4e7292"
+  },
+  "newapplesho-google-cloud-smalltalk": {
+    "row": 194,
+    "tests": [
+      {
+        "PASS": 27
+      },
+      {
+        "PASS": 36
+      },
+      {
+        "PASS": 36
+      }
+    ],
+    "status": "COG-INCOMPLETE",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "b4ba7ac409c802b0ca1d6694764abbe919b6ab97"
+  },
+  "pharo-graphics-spec-toplo": {
+    "row": 195,
+    "tests": [
+      {
+        "PASS": 84
+      },
+      {
+        "PASS": 84
+      },
+      {
+        "PASS": 84
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "dev",
+    "manifestCommit": "88945201de4d60e893f094cf381d3fa70e6367dc"
+  },
+  "openponk-fsm-editor": {
+    "row": 196,
+    "tests": [
+      {
+        "PASS": 153
+      },
+      {
+        "PASS": 153
+      },
+      {
+        "PASS": 153
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "eb11e5ecc610819f0db06c2259eb9a15170a97f8"
+  },
+  "mumez-pharo-acp": {
+    "row": 197,
+    "tests": [
+      {
+        "PASS": 244,
+        "ERROR": 2,
+        "SKIP": 1
+      },
+      {
+        "PASS": 244,
+        "ERROR": 2,
+        "SKIP": 1
+      },
+      {
+        "PASS": 244,
+        "ERROR": 2,
+        "SKIP": 1
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "develop",
+    "manifestCommit": "30c69b67c92a5a6cd429953b5f462ca87e36e125"
+  },
+  "pharo-rdbms-pharo-sqlite3": {
+    "row": 198,
+    "tests": [
+      {
+        "PASS": 55,
+        "ERROR": 67
+      },
+      {
+        "PASS": 55,
+        "ERROR": 67
+      },
+      {
+        "PASS": 55,
+        "ERROR": 67
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "44dee155676f9ac9be1c7ffac8caef90024968c4"
+  },
+  "neerja-1984-pam-gsoc-25-project": {
+    "row": 199,
+    "tests": [
+      {
+        "PASS": 46,
+        "FAIL": 2,
+        "ERROR": 38
+      },
+      {
+        "PASS": 46,
+        "FAIL": 2,
+        "ERROR": 38
+      },
+      {
+        "PASS": 46,
+        "FAIL": 2,
+        "ERROR": 38
+      }
+    ],
+    "status": "ok",
+    "deps": [],
+    "manifestBranch": "master",
+    "manifestCommit": "f97eb6fbe8b6319577a41b3b61c2247d86d66b8d"
+  },
+  "pharo-llm-pharo-huggingface": {
+    "row": 200,
+    "tests": [
+      {},
+      {},
+      {}
+    ],
+    "status": "LOAD-FAIL rc=1",
+    "deps": [],
+    "manifestBranch": "main",
+    "manifestCommit": "64a39a738684567f7b1c2543933514fa7abbf2c3"
+  }
+}

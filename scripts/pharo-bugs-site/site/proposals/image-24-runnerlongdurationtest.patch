@@ -1,0 +1,19 @@
+diff --git a/src/TestRunner-Tests/RunnerLongDurationTest.class.st b/src/TestRunner-Tests/RunnerLongDurationTest.class.st
+--- a/src/TestRunner-Tests/RunnerLongDurationTest.class.st
++++ b/src/TestRunner-Tests/RunnerLongDurationTest.class.st
+@@ -34,7 +34,6 @@
+ { #category : 'tests' }
+ RunnerLongDurationTest >> testRunningFromAClass [
+ 
+-	self skip.
+ 	runner runClass: self longTestClass.
+ 	self assert: runner runCount equals: 1.
+ 	self assert: runner passedCount equals: 1
+@@ -43,7 +42,6 @@
+ { #category : 'tests' }
+ RunnerLongDurationTest >> testRunningFromACollectionOfClasses [
+ 
+-	self skip.
+ 	runner runClasses: { LongTest . LongTest . LongTest }.
+ 	self assert: runner runCount equals: 3.
+ 	self assert: runner passedCount equals: 3

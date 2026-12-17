@@ -1,0 +1,73 @@
+diff --git a/src/SUnit-Core/ProcessMonitorTestService.class.st b/src/SUnit-Core/ProcessMonitorTestService.class.st
+--- a/src/SUnit-Core/ProcessMonitorTestService.class.st
++++ b/src/SUnit-Core/ProcessMonitorTestService.class.st
+@@ -171,26 +171,20 @@
+ 
+ { #category : 'controlling' }
+ ProcessMonitorTestService >> allowRunningProcessesToFinish [
+-	"The idea here is to allow most trivial processes to finish themselves.
+-	So they would not be a garbage left by test.
+-	For example following test would left one process at the end:
+-		>>testExample
+-			[ Processor yield ] fork
+-	But if we would give it a chance to finish it would do this.
+-	So in this method we give running processes a chance to finish:
+-		- yield execution until number of rest processes are reduced"
+-	| runningProcesses restProcesses |
+-	runningProcesses := self runningProcesses.
+-	runningProcesses ifEmpty: [ ^self ].
+-	(runningProcesses allSatisfy: [ :each | each priority = Processor activePriority ]) ifFalse: [
+-			"If there is any process with different priority than active one
+-			we can't do anything to allow finish all of them"
+-			^self ].
+-
+-	[Processor yield.
+-	restProcesses := runningProcesses reject: [ :each | each isTerminated ].
+-	restProcesses size = runningProcesses size or: [ restProcesses isEmpty ]]
+-		whileFalse: [ runningProcesses := restProcesses ]
++	| running remaining |
++	running := self runningProcesses.
++	(running allSatisfy: [ :each | each priority = Processor activePriority ])
++		ifFalse: [ ^ self ].
++	[ running isNotEmpty ] whileTrue: [
++		Processor yield.
++		remaining := running reject: [ :each | each isTerminated ].
++		remaining size = running size ifTrue: [
++			(remaining anySatisfy: [ :each | each state = #ready ])
++				ifFalse: [ ^ self ].
++			Processor yield.
++			remaining := remaining reject: [ :each | each isTerminated ].
++			remaining size = running size ifTrue: [ ^ self ] ].
++		running := remaining ]
+ ]
+ 
+ { #category : 'accessing' }
+diff --git a/src/SUnit-Tests/ProcessMonitorTestServiceTest.class.st b/src/SUnit-Tests/ProcessMonitorTestServiceTest.class.st
+index 90c7d0d..d74c0d3 100644
+--- a/src/SUnit-Tests/ProcessMonitorTestServiceTest.class.st
++++ b/src/SUnit-Tests/ProcessMonitorTestServiceTest.class.st
+@@ -510,3 +510,24 @@ ProcessMonitorTestServiceTest >> testSuspendBackgroundWarning [
+ 	self assert: suspendedError class equals: UnhandledError.
+ 	self assert: suspendedError exception identicalTo: warning
+ ]
++
++{ #category : 'tests' }
++ProcessMonitorTestServiceTest >> testReadyProcessCanFinishAfterYieldingOnce [
++	"On its first turn after the signal the worker gives control back.
++	 It needs one more turn to terminate."
++
++	| gate process finished |
++	gate := Semaphore new.
++	finished := false.
++	process := self fork: [
++		gate wait.
++		Processor yield.
++		finished := true ].
++	[
++		process priority: Processor activePriority.
++		gate signal.
++		testService allowRunningProcessesToFinish.
++		self assert: finished.
++		self assert: process isTerminated
++	] ensure: [ process terminate ]
++]

@@ -1,0 +1,60 @@
+﻿# Image 32 · Code importer snippets
+
+## Problem
+
+The CodeImporter tests exclude blank input and a snippet that begins with an unmatched closing bracket.
+
+## Proposed fix
+
+Exercise those snippets and accept empty or whitespace-only input in the test. Leave the importer unchanged.
+
+### Changed lines · `src/CodeImport-Tests/CodeImporterCodeSnippetTest.class.st` (excerpt)
+
+```diff
+-	"Code importer meed a plain expression or use a custom format"
+-	snippet source isAllSeparators ifTrue: [ ^ self skip ].
++	"An empty source and a source of separators are legal chunk input. The checks below apply to them as to each other snippet."
++	
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/image-32-code-importer-snippets.patch
+
+Report · https://www.awohl.com/pharo_bugs1/image.html#image-32
+
+---
+
+Exercise snippets previously skipped by the importer test. Compare the syntax and side effects of the affected examples.
+
+## Review status
+
+Mixed evidence. Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Before uses the test-side changes alone. After includes the rest of the diff. The importer and formatter proposals both edit OCCodeSnippet. Review them independently.
+
+## Source
+
+https://github.com/pharo-project/pharo/tree/11d2a2696d4b42de13641c92f0e85de564d76a1f
+
+Use a separate checkout of the commit below. Set PATCH to the full path of image-32-code-importer-snippets.patch.
+
+```sh
+git rev-parse HEAD
+# Expected 11d2a2696d4b42de13641c92f0e85de564d76a1f
+git apply --check "$PATCH"
+git apply "$PATCH"
+```
+
+Load the changed definitions into a fresh image. For a behavioral comparison, load the same test definitions on the baseline first. Run the listed SUnit selectors with their parameters and compare results. Review setup, skip and expectation changes independently.
+
+### Changed files
+
+- src/CodeImport-Tests/CodeImporterCodeSnippetTest.class.st
+- src/AST-Core-Tests/OCCodeSnippet.class.st
+
+### Focused checks
+
+Each line lists the check, before and after. A dash means no result was recorded.
+
+- CodeImporterCodeSnippetTest>>testCodeImporter · 352 PASS, SKIP · 353 PASS
+
+Test conditions and limitations are at https://www.awohl.com/pharo_bugs1/methods.html
+
+AI-assisted review material. No upstream submission or acceptance is implied. Review each change independently and run the project’s own checks in a disposable checkout. This report is dated 13 December 2026.

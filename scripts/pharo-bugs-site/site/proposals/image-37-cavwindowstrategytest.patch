@@ -1,0 +1,27 @@
+diff --git a/src/NewTools-Window-Profiles-Tests/CavWindowStrategyTest.class.st b/src/NewTools-Window-Profiles-Tests/CavWindowStrategyTest.class.st
+--- a/src/NewTools-Window-Profiles-Tests/CavWindowStrategyTest.class.st
++++ b/src/NewTools-Window-Profiles-Tests/CavWindowStrategyTest.class.st
+@@ -61,8 +61,6 @@
+ 	"In setUp
+ 	placeHolder := (CavWindowPlaceHolder new position: 101@101; extent: 100@200).
+ 	"
+-	self skip.
+-	self flag: #revisitAlexis.
+ 	strategy := CavExactOnTopStrategy new.
+ 	strategy placeHolder: placeHolder.
+ 	strategy placePresenter: presenter.
+@@ -71,14 +69,6 @@
+ 	self assert: presenter position equals: 101@101
+ 	
+ 	"we cannot test that if there was one window with the same presenter it got removed."
+-	
+-
+-	
+-
+-	
+-	
+-	
+-	
+ ]
+ 
+ { #category : 'tests' }

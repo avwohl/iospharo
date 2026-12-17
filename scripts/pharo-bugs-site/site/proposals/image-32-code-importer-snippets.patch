@@ -1,0 +1,26 @@
+diff --git a/src/CodeImport-Tests/CodeImporterCodeSnippetTest.class.st b/src/CodeImport-Tests/CodeImporterCodeSnippetTest.class.st
+--- a/src/CodeImport-Tests/CodeImporterCodeSnippetTest.class.st
++++ b/src/CodeImport-Tests/CodeImporterCodeSnippetTest.class.st
+@@ -9,8 +9,8 @@
+ CodeImporterCodeSnippetTest >> testCodeImporter [
+ 
+ 	| string importer class runBlock |
+-	"Code importer meed a plain expression or use a custom format"
+-	snippet source isAllSeparators ifTrue: [ ^ self skip ].
++	"An empty source and a source of separators are legal chunk input. The checks below apply to them as to each other snippet."
++	
+ 	[
+ 	string := snippet isScripting
+ 		          ifFalse: [
+diff --git a/src/AST-Core-Tests/OCCodeSnippet.class.st b/src/AST-Core-Tests/OCCodeSnippet.class.st
+--- a/src/AST-Core-Tests/OCCodeSnippet.class.st
++++ b/src/AST-Core-Tests/OCCodeSnippet.class.st
+@@ -384,7 +384,7 @@
+ 			         nodeAt: ' 0';
+ 			         styled: ' X';
+ 			         notices: #( #( 2 2 2 'Missing opener for closer: ]' ) );
+-			         skip: #testCodeImporter). "FIXME. code importer do not like rogue starting `]`"
++			         yourself).
+ 		        (self new
+ 			         source: ' }';
+ 			         nodeAt: ' 0';

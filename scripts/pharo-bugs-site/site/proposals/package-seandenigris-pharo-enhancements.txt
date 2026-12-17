@@ -1,0 +1,52 @@
+﻿# seandenigris/Pharo-Enhancements · seandenigris pharo enhancements
+
+## Problem
+
+Lepiter detection looks up packages through the obsolete RPackageOrganizer class.
+
+## Proposed fix
+
+Ask PackageOrganizer for installed package names. Review the removal of the TraitBuilderEnhancer extension separately.
+
+### Changed lines · `src/BaselineOfPharoEnhancements/BaselineOfPharoEnhancements.class.st` (excerpt)
+
+```diff
+-	^ RPackageOrganizer default packageNames anySatisfy: [ :pn | pn beginsWith: 'Lepiter-' ].
++	^ PackageOrganizer default packageNames anySatisfy: [ :pn | pn beginsWith: 'Lepiter-' ].
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/package-seandenigris-pharo-enhancements.patch
+
+Report · https://www.awohl.com/pharo_bugs1/bugs/pkg-pharo-enhancements.html
+
+---
+
+Review Lepiter package detection via PackageOrganizer.
+
+## Review status
+
+Source check. The patch applies to the pinned source. Changed Tonel class and extension files were parsed in Pharo. Dependency resolution and a clean load of this specific checkout were not established.
+
+## Source
+
+https://github.com/seandenigris/Pharo-Enhancements/tree/63f289547d994b62498ee5cdf5cfd5fca14cb38e
+
+Use a separate checkout of the commit below. Set PATCH to the full path of package-seandenigris-pharo-enhancements.patch.
+
+```sh
+git rev-parse HEAD
+# Expected 63f289547d994b62498ee5cdf5cfd5fca14cb38e
+git apply --check "$PATCH"
+git apply "$PATCH"
+```
+
+Check the project baseline and dependency versions, then load the affected packages into a fresh image and run the project suite. Review any changed test groups before comparing counts.
+
+### Changed files
+
+- src/BaselineOfPharoEnhancements/BaselineOfPharoEnhancements.class.st
+- src/PharoEnhancements/TraitBuilderEnhancer.extension.st
+
+Test conditions and limitations are at https://www.awohl.com/pharo_bugs1/methods.html
+
+AI-assisted review material. No upstream submission or acceptance is implied. Review each change independently and run the project’s own checks in a disposable checkout. This report is dated 13 December 2026.

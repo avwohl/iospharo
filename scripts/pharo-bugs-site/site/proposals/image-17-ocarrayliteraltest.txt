@@ -1,0 +1,63 @@
+﻿# Image 17 · OCArrayLiteralTest
+
+## Problem
+
+A nested dynamic array can exceed the compiler’s stack limit even when the outer array has only 32 elements.
+
+## Proposed fix
+
+Estimate peak stack depth including earlier elements. Use the large-array construction path when the count or the estimate exceeds 32.
+
+### Changed lines · `src/OpalCompiler-Core/OCASTTranslator.class.st` (excerpt)
+
+```diff
+-	anArrayNode statements size > 32 ifTrue: [^ self visitLargeArrayNode: anArrayNode ].
++	"A brace array that needs more stack than the frame has is built with at:put: (pharo issue 19058)."
++	(anArrayNode statements size > 32 or: [ (self stackDepthOfBraceArrayElement: anArrayNode) > 32 ]) ifTrue: [ ^ self visitLargeArrayNode: anArrayNode ].
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/image-17-ocarrayliteraltest.patch
+
+Report · https://www.awohl.com/pharo_bugs1/image.html#image-17
+
+---
+
+A nested brace array hit a compiler error reporting that the stack including temporaries was too deep. The draft accounts for nested elements when deciding how to compile large arrays.
+
+## [Upstream PR #20132](https://github.com/pharo-project/pharo/pull/20132) · Same compiler bug
+
+Open on 13 December 2026 for [issue #19058](https://github.com/pharo-project/pharo/issues/19058). The upstream PR addresses the same “stack including temps is too deep” compiler error for nested dynamic arrays. It computes the stack depth needed for each array. The local draft uses a different estimate. The results in this archive cover the local draft. We did not test the upstream PR.
+
+## Review status
+
+Paired tests. Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Before uses the test-side changes alone. After includes the rest of the diff.
+
+## Source
+
+https://github.com/pharo-project/pharo/tree/11d2a2696d4b42de13641c92f0e85de564d76a1f
+
+Use a separate checkout of the commit below. Set PATCH to the full path of image-17-ocarrayliteraltest.patch.
+
+```sh
+git rev-parse HEAD
+# Expected 11d2a2696d4b42de13641c92f0e85de564d76a1f
+git apply --check "$PATCH"
+git apply "$PATCH"
+```
+
+Load the changed definitions into a fresh image. For a behavioral comparison, load the same test definitions on the baseline first. Run the listed SUnit selectors with their parameters and compare results. Review setup, skip and expectation changes independently.
+
+### Changed files
+
+- src/OpalCompiler-Core/OCASTTranslator.class.st
+- src/OpalCompiler-Tests/OCArrayLiteralTest.class.st
+
+### Focused checks
+
+Each line lists the check, before and after. A dash means no result was recorded.
+
+- OCArrayLiteralTest>>testLiteralArrayLongHavingAnotherArrayLong · ERROR · PASS
+
+Test conditions and limitations are at https://www.awohl.com/pharo_bugs1/methods.html
+
+AI-assisted review material. No upstream submission or acceptance is implied. Review each change independently and run the project’s own checks in a disposable checkout. This report is dated 13 December 2026.

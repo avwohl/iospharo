@@ -1,0 +1,102 @@
+diff --git a/MyPreciousNet/MpSocketStreamConnection.class.st b/MyPreciousNet/MpSocketStreamConnection.class.st
+--- a/MyPreciousNet/MpSocketStreamConnection.class.st
++++ b/MyPreciousNet/MpSocketStreamConnection.class.st
+@@ -30,11 +30,12 @@
+ 
+ { #category : #receiving }
+ MpSocketStreamConnection >> receiveBytes [
++	"Read one message: the size of the size, the size, then the bytes."
++
+ 	| bytesCountSize bytesCount |
+-	bytesCountSize := (socketStream next: self byteCountArraySize) asInteger.
+-	bytesCount := (socketStream next: bytesCountSize) asInteger.
+-	^socketStream next: bytesCount
+-	
++	bytesCountSize := (self receiveExactly: self byteCountArraySize) asInteger.
++	bytesCount := (self receiveExactly: bytesCountSize) asInteger.
++	^ self receiveExactly: bytesCount
+ ]
+ 
+ { #category : #connecting }
+@@ -67,3 +68,13 @@
+ 	socketStream := aSocketStream.
+ 	socketStream timeout: self receptionTimeoutSeconds 
+ ]
++
++{ #category : 'receiving' }
++MpSocketStreamConnection >> receiveExactly: count [
++	"Read count bytes.  SocketStream>>next: answers fewer bytes, and does not signal, when the other side has closed the connection: that is the end of the connection."
++
++	| bytes |
++	bytes := socketStream next: count.
++	bytes size < count ifTrue: [ ^ MpConnectionFailed signal: 'Connection closed by the other side' ].
++	^ bytes
++]
+diff --git a/MyPrecious/MpConnection.class.st b/MyPrecious/MpConnection.class.st
+--- a/MyPrecious/MpConnection.class.st
++++ b/MyPrecious/MpConnection.class.st
+@@ -117,8 +117,14 @@
+ 
+ { #category : #receiving }
+ MpConnection >> receiveObject [
+-	| receivedBytes receivedObject|
+-	receivedBytes := [self receiveBytes] on: Exception do: [ ^self ].
++	| receivedBytes receivedObject |
++	receivedBytes := [ self receiveBytes ] on: Exception do: [ :exception |
++		"A read timeout of an open connection goes on.  A closed connection can never receive again: stop the reception service, else it runs again at once and for ever."
++		((exception isKindOf: ConnectionClosed)
++			or: [ (exception isKindOf: MpConnectionFailed)
++			or: [ self isSendingPossible not ] ])
++				ifTrue: [ self stopReceiving ].
++		^ self ].
+ 	self schedule: [
+ 		receivedObject := self materializeAndUnmarshal: receivedBytes.
+ 		receivedObject deliverBy: self
+diff --git a/MyPreciousNetTests/MpTcpMiddlewareTest.class.st b/MyPreciousNetTests/MpTcpMiddlewareTest.class.st
+--- a/MyPreciousNetTests/MpTcpMiddlewareTest.class.st
++++ b/MyPreciousNetTests/MpTcpMiddlewareTest.class.st
+@@ -15,3 +15,19 @@
+ 		port: NeTcpUsedPortsTracker freePortAtRandom;
+ 		yourself
+ ]
++
++{ #category : 'tests' }
++MpTcpMiddlewareTest >> testStopsReceivingWhenOtherSideClosesConnection [
++	"When A closes its end of a connection, the reception service of the connection in B must stop.  It used to run again at once and for ever."
++
++	| valueHolderA remoteReferenceA connectionA connectionB |
++	valueHolderA := self newValueHolder.
++	remoteReferenceA := middlewareA export: valueHolderA.
++	middlewareB send: #contents to: remoteReferenceA.
++	connectionA := middlewareA transporter connections first.
++	connectionB := middlewareB transporter connections first.
++	self assert: connectionB isReceptionStarted.
++	connectionA disconnect.
++	self waitWhile: [ connectionB isReceptionStarted ] timeout: 2 seconds.
++	self deny: connectionB isReceptionStarted
++]
+diff --git a/MyPreciousTests/MpMiddlewareTest.class.st b/MyPreciousTests/MpMiddlewareTest.class.st
+--- a/MyPreciousTests/MpMiddlewareTest.class.st
++++ b/MyPreciousTests/MpMiddlewareTest.class.st
+@@ -291,6 +291,7 @@
+ { #category : 'tests' }
+ MpMiddlewareTest >> testMessagesInDifferentProcessesGetValidResponses [
+ 	| valueHolderA1 valueHolderA2 remoteReferenceA1 remoteReferenceA2 proxyB1 proxyB2 semaphore1 semaphore2 result1 result2 block1 block2 |
++	self allMiddleware do: [ :each | each receptionTimeoutDuration: 2 seconds ].
+ 	valueHolderA1 := self newValueHolder.
+ 	valueHolderA1 contents: 1.
+ 	remoteReferenceA1 := middlewareA export: valueHolderA1.
+@@ -314,11 +315,10 @@
+ 		task := TKTTask valuable: each.
+ 		task schedule: TKTNewProcessTaskRunner new
+ 	].
+-	self assertSemaphore: semaphore1 signaledWithinMilliseconds: 500.
+-	self assertSemaphore: semaphore2 signaledWithinMilliseconds: 500.
++	self assertSemaphore: semaphore1 signaledWithinMilliseconds: 3000.
++	self assertSemaphore: semaphore2 signaledWithinMilliseconds: 3000.
+ 	self assert: result1 equals: 1.
+ 	self assert: result2 equals: 2.
+-	
+ ]
+ 
+ { #category : 'tests' }

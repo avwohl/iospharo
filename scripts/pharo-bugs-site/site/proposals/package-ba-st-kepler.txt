@@ -1,0 +1,51 @@
+﻿# ba-st/Kepler · ba st kepler
+
+## Problem
+
+Subscription sends argumentCount to a selector that may lack that extension.
+
+## Proposed fix
+
+Use numArgs both to enforce the argument limit and to recognize a zero-argument message.
+
+### Changed lines · `source/Kepler-Notifications/Subscription.class.st` (excerpt)
+
+```diff
+-				enforce: [ aMessage argumentCount < 2 ]
++				enforce: [ aMessage numArgs < 2 ]
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/package-ba-st-kepler.patch
+
+Report · https://www.awohl.com/pharo_bugs1/bugs/pkg-kepler.html
+
+---
+
+Use numArgs for message arity in Subscription.
+
+## Review status
+
+Source check. The patch applies to the pinned source. Changed Tonel class and extension files were parsed in Pharo. Dependency resolution and a clean load of this specific checkout were not established.
+
+## Source
+
+https://github.com/ba-st/Kepler/tree/a86e6794a8180a015bc869ad56fff6201436fef8
+
+Use a separate checkout of the commit below. Set PATCH to the full path of package-ba-st-kepler.patch.
+
+```sh
+git rev-parse HEAD
+# Expected a86e6794a8180a015bc869ad56fff6201436fef8
+git apply --check "$PATCH"
+git apply "$PATCH"
+```
+
+Check the project baseline and dependency versions, then load the affected packages into a fresh image and run the project suite. Review any changed test groups before comparing counts.
+
+### Changed files
+
+- source/Kepler-Notifications/Subscription.class.st
+
+Test conditions and limitations are at https://www.awohl.com/pharo_bugs1/methods.html
+
+AI-assisted review material. No upstream submission or acceptance is implied. Review each change independently and run the project’s own checks in a disposable checkout. This report is dated 13 December 2026.

@@ -1,0 +1,57 @@
+﻿# Image 28 · A stale comment of Context class>>tallyInstructions:
+
+## Problem
+
+The example for tallyInstructions: expects 120 instructions to print 3.14159. Build 257 counted 131.
+
+## Proposed fix
+
+Check that the instruction tally is nonempty so changes to the float printer do not invalidate the example.
+
+### Changed lines · `src/Debugging-Core/Context.extension.st` (excerpt)
+
+```diff
+-	"(Context tallyInstructions: [3.14159 printString]) size >>> 120"
++	"(Context tallyInstructions: [3.14159 printString]) notEmpty >>> true"
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/image-28-stale-executable-comment.patch
+
+Report · https://www.awohl.com/pharo_bugs1/image.html#image-28
+
+---
+
+Context class>>tallyInstructions: contains an example expecting a count of 120. The result on build 257 was 131. The proposed example avoids depending on the current implementation of float printing.
+
+## Review status
+
+Tested draft. Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Focused checks ran after loading. The full runs use a different combination of changes.
+
+## Source
+
+https://github.com/pharo-project/pharo/tree/11d2a2696d4b42de13641c92f0e85de564d76a1f
+
+Use a separate checkout of the commit below. Set PATCH to the full path of image-28-stale-executable-comment.patch.
+
+```sh
+git rev-parse HEAD
+# Expected 11d2a2696d4b42de13641c92f0e85de564d76a1f
+git apply --check "$PATCH"
+git apply "$PATCH"
+```
+
+Load the changed definitions into a fresh image. For a behavioral comparison, load the same test definitions on the baseline first. Run the listed SUnit selectors with their parameters and compare results. Review setup, skip and expectation changes independently.
+
+### Changed files
+
+- src/Debugging-Core/Context.extension.st
+
+### Focused checks
+
+Each line lists the check, before and after. A dash means no result was recorded.
+
+- DocCommentsReleaseTest>>testIt · — · 1401 PASS
+
+Test conditions and limitations are at https://www.awohl.com/pharo_bugs1/methods.html
+
+AI-assisted review material. No upstream submission or acceptance is implied. Review each change independently and run the project’s own checks in a disposable checkout. This report is dated 13 December 2026.

@@ -1,0 +1,77 @@
+﻿# Image 6 · Znurl query order
+
+## Problem
+
+ZnUrl considers ?start=3&limit=2 and ?limit=2&start=3 unequal.
+
+## Proposed fix
+
+Compare each query key with its full collection of values. Ignore the order of distinct keys while preserving the order of repeated values for each key.
+
+### Changed lines · `src/Zinc-Resource-Meta-Core/ZnUrl.class.st` (excerpt)
+
+```diff
+-		ifTrue: [ self query = url query ifFalse: [ ^ false ] ].
++		ifTrue: [
++			"The query fields must be the same, but their order is not significant.
++			The query is an OrderedDictionary, whose #= also compares the position of each key.
++			The values of one repeated field are one collection under one key, so #keysDo: is used:
++			#keysAndValuesDo: of ZnMultiValueDictionary gives one call for each single value."
++			(self hasQuery and: [ url hasQuery ]) ifFalse: [ ^ false ].
++			self query size = url query size ifFalse: [ ^ false ].
++			self query keysDo: [ :key |
++				(url query at: key ifAbsent: [ ^ false ]) = (self query at: key) ifFalse: [ ^ false ] ] ].
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/image-6-znurl-equals-query-order.patch
+
+Report · https://www.awohl.com/pharo_bugs1/image.html#image-6
+
+---
+
+URLs with start=3&limit=2 and limit=2&start=3 compared unequal. The draft compares keys independently of field order and preserves the order of repeated values under one key. This is a proposed Zinc equality contract. Some applications care about query order.
+
+## Review status
+
+Paired tests. On stock Cog the first run loaded only the test changes into a copy of build 257. The second run loaded the whole diff into a separate copy. Each focused test ran three times. Regression classes ran once per variant.
+
+## Source
+
+https://github.com/pharo-project/pharo/tree/11d2a2696d4b42de13641c92f0e85de564d76a1f
+
+Use a separate checkout of the commit below. Set PATCH to the full path of image-6-znurl-equals-query-order.patch.
+
+```sh
+git rev-parse HEAD
+# Expected 11d2a2696d4b42de13641c92f0e85de564d76a1f
+git apply --check "$PATCH"
+git apply "$PATCH"
+```
+
+Load the changed definitions into a fresh image. For a behavioral comparison, load the same test definitions on the baseline first. Run the listed SUnit selectors with their parameters and compare results. Review setup, skip and expectation changes independently.
+
+### Changed files
+
+- src/Zinc-Resource-Meta-Core/ZnUrl.class.st
+- src/Zinc-Resource-Meta-Tests/ZnUrlTest.class.st
+
+### Focused checks
+
+Each line lists the check, before and after. A dash means no result was recorded.
+
+- ZnUrlTest>>testEqualsWithQueryFieldsInAnotherOrder · 3 FAIL · 3 PASS
+- ZnUrlTest>>testEqualsWithRepeatedQueryField · 3 FAIL · 3 PASS
+
+### Regression classes
+
+Each line lists the check, before and after. A dash means no result was recorded.
+
+- ZnUrlTest · 2 FAIL, 53 PASS · 55 PASS
+- ZnMultiValueDictionaryTest · 4 PASS · 4 PASS
+- OrderedDictionaryTest · 69 PASS · 69 PASS
+- ZnClientTest · 49 PASS · 49 PASS
+- ZnFileUrlTest · 12 PASS · 12 PASS
+
+Test conditions and limitations are at https://www.awohl.com/pharo_bugs1/methods.html
+
+AI-assisted review material. No upstream submission or acceptance is implied. Review each change independently and run the project’s own checks in a disposable checkout. This report is dated 13 December 2026.

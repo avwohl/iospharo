@@ -1,0 +1,68 @@
+diff --git a/src/OpalCompiler-Core/OCASTTranslator.class.st b/src/OpalCompiler-Core/OCASTTranslator.class.st
+--- a/src/OpalCompiler-Core/OCASTTranslator.class.st
++++ b/src/OpalCompiler-Core/OCASTTranslator.class.st
+@@ -568,13 +568,8 @@
+ OCASTTranslator >> visitArrayNode: anArrayNode [
+ 	| elementNodes |
+ 
+-	self flag: #WORKAROUND. "This is reverted to the old magic number because 
+-	this is failing (see https://github.com/pharo-project/pharo/issues/19058). 
+-	This is not a real fix, but it allow me to continue working :)"
+-
+-	"stackLimit := CompiledCode fullFrameSize min: self compilationContext encoderClass arraySizeLimitForPushArrayInstruction.
+-	methodBuilder stackSize + anArrayNode statements size > stackLimit ifTrue: [ ^ self visitLargeArrayNode: anArrayNode ]."
+-	anArrayNode statements size > 32 ifTrue: [^ self visitLargeArrayNode: anArrayNode ].
++	"A brace array that needs more stack than the frame has is built with at:put: (pharo issue 19058)."
++	(anArrayNode statements size > 32 or: [ (self stackDepthOfBraceArrayElement: anArrayNode) > 32 ]) ifTrue: [ ^ self visitLargeArrayNode: anArrayNode ].
+ 
+ 	elementNodes := anArrayNode children.
+ 	elementNodes do: [ :node | self visitNode: node ].
+@@ -850,3 +845,19 @@
+ 
+ 	aVariableNode variable emitValue: methodBuilder
+ ]
++
++{ #category : 'private' }
++OCASTTranslator >> stackDepthOfBraceArrayElement: aNode [
++	"Conservative estimate of the stack slots that the push-cons-array code of aNode needs.  Blocks run in their own frame."
++
++	| deepest |
++	aNode isBlock ifTrue: [ ^ 1 ].
++	deepest := 0.
++	aNode isDynamicArray
++		ifTrue: [
++			aNode children withIndexDo: [ :each :index |
++				deepest := deepest max: index - 1 + (self stackDepthOfBraceArrayElement: each) ].
++			^ deepest max: aNode children size ].
++	aNode children do: [ :each | deepest := deepest max: (self stackDepthOfBraceArrayElement: each) ].
++	^ deepest + 1
++]
+diff --git a/src/OpalCompiler-Tests/OCArrayLiteralTest.class.st b/src/OpalCompiler-Tests/OCArrayLiteralTest.class.st
+--- a/src/OpalCompiler-Tests/OCArrayLiteralTest.class.st
++++ b/src/OpalCompiler-Tests/OCArrayLiteralTest.class.st
+@@ -88,21 +88,18 @@
+ { #category : 'tests' }
+ OCArrayLiteralTest >> testLiteralArrayLongHavingAnotherArrayLong [
+ 	| method array elements |
+-	
+-	self flag: 'Skipped in Pharo14 because of github.com/pharo-project/pharo/issues/19058. Fix should come on P15'.
+-	self skip.
+-	
++
+ 	elements := ((1 to: 32) inject: ' ' into: [ :r :e | r , ' . ' , e asString ]).
+ 	array := ' { ' , elements , ' }'.
+ 	array := array copyReplaceAll: '32' with: array.
+-	
++
+ 	method := self compile: 'array ^' , array.
+ 	array := method valueWithReceiver: #().
+-	
++
+ 	self assert: ( array isKindOf: Array).
+ 	self assert: array size equals: 32.
+ 	1 to: 31 do: [ :index | self assert: (array at: index) equals: index ].
+-	1 to: 32 do: [ :index | self assert: ((array at: 32) at: index) equals: index ].
++	1 to: 32 do: [ :index | self assert: ((array at: 32) at: index) equals: index ]
+ ]
+ 
+ { #category : 'tests' }

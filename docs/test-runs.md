@@ -100,3 +100,47 @@ A package that has a defect can have these files in `scripts/pkg-jit-test/`:
 
 The record of the package repairs is
 [upstream/package-repairs.md](upstream/package-repairs.md).
+
+## Pharo 15 build 257 verification, December 13, 2026
+
+Both macOS Release builds ran the JIT with cryptography enabled on an
+Apple M4. The ARM64 build ran natively and the x86-64 build ran under
+Rosetta. Each VM prepared its own copy of image revision `0428306` with
+the headless setup and [image fixes](image_issues.md). The full sweep used
+`SUNIT_TIMEOUT_MULT=12`. The Intel check for shadowed variables alone
+took 116 seconds.
+
+Each architecture completed 42,259 cases across 2,442 classes with no
+unexpected failures, errors or timeouts. ARM64 passed 42,146 and skipped
+112. Intel passed 42,150 and skipped 108. The one expected failure on
+each was the intentional `ClyTestedClassMockTest>>testExpectedFailure`.
+
+The full sweeps preceded the final AppKit menu change. After that change
+each build passed all seven native executables, 537 VM regression cases,
+33 integration tests and 136 interactive tests. Three relaunch cycles
+completed without caught AppKit exceptions on each build. The separate
+BitBlt depth check passed. This image had no `ColorFormTest`.
+
+The 26 bundled add-on groups overlap the full suite. Each build passed
+5,860 cases and skipped 235, including 234 missing class references.
+
+The initial third-party run completed 162 of 200 packages on both Mac
+builds. Of those, 115 had no failures, errors or timeouts on either build.
+Only six packages were reloaded and retested after the repairs. Each Mac
+build and stock Cog had the same results on those six packages.
+
+- CIG passed 318 and skipped 24 with GNU C++ 14 headers. A cold Intel
+  import exceeded the default ten-second SUnit limit.
+- Alexandrie passed 302 and skipped three. ARM64 used Cog's graphics
+  libraries for the pixel comparisons.
+- GemStone Bridge passed 1,329 and skipped 53.
+- Iconography passed all 32 cases. MuTalk passed all 337 and MyPrecious
+  passed all 111 with the revised test deadlines.
+
+See the [package setup](../scripts/pkg-jit-test/README.md) for native
+dependencies and the changes made to disposable test images.
+
+The Windows x64 console build passed nine JIT, ten WarpBlt and 33
+integration checks under x64 emulation in Windows 11 ARM with Parallels.
+The full Windows suites, physical Intel hardware, signed installers and
+store releases remain unverified.

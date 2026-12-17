@@ -1,0 +1,97 @@
+diff --git a/plugins/SocketPlugin/src/common/SocketPluginImpl.c b/plugins/SocketPlugin/src/common/SocketPluginImpl.c
+index 4e662cd..00fe88a 100644
+--- a/plugins/SocketPlugin/src/common/SocketPluginImpl.c
++++ b/plugins/SocketPlugin/src/common/SocketPluginImpl.c
+@@ -1574,13 +1574,27 @@ sqInt sqSocketSetOptionsoptionNameStartoptionNameSizeoptionValueStartoptionValue
+ 
+ 	  memset((void *)buf, 0, sizeof(buf));
+ 	  memcpy((void *)buf, optionValue, optionValueSize);
+-	  if (optionValueSize <= sizeof(int)
+-	   && (strtol(buf, &endptr, 0),
++	  /* A value that reads as an integer is an int of each length.  With a
++	     limit of sizeof(int) characters here, '65536' for SO_RCVBUF went to
++	     setsockopt as 5 characters, and the system read the first 4 of them
++	     as the int (a buffer of 8 MB on macOS). */
++	  if ((strtol(buf, &endptr, 0),
+ 	       endptr - buf == optionValueSize)) /* are all option chars digits? */
+ 	    {
+ 	      val= strtol(buf, &endptr, 0);
+ 		  memcpy((void *)buf, (void *)&val, sizeof(val));
+ 		  optionValueSize= sizeof(val);
++		  /* SO_LINGER takes a struct linger.  The value is the linger
++		     time in seconds, and 0 sets the option off. */
++		  if (opt->optlevel == SOL_SOCKET && opt->optname == SO_LINGER)
++		    {
++		      struct linger lin;
++		      memset(&lin, 0, sizeof(lin));
++		      lin.l_onoff= val > 0;
++		      lin.l_linger= val;
++		      memcpy((void *)buf, (void *)&lin, sizeof(lin));
++		      optionValueSize= sizeof(lin);
++		    }
+ 	    }
+ 	  if ((setsockopt(PSP(s)->s, opt->optlevel, opt->optname,
+ 			  (const void *)buf, optionValueSize)) < 0)
+@@ -1622,6 +1636,19 @@ sqInt sqSocketGetOptionsoptionNameStartoptionNameSizereturnedValue(SocketPtr s,
+ 		  int optval;	/* NOT sqInt */
+ 		  socklen_t optlen= sizeof(optval);
+ 
++		  if (opt->optlevel == SOL_SOCKET && opt->optname == SO_LINGER) {
++			  /* The answer is the linger time, or 0 when the option is off. */
++			  struct linger lin;
++			  socklen_t linlen= sizeof(lin);
++
++			  if (getsockopt(PSP(s)->s, SOL_SOCKET, SO_LINGER, (void *)&lin, &linlen) < 0) {
++				  success(false);
++				  return getLastSocketError();
++			  }
++			  *result = lin.l_onoff ? lin.l_linger : 0;
++			  return 0;
++		  }
++
+ 		  if (((getsockopt(PSP(s)->s, opt->optlevel, opt->optname, (void *)&optval, &optlen)) < 0) || optlen != sizeof(optval)){
+ 			  success(false);
+ 			  return getLastSocketError();
+diff --git a/tests/socketLinger.st b/tests/socketLinger.st
+new file mode 100644
+index 0000000..998430b
+--- /dev/null
++++ b/tests/socketLinger.st
+@@ -0,0 +1,13 @@
++"Run with a Pharo 15 image.
++ pharo --headless Pharo.image st --quit tests/socketLinger.st"
++
++| test socket |
++test := TestCase new.
++socket := Socket newTCP.
++[
++    socket setOption: 'SO_LINGER' value: 5.
++    test assert: (socket getOption: 'SO_LINGER') equals: #(0 5).
++    socket setOption: 'SO_LINGER' value: 0.
++    test assert: (socket getOption: 'SO_LINGER') equals: #(0 0)
++] ensure: [ socket closeAndDestroy ].
++Stdio stdout nextPutAll: 'PASS: TCP linger on/off'; lf
+diff --git a/tests/socketOptionValues.st b/tests/socketOptionValues.st
+new file mode 100644
+index 0000000..f8e2eda
+--- /dev/null
++++ b/tests/socketOptionValues.st
+@@ -0,0 +1,18 @@
++"Run with a Pharo 15 image.
++ pharo --headless Pharo.image st --quit tests/socketOptionValues.st
++ Compare equivalent requests since kernels can clamp or double buffer sizes.
++ The five-character hexadecimal value 0x800 is 2048 in decimal."
++
++| test readSize |
++test := TestCase new.
++readSize := [ :option |
++    | socket result |
++    socket := Socket newTCP.
++    [
++        test assert: (socket setOption: 'SO_RCVBUF' value: option) first equals: 0.
++        result := socket getOption: 'SO_RCVBUF'.
++        test assert: result first equals: 0.
++        result second
++    ] ensure: [ socket closeAndDestroy ] ].
++test assert: (readSize value: '0x800') equals: (readSize value: 2048).
++Stdio stdout nextPutAll: 'PASS: equivalent numeric receive-buffer requests'; lf

@@ -1,143 +1,78 @@
-"ErikOnBike/CodeParadise (row 121): 33 tests, 19 pass, 13 skip, 1 fail.
+"ErikOnBike/CodeParadise (row 121).  Before: 33 tests, 19 pass, 13 skip, 1 fail.
 
-A. Thirteen skips are 'self skip.' at the top of a test, with the comment
-   'disabled because safety checks prevent it'.  The tests are in
-   CpClientEnvironmentTest, CpCommunicatorTest and CpEncodeDecodeObjectTest
-   (four, six and three tests).  The safety checks are, in the package:
-     - CpClientEnvironment class>>current signals an error when the class
-       CpServerEnvironment exists (it exists in a server image);
-     - CpObjectDecoder>>decodeClass, decodeCompiledMethod, decodeCompiledBlock,
-       decodeCleanBlockClosure and decodeConstantBlockClosure signal an error
-       when CpClientEnvironment isRunning is false (Current is nil);
-     - CpClientCommunicator class>>newForOwner: signals an error when the class
-       CpServerCommunicator exists.
-   The tests run both sides in one image on purpose.  The repair makes the
-   test environment that the tests need, and does not remove a check for
-   other code:
-     1. CpClientEnvironment class>>current answers the instance of the class
-        variable Current when there is one.  Only the code that creates the
-        instance on a server is still refused.  On a real server Current is
-        nil, so nothing changes there.
-     2. setUp of the three test classes puts a CpClientEnvironment instance in
-        Current (the variable primitives of the browser plugin fail here and
-        answer nil, so the instance has no id and no communicator), and
-        tearDown puts the old value back.
-     3. CpCommunicatorTest builds its client communicator with
-        initializeWithOwner: (the code of CpCommunicator class>>newForOwner:)
-        and starts its server through a helper that remembers the server,
-        because tearDown must stop the server: each test uses port 1701 and
-        MessageChannelTest uses it too.
-     4. Six communicator tests created the Semaphore after the connection.
-        The server (or client) handler runs at once at a higher priority, and
-        signals nil when the messages came before the Semaphore existed.  The
-        Semaphore is now made at the start of each test.
-   The 'self skip.' line goes from each of the thirteen tests.
+A. The six tests of CpCommunicatorTest were disabled with 'self skip.' (comment:
+   'safety checks prevent it').  They run a client and a server Communicator in one
+   image.  They did not pass for six reasons; each is repaired where it is:
+   1. CpClientCommunicator>>checkConnection reconnected also when the communicator
+      never had an URL.  #reconnect calls #connectToUrl: nil, which fails, and
+      #connectToUrl: ends in #messageChannel: nil, which calls #checkConnection
+      again: endless recursion.  testClientSendBeforeConnection sends messages
+      before #connectToUrl:, so it hit this and ran until the watchdog of the
+      test runner stopped it.  (The package guards the creation of a
+      CpClientCommunicator in a server image, 'deadlock issues'; this is a
+      likely cause.)  Package code: with no URL there is nothing to reconnect to.
+   2. CpClientCommunicator>>reconnect sent 'CpClientEnvironment current
+      restartCommunication'.  Only a client has a ClientEnvironment; in a server
+      image #current refuses.  Now #restartCommunication is sent when a
+      ClientEnvironment is running (the real client: always).  Package code.
+   3. Since commit 0fb2f0a (2021) a new CpClientCommunicator has the strategy to
+      always reconnect (#initialize).  testConnectionStrategies and
+      testSendWithReconnects test the state without a strategy ('Default no
+      reconnect', 'Client is no longer connected'); they predate the commit.  The
+      class comment says: without a strategy a lost connection is not restored.
+      The tests now set 'reconnectStrategy: nil' and keep their assertions.
+   4. Three tests made the Semaphore after the connection.  The handler process
+      (priority highIOPriority) of the other side runs at once, finds the Semaphore
+      nil and fails, and the signal is lost.  The Semaphore is made at the start.
+   5. CpClientCommunicator class>>newForOwner: refuses in an image that has a
+      CpServerCommunicator.  The tests build the client with #initializeWithOwner:
+      (the code of CpCommunicator class>>newForOwner:) through a helper.
+   6. All tests use port 1701.  A test that stops early left its ZnServer and its
+      channels.  setUp and tearDown of the test class now stop them.
+B. Seven tests need the client environment and keep their skip, now with a reason
+   text: they cannot apply in a server image (proof in the .not-applicable.txt file).
+C. CpReadStreamExtensionTest>>testLookAheadAt asserts the index of before commit
+   9f09c7f (2021).  That commit moved the index by one in ReadStream>>lookAheadAt:
+   and in its callers, and did not change the test.  The test now uses the index of
+   the extension: 0 is the element that #peek answers, 1 the one after it, -1 the
+   element that #next answered last.  No assertion is removed.
 
-B. CpReadStreamExtensionTest>>testLookAheadAt asserts the old index of
-   ReadStream>>lookAheadAt:.  Commit 9f09c7f of the package (2021) moved the
-   index by one in the extension and in the three callers (CpSmalltalkParser,
-   FuiElement), and did not change the test.  The test now asserts the index
-   that the extension and the callers use: 0 is the element that #peek answers,
-   1 is the one after, -1 is the element that #next answered last.
+All entries are guarded on text that only the old source has."
 
-All entries are guarded on text that only the old source has.  The entries go
-in the package or in the tests, not in the Pharo image."
 
-Smalltalk globals at: #CpParadiseRewrite put: [ :clsName :sel :pairs |
-	| cls source newSource |
-	cls := resolve value: clsName.
-	(cls notNil and: [ cls includesSelector: sel ])
-		ifFalse: [ Stdio stdout nextPutAll: 'SKIP ', clsName, '>>', sel, ' (absent)'; lf; flush ]
-		ifTrue: [
-			source := (cls >> sel) sourceCode.
-			(source includesSubstring: pairs first key)
-				ifFalse: [ Stdio stdout nextPutAll: 'SKIP ', clsName, '>>', sel, ' (defect not present)'; lf; flush ]
-				ifTrue: [
-					newSource := source.
-					pairs do: [ :pair | newSource := newSource copyReplaceAll: pair key with: pair value ].
-					cls compile: newSource classified: (cls >> sel) protocolName.
-					Stdio stdout nextPutAll: 'FIXED ', clsName, '>>', sel; lf; flush ] ] ].
-
-"The slots of the test classes.  Only slots that the classes do not have."
-{
-	{ #CpClientEnvironmentTest. #previousClientEnvironment }.
-	{ #CpEncodeDecodeObjectTest. #previousClientEnvironment }.
-	{ #CpCommunicatorTest. #previousClientEnvironment }.
-	{ #CpCommunicatorTest. #servers }
-} do: [ :spec | | cls |
-	cls := resolve value: spec first.
+"The helpers of CpCommunicatorTest.  Slots first."
+{ #servers. #clients } do: [ :name | | cls |
+	cls := resolve value: #CpCommunicatorTest.
 	cls
-		ifNil: [ Stdio stdout nextPutAll: 'SKIP slot ', spec first, ' (class absent)'; lf; flush ]
+		ifNil: [ Stdio stdout nextPutAll: 'SKIP slot CpCommunicatorTest>>', name, ' (class absent)'; lf; flush ]
 		ifNotNil: [
-			(cls allInstVarNames includes: spec second)
-				ifTrue: [ Stdio stdout nextPutAll: 'SKIP slot ', spec first, '>>', spec second, ' (already present)'; lf; flush ]
+			(cls allInstVarNames includes: name)
+				ifTrue: [ Stdio stdout nextPutAll: 'SKIP slot CpCommunicatorTest>>', name, ' (already present)'; lf; flush ]
 				ifFalse: [
-					cls addSlot: (InstanceVariableSlot named: spec second).
-					Stdio stdout nextPutAll: 'ADDED slot ', spec first, '>>', spec second; lf; flush ] ] ].
+					cls addSlot: (InstanceVariableSlot named: name).
+					Stdio stdout nextPutAll: 'ADDED slot CpCommunicatorTest>>', name; lf; flush ] ] ].
 
-"A1. current answers an installed instance"
-fix value: #'CpClientEnvironment class' value: #current
-	value: [ :source | (source includesSubstring: 'Current ifNotNil:') not ]
-	value:
-'current
-
-	"Answer the current instance of the receiver"
-
-	Current ifNotNil: [ :environment | ^ environment ].
-
-	(Smalltalk classNamed: #CpServerEnvironment)
-		ifNotNil: [ self error: ''Creating ClientEnvironment instances on the server is temporarily disabled because of deadlock issues'' ].
-
-	^ Current := self basicNew initialize ; yourself'.
-
-"A2. setUp and tearDown of the three test classes"
-#( #CpClientEnvironmentTest #CpEncodeDecodeObjectTest ) do: [ :name |
-	add value: name value: #setUp value: 'running'
-		value:
-'setUp
-
-	super setUp.
-
-	"These tests run the client side code in the server image.  Make the environment that the client side checks (CpClientEnvironment isRunning) want.  The variable primitives of the browser plugin fail here and answer nil."
-	previousClientEnvironment := CpClientEnvironment classVarNamed: #Current.
-	CpClientEnvironment classVarNamed: #Current put: (CpClientEnvironment basicNew initialize ; yourself)'.
-	add value: name value: #tearDown value: 'running'
-		value:
-'tearDown
-
-	CpClientEnvironment classVarNamed: #Current put: previousClientEnvironment.
-
-	super tearDown' ].
-
-"A3. helpers of CpCommunicatorTest, with the list of servers."
 add value: #CpCommunicatorTest value: #setUp value: 'running'
-	value:
-'setUp
+	value: 'setUp
 
 	super setUp.
 
 	servers := OrderedCollection new.
-
-	"These tests run the client side code in the server image.  Make the environment that the client side checks (CpClientEnvironment isRunning) want.  The variable primitives of the browser plugin fail here and answer nil."
-	previousClientEnvironment := CpClientEnvironment classVarNamed: #Current.
-	CpClientEnvironment classVarNamed: #Current put: (CpClientEnvironment basicNew initialize ; yourself)'.
+	clients := OrderedCollection new'.
 
 add value: #CpCommunicatorTest value: #tearDown value: 'running'
-	value:
-'tearDown
+	value: 'tearDown
 
-	"Each test uses port 1701: stop the servers"
+	"Close the clients first (the server side channels then end), without a reconnect. All tests use port 1701: stop the servers"
+	clients do: [ :each | each reconnectStrategy: nil ; close ].
 	servers do: [ :each | each stop ].
-
-	CpClientEnvironment classVarNamed: #Current put: previousClientEnvironment.
 
 	super tearDown'.
 
 add value: #CpCommunicatorTest value: #startServerForOwner:path: value: 'support'
-	value:
-'startServerForOwner: ownerObject path: aString
+	value: 'startServerForOwner: ownerObject path: aString
 
-	"Start the server on port 1701 and remember it, tearDown stops it"
+	"Start the server on port 1701 and remember it, so tearDown stops it"
 
 	| server |
 
@@ -146,59 +81,530 @@ add value: #CpCommunicatorTest value: #startServerForOwner:path: value: 'support
 	^ server'.
 
 add value: #CpCommunicatorTest value: #newClientCommunicatorForOwner: value: 'support'
-	value:
-'newClientCommunicatorForOwner: ownerObject
+	value: 'newClientCommunicatorForOwner: ownerObject
 
-	"CpClientCommunicator class >> #newForOwner: refuses to run in an image that has a CpServerCommunicator. These tests run both in one image, so do what CpCommunicator class >> #newForOwner: does."
+	"CpClientCommunicator class >> #newForOwner: refuses to run in an image that has a CpServerCommunicator.
+	These tests run both sides in one image, so do what CpCommunicator class >> #newForOwner: does.
+	Remember the client, so tearDown closes it."
 
-	^ CpClientCommunicator basicNew
+	| client |
+
+	client := CpClientCommunicator basicNew
 		initializeWithOwner: ownerObject ;
-		yourself'.
+		yourself.
+	clients add: client.
+	^ client'.
 
-"A4. the thirteen tests: no skip, helpers, the Semaphore at the start"
-{
-	"Class >> #removeMethod: of the package sends #removeInstanceMethod: while CpClientEnvironment isRunning, and that sends #removeSelector:, which sends #removeMethod: again: endless recursion.  The cleanup of the tests (ensure: block) removes a method or a class, so Current is nil again before the cleanup.  tearDown puts the old value back."
-	{ 'CpClientEnvironmentTest'. #testInstallClass. { 'self skip.' -> '"enabled: setUp makes the client environment"'. 'ensure: [ ' -> 'ensure: [ CpClientEnvironment classVarNamed: #Current put: nil. ' } }.
-	{ 'CpClientEnvironmentTest'. #testInstallMethod. { 'self skip.' -> '"enabled: setUp makes the client environment"'. 'ensure: [ ' -> 'ensure: [ CpClientEnvironment classVarNamed: #Current put: nil. ' } }.
-	{ 'CpClientEnvironmentTest'. #testInstallMethodWithClassVarAccess. { 'self skip.' -> '"enabled: setUp makes the client environment"'. 'ensure: [ ' -> 'ensure: [ CpClientEnvironment classVarNamed: #Current put: nil. ' } }.
-	{ 'CpClientEnvironmentTest'. #testInstallMethodWithInstVarAccess. { 'self skip.' -> '"enabled: setUp makes the client environment"'. 'ensure: [ ' -> 'ensure: [ CpClientEnvironment classVarNamed: #Current put: nil. ' } }.
-	{ 'CpEncodeDecodeObjectTest'. #testCompiledMethod. { 'self skip.' -> '"enabled: setUp makes the client environment"' } }.
-	{ 'CpEncodeDecodeObjectTest'. #testCompiledMethodWithAdditionalMethodState. { 'self skip.' -> '"enabled: setUp makes the client environment"' } }.
-	{ 'CpEncodeDecodeObjectTest'. #testSortedCollection. { 'self skip.' -> '"enabled: setUp makes the client environment"' } }.
-	{ 'CpCommunicatorTest'. #testConnectionStrategies. {
-		'self skip.' -> '"enabled: setUp makes the client environment"'.
-		'CpClientCommunicator newForOwner:' -> 'self newClientCommunicatorForOwner:'.
-		'CpMessageChannel startServerForOwner: server onPort: 1701 path:' -> 'self startServerForOwner: server path:' } }
-} do: [ :spec |
-	(Smalltalk globals at: #CpParadiseRewrite) value: spec first value: spec second value: spec third ].
+fix value: #CpClientCommunicator value: #checkConnection value: [ :source | (source includesSubstring: 'url ifNil:') not ] value:
+'checkConnection
 
-{ #testClientSendBeforeConnection. #testReconnectStrategy. #testSendReceive. #testSendWithReconnects. #testServerSendBeforeConnection } do: [ :selector |
-	(Smalltalk globals at: #CpParadiseRewrite) value: 'CpCommunicatorTest' value: selector value: {
-		'self skip.' -> 'semaphore := Semaphore new.'.
-		'CpClientCommunicator newForOwner:' -> 'self newClientCommunicatorForOwner:'.
-		'CpMessageChannel startServerForOwner: server onPort: 1701 path:' -> 'self startServerForOwner: server path:' } ].
+	"Check connection and restore connection if needed, according to receiver''s reconnect strategy"
 
-"A4b. the later 'semaphore := Semaphore new.' of the tests would replace the Semaphore that the handlers already use.  The first pair of the entry above made the first one; remove the old ones.  Guard: the source has two of them."
-{ #testClientSendBeforeConnection. #testSendReceive. #testServerSendBeforeConnection } do: [ :selector | | cls source index second |
-	cls := resolve value: #CpCommunicatorTest.
-	(cls notNil and: [ cls includesSelector: selector ])
-		ifTrue: [
-			source := (cls >> selector) sourceCode.
-			index := source indexOfSubCollection: 'semaphore := Semaphore new.'.
-			(index > 0 and: [ (source indexOfSubCollection: 'semaphore := Semaphore new.' startingAt: index + 1) > 0 ])
-				ifTrue: [
-					second := source indexOfSubCollection: 'semaphore := Semaphore new.' startingAt: index + 1.
-					source := (source copyFrom: 1 to: second - 1), '"the Semaphore exists since the start of the test"', (source copyFrom: second + 'semaphore := Semaphore new.' size to: source size).
-					cls compile: source classified: (cls >> selector) protocolName.
-					Stdio stdout nextPutAll: 'FIXED CpCommunicatorTest>>', selector, ' (second Semaphore)'; lf; flush ] ] ].
+	(self hasOpenMessageChannel or: [ self hasReconnectStrategy not ])
+		ifTrue: [ ^ self ].
 
-"B. testLookAheadAt asserts the index of before commit 9f09c7f"
-fix value: #CpReadStreamExtensionTest value: #testLookAheadAt
-	value: [ :source | source includesSubstring: 'No current (at start)' ]
-	value:
+	"Without an URL no connection was ever made, so there is nothing to reconnect to. (Reconnecting
+	without an URL makes #connectToUrl: fail, which evaluates #checkConnection again, and so on.)"
+	url ifNil: [ ^ self ].
+
+	"Reconnect according to the receiver''s reconnect strategy"
+	(self reconnectStrategy shouldReconnect: self)
+		ifTrue: [ self reconnect ]'.
+fix value: #CpClientCommunicator value: #reconnect value: [ :source | (source includesSubstring: 'isRunning') not ] value:
+'reconnect
+
+	"Reconnect the receiver to the previous URL"
+
+	self connectToUrl: self url.
+
+	"Let the server know on which WebSocket we reconnected by restarting communication.
+	Only a ClientEnvironment can do this, so skip it for a Communicator which runs without one."
+	CpClientEnvironment isRunning
+		ifTrue: [ CpClientEnvironment current restartCommunication ]'.
+fix value: #CpCommunicatorTest value: #testClientSendBeforeConnection value: [ :source | source includesSubstring: 'self skip.' ] value:
+'testClientSendBeforeConnection
+
+	| originalClientMessages originalServerMessages client clientOwner clientMessages server serverOwner serverMessages semaphore |
+
+	semaphore := Semaphore new.
+
+	originalClientMessages := OrderedCollection newFrom: (
+		{ ''Hello'' . ''World'' . ''Welcome'' } collect: [ :each | each asByteArray ]).
+	originalServerMessages := OrderedCollection newFrom: (
+		{ ''42'' . ''is'' . ''the'' . ''answer'' } collect: [ :each | each asByteArray ]).
+
+	serverMessages := OrderedCollection new.
+	serverOwner := CpMessageHandler new
+		onMessage: [ :message |
+			serverMessages add: message.
+			serverMessages size = 3
+				ifTrue: [ semaphore signal ] ] ;
+		yourself.
+	server := CpServerCommunicator newForOwner: serverOwner.
+
+	clientMessages := OrderedCollection new.
+	clientOwner := CpMessageHandler new
+		onMessage: [ :message |
+			clientMessages add: message.
+			clientMessages size = 4
+				ifTrue: [ semaphore signal ] ] ;
+		yourself.
+	client := self newClientCommunicatorForOwner: clientOwner.
+
+	"Create a server for incoming connections and have the server side Communicator own it"
+	self startServerForOwner: server path: ''/test''.
+
+	originalClientMessages do: [ :each | client sendMessage: each ].
+
+	"Make connection"
+	client connectToUrl: ''ws://localhost:1701/test''.
+
+	"Send messages"
+	[ originalServerMessages do: [ :each | server sendMessage: each ] ] fork.
+	semaphore wait.
+	semaphore wait.
+
+	"Validate messages"
+	self
+		assertCollection: originalClientMessages equals: serverMessages ;
+		assertCollection: originalServerMessages equals: clientMessages'.
+fix value: #CpCommunicatorTest value: #testConnectionStrategies value: [ :source | source includesSubstring: 'self skip.' ] value:
+'testConnectionStrategies
+
+	| client clientOwner server serverOwner |
+
+	"Server and client do not receive messages, so empty owners"
+	serverOwner := CpMessageHandler new.
+	server := CpServerCommunicator newForOwner: serverOwner.
+
+	clientOwner := CpMessageHandler new.
+	client := self newClientCommunicatorForOwner: clientOwner.
+
+	"Without a reconnect strategy a lost connection is not restored. Since 2021 (commit 0fb2f0a) a new
+	CpClientCommunicator has the strategy to always reconnect, which this test predates."
+	client reconnectStrategy: nil.
+
+	"Create a server for incoming connections and have the server side Communicator own it"
+	self startServerForOwner: server path: ''/test''.
+
+	"Make connection"
+	client connectToUrl: ''ws://localhost:1701/test''.
+	self assert: client hasOpenMessageChannel description: ''Made first connection''.
+
+	"Close connection and perform #checkConnection"
+	client
+		close ;
+		checkConnection.
+	self assert: client hasOpenMessageChannel not description: ''No reconnect without reconnect strategy''.
+
+	"Set reconnect strategy to ''always''"
+	client reconnectStrategy: CpCommunicatorReconnectStrategy new.
+
+	"Close connection and perform #checkConnection"
+	client
+		close ;
+		checkConnection.
+	self assert: client hasOpenMessageChannel description: ''Reconnect with reconnection strategy from client close'''.
+fix value: #CpCommunicatorTest value: #testReconnectStrategy value: [ :source | source includesSubstring: 'self skip.' ] value:
+'testReconnectStrategy
+
+	| originalClientMessages client clientOwner server serverOwner serverMessages semaphore |
+
+	originalClientMessages := OrderedCollection newFrom: (
+		{ ''Hello'' . ''World'' . ''Welcome'' } collect: [ :each | each asByteArray ]).
+
+	semaphore := Semaphore new.
+	serverMessages := OrderedCollection new.
+	serverOwner := CpMessageHandler new
+		onMessage: [ :message |
+			serverMessages add: message.
+			serverMessages size = 2
+				ifTrue: [ server messageChannel close ].
+			serverMessages size >= 2
+				ifTrue: [ semaphore signal ] ] ;
+		yourself.
+	server := CpServerCommunicator newForOwner: serverOwner.
+
+	"Client does not receive messages, so empty owner"
+	clientOwner := CpMessageHandler new.
+	client := (self newClientCommunicatorForOwner: clientOwner)
+		reconnectStrategy: CpCommunicatorReconnectStrategy new ;
+		yourself.
+
+	"Create a server for incoming connections and have the server side Communicator own it"
+	self startServerForOwner: server path: ''/test''.
+
+	"Make connection"
+	client connectToUrl: ''ws://localhost:1701/test''.
+	self assert: client hasOpenMessageChannel description: ''Made first connection''.
+
+	"Send first message"
+	client sendMessage: originalClientMessages first.
+
+	"Close connection from client and send second message"
+	client close.
+
+	"Send second message (server will close as a result)"
+	client sendMessage: originalClientMessages second.
+	semaphore wait.
+
+	"Send third message"	
+	client sendMessage: originalClientMessages third.
+
+	"Wait for final message"
+	semaphore wait.
+
+	"Validate messages"
+	self assertCollection: originalClientMessages equals: serverMessages'.
+fix value: #CpCommunicatorTest value: #testSendReceive value: [ :source | source includesSubstring: 'self skip.' ] value:
+'testSendReceive
+
+	| originalClientMessages originalServerMessages client clientOwner clientMessages server serverOwner serverMessages semaphore |
+
+	semaphore := Semaphore new.
+
+	originalClientMessages := OrderedCollection newFrom: (
+		{ ''Hello'' . ''World'' . ''Welcome'' } collect: [ :each | each asByteArray ]).
+	originalServerMessages := OrderedCollection newFrom: (
+		{ ''42'' . ''is'' . ''the'' . ''answer'' } collect: [ :each | each asByteArray ]).
+
+	serverMessages := OrderedCollection new.
+	serverOwner := CpMessageHandler new
+		onMessage: [ :message |
+			serverMessages add: message.
+			serverMessages size = 3
+				ifTrue: [ semaphore signal ] ] ;
+		yourself.
+	server := CpServerCommunicator newForOwner: serverOwner.
+
+	clientMessages := OrderedCollection new.
+	clientOwner := CpMessageHandler new
+		onMessage: [ :message |
+			clientMessages add: message.
+			clientMessages size = 4
+				ifTrue: [ semaphore signal ] ] ;
+		yourself.
+	client := self newClientCommunicatorForOwner: clientOwner.
+
+	"Create a server for incoming connections and have the server side Communicator own it"
+	self startServerForOwner: server path: ''/test''.
+
+	"Make connection"
+	client connectToUrl: ''ws://localhost:1701/test''.
+
+	"Send messages"
+	[ originalClientMessages do: [ :each | client sendMessage: each ] ] fork.
+	[ originalServerMessages do: [ :each | server sendMessage: each ] ] fork.
+	semaphore wait.
+	semaphore wait.
+
+	"Validate messages"
+	self
+		assertCollection: originalClientMessages equals: serverMessages ;
+		assertCollection: originalServerMessages equals: clientMessages'.
+fix value: #CpCommunicatorTest value: #testSendWithReconnects value: [ :source | source includesSubstring: 'self skip.' ] value:
+'testSendWithReconnects
+
+	| originalClientMessages client clientOwner server serverOwner serverMessages semaphore |
+
+	originalClientMessages := OrderedCollection newFrom: (
+		{ ''Hello'' . ''World'' . ''Welcome'' . ''Here'' } collect: [ :each | each asByteArray ]).
+
+	semaphore := Semaphore new.
+	serverMessages := OrderedCollection new.
+	serverOwner := CpMessageHandler new
+		onMessage: [ :message |
+			serverMessages add: message.
+			serverMessages size = 4
+				ifTrue: [ semaphore signal ] ] ;
+		yourself.
+	server := CpServerCommunicator newForOwner: serverOwner.
+
+	"Client does not receive messages, so empty owner"
+	clientOwner := CpMessageHandler new.
+	client := self newClientCommunicatorForOwner: clientOwner.
+
+	"Without a reconnect strategy a lost connection is not restored. Since 2021 (commit 0fb2f0a) a new
+	CpClientCommunicator has the strategy to always reconnect, which this test predates."
+	client reconnectStrategy: nil.
+
+	"Create a server for incoming connections and have the server side Communicator own it"
+	self startServerForOwner: server path: ''/test''.
+
+	"Make connection"
+	client connectToUrl: ''ws://localhost:1701/test''.
+	self assert: client hasOpenMessageChannel description: ''Made first connection''.
+
+	"Send first message"
+	client sendMessage: originalClientMessages first.
+
+	"Close connection and send second message"
+	client close.
+	client sendMessage: originalClientMessages second.
+	self assert: client hasOpenMessageChannel not description: ''Client is no longer connected''.
+
+	"Make new connection and send third message"	
+	client connectToUrl: ''ws://127.0.0.1:1701/test''.
+	self assert: client hasOpenMessageChannel description: ''Make second connection''.
+
+	client sendMessage: originalClientMessages third.
+
+	"Reconnect and send fourth message"
+	client reconnect.
+	self assert: client hasOpenMessageChannel description: ''Make third connection''.
+	client sendMessage: originalClientMessages fourth.
+
+	"Wait for final message"
+	semaphore wait.
+
+	"Validate messages"
+	self assertCollection: originalClientMessages equals: serverMessages'.
+fix value: #CpCommunicatorTest value: #testServerSendBeforeConnection value: [ :source | source includesSubstring: 'self skip.' ] value:
+'testServerSendBeforeConnection
+
+	| originalClientMessages originalServerMessages client clientOwner clientMessages server serverOwner serverMessages semaphore |
+
+	semaphore := Semaphore new.
+
+	originalClientMessages := OrderedCollection newFrom: (
+		{ ''Hello'' . ''World'' . ''Welcome'' } collect: [ :each | each asByteArray ]).
+	originalServerMessages := OrderedCollection newFrom: (
+		{ ''42'' . ''is'' . ''the'' . ''answer'' } collect: [ :each | each asByteArray ]).
+
+	serverMessages := OrderedCollection new.
+	serverOwner := CpMessageHandler new
+		onMessage: [ :message |
+			serverMessages add: message.
+			serverMessages size = 3
+				ifTrue: [ semaphore signal ] ] ;
+		yourself.
+	server := CpServerCommunicator newForOwner: serverOwner.
+
+	clientMessages := OrderedCollection new.
+	clientOwner := CpMessageHandler new
+		onMessage: [ :message |
+			clientMessages add: message.
+			clientMessages size = 4
+				ifTrue: [ semaphore signal ] ] ;
+		yourself.
+	client := self newClientCommunicatorForOwner: clientOwner.
+
+	"Create a server for incoming connections and have the server side Communicator own it"
+	self startServerForOwner: server path: ''/test''.
+
+	originalServerMessages do: [ :each | server sendMessage: each ].
+
+	"Make connection"
+	client connectToUrl: ''ws://localhost:1701/test''.
+
+	"Send messages"
+	[ originalClientMessages do: [ :each | client sendMessage: each ] ] fork.
+	semaphore wait.
+	semaphore wait.
+
+	"Validate messages"
+	self
+		assertCollection: originalClientMessages equals: serverMessages ;
+		assertCollection: originalServerMessages equals: clientMessages'.
+fix value: #CpClientEnvironmentTest value: #testInstallClass value: [ :source | source includesSubstring: 'self skip.' ] value:
+'testInstallClass
+
+	"These tests are disabled because safety checks prevent it (to prevent CompiledMethods from being installed)"
+
+	| clientEnvironment someClass |
+
+	self skip: ''The test needs the singleton CpClientEnvironment current. The package refuses to make it in an image that has CpServerEnvironment (this is a server image). See erikonbike-codeparadise.not-applicable.txt.''.
+
+	clientEnvironment := CpClientEnvironment current.
+	self
+		assert: (Smalltalk classNamed: #CpTestClassToBeRemoved) isNil
+		description: ''Class not already present''.
+
+	someClass := Object subclass: #CpTestClassToBeRemoved
+		instanceVariableNames: ''instVar1 instVar2 instVar3''
+		classVariableNames: ''classVar1 classVar2''
+		package: self class category.
+
+	[
+		clientEnvironment handleMessageReceived: (MessageSend
+			receiver: nil
+			selector: #installClass:
+			arguments: { someClass }) cpEncoded.
+
+		self
+			assert: (Smalltalk classNamed: #CpTestClassToBeRemoved) isNotNil
+			description: ''Class is installed''.
+		self
+			assertCollection: (Smalltalk classNamed: #CpTestClassToBeRemoved) instVarNames
+			equals: { #instVar1. #instVar2. #instVar3 }.
+		self
+			assertCollection: (Smalltalk classNamed: #CpTestClassToBeRemoved) classVarNames
+			equals: {  #classVar1. #classVar2 } 
+	] ensure: [ Smalltalk removeClassNamed: #CpTestClassToBeRemoved ]'.
+fix value: #CpClientEnvironmentTest value: #testInstallMethod value: [ :source | source includesSubstring: 'self skip.' ] value:
+'testInstallMethod
+
+	"These tests are disabled because safety checks prevent it (to prevent CompiledMethods from being installed)"
+
+	| clientEnvironment someMethod |
+
+	self skip: ''The test needs the singleton CpClientEnvironment current. The package refuses to make it in an image that has CpServerEnvironment (this is a server image). See erikonbike-codeparadise.not-applicable.txt.''.
+
+	clientEnvironment := CpClientEnvironment current.
+	self
+		assert: (self class methodDict includesKey: #temporaryMethod) not
+		description: ''Method not already present''.
+
+	[
+		"Compile new method for class, test it did not get installed"
+		someMethod := self class compiler
+			source: ''temporaryMethod ^ 42'' ;
+			requestor: nil ;
+			failBlock: [ ^ nil ];
+			compile.
+		self assert: someMethod notNil description: ''Temporary method compiled''.
+		self
+			assert: (self class methodDict includesKey: #temporaryMethod) not
+			description: ''Method not present after compilation''.
+
+		clientEnvironment handleMessageReceived: (MessageSend
+			receiver: nil
+			selector: #installMethod:
+			arguments: { someMethod }) cpEncoded.
+		self assert: (self perform: #temporaryMethod) = 42 description: ''Compiled method answers correct value''
+	] ensure: [ self class removeSelector: #temporaryMethod ]'.
+fix value: #CpClientEnvironmentTest value: #testInstallMethodWithClassVarAccess value: [ :source | source includesSubstring: 'self skip.' ] value:
+'testInstallMethodWithClassVarAccess
+
+	"These tests are disabled because safety checks prevent it (to prevent CompiledMethods from being installed)"
+
+	| clientEnvironment someMethod |
+
+	self skip: ''The test needs the singleton CpClientEnvironment current. The package refuses to make it in an image that has CpServerEnvironment (this is a server image). See erikonbike-codeparadise.not-applicable.txt.''.
+
+	clientEnvironment := CpClientEnvironment current.
+	self
+		assert: (CpClientEnvironmentTestObject classSide methodDict includesKey: #temporaryMethod) not
+		description: ''Method not already present''.
+
+	[
+		"Compile new class method for class, test it did not get installed"
+		someMethod := CpClientEnvironmentTestObject classSide compiler
+			source: ''temporaryMethod SomeClassVar := #test'' ;
+			requestor: nil ;
+			failBlock: [ ^ nil ];
+			compile.
+		self assert: someMethod notNil description: ''Temporary method compiled''.
+		self
+			assert: (CpClientEnvironmentTestObject classSide methodDict includesKey: #temporaryMethod) not
+			description: ''Method not present after compilation''.
+
+		clientEnvironment handleMessageReceived: (MessageSend
+			receiver: nil
+			selector: #installMethod:
+			arguments: { someMethod }) cpEncoded.
+
+		CpClientEnvironmentTestObject perform: #temporaryMethod.
+		self
+			assert: CpClientEnvironmentTestObject someClassVar = #test
+			description: ''Compiled method answers correct value''
+	] ensure: [ CpClientEnvironmentTestObject classSide removeSelector: #temporaryMethod ]'.
+fix value: #CpClientEnvironmentTest value: #testInstallMethodWithInstVarAccess value: [ :source | source includesSubstring: 'self skip.' ] value:
+'testInstallMethodWithInstVarAccess
+
+	"These tests are disabled because safety checks prevent it (to prevent CompiledMethods from being installed)"
+
+	| clientEnvironment someMethod instance |
+
+	self skip: ''The test needs the singleton CpClientEnvironment current. The package refuses to make it in an image that has CpServerEnvironment (this is a server image). See erikonbike-codeparadise.not-applicable.txt.''.
+
+	clientEnvironment := CpClientEnvironment current.
+	self
+		assert: (CpClientEnvironmentTestObject instanceSide methodDict includesKey: #temporaryMethod) not
+		description: ''Method not already present''.
+
+	[
+		"Compile new instance method for class, test it did not get installed"
+		someMethod := CpClientEnvironmentTestObject instanceSide compiler
+			source: ''temporaryMethod someInstVar := 123. otherInstVar := self'' ;
+			requestor: nil ;
+			failBlock: [ ^ nil ];
+			compile.
+		self assert: someMethod notNil description: ''Temporary method compiled''.
+		self
+			assert: (CpClientEnvironmentTestObject instanceSide methodDict includesKey: #temporaryMethod) not
+			description: ''Method not present after compilation''.
+
+		clientEnvironment handleMessageReceived: (MessageSend
+			receiver: nil
+			selector: #installMethod:
+			arguments: { someMethod }) cpEncoded.
+
+		instance := CpClientEnvironmentTestObject new.
+		instance perform: #temporaryMethod.
+		self
+			assert: instance someInstVar = 123
+			description: ''Compiled method answers correct value''.
+		self
+			assert: instance otherInstVar = instance
+			description: ''Compiled method answers correct reference to self''
+	] ensure: [ CpClientEnvironmentTestObject instanceSide removeSelector: #temporaryMethod ]'.
+fix value: #CpEncodeDecodeObjectTest value: #testCompiledMethod value: [ :source | source includesSubstring: 'self skip.' ] value:
+'testCompiledMethod
+
+	"These tests are disabled because safety checks prevent it (to prevent CompiledMethods from being installed)"
+
+	self skip: ''CpObjectDecoder>>decodeCompiledMethod runs only in the client environment, and it makes the method in the format of the tiny client image (4 byte trailer; this image has 5). See erikonbike-codeparadise.not-applicable.txt.''.
+
+	self
+		assert: (self class compareMethod: (CpObjectDecoder on: (CpObjectEncoder new encodeCompiledMethod: (CpEncodeDecodeObjectTest >> #testCompiledMethod) ; bytes)) decodeNext to: CpEncodeDecodeObjectTest >> #testCompiledMethod)
+		description: ''Encode/decode CpEncodeDecodeMessageTest >> #testCompiledMethod''.
+	self
+		assert: (self class compareMethod: (CpObjectDecoder on: (CpObjectEncoder new encodeCompiledMethod: (ByteString >> #isByteString) ; bytes)) decodeNext to: ByteString >> #isByteString)
+		description: ''Encode/decode ByteString >> #isByteString''.
+	self
+		assert: (self class compareMethod: (CpObjectDecoder on: (CpObjectEncoder new encodeCompiledMethod: (ByteString >> #isByteString) ; bytes)) decodeNext to: ByteSymbol >> #isByteString) not
+		description: ''Encode/decode ByteString >> #isByteString and ByteSymbol >> #isByteString (same implementation but different class)'''.
+fix value: #CpEncodeDecodeObjectTest value: #testCompiledMethodWithAdditionalMethodState value: [ :source | source includesSubstring: 'self skip.' ] value:
+'testCompiledMethodWithAdditionalMethodState
+
+	"These tests are disabled because safety checks prevent it (to prevent CompiledMethods from being installed)"
+
+	<somePragma: #someValue>
+
+	self skip: ''CpObjectDecoder>>decodeCompiledMethod runs only in the client environment, and it makes the method in the format of the tiny client image (4 byte trailer; this image has 5). See erikonbike-codeparadise.not-applicable.txt.''.
+
+	self
+		assert: (self class compareMethod: (CpObjectDecoder on: (CpObjectEncoder new encodeCompiledMethod: (CpEncodeDecodeObjectTest >> #testCompiledMethodWithAdditionalMethodState) ; bytes)) decodeNext to: CpEncodeDecodeObjectTest >> #testCompiledMethodWithAdditionalMethodState)
+		description: ''Encode/decode CpEncodeDecodeMessageTest >> #testCompiledMethodWithAdditionalMethodState'''.
+fix value: #CpEncodeDecodeObjectTest value: #testSortedCollection value: [ :source | source includesSubstring: 'self skip.' ] value:
+'testSortedCollection
+
+	"These tests are disabled because safety checks prevent it (to prevent CompiledMethods from being installed).
+	Tests have been performed by manually removing the safe guards. Need to find a mechanism to make this
+	possible from inside these tests. Since it is a security risks, I''m not too keen on this."
+
+	self skip: ''CpObjectDecoder>>decodeCleanBlockClosure runs only in the client environment (CpClientEnvironment isRunning), which a server image does not have. See erikonbike-codeparadise.not-applicable.txt.''.
+
+	"SortedCollection are only supported when CleanBlockClosures are enabled"
+
+	self class compiler compilationContext optionCleanBlockClosure 
+		ifFalse: [ ^ self ].
+
+	self
+		assert: (CpObjectDecoder on: (CpObjectEncoder new encodeSortedCollection: (SortedCollection sortBlock: [ :a :b | a > b ]) ; bytes)) decodeNext isEmpty
+		description: ''Encode/decode empty SortedCollection has no elements''.
+	self
+		assert: (CpObjectDecoder on: (CpObjectEncoder new encodeSortedCollection: ((SortedCollection sortBlock: [ :a :b | a > b ]) addAll: { 1 . 3 . 2 } ; yourself) ; bytes)) decodeNext first = 3
+		description: ''Encode/decode SortedCollection first is in order''.
+	self
+		assert: (CpObjectDecoder on: (CpObjectEncoder new encodeSortedCollection: ((SortedCollection sortBlock: [ :a :b | a > b ]) addAll: { 1 . 3 . 2 } ; yourself) ; bytes)) decodeNext last = 1
+		description: ''Encode/decode SortedCollection last is in order'''.
+fix value: #CpReadStreamExtensionTest value: #testLookAheadAt value: [ :source | source includesSubstring: 'No current (at start)' ] value:
 'testLookAheadAt
 
-	"Index 0 is the element that #peek answers, 1 is the one after it and -1 is the element that #next answered last (see ReadStream >> #lookAheadAt: and its callers)"
+	"Index 0 is the element that #peek answers, 1 is the one after it and -1 is the element that #next answered last
+	(see ReadStream >> #lookAheadAt: and its callers)"
 
 	| readStream |
 
@@ -222,5 +628,3 @@ fix value: #CpReadStreamExtensionTest value: #testLookAheadAt
 	self assert: (readStream lookAheadAt: 1) isNil description: ''Look at second Character from end''.
 	self assert: (readStream lookAheadAt: -1) = $d description: ''Current at end''.
 	self assert: (readStream lookAheadAt: -2) = $l description: ''Previous at end'''.
-
-Smalltalk globals removeKey: #CpParadiseRewrite ifAbsent: [ ].

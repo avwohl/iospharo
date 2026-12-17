@@ -1,0 +1,74 @@
+﻿# VM 9 · NewFilePlugin defensive checks
+
+## Problem
+
+The Unix file plugin accepted a writable mapping while a read-only mapping was active.
+
+## Proposed fix
+
+Check access and file size before reusing a mapping. The patch also tracks live handles and checks buffer type, capacity and writability before file transfers.
+
+### Changed lines · `plugins/NewFilePlugin/src/unix/UnixFile.c` (excerpt)
+
+```diff
++        if(fileSize < 0 || (uint64_t)fileSize != file->memoryMapLength)
++            return NULL;
++        if(protection == NewFileMemMapProtectionReadWrite && file->memoryMapProtection != NewFileMemMapProtectionReadWrite)
++            return NULL;
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/vm-9-cog-newfile-plugin-buffer-and-handle-checks.patch
+
+Report · https://www.awohl.com/pharo_bugs1/vm.html#vm-9
+
+---
+
+## Regression tests · 14 December 2026
+
+The original Unix implementation accepted a writable mapping request while a read-only mapping was active. The test expects rejection, then requests a writable mapping after releasing the reader. It uses a private temporary file. Other handle and buffer checks and the Windows implementation remain untested here.
+
+Each comparison used this proposal alone on macOS ARM64. Results are listed in the order before and after.
+
+- `tests/newFileMapping.c` · 3 FAIL → 3 PASS
+
+Use two clean checkouts of the revision below. In the first, apply only `vm-9-cog-newfile-plugin-buffer-and-handle-checks-tests.diff` using `git apply`. In the second, follow the full patch instructions below. The full patch already includes the new tests.
+
+Run from the repository root with a C compiler. This standalone test compiles the Unix file implementation directly. Run each command three times from the checkout root. A test failure exits with a nonzero status. Check the failure message to exclude setup errors.
+
+```sh
+sh tests/newFileMapping.sh
+```
+
+## Earlier review · 13 December 2026
+
+The defensive checks were included in the combined build. Boundary behavior was not independently exercised. No fault-inducing reproducer is distributed.
+
+Build only. The comparison is between a clean ARM64 build and a combined build of nine VM changes. It does not isolate the effect of one patch.
+
+## Source
+
+https://github.com/pharo-project/pharo-vm/tree/0b4d5a5d8e817d5998b6944ed59fead8061ca383
+
+Use a separate checkout of the commit below. Set PATCH to the full path of vm-9-cog-newfile-plugin-buffer-and-handle-checks.patch.
+
+```sh
+git rev-parse HEAD
+# Expected 0b4d5a5d8e817d5998b6944ed59fead8061ca383
+git apply --check "$PATCH"
+git apply "$PATCH"
+```
+
+Regenerate the VM from its Smalltalk sources when applicable. Rebuild the core and affected plugins. Use the same image for both builds. VMMaker tests require the test methods in both simulator images. See the project README for the other changes present in the comparison.
+
+### Changed files
+
+- plugins/NewFilePlugin/include/common/NewFileHandles.h
+- plugins/NewFilePlugin/src/unix/UnixFile.c
+- plugins/NewFilePlugin/src/win/Win32File.c
+- smalltalksrc/VMMaker/NewFilePlugin.class.st
+- tests/newFileMapping.c
+- tests/newFileMapping.sh
+
+Test conditions and limitations are at https://www.awohl.com/pharo_bugs1/methods.html
+
+AI-assisted review material. No upstream submission or acceptance is implied. Review each change independently and run the project’s own checks in a disposable checkout. Original review on 13 December 2026. Regression tests added on 14 December 2026.

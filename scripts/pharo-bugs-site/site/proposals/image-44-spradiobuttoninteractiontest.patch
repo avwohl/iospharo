@@ -1,0 +1,28 @@
+diff --git a/src/Spec2-Backend-Tests/SpRadioButtonInteractionTest.class.st b/src/Spec2-Backend-Tests/SpRadioButtonInteractionTest.class.st
+--- a/src/Spec2-Backend-Tests/SpRadioButtonInteractionTest.class.st
++++ b/src/Spec2-Backend-Tests/SpRadioButtonInteractionTest.class.st
+@@ -42,8 +42,10 @@
+ { #category : 'tests' }
+ SpRadioButtonInteractionTest >> testHidePresenterHidesWidget [
+ 
+-	"Composable presenters do not have adapters so this test breaks..."
+-	self skip
++	"A composable presenter has no adapter: hide the radio button presenter that owns the widget."
++	self openInstance.
++	self presenter radio1 hide.
++	self deny: self presenter radio1 adapter isVisible
+ ]
+ 
+ { #category : 'tests' }
+@@ -76,6 +78,9 @@
+ { #category : 'tests' }
+ SpRadioButtonInteractionTest >> testShowPresenterShowsWidget [
+ 
+-	"Composable presenters do not have adapters so this test breaks..."
+-	self skip
++	"A composable presenter has no adapter: show the radio button presenter that owns the widget."
++	self openInstance.
++	self presenter radio1 hide.
++	self presenter radio1 show.
++	self assert: self presenter radio1 adapter isVisible
+ ]

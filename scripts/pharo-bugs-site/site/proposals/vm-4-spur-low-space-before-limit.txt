@@ -1,0 +1,63 @@
+﻿# VM 4 · Spur low-space notification
+
+## Problem
+
+Spur can keep trying to grow old space after a refusal and leave too little room to promote objects before the low-space watcher runs.
+
+## Proposed fix
+
+Stop retrying a refused allocation. When notifications are enabled, check for space below twice the new-space capacity and allow a full collection before signalling.
+
+### Changed lines · `smalltalksrc/VMMaker/SpurMemoryManager.class.st` (excerpt)
+
+```diff
++	lowMark := scavenger newSpaceCapacity * 2.
++	cannotGrow := false.
++	[ totalFreeOldSpace < (growHeadroom max: lowMark) and: [ cannotGrow not ] ] whileTrue: [
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/vm-4-spur-low-space-before-limit.patch
+
+Report · https://www.awohl.com/pharo_bugs1/vm.html#vm-4
+
+---
+
+The control failed the simulator assertion about repeated requests for old-space growth in four configurations. The draft adjusts when low space is signalled. This check does not reproduce an operating-system memory exhaustion event.
+
+## [Upstream PR #1175](https://github.com/pharo-project/pharo-vm/pull/1175) · Same low-space issue
+
+Open on 13 December 2026 for [issue #918](https://github.com/pharo-project/pharo-vm/issues/918). Both changes address failed old-space growth in SpurMemoryManager>>sufficientSpaceAfterGC:. The local simulator test checks when the VM signals low space. It does not reproduce the original crash workload. The results in this archive cover the local draft. We did not test the upstream PR.
+
+## Review status
+
+Combined build. The comparison is between a clean ARM64 build and a combined build of nine VM changes. It does not isolate the effect of one patch. VMMaker ran with the new regression tests on both variants. Its host image is Pharo 14.
+
+## Source
+
+https://github.com/pharo-project/pharo-vm/tree/0b4d5a5d8e817d5998b6944ed59fead8061ca383
+
+Use a separate checkout of the commit below. Set PATCH to the full path of vm-4-spur-low-space-before-limit.patch.
+
+```sh
+git rev-parse HEAD
+# Expected 0b4d5a5d8e817d5998b6944ed59fead8061ca383
+git apply --check "$PATCH"
+git apply "$PATCH"
+```
+
+Regenerate the VM from its Smalltalk sources when applicable. Rebuild the core and affected plugins. Use the same image for both builds. VMMaker tests require the test methods in both simulator images. See the project README for the other changes present in the comparison.
+
+### Changed files
+
+- smalltalksrc/VMMaker/SpurMemoryManager.class.st
+- smalltalksrc/VMMakerTests/VMSpurScavengerTest.class.st
+
+### Focused checks
+
+Each line lists the check, before and after. A dash means no result was recorded.
+
+- VMSpurScavengerTest>>testLowSpaceIsSignalledBeforeOldSpaceReachesItsLimit · 4 FAIL · 4 PASS
+
+Test conditions and limitations are at https://www.awohl.com/pharo_bugs1/methods.html
+
+AI-assisted review material. No upstream submission or acceptance is implied. Review each change independently and run the project’s own checks in a disposable checkout. This report is dated 13 December 2026.

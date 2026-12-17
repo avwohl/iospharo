@@ -1,0 +1,53 @@
+﻿# bouraqadi/PharoMisc · bouraqadi pharomisc
+
+## Problem
+
+Three baseline references point to the root of the pharo12 branch, above its Pharo sources.
+
+## Proposed fix
+
+Add the Pharo subdirectory to all three repository references.
+
+### Changed lines · `Pharo/BaselineOfEasyUI/BaselineOfEasyUI.class.st` (excerpt)
+
+```diff
+-			with: [ spec repository: 'github://bouraqadi/PharoMisc:pharo12' ].
++			with: [ spec repository: 'github://bouraqadi/PharoMisc:pharo12/Pharo' ].
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/package-bouraqadi-pharomisc.patch
+
+Report · https://www.awohl.com/pharo_bugs1/bugs/pkg-pharomisc.html
+
+---
+
+Review the baseline repository references for the pharo12 source layout.
+
+## Review status
+
+Source check. The patch applies to the pinned source. Changed Tonel class and extension files were parsed in Pharo. Dependency resolution and a clean load of this specific checkout were not established.
+
+## Source
+
+https://github.com/bouraqadi/PharoMisc/tree/b5e1441544a5c3117cf60a003e06131fdc58550f
+
+Use a separate checkout of the commit below. Set PATCH to the full path of package-bouraqadi-pharomisc.patch.
+
+```sh
+git rev-parse HEAD
+# Expected b5e1441544a5c3117cf60a003e06131fdc58550f
+git apply --check "$PATCH"
+git apply "$PATCH"
+```
+
+Check the project baseline and dependency versions, then load the affected packages into a fresh image and run the project suite. Review any changed test groups before comparing counts.
+
+### Changed files
+
+- Pharo/BaselineOfEasyUI/BaselineOfEasyUI.class.st
+- Pharo/BaselineOfNetworkExtras/BaselineOfNetworkExtras.class.st
+- Pharo/BaselineOfTasks/BaselineOfTasks.class.st
+
+Test conditions and limitations are at https://www.awohl.com/pharo_bugs1/methods.html
+
+AI-assisted review material. No upstream submission or acceptance is implied. Review each change independently and run the project’s own checks in a disposable checkout. This report is dated 13 December 2026.

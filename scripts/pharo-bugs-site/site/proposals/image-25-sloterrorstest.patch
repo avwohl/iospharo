@@ -1,0 +1,40 @@
+diff --git a/src/Slot-Tests/SlotErrorsTest.class.st b/src/Slot-Tests/SlotErrorsTest.class.st
+--- a/src/Slot-Tests/SlotErrorsTest.class.st
++++ b/src/Slot-Tests/SlotErrorsTest.class.st
+@@ -17,8 +17,9 @@
+ 
+ { #category : 'tests' }
+ SlotErrorsTest >> testCannotBeRecompiled [
+-	| superclass |
+-	<expectedFailure>
++	"The new class builder (ClassBuilder replacement, Pharo 9+) can change the layout of a class that has subclasses: the subclasses are rebuilt with the new layout.  The old builder raised 'X cannot be recompiled'.  The test records that the new builder rebuilds the hierarchy and keeps the subclass in step."
++
++	| superclass subclass |
+ 	superclass := self make: [ :builder |
+ 		builder
+ 			superclass: Object;
+@@ -29,14 +30,16 @@
+ 			superclass: superclass;
+ 			name: self anotherClassName ].
+ 
+-	self
+-		should: [
+-			self make: [ :builder |
+-				builder
+-					layoutClass: VariableLayout;
+-					name: self aClassName ] ]
+-		raise: Error
+-		description: 'Old class builder raises: X cannot be recompiled'
++	superclass := self make: [ :builder |
++		builder
++			layoutClass: VariableLayout;
++			name: self aClassName ].
++
++	subclass := superclass subclasses detect: [ :each | each name = self anotherClassName ].
++	self assert: superclass classLayout class equals: VariableLayout.
++	self assert: subclass superclass equals: superclass.
++	self assert: subclass classLayout class equals: VariableLayout.
++	self assert: subclass isVariable
+ ]
+ 
+ { #category : 'tests' }

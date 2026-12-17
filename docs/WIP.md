@@ -15,6 +15,170 @@ before concluding it was never known.
 
 Routing to the durable docs is in the header of `docs/deferred.md`.
 
+## Pull requests for the Pharo group (2026-11-23)
+
+The owner asked for pull requests for 10 defects of the Pharo 15 image or
+of the VM (not of the tests), for review.  The result is
+[upstream/prs/README.md](upstream/prs/README.md): 11 local branches
+(`pr15/*` in `~/src/pharo` and `~/src/pharo-vm`), each with a description,
+a patch file and measured before and after results.  Nothing was pushed.
+
+- Work trees: `~/pharo-work/wt/pharo-*` and `~/pharo-work/wt/vm-*`.  The
+  merge of the 5 VM branches is `pr15/all-five`
+  (`~/pharo-work/wt/vm-pr15-all-five`).
+- New tools: `scripts/upstream-pr/stage-pr.sh` and `load-pr.st` (load the
+  Tonel change of a branch into an image), `vm-pr-build.sh` (build one Cog
+  branch and make an app that `vmrun.sh` starts by its path),
+  `vmrun.sh cogbuild <dir> [target]`.
+- A Cog build tree needs `-DICEBERG_DEFAULT_REMOTE=httpsUrl`.  The stock VM
+  aborts in the libgit2 TLS code in about half of the VMMaker loads;
+  `vm-pr-build.sh` tries again.
+- The triage of 43 candidates is in
+  `results/upstream-triage-2026-11-23.json`.  22 more real defects wait in
+  the list at the end of `upstream/prs/README.md`.
+- After a reboot: `ln -sfn ~/pharo-work /tmp/pharo-work` and
+  `ln -sfn ~/pharo-work/harness15 /tmp/harness15`.
+
+## Pharo 14 and Pharo 15 are the test targets (2026-11-20)
+
+The owner asked for tests on Pharo 14 and Pharo 15, and to check the
+defects of the list on Pharo 15.  Pharo 13 is no test target any more (the
+app still offers a Pharo 13 download; the owner has not decided about it).
+
+- `scripts/vmrun.sh` has the VM name `cog15` (stock VM of Pharo 15,
+  `/tmp/harness15`, a link to `~/pharo-work/harness15`).
+- The check: [pharo15-check.md](pharo15-check.md).  All 220 tests are still
+  defects on Pharo 15; the fix entries repair them, except
+  `RGMCClassTest>>testClassesWithTraits`.
+- Repaired on 2026-11-20: `ZnBufferedReadWriteStreamTest` (a build-number
+  guard, entry 37), `MCStWriterTest` (Monticello loads a snapshot with no
+  method stamps, entry 38; Pharo 14 too), `RGMCClassTest` (class variable
+  names, entry 20).  With all fixes, our VM passes each test that can apply
+  on Pharo 14 and Pharo 15; stock Cog fails only the 6 tests that need the
+  Cog changes.
+- Harness defect repaired: `scripts/sunit-sweep.sh` took the first
+  `.sources` file of the image directory (the Pharo 14 file for a Pharo 15
+  image); it now takes the file that the image names.
+- `/tmp/pharo-work` is a link to `~/pharo-work` (a reboot does not clear
+  it).  `/tmp/harness14` came from the saved copy.
+
+## The list of tests that do not pass (2026-11-18)
+
+[nonpassing-tests.md](nonpassing-tests.md) lists each test that did not pass
+on our VM and on Cog, with the state of each test now: the 220 Pharo 14 tests
+of 2026-11-17, the tests found later, the tests that failed at times before,
+and the 291 tests of the package run.  The open points are in that file.
+
+## Reboot on 2026-11-17 at about 22:30 -- what stopped and how to go on
+
+The owner did a reboot of the Mac.  A reboot ends each VM run, each agent
+and each workflow, and it clears `/tmp`.  The work directory
+`/tmp/pharo-work` was a symbolic link into a session directory under
+`/private/tmp`, so its contents can be gone after the reboot.
+
+### What is safe
+
+- `main` is pushed (the last commit before the reboot has this section).
+  The four build trees (`build-rel`, `build-nojit`, `build-dbg`,
+  `build-x86`) are built from it.
+- `~/pharo-work-save/2026-11-17` (about 1.3 GB) has a copy of what the work
+  directory held and what is hard to make again:
+
+| Directory of the copy | Contents |
+|---|---|
+| `pkgs1/` | `summary.tsv`, `res/` and `log/` of the package run (rows 1 to 163) |
+| `sweeps/` | the result files of `sweep14-new12`, `-new13`, `-new14`, `sweepcogp14-new9`, `-new10` |
+| `images/` | `cog14`, `ours14`, `cog13`, and the images with entries 1 to 34 (`14g`) and 1 to 35 (`14h`) |
+| `stock/` | `/tmp/harness14` and `/tmp/harness`: the stock VMs and the unchanged images (Pharo 14 build 791, Pharo 13) |
+| `cogp-app/`, `cogp-dylibs/` | the patched Cog (stock app with the three built libraries) and the code generation image `VMMaker.image` that has each Cog change |
+| `scratch/` | the text files of the agents (`ag/pkgfinal`, `ag/round2`, `ag/batch6`), `runner2/` (the eval mode design), `barrier/` (the audit findings), probes and scripts |
+| `worktrees/` | for each work tree: the changes that were not committed (a diff) and the new files |
+| `patchwork/` | the lists of tests that do not pass, one for each sweep |
+
+- The branches of the work trees are in the repository and stay.  The Cog
+  branches (`fix/...`, 10 of them) are in `~/src/pharo-vm` and stay.
+
+### How to go on after the reboot
+
+1. Make the work directory in a place that a reboot does not clear, and
+   link it (`/tmp` is empty after each reboot, so make the link again each
+   time, or set `PHARO_WORK`):
+
+   ```
+   mkdir -p ~/pharo-work && ln -sfn ~/pharo-work /tmp/pharo-work
+   S=~/pharo-work-save/2026-11-17
+   rsync -a $S/stock/harness14 $S/stock/harness /tmp/
+   rsync -a $S/images $S/cogp-app $S/pkgs1 /tmp/pharo-work/
+   rsync -a $S/sweeps/ /tmp/pharo-work/
+   rsync -a $S/scratch/ /tmp/pharo-work/
+   mkdir -p /tmp/pharo-work/patchwork && cp $S/patchwork/* /tmp/pharo-work/patchwork/
+   tr '\r' '\n' < /tmp/harness14/Pharo14*.sources > /tmp/pharo-work/patchwork/p14.sources.nl
+   ```
+
+2. Check: `scripts/vmrun.sh status` (no VM, lock free), then
+   `scripts/vmrun.sh eval ours scripts/cogdiff/deep_recursion.st` and the
+   same with `cog` and `cogp` (11 equal lines).
+3. The package run: `scripts/vmrun.sh pkgs /tmp/pharo-work/pkgs1 164 200`.
+   A row with a line in `summary.tsv` does not run again.  Row 164 was in
+   its run at the reboot.  The clones of the packages are gone; the load of
+   a row makes its clone again.
+4. The work trees: `git worktree prune`, then for each branch below
+   `git worktree add /tmp/pharo-work/wt/<name> <branch>`, the symbolic links
+   (`Frameworks`, `third_party/asmjit`, `scripts/pharo-headless-test` into
+   the main tree), `cmake -S . -B build-rel -G Ninja
+   -DCMAKE_BUILD_TYPE=Release`, and `git apply` of the saved diff.
+5. The patched Cog needs no build for a run: `cogp-app` is in the copy.  A
+   new Cog build needs `/tmp/pharo-work/cogbuild-all` again.  That is a
+   full build from the work tree `cog-all` of `~/src/pharo-vm`.  The saved
+   `VMMaker.image` goes to `build/vmmaker/image/`.  The tree `cog-all` had
+   3 files that were not committed; the diff is in the copy.
+
+### Work that the reboot stopped
+
+Each line: what, where the state is, and the next step.
+
+| Work | State at the reboot | Next step |
+|---|---|---|
+| Package run, rows 164 to 200 | rows 1 to 163 have a result | step 3 above |
+| Reruns of rows 151, 153, 154, then 157, 155, 156 (repairs are committed) | not run | `scripts/vmrun.sh pkgs --redo /tmp/pharo-work/pkgs1 <row> <row>`; rows 155 to 157 with `LOAD_TIMEOUT=2400 TEST_TIMEOUT=3600` |
+| Five audit leads of our VM (stale object pointers; `docs/vm-compat-bugs.md`, the first entry) | branch `store-barrier-audit`, no commit yet; lead 1 (the become of two objects of the same size) had a probe `scripts/cogdiff/become_remembered.st` and a change of 3 files, in the copy as a diff | start the workflow again (`vm-barrier-repairs-wf_9a7df7ec-f43.js` in the session's `workflows/scripts`), with the saved diff as the start for lead 1.  The leads are in `scratch/barrier/finding-1.md` to `finding-5.md` |
+| WarpBlt and alpha blend of our VM as the stock plugin (row 124) | branch `warpblt-stock-algorithm`, no commit yet; a port of 1058 lines in `Primitives.cpp`, a new `src/vm/BitBltStock.hpp` and `scripts/cogdiff/bitblt_warp_pixels.st`, in the copy; not built | start the workflow again (`vm-warpblt-repair-wf_34a48e2b-34f.js`); the draft patch and the report are in `scratch/ag/round2/opensmock-iconography.*` |
+| HTTPS server test of row 89 (a server identity from a PEM file in memory, no keychain) | branch `ssl-pem-identity`: 1 commit (8b79c33d); the review stage had a change of `sqMacSSL.c` that was not committed, in the copy | read `scratch/ssl89/report.md`, apply the diff, finish the review, build, run row 89, merge; then the Cog patch `scratch/ssl89/cog-squeakssl-mac-pem-identity.patch` |
+| `TKTNewProcessTaskRunnerTest>>testNewProcessTaskRunnerRunsInNewProcessEveryTime` failed 1 time in `sweep14-new14` ("Got 9 instead of 10") | an agent measured; no result came back.  Its draft `scripts/image-fixes/36-taskit-newprocess-runner-tests.st` is in the tree, NOT committed and NOT validated: do not run `scripts/gen-image-fixes.py` before the draft is validated or moved away (the generator takes each file of that directory).  Probes: `scratch/taskit36/` | read the draft and the probe outputs, measure again (20000 rounds of the test body on each VM, with and without entry 35), then validate entry 36 with a sweep |
+| Second rounds: row 126 (Famix-Cpp, 10 expected failures), row 138 (FAST, 2 failures), row 146 (pharo-instrumentation, 5 failures), row 147 (NeoConsole, 2 errors on our VM only) | agents ran; no result came back; partial files can be in `scratch/ag/round2/` | start each again with the second-round workflow (`package-rows-second-round-wf_99e9fd7b-897.js`); row 147 first: it is a difference between the VMs, and the eval mode change did not repair it |
+| New rows with no analysis yet | 158 (Pyramid, 5 skips), 159 (Iceberg, the run stops after 305 tests on the two VMs), 160 (MooseIDE, 104 skips), 163 (Druid, 34 errors and 1 expected failure) | the analyse workflow (`package-rows-analyse-verify-wf_8c002123-bea.js`) |
+
+### Decided or done on 2026-11-17 after the last long entry below
+
+- Image fix 34 (URL equality) and image fix 35 (TaskIt: the order of
+  `andThen:` blocks, and a lost callback) are in.  Sweeps with entries 1 to
+  35: our VM and the patched Cog each have 39465 tests, 39377 pass, 0
+  failures, 0 errors.
+- Our VM has no limit of 56000 frames any more (branch `deep-recursion`,
+  merged).
+- The eval mode of our VM runs the deferred start actions of the image
+  before the eval text (`src/vm/test_load_image.cpp`).  Each test run is an
+  eval of `scripts/pharo-headless-test/run_sunit.st` on the two VMs.  The
+  section "Running Pharo test suites" of `CLAUDE.md` still describes the two
+  older runner scripts; the owner must decide about a new text.
+- Stock Cog: the cause of the segmentation fault in a full GC is found
+  (`Cogit>>indexForSelector:in:at:`), with a change on a local branch and a
+  patch file.
+- The package run is at row 163: 133 rows clean, 4 clean with tests that
+  cannot apply, 5 rows that cannot run, 21 rows not clean.
+
+### Questions for the owner (no answer yet)
+
+- `ANTHROPIC_API_KEY` went to `api.anthropic.com` from tests of row 75 on
+  2026-11-17 (the service refused it as not valid).  A new key?
+- Row 75: 1 test writes into the login keychain.  Allow it, or keep the skip?
+- Row 71: 4 PDF tests need TeX (`latexmk`, `lualatex`).  Install it?
+- Row 113: 73 tests need a PostgreSQL server on `127.0.0.1:5432`.  Install it?
+- Row 57: 1 skip of the author; a repair changes the answer of 3 other tests.
+- Row 150 (pharo-agent) has no Smalltalk code.  Another package for the row?
+- Advent of Code inputs (row 119) are not in our repository.  Agree?
+- The `CLAUDE.md` section about the runners (see above).
+
 ## Right now (2026-11-17) -- every test that does not pass gets a fix
 
 The owner changed the focus on 2026-11-17.  The rule is in `CLAUDE.md`
@@ -173,7 +337,10 @@ The new runner has 39455 tests for Pharo 14 (2160 classes).
 | `sweepcogp14-new7` | patched Cog with the low-space change | 39373 | 0 | 87 | 1 | 39461 tests; no batch stopped; the same 88 tests do not pass |
 | `sweepcogp14-new8` | patched Cog with the file plugin change | 39373 | 0 | 87 | 1 | 39461 tests; no batch stopped; the same 88 tests do not pass |
 | `sweep14-new12` | ours, entries 31 to 34, VM parameter 11 | 39374 | 0 | 87 | 1 | 39462 tests (1 new test of entry 34); no batch stopped; interactive pass 135 of 135; the same 88 tests do not pass |
-| `sweepcogp14-new9` | patched Cog, entries 31 to 34 (the library had a test change for the Cog GC crash at that time) | 39373 | 1 | 87 | 1 | 39462 tests; no batch stopped; 1 failure that no sweep had before: `TKTFutureTest>>testFutureAndThenExecutesInOrder` ("Got #(2 3 1) instead of #(1 2 3)": three callbacks of one future ran in another order); the cause is in work |
+| `sweepcogp14-new9` | patched Cog, entries 31 to 34 (the library was a diagnostic build of the Cog GC crash hunt: a debug file write in `indexForSelector:in:at:`; the sweep is no reference) | 39373 | 1 | 87 | 1 | 39462 tests; no batch stopped; 1 failure that no sweep had before: `TKTFutureTest>>testFutureAndThenExecutesInOrder` ("Got #(2 3 1) instead of #(1 2 3)": three callbacks of one future ran in another order); the cause is in work |
+| `sweep14-new13` | ours with the deep recursion change, entries 31 to 35 | 39377 | 0 | 87 | 1 | 39465 tests (3 new tests of entry 35); no batch stopped; interactive pass 135 of 135; the same 88 tests do not pass |
+| `sweepcogp14-new10` | patched Cog with the store check change of the Cogit, entries 31 to 35 | 39377 | 0 | 87 | 1 | 39465 tests; no batch stopped; the same 88 tests do not pass |
+| `sweep14-new14` | ours with the eval mode change (the deferred start actions run before the tests), entries 31 to 35 | 39376 | 1 | 87 | 1 | 39465 tests; no batch stopped; interactive pass 135 of 135; 1 failure that no sweep had before: `TKTNewProcessTaskRunnerTest>>testNewProcessTaskRunnerRunsInNewProcessEveryTime` ("Got 9 instead of 10"; the source of the test says that it fails at random on the CI); the cause is in work |
 
 Defects that these sweeps showed, each with its repair:
 
@@ -235,36 +402,50 @@ of the package with `run_sunit.st`, each VM on its own copy of that image
 `<outdir>/res/<label>.diff`.  A package can have a fixes file
 (`scripts/pkg-jit-test/fixes/<label>.st`).
 
-State on 2026-11-17 at 18:30, rows 1 to 131 (the record of each repair is
-[upstream/package-repairs.md](upstream/package-repairs.md)).  Rows 132 to
-200 run now (`/tmp/pharo-work/fix33/pkgloop2.sh`).  The command
+State on 2026-11-17 at 22:30, rows 1 to 163 (the record of each repair is
+[upstream/package-repairs.md](upstream/package-repairs.md)).  The run of
+rows 164 to 200 stopped with the reboot (see the first section of this
+file).  The command
 `python3 scripts/pkg-jit-test/row-state.py /tmp/pharo-work/pkgs1` prints the
 state of each row.
 
-- 113 rows are clean: each test passes on stock Cog and on our VM.
-- 1 row (70, BioSmalltalk) is clean with 7 tests that cannot apply on Pharo
-  14.  `scripts/pkg-jit-test/not-applicable/` names each such test with its
+- 133 rows are clean: each test passes on stock Cog and on our VM.
+- 4 rows are clean with tests that cannot apply on the machine: row 70
+  (BioSmalltalk, 7 tests for Glamorous Toolkit), row 82 (MCP, 1 test that
+  needs a World that steps the Transcript), row 119 (AoC-in-Pharo, 6 tests
+  that read puzzle input files of the author) and row 121 (CodeParadise, 7
+  tests of client code that runs in a small image in the browser).
+  `scripts/pkg-jit-test/not-applicable/` names each such test with its
   proof.
-- 3 rows name repositories that are not public any more (51, 62, 66; row
-  135 is the fourth).  These rows cannot run.
-- 14 rows are not clean yet.  The table has the rows with an open point.
-  Rows 119, 121, 122, 124 and 126 have a repair whose run is in work, and
-  rows 130 and 131 are new:
+- 5 rows cannot run: 4 name repositories that are not public any more (51,
+  62, 66, 135), and row 150 (pharo-agent) is a TypeScript program with no
+  Smalltalk code.
+- 21 rows are not clean yet.  The table has the rows with an open point.
+  Not in the table: rows 151, 153, 154, 155, 156 and 157 have a repair that
+  did not run before the reboot, and rows 158, 159, 160 and 163 have no
+  analysis yet:
 
 | Row | Package | State | Work |
 |---|---|---|---|
 | 57 | EscapeAnalysisPharo | 81 of 82 pass | the analyzer of the package is repaired (33 entries).  Open: 1 skip of the author, a known wrong answer of the analyzer; a repair changes the answer of three other tests, so the author must decide |
 | 71 | Pillar | 62 of 66 pass | open: 4 PDF tests need TeX (`latexmk`, `lualatex`), which the machine does not have; the owner must decide.  Behind them: the pin of OSSubprocess `v2.0.0` in the baseline of Pillar does not work on Pharo 14 |
 | 75 | anthropic-sdk-pharo | 931 of 932 pass | the 1 skip writes into the login keychain: the owner must decide |
-| 82 | MCP | stock Cog 1166 of 1167, our VM 1165 | 1 test fails on our VM only (the limit of 56000 frames; the VM repair is in work on the branch `deep-recursion`).  The 1 skip cannot apply on Pharo 14 |
 | 84 | Soil | 1167 of 1184 pass, 17 skips | 14 skips cannot apply (`not-applicable/apptivegrid-soil.txt`).  Open: 3 coverage tests of the package ask for 93 percent, and the measured coverage is 81 to 86 percent |
 | 89 | Teapot | 78 of 79 pass | 1 skip: `testHttpsGet` needs an HTTPS server in the image.  The SSL plugin of the two VMs takes a server certificate only from a keychain on macOS.  A plugin change is needed in our VM and in Cog; it must not touch a keychain of the user.  Not started |
 | 113 | P3 | 23 of 96 pass | open, for the owner: 73 tests need a PostgreSQL server on `127.0.0.1:5432` (database, user and password `postgres`); the machine has none, and a stand-in would not be an honest test |
+| 124 | Iconography | stock Cog 32 of 32, our VM 31 | a defect of our VM, measured: WarpBlt (`Form>>scaledToSize:`) does not pick pixels as the stock plugin does; the Cairo drawing is equal word for word.  A second defect: the alpha blend of the rules 24 and 34 rounds in another way.  The port of the stock algorithm is in work on the branch `warpblt-stock-algorithm` |
+| 126 | Famix-Cpp | 20 of 30 pass, 10 expected failures | the row loads now.  The 10 are tests of a CSV parser that names classes of an older metamodel; a port of the parser is in work |
+| 138 | FAST | 55 of 57 pass | the first repair (the present selector `asMetadescription`) took 9 errors away.  Open: 2 failures about a property that is multi-valued and derived; a second round did not come back before the reboot |
+| 146 | pharo-instrumentation | 12 of 17 pass | the first repair took 11 errors and 2 failures away.  Open: 5 tests of the call graph profiler give a count of 1; a second round did not come back before the reboot |
+| 147 | NeoConsole | stock Cog 7 of 7, our VM 5 | 2 errors on our VM only (`ConnectionClosed` to the telnet server of the package on port 4999).  The eval mode change did not repair it.  A second round did not come back before the reboot.  A difference between the VMs: do this row first |
 
 The package run found these defects outside the packages:
 
 | Defect | Where | Found by | State |
 |---|---|---|---|
+| Each process stopped at 56000 frames with an error that Cog does not give | our VM | MuTalk, MCP (1 test failed on our VM only) | repaired and merged (2026-11-17): a process with no `shouldOverflow` flag has no depth limit; `scripts/cogdiff/deep_recursion.st` gives the same 11 lines on stock Cog, the patched Cog and the four builds of our VM; the sweep of the branch build equals the reference; row 82 passes on the two VMs |
+| A segmentation fault in a full GC in 2 of 5 runs of one package: `Cogit>>indexForSelector:in:at:` follows a forwarded literal and writes the young object back into an old method with no store check | stock Cog | PharoMisc (row 6) | the cause is proved with a watch on the slot; local branch `fix/indexforselector-store-check` and `docs/upstream/cog-indexforselector-store-check.patch`; 10 of 10 runs clean with the change (5 of 9 crashed before).  An audit of our VM for the same class of defect is in work |
+| The eval mode of our VM ran its text before the deferred start actions of the image (servers of Zinc and of packages start there).  The image loads the start script of the eval mode inside the first deferred action; stock Cog forks a process for the eval text, which runs after each action.  Each test run is an eval | our VM (`src/vm/test_load_image.cpp`, the eval mode) | PharoSmalltalkInteropServer (44 of 44 on Cog, 9 on our VM) | repaired (2026-11-17): the start script runs the deferred actions before the eval text.  Row 137 with no package repair: 44 of 44 on the two VMs.  The four build trees build.  Sweep `sweep14-new14`: 39376 of 39465 pass, 1 failure of a TaskIt test that its source calls random (the cause is in work) |
 | The socket option primitives knew 6 names and gave a false success for each other name; a new socket had no `SO_REUSEADDR` | our VM | PharoMisc (multicast tests) | repaired in `SocketPlugin.cpp`; `sweep14-new11` is clean |
 | No `NewFilePlugin` | our VM | pharo-newfile (8 tests skip on our VM only) | ported (POSIX side), reviewed two times; the row passes 42 of 42 on the two VMs; `sweep14-new11` is clean |
 | `RBNamespace>>renameClass:to:around:` loses method changes | Pharo image | Chanel | image fix 31 |

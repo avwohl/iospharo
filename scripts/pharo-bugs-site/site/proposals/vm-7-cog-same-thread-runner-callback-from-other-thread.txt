@@ -1,0 +1,89 @@
+﻿# VM 7 · Callbacks and thread ownership
+
+## Problem
+
+A callback from another thread can invoke interpreter hooks on the wrong thread, even when the callback finishes before the caller waits.
+
+## Proposed fix
+
+Queue the callback for the VM thread, let the foreign caller wait on a semaphore and lock updates to the callback stack.
+
+### Changed lines · `src/ffi/sameThread/sameThread.c` (excerpt)
+
+```diff
+-	vmcc = malloc(sizeof(VMCallbackContext));
++	if(state->returned != NULL){
++		/* The image can return from the callback before this thread comes
++		 * here: the semaphore then has the signal, and the wait ends at once. */
++		Semaphore *returned = state->returned;
++		returned->wait(returned);
++		returned->free(returned);
++		free(state);
++		return;
++	}
+```
+
+Submitted · PR #1246 · https://github.com/pharo-project/pharo-vm/pull/1246
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/vm-7-cog-same-thread-runner-callback-from-other-thread.patch
+
+Report · https://www.awohl.com/pharo_bugs1/vm.html#vm-7
+
+---
+
+## Regression tests · 14 December 2026
+
+The C test lets a callback finish before its caller begins waiting. The original runner called both interpreter hooks. The patched runner wakes the caller without invoking either hook. The hooks are stand-ins. Nested callbacks, real interpreter state and shutdown still need separate coverage.
+
+Each comparison used this proposal alone on macOS ARM64. Results are listed in the order before and after.
+
+- `tests/foreignCallback.c` · 3 FAIL → 3 PASS
+
+Use two clean checkouts of the revision below. In the first, apply only `vm-7-cog-same-thread-runner-callback-from-other-thread-tests.diff` using `git apply`. In the second, follow the full patch instructions below. The full patch already includes the new tests.
+
+Build the VM at the recorded revision on macOS ARM64 for each variant. Set B to the absolute path of that variant’s completed 64-bit CMake build directory. The C test uses the generated headers and compiles the source under test directly. Run each command three times from the checkout root. A test failure exits with a nonzero status. Check the failure message to exclude setup errors.
+
+```sh
+sh tests/foreignCallback.sh "$B"
+```
+
+## Earlier review · 13 December 2026
+
+Review the handling of a callback delivered on a different thread. A successful build does not settle callback lifetime or scheduling.
+
+Patched only. The stock binary skipped the same-thread case. The prepared image on the combined build opted in with PHARO_FFI_CALLBACK_FROM_OTHER_THREAD=1. There is no paired failure for that case.
+
+## Source
+
+https://github.com/pharo-project/pharo-vm/tree/0b4d5a5d8e817d5998b6944ed59fead8061ca383
+
+Use a separate checkout of the commit below. Set PATCH to the full path of vm-7-cog-same-thread-runner-callback-from-other-thread.patch.
+
+```sh
+git rev-parse HEAD
+# Expected 0b4d5a5d8e817d5998b6944ed59fead8061ca383
+git apply --check "$PATCH"
+git apply "$PATCH"
+```
+
+Regenerate the VM from its Smalltalk sources when applicable. Rebuild the core and affected plugins. Use the same image for both builds. VMMaker tests require the test methods in both simulator images. See the project README for the other changes present in the comparison.
+
+### Changed files
+
+- include/pharovm/ffi/callbacks.h
+- src/ffi/callbacks/callbackPrimitives.c
+- src/ffi/callbacks/callbacks.c
+- src/ffi/sameThread/sameThread.c
+- tests/foreignCallback.c
+- tests/foreignCallback.sh
+
+### Focused checks
+
+Each line lists the check, before and after. A dash means no result was recorded.
+
+- TFUFFICallbackTest>>testCallbacksInOtherThread · same-thread runner · SKIP · PASS
+- Worker runner · PASS · PASS
+
+Test conditions and limitations are at https://www.awohl.com/pharo_bugs1/methods.html
+
+AI-assisted review material. Review each change independently and run the project’s own checks in a disposable checkout. Original review on 13 December 2026. Regression tests added on 14 December 2026.

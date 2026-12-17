@@ -1,0 +1,71 @@
+﻿# Image 43 · SpEasy skips
+
+## Problem
+
+Easy presenters raise MessageNotUnderstood for sort notification registration and nested tree path lookup.
+
+## Proposed fix
+
+Forward sorting-block notifications and conversions between index paths and item paths to the respective content views.
+
+### Changed lines · `src/Spec2-ListView/SpEasyColumnViewPresenter.class.st` (excerpt)
+
+```diff
++	contentView whenSortingBlockChangedDo: aBlock
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/image-43-speasy-skips.patch
+
+Report · https://www.awohl.com/pharo_bugs1/image.html#image-43
+
+---
+
+## Regression tests · 14 December 2026
+
+The original Easy presenters raised MessageNotUnderstood on sort notification registration and nested path lookup. The new tests check one forwarded sort notification and a round trip between index and item paths. The six existing skips are unchanged. These checks do not exercise a native widget.
+
+Each comparison used this proposal alone on macOS ARM64. Results are listed in the order before and after.
+
+- `SpEasyColumnViewPresenterTest>>testEasyColumnAnnouncesContentSortChange` · 3 ERROR → 3 PASS
+- `SpEasyTreeColumnViewPresenterTest>>testNestedPathsRoundTripThroughEasyPresenter` · 3 ERROR → 3 PASS
+
+Full classes, one run per variant
+
+- `SpEasyColumnViewPresenterTest` · 24 PASS, 1 ERROR, 3 SKIP → 25 PASS, 3 SKIP
+- `SpEasyTreeColumnViewPresenterTest` · 28 PASS, 1 ERROR, 3 SKIP → 29 PASS, 3 SKIP
+
+Use two clean checkouts of the revision below. In the first, apply only `image-43-speasy-skips-tests.diff` using `git apply`. In the second, follow the full patch instructions below. The full patch already includes the new tests.
+
+Load the changed Tonel definitions for each checkout into separate copies of Pharo 15 build 257 with stock ARM64 Cog. The recorded runs used the same headless display setup on each side. Run each selector above three times in SUnit, then run its full test class once. The full class counts include the new tests.
+
+## Earlier review · 13 December 2026
+
+Review the Easy list and tree presenters against the API exercised by the shared adapter tests.
+
+Source loaded. Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources.
+
+## Source
+
+https://github.com/pharo-spec/Spec/tree/6b089f6402839fcb00149d9149676184318a1849
+
+Use a separate checkout of the commit below. Set PATCH to the full path of image-43-speasy-skips.patch.
+
+```sh
+git rev-parse HEAD
+# Expected 6b089f6402839fcb00149d9149676184318a1849
+git apply --check "$PATCH"
+git apply "$PATCH"
+```
+
+Load the changed definitions into a fresh image. For a behavioral comparison, load the same test definitions on the baseline first. Run the listed SUnit selectors with their parameters and compare results. Review setup, skip and expectation changes independently.
+
+### Changed files
+
+- src/Spec2-ListView/SpEasyColumnViewPresenter.class.st
+- src/Spec2-ListView/SpAbstractEasyTreeListViewPresenter.class.st
+- src/Spec2-ListView-Tests/SpEasyColumnViewPresenterTest.class.st
+- src/Spec2-ListView-Tests/SpEasyTreeColumnViewPresenterTest.class.st
+
+Test conditions and limitations are at https://www.awohl.com/pharo_bugs1/methods.html
+
+AI-assisted review material. No upstream submission or acceptance is implied. Review each change independently and run the project’s own checks in a disposable checkout. Original review on 13 December 2026. Regression tests added on 14 December 2026.

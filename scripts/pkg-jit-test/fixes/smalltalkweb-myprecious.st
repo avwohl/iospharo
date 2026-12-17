@@ -81,3 +81,20 @@ add value: #MpTcpMiddlewareTest value: #testStopsReceivingWhenOtherSideClosesCon
 	connectionA disconnect.
 	self waitWhile: [ connectionB isReceptionStarted ] timeout: 2 seconds.
 	self deny: connectionB isReceptionStarted'.
+
+"The simultaneous proxy requests each have an internal response timeout
+ as well as the test semaphore deadline. With cold message serializers on
+ Rosetta either 500 ms timer could expire first. Give each fresh test
+ middleware a bounded response interval and let a remote timeout surface
+ before the outer deadline. Both requests still run concurrently."
+
+[ :selector | | original |
+	original := (MpMiddlewareTest >> selector) sourceCode.
+	fix value: #MpMiddlewareTest value: selector
+		value: [ :source | (source includesSubstring: 'signaledWithinMilliseconds: 500')
+			and: [ source includesSubstring: 'valueHolderA1 := self newValueHolder.' ] ]
+		value: ((original copyReplaceAll: 'valueHolderA1 := self newValueHolder.' with:
+'self allMiddleware do: [ :each | each receptionTimeoutDuration: 2 seconds ].
+	valueHolderA1 := self newValueHolder.')
+			copyReplaceAll: 'signaledWithinMilliseconds: 500' with: 'signaledWithinMilliseconds: 3000')
+] value: #testMessagesInDifferentProcessesGetValidResponses.

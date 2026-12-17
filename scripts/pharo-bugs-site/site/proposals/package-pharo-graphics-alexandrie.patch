@@ -1,0 +1,23 @@
+diff --git a/src/Alexandrie-FreeType-Tests/AeFTLibraryResource.class.st b/src/Alexandrie-FreeType-Tests/AeFTLibraryResource.class.st
+--- a/src/Alexandrie-FreeType-Tests/AeFTLibraryResource.class.st
++++ b/src/Alexandrie-FreeType-Tests/AeFTLibraryResource.class.st
+@@ -68,18 +68,9 @@
+ 
+ { #category : #running }
+ AeFTLibraryResource >> tearDown [
+-
+-	sourceSansProRegular externallyFree.
+ 	sourceSansProRegular := nil.
+-
+-	sourceSansProBold externallyFree.
+-	sourceSansProBold  := nil.
+-
+-	emojiFTFace externallyFree.
++	sourceSansProBold := nil.
+ 	emojiFTFace := nil.
+-	
+-	library externallyFree.
+ 	library := nil.
+-
+ 	super tearDown
+ ]

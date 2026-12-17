@@ -1,0 +1,55 @@
+﻿# moosetechnology/Famix-Fortran · moosetechnology famix fortran
+
+## Problem
+
+The Fortran UDT packages can load before their Fortran77 entities and generator.
+
+## Proposed fix
+
+Declare the matching Fortran77 prerequisite for each UDT package in both baseline paths.
+
+### Changed lines · `src/BaselineOfFamixFortran/BaselineOfFamixFortran.class.st` (excerpt)
+
+```diff
+-		package: 'Famix-FortranUDT-Entities';
+-		package: 'Famix-FortranUDT-Generator'.
++		package: 'Famix-FortranUDT-Entities'
++		with: [ spec requires: #( 'Famix-Fortran77-Entities' ) ];
++		package: 'Famix-FortranUDT-Generator'
++		with: [ spec requires: #( 'Famix-Fortran77-Generator' ) ].
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/package-moosetechnology-famix-fortran.patch
+
+Report · https://www.awohl.com/pharo_bugs1/bugs/package-moosetechnology-famix-fortran.html
+
+---
+
+Declare dependencies on the Fortran77 entities and generator before loading dependent packages.
+
+## Review status
+
+Source check. The patch applies to the pinned source. Changed Tonel class and extension files were parsed in Pharo. Dependency resolution and a clean load of this specific checkout were not established.
+
+## Source
+
+https://github.com/moosetechnology/Famix-Fortran/tree/649bc14414a09960b13c0065fe992b1ad9313fe0
+
+Use a separate checkout of the commit below. Set PATCH to the full path of package-moosetechnology-famix-fortran.patch.
+
+```sh
+git rev-parse HEAD
+# Expected 649bc14414a09960b13c0065fe992b1ad9313fe0
+git apply --check "$PATCH"
+git apply "$PATCH"
+```
+
+Load the changed definitions into a fresh image. For a behavioral comparison, load the same test definitions on the baseline first. Run the listed SUnit selectors with their parameters and compare results. Review setup, skip and expectation changes independently.
+
+### Changed files
+
+- src/BaselineOfFamixFortran/BaselineOfFamixFortran.class.st
+
+Test conditions and limitations are at https://www.awohl.com/pharo_bugs1/methods.html
+
+AI-assisted review material. No upstream submission or acceptance is implied. Review each change independently and run the project’s own checks in a disposable checkout. This report is dated 13 December 2026.

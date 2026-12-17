@@ -1,0 +1,42 @@
+diff --git a/OpenSmock-Iconography-Tests/AntDesignIconsLibraryTest.class.st b/OpenSmock-Iconography-Tests/AntDesignIconsLibraryTest.class.st
+--- a/OpenSmock-Iconography-Tests/AntDesignIconsLibraryTest.class.st
++++ b/OpenSmock-Iconography-Tests/AntDesignIconsLibraryTest.class.st
+@@ -74,12 +74,11 @@
+ ]
+ 
+ { #category : #running }
+-AntDesignIconsLibraryTest >> removeGeneratedMethods [ 
+-
+-	"remove generated methods"
+-	SmockTestIconExport class removeSelector: #iconCheckCircleFilled32x32.
+-	SmockTestIconExport class removeSelector: #iconCheckCircleFilled32x16.
+-	SmockTestIconExport class removeSelector: #iconCheckCircleFilled16x16.
++AntDesignIconsLibraryTest >> removeGeneratedMethods [
++	"remove generated methods; remove only the selectors that exist (Pharo 14 removeSelector: fails on an absent selector)"
++	#(#iconCheckCircleFilled32x32 #iconCheckCircleFilled32x16 #iconCheckCircleFilled16x16) do: [ :each |
++		(SmockTestIconExport class includesSelector: each)
++			ifTrue: [ SmockTestIconExport class removeSelector: each ] ]
+ ]
+ 
+ { #category : #running }
+diff --git a/OpenSmock-Iconography-Tests/MaterialDesignIcons4LibraryTest.class.st b/OpenSmock-Iconography-Tests/MaterialDesignIcons4LibraryTest.class.st
+--- a/OpenSmock-Iconography-Tests/MaterialDesignIcons4LibraryTest.class.st
++++ b/OpenSmock-Iconography-Tests/MaterialDesignIcons4LibraryTest.class.st
+@@ -66,12 +66,11 @@
+ ]
+ 
+ { #category : #running }
+-MaterialDesignIcons4LibraryTest >> removeGeneratedMethods [ 
+-
+-	"remove generated methods"
+-	SmockTestIconExport class removeSelector: #iconCheckCircleFilled32x32.
+-	SmockTestIconExport class removeSelector: #iconCheckCircleFilled32x16.
+-	SmockTestIconExport class removeSelector: #iconCheckCircleFilled16x16.
++MaterialDesignIcons4LibraryTest >> removeGeneratedMethods [
++	"remove generated methods; remove only the selectors that exist (Pharo 14 removeSelector: fails on an absent selector)"
++	#(#iconCheckCircleFilled32x32 #iconCheckCircleFilled32x16 #iconCheckCircleFilled16x16) do: [ :each |
++		(SmockTestIconExport class includesSelector: each)
++			ifTrue: [ SmockTestIconExport class removeSelector: each ] ]
+ ]
+ 
+ { #category : #running }

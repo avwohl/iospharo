@@ -1,0 +1,34 @@
+diff --git a/src/AST-Core-Tests/OCParserTest.class.st b/src/AST-Core-Tests/OCParserTest.class.st
+--- a/src/AST-Core-Tests/OCParserTest.class.st
++++ b/src/AST-Core-Tests/OCParserTest.class.st
+@@ -1209,13 +1209,10 @@
+ { #category : 'tests' }
+ OCParserTest >> testParseExpressionDontFreeze [
+ 
+-	"This test is here to chark that CI does not freeze or crash on code error."
+-	"The test sould just 'fail' gracefully."
+-	<expectedFailure>
+-
+-	"Force a parse error (from a simple tool class).
+-	The image (and CI) should not freeze :)"
+-	self parserClass parseExpression: '#'
++	"This test checks that the image (and CI) does not freeze or crash on a code error.
++	The parse error must be reported gracefully, as an OCCodeError."
++
++	self should: [ self parserClass parseExpression: '#' ] raise: OCCodeError
+ ]
+ 
+ { #category : 'tests - parsing' }
+@@ -2040,11 +2037,9 @@
+ { #category : 'error testing' }
+ OCParserTest >> testUnclosedTemporariesErrorNodeContainsRightValue [
+ 	| tree |
+-	self skip. 
+-	"This test has an extra space on the server but not locally."
+ 	tree := self parseFaultyExpression: '| faulty temporaries'.
+ 	self assert: tree isEnglobingError.
+-	self assert: tree formattedCode  equals: '| faulty temporaries |', String cr
++	self assert: tree formattedCode equals: '| faulty temporaries |', String cr
+ ]
+ 
+ { #category : 'error testing' }

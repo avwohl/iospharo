@@ -1,0 +1,71 @@
+diff --git a/src/Spec2-ListView/SpEasyColumnViewPresenter.class.st b/src/Spec2-ListView/SpEasyColumnViewPresenter.class.st
+--- a/src/Spec2-ListView/SpEasyColumnViewPresenter.class.st
++++ b/src/Spec2-ListView/SpEasyColumnViewPresenter.class.st
+@@ -246,3 +246,10 @@
+ 	
+ 	contentView whenSelectedItemChangedDo: aBlock
+ ]
++
++{ #category : 'api' }
++SpEasyColumnViewPresenter >> whenSortingBlockChangedDo: aBlock [
++	"Inform when the sorting block changed.  See SpAbstractListPresenter>>#whenSortingBlockChangedDo:"
++
++	contentView whenSortingBlockChangedDo: aBlock
++]
+diff --git a/src/Spec2-ListView/SpAbstractEasyTreeListViewPresenter.class.st b/src/Spec2-ListView/SpAbstractEasyTreeListViewPresenter.class.st
+--- a/src/Spec2-ListView/SpAbstractEasyTreeListViewPresenter.class.st
++++ b/src/Spec2-ListView/SpAbstractEasyTreeListViewPresenter.class.st
+@@ -392,3 +392,17 @@
+ 	
+ 	contentView whenShowColumnHeadersChangedDo: aBlock
+ ]
++
++{ #category : 'private' }
++SpAbstractEasyTreeListViewPresenter >> pathItemOf: aPath [
++	"answer an array of items following a path. 
++	 e.g. #(1 2 3) = { item1. item2. item3 }"
++
++	^ contentView pathItemOf: aPath
++]
++
++{ #category : 'private' }
++SpAbstractEasyTreeListViewPresenter >> pathIndexOf: anArrayOfElements [
++
++	^ contentView pathIndexOf: anArrayOfElements
++]
+diff --git a/src/Spec2-ListView-Tests/SpEasyColumnViewPresenterTest.class.st b/src/Spec2-ListView-Tests/SpEasyColumnViewPresenterTest.class.st
+index f513360..0ad0f53 100644
+--- a/src/Spec2-ListView-Tests/SpEasyColumnViewPresenterTest.class.st
++++ b/src/Spec2-ListView-Tests/SpEasyColumnViewPresenterTest.class.st
+@@ -46,3 +46,13 @@ SpEasyColumnViewPresenterTest >> testSortingBlock [
+ 	"this does not has sense in a column (or table) view."
+ 	self skip
+ ]
++
++{ #category : 'tests' }
++SpEasyColumnViewPresenterTest >> testEasyColumnAnnouncesContentSortChange [
++
++	| changes |
++	changes := 0.
++	presenter whenSortingBlockChangedDo: [ :block | changes := changes + 1 ].
++	presenter contentView sortingBlock: [ :a :b | a > b ].
++	self assert: changes equals: 1
++]
+diff --git a/src/Spec2-ListView-Tests/SpEasyTreeColumnViewPresenterTest.class.st b/src/Spec2-ListView-Tests/SpEasyTreeColumnViewPresenterTest.class.st
+index 5f82600..70e3e2f 100644
+--- a/src/Spec2-ListView-Tests/SpEasyTreeColumnViewPresenterTest.class.st
++++ b/src/Spec2-ListView-Tests/SpEasyTreeColumnViewPresenterTest.class.st
+@@ -40,3 +40,13 @@ SpEasyTreeColumnViewPresenterTest >> testPathItemOf [
+ 
+ 	self skip
+ ]
++
++{ #category : 'tests' }
++SpEasyTreeColumnViewPresenterTest >> testNestedPathsRoundTripThroughEasyPresenter [
++
++	presenter
++		roots: #(1 2);
++		children: [ :n | n < 100 ifTrue: [ { n * 10. n * 10 + 1 } ] ifFalse: [ #() ] ].
++	self assert: (presenter pathItemOf: #(2 2 1)) equals: #(2 21 210).
++	self assert: (presenter pathIndexOf: #(2 21 210)) equals: #(2 2 1)
++]
