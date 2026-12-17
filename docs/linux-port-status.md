@@ -1,5 +1,7 @@
 # x86_64 / Linux build status
 
+> Historical notes. See [Desktop clients](desktop-clients.md) for current builds and tests.
+
 Status of building the clean C++ VM (with JIT) for **x86_64 Linux**. The arm64
 JIT redesign happens on `jit`; this x86 work lives on `jit-x86` and is merged
 back into `jit` deliberately (never pushed straight onto it).

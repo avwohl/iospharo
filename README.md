@@ -1,6 +1,6 @@
 # iospharo
 
-A Pharo Smalltalk VM for iOS and macOS, written in C++.
+A Pharo Smalltalk VM written in C++ for iOS, macOS, Linux and Windows.
 
 ## Overview
 
@@ -14,6 +14,8 @@ does not support them.
 
 ## Status
 
+- [Linux and Windows desktop previews](docs/desktop-clients.md) run Pharo
+  14 and 15 on x86-64 and ARM64. The results below predate the desktop ports.
 - The full Pharo 14 SUnit suite (2154 classes, 28412 tests): 28198 pass
   and 219 skip.  Pharo 13 (2047 classes, 28077 tests): 27930 pass and 182
   skip.  The tests that do not pass are a live network query and

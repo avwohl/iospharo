@@ -12,8 +12,9 @@ case $arch in
     amd64) cpu=X86-64 ;;
     *) echo "Unsupported Debian architecture $arch" >&2; exit 1 ;;
 esac
-stage=$(mktemp -d)
-trap 'rm -rf "$stage"' EXIT
+temp=$(mktemp -d)
+trap 'rm -rf "$temp"' EXIT
+stage=$temp/debian/iospharo
 mkdir -p "$stage"/{DEBIAN,usr/bin,usr/lib/iospharo,usr/share/doc/iospharo} "$out"
 for binary in iospharo iospharo-cli libtty.so; do
     LC_ALL=C readelf -h "$build/$binary" | grep -F "$cpu" >/dev/null
@@ -29,11 +30,8 @@ install -Dm644 "$root/iospharo/Assets.xcassets/AppIcon.appiconset/icon_256x256.p
 cat "$root/LICENSE" "$root/THIRD_PARTY_LICENSES" > "$stage/usr/share/doc/iospharo/copyright"
 # Use the distribution's shared-library metadata for direct imports. Pharo
 # discovers SDL2, Cairo and FreeType at runtime, outside the ELF import table.
-mkdir "$stage/debian"
-touch "$stage/debian/control"
-deps=$(cd "$stage" && dpkg-shlibdeps -O usr/lib/iospharo/* | sed -n 's/^shlibs:Depends=//p')
-rm "$stage/debian/control"
-rmdir "$stage/debian"
+touch "$temp/debian/control"
+deps=$(cd "$temp" && dpkg-shlibdeps -O debian/iospharo/usr/lib/iospharo/* | sed -n 's/^shlibs:Depends=//p')
 test -n "$deps"
 cat > "$stage/DEBIAN/control" <<END
 Package: iospharo

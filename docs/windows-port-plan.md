@@ -1,5 +1,7 @@
 # Windows Port Plan — iospharo-jit (branch `jit`)
 
+> Historical notes. See [Desktop clients](desktop-clients.md) for current builds and tests.
+
 > Produced 2026-06-27 from an 11-agent gap-analysis workflow (7 subsystem
 > readers + 3 adversarial JIT-ABI verifiers + synthesis). All file:line
 > references were current at HEAD `9bc6a10f`.

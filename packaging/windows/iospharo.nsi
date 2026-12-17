@@ -114,8 +114,9 @@ Section "Uninstall"
     DeleteRegKey HKCU "Software\Classes\iospharo.PharoImage"
     ; Only remove the .image mapping if it is still ours
     ReadRegStr $0 HKCU "Software\Classes\.image" ""
-    StrCmp $0 "iospharo.PharoImage" 0 +2
-    DeleteRegKey HKCU "Software\Classes\.image"
+    StrCmp $0 "iospharo.PharoImage" 0 +3
+    DeleteRegValue HKCU "Software\Classes\.image" ""
+    DeleteRegKey /ifempty HKCU "Software\Classes\.image"
 SectionEnd
 
 !insertmacro MUI_FUNCTION_DESCRIPTION_BEGIN
