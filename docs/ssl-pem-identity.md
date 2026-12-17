@@ -1,65 +1,90 @@
-# SqueakSSL: server certificate from a PEM file
+# Serving HTTPS from a PEM file
 
-## What the plugin does
+Pass the absolute path of a PEM file to `ZnSecureServer>>certificate:`.
+Use a regular file of at most 256 KiB containing a leaf certificate and its
+matching unencrypted private key. The server reads them when accepting a
+connection. If setup fails, the plugin returns `SQSSL_GENERIC_ERROR` and
+the handle can retry with a corrected path. Neither backend asks for a
+password. The plugin clears its temporary file buffer after parsing.
 
-Zodiac says that the certificate name of a server session is the full path of
-a .pem file (`ZdcPluginSSLSession>>certificateName:`).  `ZnSecureServer`
-passes that path to the plugin.
+- On Apple platforms, SqueakSSL creates a [SecIdentity](https://developer.apple.com/documentation/security/secidentitycreate(_:_:_:))
+  directly from the certificate and key. An absolute server path never
+  falls back to a keychain search. Other certificate names keep their
+  existing lookup behavior. CMake checks the SDK for a public declaration
+  of `SecIdentityCreate`. A build without it rejects server PEM paths.
+- Apple uses the first certificate only. The reader accepts RSA PKCS#1
+  and EC SEC1 keys, including keys wrapped in PKCS#8. EC keys need an
+  uncompressed public point. The reader converts that point and scalar
+  to [Apple's external key format](https://developer.apple.com/documentation/security/seckeycopyexternalrepresentation(_:_:)).
+- The OpenSSL backend reads the PEM once and [installs the pair and chain](https://docs.openssl.org/master/man3/SSL_CTX_use_certificate/)
+  on the individual connection. The platform's normal key policy applies.
 
-When the certificate name starts with `/`, the macOS plugin
-(`src/vm/plugins/sqMacSSL.c`) does these steps:
+## Native tests
 
-1. It reads the file (a regular file, 256 KB at most).
-2. It takes the first CERTIFICATE block and the first private key block.
-   The key block is `RSA PRIVATE KEY` (PKCS#1), `PRIVATE KEY` (PKCS#8) or
-   `EC PRIVATE KEY`.  The plugin refuses an `ENCRYPTED PRIVATE KEY` block.
-3. It builds a PKCS#12 blob in memory with CommonCrypto.
-4. It imports the blob with `SecPKCS12Import` and the option
-   `kSecImportToMemoryOnly` (public API, macOS 15 and iOS 18).
-5. It gives the identity to `SSLSetCertificate`.
+Build with `PHARO_WITH_CRYPTO=ON` and run the following from the repository
+root. Use the path to your build tree and have the OpenSSL CLI on PATH.
 
-The identity stays in process memory.  The code does not create, open, search
-or change a keychain.  The code does not use a private API.  A file that is
-missing, unreadable or wrong gives a failed setup, and the accept answers
-`SQSSL_GENERIC_ERROR`.  With a log level above 0 a line goes to stderr.
+```sh
+cmake --build build --target test_ssl_pem
+python3 scripts/test_ssl_pem.py build/test_ssl_pem
+```
 
-When the system is older than macOS 15 or iOS 18, the setup fails with a log
-line.  There is no fall back to a keychain.
+The driver generates temporary RSA-2048 and P-256 keys. It exercises the
+plugin API in memory, sends an encrypted message and checks the plaintext.
+Each rejected input is followed by a successful handshake on the same
+server handle. The negative cases cover encrypted, missing, malformed,
+oversized and mismatched inputs, plus a FIFO on Unix.
 
-A certificate name that does not start with `/` keeps the old behavior: a
-keychain query by subject.
+On 17 December 2026, all 17 cases passed on macOS ARM64, macOS x86-64
+under Rosetta, the ARM64 iOS 27.3 simulator and
+[Linux CI](https://github.com/avwohl/iospharo/actions/runs/50027221079).
+The iOS device library built with the JIT disabled. No physical device
+was used. On macOS the same cases passed with AddressSanitizer and
+UndefinedBehaviorSanitizer on the Apple backend and OpenSSL 3.5 and 4.1.
 
-## What `SecPKCS12Import` accepts (measured, macOS 27, 2026-11-17)
+## Pharo 15 comparison, 17 December 2026
 
-With `kSecImportToMemoryOnly`, and a blob made by the plugin code:
+These results use build 257 (`0428306`) on macOS 27.3. Both builds used
+the same disposable image on ARM64 and x86-64 under Rosetta. The baseline
+was `ed337a41` and the implementation was `e838f948`.
 
-- No MAC: status -26275 (errSecDecode).  The blob needs a MAC.
-- Unencrypted `keyBag` with a MAC: status 0, one item, but no identity.
-- `pkcs8ShroudedKeyBag` with 3DES (pbeWithSHAAnd3-KeyTripleDES-CBC) and a
-  MAC: identity.
-- `pkcs8ShroudedKeyBag` with PBES2 (PBKDF2-HMAC-SHA256, AES-256-CBC) and a
-  MAC: identity.  The plugin uses this form.
-- A blob from OpenSSL 4 (default) and from `-legacy` with password `x`:
-  identity.  A blob from `-legacy` with an empty password: -25293.  The
-  plugin uses a fixed non-empty password.
+| Check | Baseline | With PEM support |
+|---|---|---|
+| HTTPS GET | Connection closed | `secure` |
+| Missing file, certificate without key, garbage | All three closed | All three closed |
+| Two connections | Connection closed | `secure` twice |
+| Stop and restart | Connection closed | `secure` twice |
+| Re-enabled Teapot HTTPS test | Timed out on both | Passed on both |
 
-The password protects only a blob that never leaves the process.
+The six connection probes also closed on stock ARM64 Cog. The Teapot
+fixture uses a public 1024-bit RSA key for this comparison only. The
+native tests use newly generated keys, including on Linux.
 
-## Not covered
+### Reproduce the focused test
 
-- A chain with more than one certificate: the plugin uses only the first certificate.
-- An encrypted private key.
-- macOS older than 15.
-- Linux (`sqGenericSSL.c`): the file loads with `SSL_use_certificate_chain_file`
-  and `SSL_use_PrivateKey_file` on the SSL object.  Only CI compiles this code.
-  OpenSSL with the default security level refuses the 1024-bit key of the
-  Teapot test ("ee key too small").
+Set `SSL_ZINC` and `SSL_TEAPOT` to local checkouts of
+[Zinc](https://github.com/svenvc/zinc/tree/00bdaf30b567f81bf986dde4f77de69be787897c)
+and [Teapot](https://github.com/zeroflag/Teapot/tree/e0e125da40bbde6cfddf38d1ebbf938d8f7eb3a5).
+The links identify the exact source used for the comparison. Set `COG` to
+the absolute path to the stock Pharo executable, `BASE` to the clean image
+with its changes and sources alongside it, and `VM` to the absolute path
+to the `test_load_image` executable being tested. Leave loopback port 1443
+free for Teapot.
 
-## Tests
+```sh
+export SSL_ZINC SSL_TEAPOT
+export PHARO_WORK="$(mktemp -d)"
+export VMRUN_IMAGE="$PHARO_WORK/images/ssl.image"
+scripts/vmrun.sh prep "$COG" "$BASE" "$VMRUN_IMAGE" scripts/cogdiff/ssl_pem_setup.st
+scripts/vmrun.sh eval "$VM" scripts/cogdiff/ssl_pem_server.st
+scripts/vmrun.sh test "$VM" TeapotSslTest testHttpsGet
+```
 
-- `scripts/cogdiff/ssl_pem_server.st`: six checks, our VM against stock Cog.
-- Package row 89 (zeroflag/Teapot), `TeapotSslTest>>testHttpsGet`, with the
-  entry `/tmp/pharo-work/ssl89/zeroflag-teapot.st` that removes the `self skip`.
-
-The patch for stock Cog is a file for the owner to review.  Do not push the
-patch to a pharo-project repository.
+The setup script keeps the image's Zinc and Zodiac classes and adds
+`ZnSecureServer` from Zinc. Loading Teapot's full dependency set on this
+image left an obsolete `ZnConstants`, so HTTP requests failed before TLS.
+The script loads Teapot's core and tests, limits the listener to loopback
+and keeps the PEM in the run directory. The upstream test skips a
+commented-out GET. The script activates the request and compares the
+response body with `secure` because `ZnEasy get:` returns a response object.
+This focused result leaves the historical package totals unchanged.
