@@ -17,6 +17,7 @@
 
 #include "Platform.hpp"
 #include "DisplaySurface.hpp"
+#include "LinuxServices.hpp"
 
 #include <sys/mman.h>
 #include <unistd.h>
@@ -24,19 +25,23 @@
 #include <cstring>
 
 // =====================================================================
-// Headless Linux stubs for symbols normally provided by the iOS / Catalyst
-// host app (PlatformBridge.cpp).  test_load_image runs entirely without a
-// display, clipboard, or IME — these stubs let it link.
-// =====================================================================
-
+// Desktop services are installed by the GTK client before VM startup.
 namespace pharo {
 DisplaySurface* gDisplaySurface = nullptr;
 }
 
-extern "C" const char* vm_getClipboardText(void) { return ""; }
-extern "C" void vm_setClipboardText(const char* /*text*/) {}
-extern "C" void vm_startTextInput(void) {}
-extern "C" void vm_stopTextInput(void) {}
+extern "C" const char* vm_getClipboardText() {
+    return pharo::linuxServices.clipboard ? pharo::linuxServices.clipboard() : "";
+}
+extern "C" void vm_setClipboardText(const char* text) {
+    if (pharo::linuxServices.setClipboard) pharo::linuxServices.setClipboard(text);
+}
+extern "C" void vm_startTextInput() {
+    if (pharo::linuxServices.textInput) pharo::linuxServices.textInput(true);
+}
+extern "C" void vm_stopTextInput() {
+    if (pharo::linuxServices.textInput) pharo::linuxServices.textInput(false);
+}
 
 namespace pharo {
 namespace platform {

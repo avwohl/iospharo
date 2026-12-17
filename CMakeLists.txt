@@ -134,7 +134,7 @@ if(CMAKE_OSX_ARCHITECTURES MATCHES "arm64")
     set(PHARO_TARGET_ARM64 TRUE)
 elseif(CMAKE_OSX_ARCHITECTURES)
     set(PHARO_TARGET_ARM64 FALSE)
-elseif(CMAKE_SYSTEM_PROCESSOR MATCHES "arm64|aarch64")
+elseif(CMAKE_SYSTEM_PROCESSOR MATCHES "^(arm64|aarch64|ARM64|AARCH64)$")
     set(PHARO_TARGET_ARM64 TRUE)
 else()
     set(PHARO_TARGET_ARM64 FALSE)
@@ -328,10 +328,11 @@ elseif(WIN32)
     # src/vm/plugins/winsock_compat.h (milestone 3).  It stays in VM_SOURCES;
     # ws2_32 is linked below.  (The old SocketPlugin_win_stub.cpp remains in the
     # tree as a fallback but is no longer compiled.)
-    # TrampolineAsm.S is the ARM64-only hand-written J2J trampoline (it
-    # preprocesses to empty on x86-64); drop it to sidestep the GAS-vs-MASM
-    # assembler-dialect question for milestone 1.
-    list(REMOVE_ITEM VM_SOURCES src/vm/jit/TrampolineAsm.S)
+    # LLVM-MinGW assembles the ARM64 source as COFF. The ARM64 machine
+    # code frame implementation also needs its OSR resume entry point.
+    if(NOT PHARO_TARGET_ARM64)
+        list(REMOVE_ITEM VM_SOURCES src/vm/jit/TrampolineAsm.S)
+    endif()
 endif()
 
 # Per-arch helper for the JIT trampoline JM_SIZE sentinel.  Only one of
@@ -347,7 +348,14 @@ endif()
 #   - real iOS devices (ios-arm64 slice) -> OFF (no MAP_JIT / JIT entitlement);
 #   - native macOS / Linux -> ON.
 if(DEFINED PHARO_JIT_ENABLED)
-    set(_PHARO_JIT_ON ${PHARO_JIT_ENABLED})
+    if(PHARO_JIT_ENABLED)
+        set(_PHARO_JIT_ON 1)
+    else()
+        set(_PHARO_JIT_ON 0)
+    endif()
+elseif(WIN32 AND PHARO_TARGET_ARM64)
+    # Native ARM64 Windows defaults to the interpreter until JIT parity is verified.
+    set(_PHARO_JIT_ON 0)
 elseif(CMAKE_SYSTEM_NAME STREQUAL "iOS")
     if(XCFRAMEWORK_PLATFORM STREQUAL "ios-arm64_x86_64-maccatalyst")
         set(_PHARO_JIT_ON 1)
@@ -430,7 +438,7 @@ message(STATUS "Diagnostic knobs: ${PHARO_DIAG_KNOBS} (OFF = compiled out; -DPHA
 # baseline behavior is preserved; flip ON for benchmarking and correctness
 # tests (`-DPHARO_ASM_TRAMPOLINE=ON`).
 option(PHARO_ASM_TRAMPOLINE "Use hand-written ARM64 J2J trampoline" ON)
-if(PHARO_ASM_TRAMPOLINE AND PHARO_TARGET_ARM64)
+if(PHARO_ASM_TRAMPOLINE AND PHARO_TARGET_ARM64 AND _PHARO_JIT_ON)
     target_compile_definitions(PharoVMCore PUBLIC PHARO_ASM_TRAMPOLINE=1)
     message(STATUS "J2J trampoline: ARM64 hand-written")
 else()
@@ -838,16 +846,18 @@ if(NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
         # back to the 14px bitmap StrikeFont (testHugeFontIsHuge, run-#6
         # triage 2026-07-03).  DLL set vendored from the official Pharo VM
         # distribution (see third_party/windows-runtime-dlls/README.md).
-        foreach(_ftdll libfreetype-6.dll libpng16.dll zlib1.dll
-                libbz2-1.dll libharfbuzz-0.dll
-                libcairo-2.dll libpixman-1-0.dll libfontconfig-1.dll
-                libexpat-1.dll)
-            add_custom_command(TARGET test_load_image POST_BUILD
-                COMMAND ${CMAKE_COMMAND} -E copy_if_different
-                    "${CMAKE_CURRENT_SOURCE_DIR}/third_party/windows-runtime-dlls/${_ftdll}"
-                    "$<TARGET_FILE_DIR:test_load_image>/${_ftdll}"
-                VERBATIM)
-        endforeach()
+        if(NOT PHARO_TARGET_ARM64)
+            foreach(_ftdll libfreetype-6.dll libpng16.dll zlib1.dll
+                    libbz2-1.dll libharfbuzz-0.dll
+                    libcairo-2.dll libpixman-1-0.dll libfontconfig-1.dll
+                    libexpat-1.dll)
+                add_custom_command(TARGET test_load_image POST_BUILD
+                    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                        "${CMAKE_CURRENT_SOURCE_DIR}/third_party/windows-runtime-dlls/${_ftdll}"
+                        "$<TARGET_FILE_DIR:test_load_image>/${_ftdll}"
+                    VERBATIM)
+            endforeach()
+        endif()
     endif()
 
     # TFFI unit-test fixture library: the image's TFUFFI*/TF* suites call out
@@ -1009,3 +1019,10 @@ endif()
 message(STATUS "PharoVM Clean C++ configured")
 message(STATUS "  Build tests with: cmake --build build -- test_load_image test_platform")
 message(STATUS "  For Swift apps, use Xcode with the bridging header")
+
+# The desktop host is independent of the Apple application and optional for
+# servers. Enable explicitly on Linux to add GTK and the image library.
+option(PHARO_DESKTOP "Build the interactive desktop client and console" ${WIN32})
+if(PHARO_DESKTOP AND (WIN32 OR CMAKE_SYSTEM_NAME STREQUAL "Linux"))
+    add_subdirectory(src/desktop)
+endif()

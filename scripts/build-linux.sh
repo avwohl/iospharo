@@ -5,8 +5,10 @@
 #   ./scripts/build-linux.sh                    # release build with JIT
 #   PHARO_DISABLE_LTO=1 ./scripts/build-linux.sh   # skip LTO (faster build)
 #
+# Desktop: PHARO_DESKTOP=ON ./scripts/build-linux.sh
+# Also install libgtk-4-dev libcurl4-openssl-dev libminizip-dev for the desktop.
 # Required system packages (Debian/Ubuntu):
-#   apt install build-essential cmake pkg-config libffi-dev libsdl2-dev
+#   apt install build-essential cmake pkg-config libffi-dev libsdl2-dev libssl-dev
 #
 # Required system packages (Fedora/RHEL):
 #   dnf install gcc-c++ cmake pkgconfig libffi-devel SDL2-devel
@@ -21,8 +23,8 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 cd "$REPO_ROOT"
 
-mkdir -p build
-cd build
+mkdir -p "${BUILD_DIR:-build}"
+cd "${BUILD_DIR:-build}"
 
 # Configure: assume Release; pass through PHARO_DISABLE_LTO if set.
 EXTRA_FLAGS=()
@@ -34,12 +36,12 @@ fi
 # (sqGenericSSL.c, linked against system libssl/libcrypto — needs libssl-dev).
 # Was OFF, which silently disabled native SHA1 and left HTTPS as ZdcPluginMissing.
 # Override with PHARO_WITH_CRYPTO=OFF in the environment for a crypto-less build.
-cmake .. \
+cmake "$REPO_ROOT" -DPHARO_DESKTOP="${PHARO_DESKTOP:-OFF}" \
     -DCMAKE_BUILD_TYPE=Release \
     -DPHARO_WITH_CRYPTO="${PHARO_WITH_CRYPTO:-ON}" \
     "${EXTRA_FLAGS[@]}"
 
-cmake --build . -j"$(nproc)"
+cmake --build . -j"${CMAKE_BUILD_PARALLEL_LEVEL:-$(nproc)}"
 
 echo
 echo "Build complete:"

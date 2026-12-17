@@ -12,6 +12,9 @@
 #include <cstring>
 #include <algorithm>
 #include <iostream>
+#ifdef _WIN32
+#include <filesystem>
+#endif
 
 namespace pharo {
 
@@ -30,7 +33,11 @@ LoadResult ImageLoader::load(const std::string& path, ObjectMemory& memory) {
     LoadResult result;
 
     // Open the image file
+#ifdef _WIN32
+    std::ifstream file(std::filesystem::u8path(path), std::ios::binary);
+#else
     std::ifstream file(path, std::ios::binary);
+#endif
     if (!file.is_open()) {
         result.error = "Cannot open image file: " + path;
         return result;

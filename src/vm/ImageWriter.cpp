@@ -16,6 +16,9 @@
 #include <cstdio>
 #include <cstring>
 #include <algorithm>
+#ifdef _WIN32
+#include <filesystem>
+#endif
 
 namespace pharo {
 
@@ -211,7 +214,14 @@ SaveResult ImageWriter::save(const std::string& path, ObjectMemory& memory,
 
     // Write to temporary file
     std::string tmpPath = path + ".tmp";
-    std::ofstream file(tmpPath, std::ios::binary | std::ios::trunc);
+#ifdef _WIN32
+    const auto tmp = std::filesystem::u8path(tmpPath);
+    const auto discard = [&] { _wremove(tmp.c_str()); };
+#else
+    const auto& tmp = tmpPath;
+    const auto discard = [&] { std::remove(tmp.c_str()); };
+#endif
+    std::ofstream file(tmp, std::ios::binary | std::ios::trunc);
     if (!file.is_open()) {
         result.error = "Cannot open " + tmpPath + " for writing";
         return result;
@@ -220,28 +230,36 @@ SaveResult ImageWriter::save(const std::string& path, ObjectMemory& memory,
     if (!writeHeader(file, header)) {
         result.error = "Failed to write image header";
         file.close();
-        std::remove(tmpPath.c_str());
+        discard();
         return result;
     }
 
     if (!writeHeapData(file, memory)) {
         result.error = "Failed to write heap data";
         file.close();
-        std::remove(tmpPath.c_str());
+        discard();
         return result;
     }
 
     file.close();
     if (!file.good()) {
         result.error = "Error closing temporary file";
-        std::remove(tmpPath.c_str());
+        discard();
         return result;
     }
 
-    // Atomic rename
+    // Windows CRT rename fails if the destination exists. Preserve the
+    // previous image until the replacement has been written successfully.
+#ifdef _WIN32
+    std::error_code ec;
+    std::filesystem::rename(tmp, std::filesystem::u8path(path), ec);
+    if (ec) {
+        result.error = "Failed to replace " + path + ": " + ec.message();
+#else
     if (std::rename(tmpPath.c_str(), path.c_str()) != 0) {
         result.error = "Failed to rename " + tmpPath + " to " + path + ": " + strerror(errno);
-        std::remove(tmpPath.c_str());
+#endif
+        discard();
         return result;
     }
 

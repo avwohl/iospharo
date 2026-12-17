@@ -39,8 +39,8 @@ namespace pharo {
 
 class Win32DisplaySurface : public DisplaySurface {
 public:
-    Win32DisplaySurface(int w, int h)
-        : width_(w), height_(h), pixels_(static_cast<size_t>(w) * h, 0xFF202020) {
+    Win32DisplaySurface(int w, int h, void (*onClose)() = nullptr)
+        : onClose_(onClose), width_(w), height_(h), pixels_(static_cast<size_t>(w) * h, 0xFF202020) {
         ZeroMemory(&bmi_, sizeof(bmi_));
         bmi_.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
         bmi_.bmiHeader.biWidth = w;
@@ -54,7 +54,7 @@ public:
     }
 
     ~Win32DisplaySurface() override {
-        if (hwnd_) PostMessageA(hwnd_, WM_CLOSE, 0, 0);
+        if (hwnd_) PostMessageW(hwnd_, WM_APP, 0, 0);
         if (thread_.joinable()) thread_.join();
     }
 
@@ -103,6 +103,8 @@ public:
     HWND hwnd() const { return hwnd_; }
 
 private:
+    void (*onClose_)();
+    wchar_t highSurrogate_ = 0;
     int width_;
     int height_;
     std::vector<uint32_t> pixels_;
@@ -129,16 +131,16 @@ private:
     // ---- window thread: owns the HWND + the message loop ----
     void windowThread() {
         HINSTANCE inst = GetModuleHandleA(nullptr);
-        WNDCLASSA wc;
+        WNDCLASSW wc;
         ZeroMemory(&wc, sizeof(wc));
         wc.lpfnWndProc = &Win32DisplaySurface::wndProc;
         wc.hInstance = inst;
-        wc.lpszClassName = "PharoVMWindow";
+        wc.lpszClassName = L"PharoVMWindow";
         wc.hCursor = LoadCursor(nullptr, IDC_ARROW);
-        RegisterClassA(&wc);
+        RegisterClassW(&wc);
         RECT r = {0, 0, width_, height_};
         AdjustWindowRect(&r, WS_OVERLAPPEDWINDOW, FALSE);
-        hwnd_ = CreateWindowA("PharoVMWindow", "Pharo (Windows VM)",
+        hwnd_ = CreateWindowW(L"PharoVMWindow", L"Pharo",
                               WS_OVERLAPPEDWINDOW | WS_VISIBLE,
                               CW_USEDEFAULT, CW_USEDEFAULT,
                               r.right - r.left, r.bottom - r.top,
@@ -149,10 +151,11 @@ private:
             UpdateWindow(hwnd_);
         }
         ready_.store(true, std::memory_order_release);
+        if (!hwnd_) return;
         MSG msg;
-        while (GetMessageA(&msg, nullptr, 0, 0) > 0) {
+        while (GetMessageW(&msg, nullptr, 0, 0) > 0) {
             TranslateMessage(&msg);
-            DispatchMessageA(&msg);
+            DispatchMessageW(&msg);
         }
     }
 
@@ -232,7 +235,7 @@ private:
         e.timeStamp = nowMs();
         e.arg1 = charCode;
         e.arg2 = subtype;
-        e.arg3 = curMods();
+        e.arg3 = subtype == 2 ? 0 : curMods();
         e.arg4 = scanCode;
         e.windowIndex = 1;
         if (GET_DEBUG_BOOL(PHARO_WIN_EVENT_TRACE)) {
@@ -333,6 +336,19 @@ private:
                 }
                 return 0;
             }
+            case WM_DPICHANGED: {
+                auto r = reinterpret_cast<RECT*>(l);
+                SetWindowPos(h, nullptr, r->left, r->top, r->right - r->left, r->bottom - r->top,
+                             SWP_NOACTIVATE | SWP_NOZORDER);
+                return 0;
+            }
+            case WM_CLOSE:
+                if (auto s = self(h); s && s->onClose_) {
+                    s->onClose_(); // The image can cancel the close request.
+                    return 0;
+                }
+                break;
+            case WM_APP: DestroyWindow(h); return 0;
             case WM_DESTROY: PostQuitMessage(0); return 0;
             // arg3 = buttons pressed AFTER the event (Pharo convention).
             // wParam's MK_* mask is exactly that for every mouse message —
@@ -350,7 +366,22 @@ private:
                 pushWheel(pt.x, pt.y, 0, GET_WHEEL_DELTA_WPARAM(w) / WHEEL_DELTA);
                 return 0;
             }
-            case WM_CHAR:        pushKey(static_cast<int>(w), 0, 2); return 0;
+            case WM_CHAR: {
+                auto s = self(h);
+                if (!s) return 0;
+                if (IS_HIGH_SURROGATE(w)) {
+                    s->highSurrogate_ = static_cast<wchar_t>(w);
+                    return 0;
+                }
+                int code = static_cast<int>(w);
+                if (IS_LOW_SURROGATE(w)) {
+                    if (!s->highSurrogate_) return 0;
+                    code = 0x10000 + ((s->highSurrogate_ - 0xd800) << 10) + (code - 0xdc00);
+                }
+                s->highSurrogate_ = 0;
+                pushKey(code, 0, 2);
+                return 0;
+            }
             case WM_KEYDOWN:
             case WM_KEYUP: {
                 int sym, scan;
@@ -359,7 +390,7 @@ private:
                 return 0;
             }
         }
-        return DefWindowProcA(h, m, w, l);
+        return DefWindowProcW(h, m, w, l);
     }
 };
 

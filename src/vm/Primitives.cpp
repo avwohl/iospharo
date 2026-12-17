@@ -21415,13 +21415,27 @@ enum FormFields {
 // Combination rules: 0=AND 1=AND+NOT 2=NOT+AND 3=STORE 4=NOT+OR 5=DEST 6=XOR 7=OR
 // 24=alphaBlend 25=paint(OR) 34=sourceWord(copy)
 PrimitiveResult Interpreter::primitiveCopyBits(int argCount) {
-    // argCount=4: copyBitsColor:alpha:gammaTable:ungammaTable: (sub-pixel text).
-    // Return Failure so the image falls back to non-sub-pixel rendering.
-    // The startup patches set bitBltSubPixelAvailable := false to prevent this
-    // path entirely; this is just a safety net for the brief window before
-    // startup.st loads.  The cleanup fork in startup-{13,14}.st clears any
-    // transient #errorOnDraw marks from this early failure.
-    if (argCount > 1) {
+    // FreeType uses rule 41 with a foreground color, opacity and two
+    // optional byte lookup tables. Validate before touching any pixels.
+    const uint8_t *gamma = nullptr, *inverseGamma = nullptr;
+    uint32_t ink = 0, opacity = 0;
+    if (argCount == 4) {
+        if (!stackValue(3).isSmallInteger() || !stackValue(2).isSmallInteger())
+            return PrimitiveResult::Failure;
+        ink = static_cast<uint32_t>(stackValue(3).asSmallInteger());
+        opacity = static_cast<uint32_t>(stackValue(2).asSmallInteger()) & 255;
+        auto table = [&](Oop value, const uint8_t*& bytes) {
+            if (value.isNil()) return true;
+            if (!value.isObject()) return false;
+            auto* header = memory_.followForwarded(value).asObjectPtr();
+            int format = static_cast<int>(header->format());
+            if (format < 16 || format > 23 || header->byteSize() < 256) return false;
+            bytes = header->bytes();
+            return true;
+        };
+        if (!table(stackValue(1), gamma) || !table(stackValue(0), inverseGamma))
+            return PrimitiveResult::Failure;
+    } else if (argCount > 1) {
         return PrimitiveResult::Failure;
     }
 
@@ -21455,6 +21469,7 @@ PrimitiveResult Interpreter::primitiveCopyBits(int argCount) {
     Oop destForm = memory_.fetchPointer(BBDestForm, bitBlt);
     Oop sourceForm = memory_.fetchPointer(BBSourceForm, bitBlt);
     intptr_t combinationRule = bitBltField(memory_, bitBlt, BBCombinationRule);
+    if (argCount == 4 && combinationRule != 41) return PrimitiveResult::Failure;
     intptr_t destX = bitBltField(memory_, bitBlt, BBDestX);
     intptr_t destY = bitBltField(memory_, bitBlt, BBDestY);
     intptr_t width = bitBltField(memory_, bitBlt, BBWidth);
@@ -23654,6 +23669,29 @@ PrimitiveResult Interpreter::primitiveCopyBits(int argCount) {
                     break;
                 }
                 case 41: { // rgbComponentAlpha: source channels are per-channel alpha for halftone color
+                    if (argCount == 4) {
+                        for (intptr_t x = 0; x < width; ++x) {
+                            uint32_t mask = applyShiftMask(srcRow[x]);
+                            if (!mask) continue;
+                            uint32_t dest = dstRow[x], result = 0;
+                            for (unsigned shift = 0; shift < 32; shift += 8) {
+                                unsigned a = (mask >> shift) & 255;
+                                if (opacity != 255) a = (a * opacity) >> 8;
+                                unsigned d = (dest >> shift) & 255;
+                                unsigned c = (ink >> shift) & 255;
+                                if (shift != 24 && inverseGamma) {
+                                    d = inverseGamma[d];
+                                    c = inverseGamma[c];
+                                }
+                                unsigned value = ((d * (255 - a)) >> 8)
+                                    + (shift == 24 ? a : ((c * a) >> 8));
+                                if (shift != 24 && gamma) value = gamma[value];
+                                result |= value << shift;
+                            }
+                            dstRow[x] = result;
+                        }
+                        break;
+                    }
                     uint32_t cR = (ht >> 16) & 0xFF;
                     uint32_t cG = (ht >> 8) & 0xFF;
                     uint32_t cB = ht & 0xFF;

@@ -74,6 +74,7 @@ std::atomic<bool> g_emergencyDebuggerTriggered{false};
 #define SDL_WINDOWEVENT_EXPOSED       3
 #define SDL_WINDOWEVENT_FOCUS_GAINED  12
 #define SDL_WINDOWEVENT_SIZE_CHANGED  6
+#define SDL_WINDOWEVENT_CLOSE         14
 
 // SDL2 mouse button codes
 #define SDL_BUTTON_LEFT     1
@@ -2806,6 +2807,12 @@ nextEvent:
             fprintf(stderr, "[WIN-EVT] poll delivers KEY%s sym=%d scan=%d mod=%d to image\n",
                     subtype == 0 ? "DOWN" : "UP", charCode, pharoEvent.arg4, sdlMod);
         }
+        return 1;
+    } else if (pharoEvent.type == static_cast<int>(pharo::EventType::WindowClose)) {
+        sdlEvent->window.type = SDL_WINDOWEVENT;
+        sdlEvent->window.timestamp = pharoEvent.timeStamp;
+        sdlEvent->window.windowID = windowID;
+        sdlEvent->window.event = SDL_WINDOWEVENT_CLOSE;
         return 1;
     } else if (pharoEvent.type == static_cast<int>(pharo::EventType::WindowMetrics)) {
         sdlEvent->window.type = SDL_WINDOWEVENT;

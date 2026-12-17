@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Pharo Smalltalk
+Comment=Open or download a Pharo Smalltalk image
+Icon=iospharo
+TryExec=iospharo
+Exec=iospharo %f
+Terminal=false
+Categories=Development;IDE;
+MimeType=application/x-iospharo-image;

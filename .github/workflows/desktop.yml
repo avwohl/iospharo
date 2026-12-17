@@ -1,0 +1,89 @@
+name: Desktop clients
+
+on:
+  push:
+    paths: ['src/**', 'CMakeLists.txt', 'packaging/**', 'scripts/**', 'third_party/**', '.github/workflows/desktop.yml']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CMAKE_BUILD_PARALLEL_LEVEL: 3
+
+jobs:
+  linux:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            arch: x86_64
+          - runner: ubuntu-26.04-arm
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - name: Install GTK and VM dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ninja-build pkg-config libffi-dev libsdl2-dev \
+            libssl-dev libgtk-4-dev libcurl4-openssl-dev libminizip-dev dpkg-dev desktop-file-utils
+      - name: Build and package
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DPHARO_DISABLE_LTO=ON \
+            -DPHARO_DESKTOP=ON -DPHARO_WITH_CRYPTO=ON
+          cmake --build build --target iospharo iospharo-cli TestLibrary test_ssl_pem
+          desktop-file-validate packaging/linux/iospharo.desktop
+          packaging/linux/build-deb.sh build "0~ci$GITHUB_RUN_NUMBER"
+          sudo apt-get install -y ./dist/*.deb
+          python3 scripts/test_ssl_pem.py build/test_ssl_pem
+      - name: Test the packaged VM on Pharo 14 and 15
+        run: |
+          dpkg-deb -x dist/*.deb runtime
+          cp build/libTestLibrary.so runtime/usr/lib/iospharo/
+          python3 scripts/test_desktop.py runtime/usr/bin/iospharo-cli --arch ${{ matrix.arch }}
+
+  windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-latest
+            shell: CLANG64
+            target: x64
+            arch: x86_64
+          - runner: windows-11-arm
+            shell: CLANGARM64
+            target: arm64
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: ${{ matrix.shell }}
+          update: true
+          pacboy: >-
+            clang:p llvm:p llvm-tools:p cmake:p ninja:p pkgconf:p python:p
+            libffi:p dlfcn:p openssl:p minizip:p cairo:p harfbuzz:p
+      - name: Build and stage
+        shell: msys2 {0}
+        run: |
+          BUILD_DIR="$PWD/build" BUILD_TYPE=Release scripts/build-windows.sh
+          cmake --build build --target TestLibrary
+      - name: Test outside the toolchain shell on Pharo 14 and 15
+        shell: pwsh
+        run: |
+          $runtime = 'build/runtime/${{ matrix.target }}'
+          Copy-Item build/TestLibrary.dll $runtime
+          python scripts/test_desktop.py "$runtime/iospharo-cli.exe" --arch ${{ matrix.arch }}

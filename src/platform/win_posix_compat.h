@@ -121,7 +121,11 @@ static inline int uname(struct utsname* u) {
     std::strcpy(u->sysname, "Windows");
     std::strcpy(u->release, "10.0");
     std::strcpy(u->version, "");
+#if defined(__aarch64__) || defined(_M_ARM64)
+    std::strcpy(u->machine, "aarch64");
+#else
     std::strcpy(u->machine, "x86_64");
+#endif
     DWORD n = sizeof(u->nodename) - 1;
     if (!GetComputerNameA(u->nodename, &n)) std::strcpy(u->nodename, "windows");
     return 0;

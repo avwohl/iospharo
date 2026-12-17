@@ -5,10 +5,7 @@
 ;
 ; Built + signed by build-installer.ps1 (stages files, signs inner
 ; binaries with the Azure Trusted Signing kit, runs makensis, signs the
-; setup exe).  File list here MUST match the staging list in
-; build-installer.ps1 — if you add a DLL there, add File + Delete lines
-; here too (the uninstaller enumerates explicitly; a missed file leaves
-; the install dir behind rather than risking a recursive delete).
+; setup exe). The packager generates an explicit uninstall list.
 
 !include "MUI2.nsh"
 !include "FileFunc.nsh"
@@ -60,45 +57,11 @@ Section "iospharo VM" SecMain
 
     SetOutPath "$INSTDIR"
 
-    ; VM executable (build-win\test_load_image.exe, staged + renamed —
-    ; the binary is exe-name-agnostic; primVmPath uses the real path)
-    File "staging\iospharo.exe"
-
-    ; LLVM-MinGW runtime
-    File "staging\libc++.dll"
-    File "staging\libdl.dll"
-    File "staging\libffi-8.dll"
-    File "staging\libunwind.dll"
-    File "staging\libwinpthread-1.dll"
-
-    ; FreeType / Cairo font + graphics stack (vendored from the official
-    ; Pharo 13 Windows VM distribution; see THIRD-PARTY-LICENSES.txt)
-    File "staging\libfreetype-6.dll"
-    File "staging\libpng16.dll"
-    File "staging\zlib1.dll"
-    File "staging\libbz2-1.dll"
-    File "staging\libharfbuzz-0.dll"
-    File "staging\libcairo-2.dll"
-    File "staging\libpixman-1-0.dll"
-    File "staging\libfontconfig-1.dll"
-    File "staging\libexpat-1.dll"
-
-    ; TFFI test fixture (needed by the image's TFUFFI* test suites)
-    File "staging\TestLibrary.dll"
-
-    ; SDL2.dll is a 255-byte TEXT MARKER, not a real DLL: it satisfies
-    ; FFIWindowsLibraryFinder's existence probe of `Smalltalk vm directory`;
-    ; the VM intercepts every SDL2 call with built-in stubs (FFI.cpp).
-    ; Nothing may replace it with a real SDL2.
-    File "staging\SDL2.dll"
-
-    ; Docs
-    File "staging\README.txt"
-    File "staging\LICENSE.txt"
-    File "staging\THIRD-PARTY-LICENSES.txt"
+    File /x uninstall.nsh "staging\*"
 
     ; Start menu
     CreateDirectory "$SMPROGRAMS\${APPNAME}"
+    CreateShortCut "$SMPROGRAMS\${APPNAME}\${APPNAME}.lnk" "$INSTDIR\iospharo.exe"
     CreateShortCut "$SMPROGRAMS\${APPNAME}\${APPNAME} README.lnk" "$INSTDIR\README.txt"
     CreateShortCut "$SMPROGRAMS\${APPNAME}\Uninstall ${APPNAME}.lnk" "$INSTDIR\uninstall.exe"
 
@@ -126,7 +89,7 @@ Section "iospharo VM" SecMain
     WriteUninstaller "$INSTDIR\uninstall.exe"
 SectionEnd
 
-Section ".image file association" SecFileAssoc
+Section /o ".image file association" SecFileAssoc
     ; Per-user association: double-click a Pharo .image to launch it
     ; interactively.  The VM must run with the image's directory as the
     ; working dir conventionally; the VM chdir()s to the image dir itself.
@@ -137,26 +100,8 @@ Section ".image file association" SecFileAssoc
 SectionEnd
 
 Section "Uninstall"
-    Delete "$INSTDIR\iospharo.exe"
-    Delete "$INSTDIR\libc++.dll"
-    Delete "$INSTDIR\libdl.dll"
-    Delete "$INSTDIR\libffi-8.dll"
-    Delete "$INSTDIR\libunwind.dll"
-    Delete "$INSTDIR\libwinpthread-1.dll"
-    Delete "$INSTDIR\libfreetype-6.dll"
-    Delete "$INSTDIR\libpng16.dll"
-    Delete "$INSTDIR\zlib1.dll"
-    Delete "$INSTDIR\libbz2-1.dll"
-    Delete "$INSTDIR\libharfbuzz-0.dll"
-    Delete "$INSTDIR\libcairo-2.dll"
-    Delete "$INSTDIR\libpixman-1-0.dll"
-    Delete "$INSTDIR\libfontconfig-1.dll"
-    Delete "$INSTDIR\libexpat-1.dll"
-    Delete "$INSTDIR\TestLibrary.dll"
-    Delete "$INSTDIR\SDL2.dll"
-    Delete "$INSTDIR\README.txt"
-    Delete "$INSTDIR\LICENSE.txt"
-    Delete "$INSTDIR\THIRD-PARTY-LICENSES.txt"
+    !include "staging\uninstall.nsh"
+    Delete "$SMPROGRAMS\${APPNAME}\${APPNAME}.lnk"
     Delete "$INSTDIR\uninstall.exe"
     RMDir "$INSTDIR"
 

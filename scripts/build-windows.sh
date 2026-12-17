@@ -1,53 +1,35 @@
 #!/usr/bin/env bash
-#
-# build-windows.sh - configure + build the Pharo VM on Windows.
-#
-# Windows is a clang-only target (Interpreter.cpp uses computed gotos + GNU
-# inline asm, which MSVC cannot compile).  We use the MSYS2 CLANG64 toolchain:
-# clang targeting x86_64-w64-windows-gnu (LLVM-MinGW), plus cmake, ninja,
-# libffi and dlfcn-win32 from pacman.  See docs/windows-port-plan.md.
-#
-# Milestone 1 is headless + interpreter-only (JIT disabled — the x86-64 Tier-1
-# JIT hardcodes the System V ABI; enabling it is milestone 2).
-#
-# Run it from the MSYS2 CLANG64 shell, or from anywhere via:
-#
-#   C:\msys64\usr\bin\bash.exe -lc \
-#     "MSYSTEM=CLANG64 source /etc/profile; \
-#      /c/temp/src/iospharo-jit/scripts/build-windows.sh"
-#
+# Run from MSYS2 CLANG64 or CLANGARM64. Optionally pass a single CMake target
+# for development. With no arguments produce a self-contained desktop runtime.
 set -euo pipefail
+case "${MSYSTEM:-}" in
+    CLANG64) arch=x64; jit=1; default_build=build-win ;;
+    CLANGARM64) arch=arm64; jit=0; default_build=build-win-arm64 ;;
+    *) echo "Use an MSYS2 CLANG64 or CLANGARM64 shell." >&2; exit 2 ;;
+esac
 
-# Re-exec under the CLANG64 environment if we're not already in it, so the
-# script works no matter how it was launched.
-if [[ "${MSYSTEM:-}" != "CLANG64" ]]; then
-    exec env MSYSTEM=CLANG64 /c/msys64/usr/bin/bash.exe -lc \
-        "exec '$(cygpath -u "${BASH_SOURCE[0]}" 2>/dev/null || echo "$0")' $*"
+root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+build=${BUILD_DIR:-$root/$default_build}
+cmake -G Ninja -B "$build" -S "$root" \
+    -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ \
+    -DCMAKE_BUILD_TYPE="${BUILD_TYPE:-RelWithDebInfo}" \
+    -DPHARO_JIT_ENABLED="${PHARO_JIT_ENABLED:-$jit}" \
+    -DPHARO_WITH_CRYPTO=ON -DPHARO_DESKTOP=ON -DPHARO_DISABLE_LTO=ON
+if (( $# )); then
+    cmake --build "$build" --target "$@"
+    exit
 fi
 
-REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-BUILD_DIR="${BUILD_DIR:-${REPO_ROOT}/build-win}"
-BUILD_TYPE="${BUILD_TYPE:-RelWithDebInfo}"
-TARGET="${1:-test_load_image}"
-
-echo "== Toolchain =="
-clang --version | head -1
-cmake --version | head -1
-ninja --version
-pkg-config --modversion libffi >/dev/null 2>&1 \
-    && echo "libffi: $(pkg-config --modversion libffi)" \
-    || { echo "ERROR: libffi not found (pacman -S mingw-w64-clang-x86_64-libffi)"; exit 1; }
-
-echo "== Configure =="
-cmake -G Ninja -B "${BUILD_DIR}" -S "${REPO_ROOT}" \
-    -DCMAKE_C_COMPILER=clang \
-    -DCMAKE_CXX_COMPILER=clang++ \
-    -DCMAKE_BUILD_TYPE="${BUILD_TYPE}" \
-    -DPHARO_WITH_CRYPTO=ON \
-    -DPHARO_DISABLE_LTO=ON
-
-echo "== Build (${TARGET}) =="
-cmake --build "${BUILD_DIR}" --target "${TARGET}" -j
-
-echo "== Done =="
-ls -la "${BUILD_DIR}/${TARGET}.exe" 2>/dev/null || ls -la "${BUILD_DIR}/${TARGET}" 2>/dev/null || true
+cmake --build "$build" --target iospharo iospharo-cli
+# Derive the DLL set from actual imports. Always use an empty directory so a
+# toolchain upgrade cannot leave a stale DLL in a package.
+tmp=$(mktemp -d "$build/runtime.XXXXXXXX")
+trap 'rm -rf "$tmp"' EXIT
+python3 "$root/packaging/windows/stage.py" --arch "$arch" --build "$build" --out "$tmp" --bin "$MINGW_PREFIX/bin"
+mkdir -p "$build/runtime"
+if [ -d "$build/runtime/$arch" ]; then
+    mv "$build/runtime/$arch" "$tmp.old"
+fi
+mv "$tmp" "$build/runtime/$arch"
+rm -rf "$tmp.old"
+echo "Desktop runtime in $build/runtime/$arch"

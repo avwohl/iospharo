@@ -838,7 +838,7 @@ static LONG WINAPI pharoWinCrashHandler(EXCEPTION_POINTERS* ep) {
     void* faultAddr = (ep->ExceptionRecord->NumberParameters >= 2)
         ? reinterpret_cast<void*>(ep->ExceptionRecord->ExceptionInformation[1])
         : nullptr;
-    void* rip = reinterpret_cast<void*>(ep->ContextRecord->Rip);
+    void* rip = ep->ExceptionRecord->ExceptionAddress;
     unsigned long long methBits = 0;
     if (gTestInterpreter) methBits = gTestInterpreter->activeMethod().rawBits();
     void* modBase = reinterpret_cast<void*>(GetModuleHandleA(nullptr));
@@ -886,7 +886,7 @@ int main(int argc, char* argv[]) {
         if (wargv && wargc == argc) {
             for (int i = 0; i < wargc; i++) {
                 int n = WideCharToMultiByte(CP_UTF8, 0, wargv[i], -1, nullptr, 0, nullptr, nullptr);
-                std::string a8(n > 0 ? static_cast<size_t>(n - 1) : 0, ' ');
+                std::string a8(n > 0 ? static_cast<size_t>(n - 1) : 0, '\0');
                 if (n > 1) WideCharToMultiByte(CP_UTF8, 0, wargv[i], -1, a8.data(), n, nullptr, nullptr);
                 utf8Args.push_back(std::move(a8));
             }

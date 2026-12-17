@@ -18,6 +18,7 @@ enum class EventType : int {
     Keyboard = 2,
     WindowMetrics = 6,
     MouseWheel = 7,
+    WindowClose = 8,  // Host request handed to Morphic via SDL2.
 };
 
 /// Mouse buttons
