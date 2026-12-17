@@ -1,20 +1,29 @@
 # Zinc: ZnUrl>>equals: ignores the order of the query fields
 
-## Local data (not part of the PR text)
-
-- Upstream repo: pharo-project/pharo, base branch Pharo15
-- Local branch: pr15/znurl-equals-query-order
-- Work tree: /Users/wohl/pharo-work/wt/pharo-znurl-equals-query-order
-- Commits: 2c3e2dbaf9 "Zinc: ZnUrl>>equals: ignores the order of the query fields" (fix and test)
-- Related issue: pharo-project/pharo#11065 "OrderedDictionary: #= ignores order" (OPEN, related only)
-- Source in this project: scripts/image-fixes/34-znurl-query-order.st, docs/upstream/package-repairs.md
-- Review notes: round 1 found that #keysAndValuesDo: of ZnMultiValueDictionary expands repeated fields, so URLs with a repeated field were never equal. The fix uses #keysDo:, and a new test for repeated fields covers the case. The PR text has no claim about three third-party packages (the record is only in docs/upstream/package-repairs.md).
-- Review notes (round 2): the commit corrects the comment of testEqualsWithRepeatedQueryField. The commit removes the repeated same-order assertion from testEqualsWithQueryFieldsInAnotherOrder. The commit splits the change paragraph into lists. The Pharo 14 claim covers only the builds measured, because we checked the commit only in the Pharo 15 tree.
-- Design note: Zinc is also maintained at svenvc/zinc, so a mirror PR to that repository can be necessary. A maintainer can prefer a change of OrderedDictionary>>= instead.
-
 ## Pull request text
 
-Two URLs with the same query fields in another order are not equal in Pharo 15, and in the Pharo 14 builds that we measured. They were equal in Pharo 13. This PR changes ZnUrl>>equals: so that the order of the query fields has no effect on URL equality, as in Pharo 13.
+### Problem
+
+ZnUrl considers ?start=3&limit=2 and ?limit=2&start=3 unequal.
+
+### Proposed fix
+
+Restore the Pharo 13 behavior for distinct keys. Compare each query key with its full collection of values, preserving the order of repeated values for the same key.
+
+### Changed lines · `src/Zinc-Resource-Meta-Core/ZnUrl.class.st` (excerpt)
+
+```diff
+-		ifTrue: [ self query = url query ifFalse: [ ^ false ] ].
++		ifTrue: [
++			"The query fields must be the same, but their order is not significant.
++			The query is an OrderedDictionary, whose #= also compares the position of each key.
++			The values of one repeated field are one collection under one key, so #keysDo: is used:
++			#keysAndValuesDo: of ZnMultiValueDictionary gives one call for each single value."
++			(self hasQuery and: [ url hasQuery ]) ifFalse: [ ^ false ].
++			self query size = url query size ifFalse: [ ^ false ].
++			self query keysDo: [ :key |
++				(url query at: key ifAbsent: [ ^ false ]) = (self query at: key) ifFalse: [ ^ false ] ] ].
+```
 
 Related: #11065
 
@@ -75,3 +84,17 @@ No regression. Not tested: Windows and Linux.
 - Windows and Linux were not tested.
 
 Generated with [Claude Code](https://claude.com/claude-code)
+
+---
+
+## Local data (not part of the PR text)
+
+- Upstream repo: pharo-project/pharo, base branch Pharo15
+- Local branch: pr15/znurl-equals-query-order
+- Work tree: /Users/wohl/pharo-work/wt/pharo-znurl-equals-query-order
+- Commits: 2c3e2dbaf9 "Zinc: ZnUrl>>equals: ignores the order of the query fields" (fix and test)
+- Related issue: pharo-project/pharo#11065 "OrderedDictionary: #= ignores order" (OPEN, related only)
+- Source in this project: scripts/image-fixes/34-znurl-query-order.st, docs/upstream/package-repairs.md
+- Review notes: round 1 found that #keysAndValuesDo: of ZnMultiValueDictionary expands repeated fields, so URLs with a repeated field were never equal. The fix uses #keysDo:, and a new test for repeated fields covers the case. The PR text has no claim about three third-party packages (the record is only in docs/upstream/package-repairs.md).
+- Review notes (round 2): the commit corrects the comment of testEqualsWithRepeatedQueryField. The commit removes the repeated same-order assertion from testEqualsWithQueryFieldsInAnotherOrder. The commit splits the change paragraph into lists. The Pharo 14 claim covers only the builds measured, because we checked the commit only in the Pharo 15 tree.
+- Design note: Zinc is also maintained at svenvc/zinc, so a mirror PR to that repository can be necessary. A maintainer can prefer a change of OrderedDictionary>>= instead.

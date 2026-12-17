@@ -1,22 +1,24 @@
 # SocketPlugin: local address from any interface that is up, not only eth0 and wlan0
 
-Local data (not part of the PR text)
-
-- Upstream repo and base branch: pharo-project/pharo-vm, pharo-12
-- Local branch: pr15/socket-local-address-any-interface
-- Work tree: /Users/wohl/pharo-work/wt/vm-socket-local-address-any-interface
-- Commit: 6cad97900, title "SocketPlugin: local address from any interface that is up, not only eth0 and wlan0" (run git log in the work tree for the hash)
-- Related issues: pharo-project/pharo#4394 (closed, and the image answers 127.0.0.1 as a fallback). No open pharo-vm issue found.
-- Origin in this project: Cog branch fix/resolver-local-address-any-interface, docs/upstream/cog-socketplugin-local-address.patch, docs/upstream/cog-changes.md, image-side entry N1/N2 in scripts/image-fixes/20-network-tests.st
-- Probe: scripts/upstream-pr/probes/socket-local-address-any-interface.st
-- The Pharo image test NetNameResolverTest>>testLocalHostAddress has "self skip" in Pharo 15. A later image PR can remove the skip and the 127.0.0.1 fallback in NetNameResolver class>>localHostAddress when a VM with this fix is the minimum. That image PR is not part of this PR.
-- Review notes (round 1): the commit now keeps the original indentation of unchanged lines, which answers the re-indent finding. The Tests section states the probe finding. The Notes cover the fallback and getnameinfo findings. The commit now follows Simplified Technical English, which answers the STE findings.
-
 ## Pull request text
 
-### Summary
+### Problem
 
-The primitive that answers the local IPv4 address (sqResolverLocalAddress in the SocketPlugin) accepts only network interfaces with the names eth0 and wlan0. On macOS and on Linux with predictable interface names, the primitive answers 0.0.0.0. This change takes the first IPv4 address of an interface that is up and is not the loopback.
+The Unix resolver ignores active IPv4 adapters with names other than eth0 or wlan0, such as en7 on macOS.
+
+### Proposed fix
+
+Check interface flags instead of names. Prefer a running, non-loopback interface with a non-link-local address and keep the first eligible address as a fallback.
+
+### Changed lines · `plugins/SocketPlugin/src/common/SocketPluginImpl.c` (excerpt)
+
+```diff
+-        s=getnameinfo(ifa->ifa_addr,sizeof(struct sockaddr_in),host, NI_MAXHOST, NULL, 0, NI_NUMERICHOST);
++        if (ifa->ifa_addr == NULL || ifa->ifa_addr->sa_family != AF_INET)
++            continue;
++        if (!(ifa->ifa_flags & IFF_UP) || (ifa->ifa_flags & IFF_LOOPBACK))
++            continue;
+```
 
 Related: pharo-project/pharo#4394 (the image hides the defect with a fallback to 127.0.0.1).
 
@@ -100,3 +102,17 @@ on the stock VM too.
 - The image PR that removes the skip and the 127.0.0.1 fallback comes after this PR.
 
 Generated with [Claude Code](https://claude.com/claude-code)
+
+---
+
+## Local data (not part of the PR text)
+
+- Upstream repo and base branch: pharo-project/pharo-vm, pharo-12
+- Local branch: pr15/socket-local-address-any-interface
+- Work tree: /Users/wohl/pharo-work/wt/vm-socket-local-address-any-interface
+- Commit: 6cad97900, title "SocketPlugin: local address from any interface that is up, not only eth0 and wlan0" (run git log in the work tree for the hash)
+- Related issues: pharo-project/pharo#4394 (closed, and the image answers 127.0.0.1 as a fallback). No open pharo-vm issue found.
+- Origin in this project: Cog branch fix/resolver-local-address-any-interface, docs/upstream/cog-socketplugin-local-address.patch, docs/upstream/cog-changes.md, image-side entry N1/N2 in scripts/image-fixes/20-network-tests.st
+- Probe: scripts/upstream-pr/probes/socket-local-address-any-interface.st
+- The Pharo image test NetNameResolverTest>>testLocalHostAddress has "self skip" in Pharo 15. A later image PR can remove the skip and the 127.0.0.1 fallback in NetNameResolver class>>localHostAddress when a VM with this fix is the minimum. That image PR is not part of this PR.
+- Review notes (round 1): the commit now keeps the original indentation of unchanged lines, which answers the re-indent finding. The Tests section states the probe finding. The Notes cover the fallback and getnameinfo findings. The commit now follows Simplified Technical English, which answers the STE findings.

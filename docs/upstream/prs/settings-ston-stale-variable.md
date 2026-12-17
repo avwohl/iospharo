@@ -1,19 +1,23 @@
 # SettingsStonReader: ignore a stored setting whose instance variable is gone
 
-## Local data (not part of the PR text)
-
-- Upstream repo: pharo-project/pharo, base branch Pharo15
-- Local branch: pr15/settings-ston-stale-variable
-- Work tree: /Users/wohl/pharo-work/wt/pharo-settings-ston-stale-variable
-- Commit: c6d642c27f SettingsStonReader: ignore a stored setting whose instance variable is gone
-- Related issue: #17376 (closed, same class, a different defect: #default in fromSton:)
-- Source in this project: scripts/image-fixes/20-SettingsStonReaderTest.st, docs/upstream/pharo-image-repairs-2026-11-17.md (section SettingsStonReaderTest)
-- Change from the project fix: the PR test also uses shouldnt:raise: InstanceVariableNotFound and adds a secureLoad test. The PR also changes the text of the storedSettings assertion.
-- Review notes: the class SystemSettingsPersistenceTest does not exist, so the regression list now names SettingsManagerTest. The PR text softens the claim about startup because the team measured no startup trace. The test does not cover a valid entry before the stale one. The Notes say that load drops all entries of the file. The round 2 review asked for four text changes (pronoun, direct-caller note, softer design claim, active voice). The author made all four.
-
 ## Pull request text
 
-SettingsStonReader>>load lets InstanceVariableNotFound escape when a settings file names an instance variable that the class no longer has. SettingsStonReader>>secureLoad catches only STONReaderError, so the safe loader does not protect the caller either. The change handles the error in load, and the test that was an expected failure now passes.
+### Problem
+
+A stale setting can raise InstanceVariableNotFound in both load and secureLoad when its class no longer defines the named variable.
+
+### Proposed fix
+
+Catch the exception in load, clear the stored settings and return an empty collection. This discards all settings in the affected file.
+
+### Changed lines · `src/System-Settings-Core/SettingsStonReader.class.st` (excerpt)
+
+```diff
+-		storedSettings := reader next.
++		[ storedSettings := reader next ]
++			on: InstanceVariableNotFound
++			do: [ :ex | storedSettings := nil ]
+```
 
 ### The defect
 
@@ -70,3 +74,16 @@ Not tested: Windows and Linux (the change is platform independent).
 - Not tested on Windows or Linux. The change does not depend on the platform.
 
 Generated with [Claude Code](https://claude.com/claude-code)
+
+---
+
+## Local data (not part of the PR text)
+
+- Upstream repo: pharo-project/pharo, base branch Pharo15
+- Local branch: pr15/settings-ston-stale-variable
+- Work tree: /Users/wohl/pharo-work/wt/pharo-settings-ston-stale-variable
+- Commit: c6d642c27f SettingsStonReader: ignore a stored setting whose instance variable is gone
+- Related issue: #17376 (closed, same class, a different defect: #default in fromSton:)
+- Source in this project: scripts/image-fixes/20-SettingsStonReaderTest.st, docs/upstream/pharo-image-repairs-2026-11-17.md (section SettingsStonReaderTest)
+- Change from the project fix: the PR test also uses shouldnt:raise: InstanceVariableNotFound and adds a secureLoad test. The PR also changes the text of the storedSettings assertion.
+- Review notes: the class SystemSettingsPersistenceTest does not exist, so the regression list now names SettingsManagerTest. The PR text softens the claim about startup because the team measured no startup trace. The test does not cover a valid entry before the stale one. The Notes say that load drops all entries of the file. The round 2 review asked for four text changes (pronoun, direct-caller note, softer design claim, active voice). The author made all four.

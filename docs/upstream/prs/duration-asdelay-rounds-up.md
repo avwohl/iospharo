@@ -1,17 +1,25 @@
 # System-Time: Duration>>asDelay rounds up to the next millisecond
 
-Local data (not part of the PR text)
-
-- Upstream repo: pharo-project/pharo, base branch Pharo15
-- Local branch: pr15/duration-asdelay-rounds-up
-- Work tree: /Users/wohl/pharo-work/wt/pharo-duration-asdelay-rounds-up
-- Commit: b223409d93 System-Time: Duration>>asDelay rounds up to the next millisecond
-- Related issues: #15852 (open, "Delay forDuration: dummy uses"): about another defect, not this one
-- Source in this project: scripts/image-fixes/32-duration-wait-rounds-up.st (fix and test DurationTest>>testAsDelayDoesNotRoundDown)
-
 ## Pull request text
 
-Duration>>asDelay rounds down to whole milliseconds, so Duration>>wait can return before the Duration has passed. This change makes asDelay round up. A negative Duration gives the same Delay as before.
+### Problem
+
+Duration>>asDelay turns 99.98 ms into a 99 ms delay, so the wait can end early.
+
+### Proposed fix
+
+Round positive fractional milliseconds up to the next whole millisecond. Keep exact millisecond values unchanged and handle negative durations separately.
+
+### Changed lines · `src/System-Time/Duration.class.st` (excerpt)
+
+```diff
+- 	^ Delay forMilliseconds: self asMilliSeconds
++	| nanoseconds |
++	nanoseconds := self asNanoSeconds.
++	^ Delay forMilliseconds: (nanoseconds negative
++			   ifTrue: [ nanoseconds // 1000000 ]
++			   ifFalse: [ nanoseconds + 999999 // 1000000 ])
+```
 
 Related: #15852
 
@@ -74,3 +82,14 @@ Not tested: Windows and Linux.
 - The change does not add a test that measures real wait time, because such a test depends on the timers of the VM.
 
 Generated with [Claude Code](https://claude.com/claude-code)
+
+---
+
+## Local data (not part of the PR text)
+
+- Upstream repo: pharo-project/pharo, base branch Pharo15
+- Local branch: pr15/duration-asdelay-rounds-up
+- Work tree: /Users/wohl/pharo-work/wt/pharo-duration-asdelay-rounds-up
+- Commit: b223409d93 System-Time: Duration>>asDelay rounds up to the next millisecond
+- Related issues: #15852 (open, "Delay forDuration: dummy uses"): about another defect, not this one
+- Source in this project: scripts/image-fixes/32-duration-wait-rounds-up.st (fix and test DurationTest>>testAsDelayDoesNotRoundDown)

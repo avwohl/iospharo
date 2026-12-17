@@ -12,8 +12,10 @@ was sent to a pharo-project repository: no push, no issue, no pull request.
 
 For each pull request:
 
-- `<name>.md`: the local data (branch, commits, issues, review notes), then
-  the paste-ready text of the pull request under "Pull request text".
+- `<name>.md` opens with the problem, the proposed fix and changed lines
+  from the matching November patch. The PR body starts below “Pull request
+  text” and ends at the horizontal rule. Keep the “Local data” section
+  below the rule out of the PR.
 - `<name>.patch`: `git format-patch` of the branch, the copy that stays if a
   work tree is lost.
 - `<name>.tests`: the tests and probes of the before and after runs.

@@ -1,19 +1,25 @@
 # Typed stores into a read-only ByteArray signal ModificationForbidden
 
-## Local data (not part of the PR text)
-
-- Upstream repo: pharo-project/pharo, base branch Pharo15
-- Local branch: pr15/write-barrier-typed-store-tests
-- Work tree: /Users/wohl/pharo-work/wt/pharo-write-barrier-typed-store-tests
-- Commit: f1a146233e "Typed stores into a read-only ByteArray signal ModificationForbidden"
-- Related issue: pharo-project/pharo #10053 "ByteArray >> floatAt:put: and doubleAt:put: does not honor the ReadOnlyFlag" (open). Merged PR #10057 only put the expectedFailure mark back.
-- Companion VM PR: typed-stores-write-barrier (pharo-project/pharo-vm, base pharo-12). "Fixes #10053" is true only with both PRs.
-- Source in this project: scripts/image-fixes/20-WriteBarrierTest.st and scripts/image-fixes/21-write-barrier-integer-stores.st, docs/upstream/pharo-image-repairs-2026-11-17.md, docs/upstream/cog-changes.md
-- Validation (measured): all six tests fail on the stock VM with or without the image change (the stock primitive succeeds on a read-only receiver). They pass only with the image change plus the VM PR. This image PR alone adds six tests that fail on the stock VM. The owner decides: merge both PRs together, or mark the tests until the VM change reaches the stock VM.
-
 ## Pull request text
 
-Typed stores into a read-only ByteArray (for example doubleAt:put:, floatAt:put:, unsignedLongAt:put:) must signal ModificationForbidden, as at:put: does. This change repairs the image code of the two float stores (TFFIBackend) and of the integer fallback (ByteArray>>integerAt:put:size:signed:). The change also enables the tests that check these stores. The tests in WriteBarrierTest need a VM that also has the change typed-stores-write-barrier (companion PR in pharo-vm).
+### Problem
+
+The floating-point fallback checks whether the FFI backend is read-only instead of checking the destination.
+
+### Proposed fix
+
+Check the destination and choose the retry method for the typed write. These tests require the companion typed-stores-write-barrier change in pharo-vm.
+
+### Changed lines · `src/ThreadedFFI/TFFIBackend.class.st` (excerpt)
+
+```diff
+-	self isReadOnlyObject ifTrue: [
+-		^ self
+-			  modificationForbiddenFor: #on:float32At:put:
++	anObject isReadOnlyObject ifTrue: [
++		^ anObject
++			  modificationForbiddenFor: #floatAt:put:
+```
 
 Related: #10053. The issue closes only when this PR and the VM PR are both merged.
 
@@ -93,3 +99,16 @@ Logs: /Users/wohl/pharo-work/validate/write-barrier-typed-store-tests/ (not part
 - The change adds a check only for a read-only receiver. The speed of a store into a normal ByteArray does not change, because the primitive succeeds before the fallback runs.
 
 Generated with [Claude Code](https://claude.com/claude-code)
+
+---
+
+## Local data (not part of the PR text)
+
+- Upstream repo: pharo-project/pharo, base branch Pharo15
+- Local branch: pr15/write-barrier-typed-store-tests
+- Work tree: /Users/wohl/pharo-work/wt/pharo-write-barrier-typed-store-tests
+- Commit: f1a146233e "Typed stores into a read-only ByteArray signal ModificationForbidden"
+- Related issue: pharo-project/pharo #10053 "ByteArray >> floatAt:put: and doubleAt:put: does not honor the ReadOnlyFlag" (open). Merged PR #10057 only put the expectedFailure mark back.
+- Companion VM PR: typed-stores-write-barrier (pharo-project/pharo-vm, base pharo-12). "Fixes #10053" is true only with both PRs.
+- Source in this project: scripts/image-fixes/20-WriteBarrierTest.st and scripts/image-fixes/21-write-barrier-integer-stores.st, docs/upstream/pharo-image-repairs-2026-11-17.md, docs/upstream/cog-changes.md
+- Validation (measured): all six tests fail on the stock VM with or without the image change (the stock primitive succeeds on a read-only receiver). They pass only with the image change plus the VM PR. This image PR alone adds six tests that fail on the stock VM. The owner decides: merge both PRs together, or mark the tests until the VM change reaches the stock VM.

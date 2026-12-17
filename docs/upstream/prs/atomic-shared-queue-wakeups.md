@@ -1,22 +1,22 @@
 # Collections-Atomic: fix lost wake-ups and lock leak in AtomicSharedQueue
 
-Local data (not part of the PR text)
-
-- Upstream repo and base branch: pharo-project/pharo, Pharo15
-- Local branch: pr15/atomic-shared-queue-wakeups
-- Work tree: /Users/wohl/pharo-work/wt/pharo-atomic-shared-queue-wakeups
-- Commits:
-  - 4b5ef48e94 Collections-Atomic: fix lost wake-ups and lock leak in AtomicSharedQueue
-  - feeee8dc9d Collections-Atomic-Tests: add AtomicSharedQueueTest
-- Related issues: #3198 (WaitfreeQeue>>nextOrNilSuchThat: memory leak, closed. Same class, other defect)
-- Source in this project: scripts/image-fixes/27-atomic-shared-queue-wakeups.st (docs/upstream/pharo-image-repairs-2026-11-17.md, AtomicSharedQueue-wakeups)
-- Triage id: img-atomic-shared-queue
-- Review notes (round 1): I accepted all findings. The tests keep the polling with a Delay. The reviewer called that acceptable, and the Notes keep the warning. I added no test for nextOrNil, and the Notes said so. I did not add a signal to the curtail path, and the Notes state the limit.
-- Review notes (round 2): finding 1: the unlink and unlock are now outside ifCurtailed:. Because of that, the test of case 3 stops the reader in signalNoMoreItems (inside the protected block). Finding 2: I removed the recursion sentence, split the paragraph, and changed the Tests claim. Finding 3: I added testNextOrNilAnswersTheItemAndNilWhenEmpty. I kept the Delay polling.
-
 ## Pull request text
 
-AtomicSharedQueue can leave an item in the queue with no signal for a reader, so a reader waits while the queue is not empty. A reader that a process terminates inside WaitfreeQueue>>nextIfNone: can leave the queue locked for ever. This change repairs both defects and adds four deterministic tests.
+### Problem
+
+An AtomicSharedQueue reader can sleep while an item is available. Terminating a reader during a read can also leave the queue locked.
+
+### Proposed fix
+
+Recheck the queue before waiting, wake another reader when items remain and restore the queue link if a read is interrupted.
+
+### Changed lines · `src/Collections-Atomic/AtomicSharedQueue.class.st` (excerpt)
+
+```diff
+-		keepWaiting ] whileTrue: [ self waitForNewItems ].
++		"Look again before the wait: a writer can have put an item in after this reader reset the signals. #isEmpty answers true for a locked queue, and the reader that has the lock gives a signal after its read."
++		keepWaiting ] whileTrue: [ self isEmpty ifTrue: [ self waitForNewItems ] ].
+```
 
 Related: #3198 (same class, other defect).
 
@@ -130,3 +130,19 @@ so the test class cannot run.
 - The TaskIt repository (pharo-project/taskit) has a related worker-pool race that needs this change. That repository is not part of this PR.
 
 Generated with [Claude Code](https://claude.com/claude-code)
+
+---
+
+## Local data (not part of the PR text)
+
+- Upstream repo and base branch: pharo-project/pharo, Pharo15
+- Local branch: pr15/atomic-shared-queue-wakeups
+- Work tree: /Users/wohl/pharo-work/wt/pharo-atomic-shared-queue-wakeups
+- Commits:
+  - 4b5ef48e94 Collections-Atomic: fix lost wake-ups and lock leak in AtomicSharedQueue
+  - feeee8dc9d Collections-Atomic-Tests: add AtomicSharedQueueTest
+- Related issues: #3198 (WaitfreeQeue>>nextOrNilSuchThat: memory leak, closed. Same class, other defect)
+- Source in this project: scripts/image-fixes/27-atomic-shared-queue-wakeups.st (docs/upstream/pharo-image-repairs-2026-11-17.md, AtomicSharedQueue-wakeups)
+- Triage id: img-atomic-shared-queue
+- Review notes (round 1): I accepted all findings. The tests keep the polling with a Delay. The reviewer called that acceptable, and the Notes keep the warning. I added no test for nextOrNil, and the Notes said so. I did not add a signal to the curtail path, and the Notes state the limit.
+- Review notes (round 2): finding 1: the unlink and unlock are now outside ifCurtailed:. Because of that, the test of case 3 stops the reader in signalNoMoreItems (inside the protected block). Finding 2: I removed the recursion sentence, split the paragraph, and changed the Tests claim. Finding 3: I added testNextOrNilAnswersTheItemAndNilWhenEmpty. I kept the Delay polling.

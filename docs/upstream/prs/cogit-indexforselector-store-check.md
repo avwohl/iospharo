@@ -1,28 +1,26 @@
 # Cogit: store the followed literal with the store check
 
-## Local data (not part of the PR text)
-
-- Upstream repo: pharo-project/pharo-vm, base branch pharo-12
-- Local branch: pr15/cogit-indexforselector-store-check
-- Work tree: /Users/wohl/pharo-work/wt/vm-cogit-indexforselector-store-check
-- Commits:
-  - ff9603c17 Cogit: store the followed literal with the store check
-  - e20109222 VMMakerTests: a followed young literal makes an old method remembered
-- Related issues and pull requests (all different defects):
-  - pull request 1150, open, a different store without a barrier (primitiveStringReplace)
-  - pull request 1151, open, permspace forwarders
-  - issue 689, a different crash (unlinking sends after become:)
-- Source in this project: branch fix/indexforselector-store-check in
-  ~/src/pharo-vm, and the record in docs/upstream/cog-changes.md.
-- Review notes (round 1): commit title shortened and wrapped at 72 columns, trailer set to Opus 5.5, local run details removed from the commit message (they stay in the PR text). The STE check results 3.5 and 3.6 were read and are false positives or heading text.
-- Triage id: cog-indexforselector.
-
 ## Pull request text
 
-Cogit>>indexForSelector:in:at: follows a forwarded literal of a method
-and writes the followed object back into the method with a plain
-longAt:put:.  This store has no store check.  This pull request uses
-storePointer:ofObject:withValue: for the store, and adds a unit test.
+### Problem
+
+When Cogit follows a forwarded literal, an old method can point to a young object without entering the remembered set.
+
+### Proposed fix
+
+Write the new literal through the garbage collector’s store barrier so the next young collection revisits the method.
+
+### Changed lines · `smalltalksrc/VMMaker/Cogit.class.st` (excerpt)
+
+```diff
+-				objectMemory longAt: (i * objectMemory bytesPerOop
+-				                 + objectMemory baseHeaderSize + methodOop) put: methodLiteral].
++				"The method is usually old and the followed literal can be young (a become
++				 of an old object into a young one).  Only storePointer:ofObject:withValue:
++				 adds the method to the remembered set; a plain longAt:put: leaves the method
++				 pointing at a young object that the next scavenge moves."
++				objectMemory storePointer: i ofObject: methodOop withValue: methodLiteral].
+```
 
 ### The defect
 
@@ -165,3 +163,22 @@ on the stock VM too.
 - Not tested: Linux, Windows, x86_64.
 
 Generated with [Claude Code](https://claude.com/claude-code)
+
+---
+
+## Local data (not part of the PR text)
+
+- Upstream repo: pharo-project/pharo-vm, base branch pharo-12
+- Local branch: pr15/cogit-indexforselector-store-check
+- Work tree: /Users/wohl/pharo-work/wt/vm-cogit-indexforselector-store-check
+- Commits:
+  - ff9603c17 Cogit: store the followed literal with the store check
+  - e20109222 VMMakerTests: a followed young literal makes an old method remembered
+- Related issues and pull requests (all different defects):
+  - pull request 1150, open, a different store without a barrier (primitiveStringReplace)
+  - pull request 1151, open, permspace forwarders
+  - issue 689, a different crash (unlinking sends after become:)
+- Source in this project: branch fix/indexforselector-store-check in
+  ~/src/pharo-vm, and the record in docs/upstream/cog-changes.md.
+- Review notes (round 1): commit title shortened and wrapped at 72 columns, trailer set to Opus 5.5, local run details removed from the commit message (they stay in the PR text). The STE check results 3.5 and 3.6 were read and are false positives or heading text.
+- Triage id: cog-indexforselector.

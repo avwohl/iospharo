@@ -1,20 +1,20 @@
 # Typed store primitives respect the write barrier
 
-Local data (not part of the PR text):
-
-- Upstream repo: pharo-project/pharo-vm, base branch pharo-12
-- Local branch: pr15/typed-stores-write-barrier
-- Work tree: /Users/wohl/pharo-work/wt/vm-typed-stores-write-barrier
-- Commit: 1b6c6a060 Typed store primitives respect the write barrier (fix, JIT part and VMMakerTests tests in one commit)
-- Related issue: pharo-project/pharo#10053 (open, and reports the symptom for floatAt:put: and doubleAt:put:)
-- Companion image PR in this project: write-barrier-typed-store-tests (WriteBarrierTest, TFFIBackend float stores)
-- Source in this project: Cog branch fix/write-barrier-typed-stores, scripts/image-fixes/21-write-barrier-integer-stores.st, docs/upstream/cog-changes.md
-- Probe: scripts/upstream-pr/probes/typed-stores-write-barrier.st
-- Review notes (round 1): all findings accepted. Added tests for the JIT code and for primitiveFFIIntegerAtPut. Removed the WriteBarrierTest proof line from the .tests file (the two tests carry an expectedFailure mark in Pharo 15 and flip only with the companion image PR). Corrected the "Expected" text. Restored the whitespace of two blank lines. Moved the new tests into the order of the Tonel writer (the Float64 FailsIf test sorts before ForSecondSlotArrays, not after). Reused the category of existing tests. Added VMJitMethodWithImmutabilityTest to the regression classes. Review notes (round 2): accepted. VMJittedByteArrayAccessPrimitiveTest had IMMUTABILITY off (jitOptions of VMSimpleStackBasedCogitAbstractTest), so the three JIT tests could not pass. The class now overrides jitOptions with IMMUTABILITY true (same text as VMPrimitiveCallAbstractTest). The validation stage must check that the existing tests of the class still pass with this option on. The validation stage must also check that the three JIT tests fail without the genPrimitiveStore change. Text of the cause, the reproduction and the JIT claim corrected. The author wrote the new tests without a run of the VMMaker image. The validation stage must run them. Review notes (round 3, JIT validation with Unicorn, aarch64): the three JIT tests without the JIT change did not give FAIL. The host VM crashed with a bus error, because machine code that completes the store returns to an unmapped caller address. The tests now set the caller address to the stop address (callerAddress := target). The run then ends there in both cases and the test fails on the bytes. Commit amended.
-
 ## Pull request text
 
-The primitives that store a typed value into the bytes of an object did not test the receiver for immutability. A store into a read-only ByteArray changed the bytes and the primitive did not fail. This change makes each primitive fail with PrimErrNoModification for a read-only receiver, in the interpreter and in the machine code of the JIT.
+### Problem
+
+Typed store primitives can change the bytes of a read-only ByteArray without reporting an error.
+
+### Proposed fix
+
+Check the destination in the interpreter and exit the JIT fast path for immutable receivers. Distinguish writing through an ExternalAddress from changing the address object.
+
+### Changed lines · `smalltalksrc/VMMaker/StackInterpreterPrimitives.class.st` (excerpt)
+
+```diff
++	(objectMemory isObjImmutable: rcvr) ifTrue: [ ^ self primitiveFailFor: PrimErrNoModification ].
+```
 
 Related: pharo-project/pharo#10053. A companion pull request to pharo-project/pharo removes the expected-failure marks of the corresponding tests in WriteBarrierTest.
 
@@ -139,3 +139,17 @@ on the stock VM too.
 - The results of the two float tests in WriteBarrierTest do not change until the companion pull request lands. A comparison of that class before and after this change is not useful.
 
 Generated with [Claude Code](https://claude.com/claude-code)
+
+---
+
+## Local data (not part of the PR text)
+
+- Upstream repo: pharo-project/pharo-vm, base branch pharo-12
+- Local branch: pr15/typed-stores-write-barrier
+- Work tree: /Users/wohl/pharo-work/wt/vm-typed-stores-write-barrier
+- Commit: 1b6c6a060 Typed store primitives respect the write barrier (fix, JIT part and VMMakerTests tests in one commit)
+- Related issue: pharo-project/pharo#10053 (open, and reports the symptom for floatAt:put: and doubleAt:put:)
+- Companion image PR in this project: write-barrier-typed-store-tests (WriteBarrierTest, TFFIBackend float stores)
+- Source in this project: Cog branch fix/write-barrier-typed-stores, scripts/image-fixes/21-write-barrier-integer-stores.st, docs/upstream/cog-changes.md
+- Probe: scripts/upstream-pr/probes/typed-stores-write-barrier.st
+- Review notes (round 1): all findings accepted. Added tests for the JIT code and for primitiveFFIIntegerAtPut. Removed the WriteBarrierTest proof line from the .tests file (the two tests carry an expectedFailure mark in Pharo 15 and flip only with the companion image PR). Corrected the "Expected" text. Restored the whitespace of two blank lines. Moved the new tests into the order of the Tonel writer (the Float64 FailsIf test sorts before ForSecondSlotArrays, not after). Reused the category of existing tests. Added VMJitMethodWithImmutabilityTest to the regression classes. Review notes (round 2): accepted. VMJittedByteArrayAccessPrimitiveTest had IMMUTABILITY off (jitOptions of VMSimpleStackBasedCogitAbstractTest), so the three JIT tests could not pass. The class now overrides jitOptions with IMMUTABILITY true (same text as VMPrimitiveCallAbstractTest). The validation stage must check that the existing tests of the class still pass with this option on. The validation stage must also check that the three JIT tests fail without the genPrimitiveStore change. Text of the cause, the reproduction and the JIT claim corrected. The author wrote the new tests without a run of the VMMaker image. The validation stage must run them. Review notes (round 3, JIT validation with Unicorn, aarch64): the three JIT tests without the JIT change did not give FAIL. The host VM crashed with a bus error, because machine code that completes the store returns to an unmapped caller address. The tests now set the caller address to the stop address (callerAddress := target). The run then ends there in both cases and the test fails on the bytes. Commit amended.

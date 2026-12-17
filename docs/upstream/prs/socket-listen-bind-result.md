@@ -1,20 +1,28 @@
 # SocketPlugin: fail the listen primitive when bind or listen fails
 
-Local data (not part of the PR text):
-
-- Upstream repo: pharo-project/pharo-vm, base branch pharo-12
-- Local branch: pr15/socket-listen-bind-result
-- Work tree: /Users/wohl/pharo-work/wt/vm-socket-listen-bind-result
-- Commit: 229cf8779 SocketPlugin: fail the listen primitive when bind or listen fails
-- Related issue: pharo-project/pharo#11723 (closed).  The records do not show whether the VM function changed, so this text makes no claim that the cause is the same
-- Source in this project: Cog branch fix/socket-listen-bind-result, measurement scripts/cogdiff/socket_bind_in_use.st, docs/upstream/cog-changes.md
-- Probe: scripts/upstream-pr/probes/socket-listen-bind-result.st
-- Review notes (round 1): The author corrected the commit trailer.  The author shortened the comment in the C code.  The author replaced the Notes bullet on the reuse option.  The author stated the platform of the measurement.  The author pasted the probe code into the PR text.  The author rejected no finding.
-- Review notes (round 2): The author removed the TCP reproduction as evidence, because in the Pharo 15 image Socket>>listenOn:backlogSize: uses primitiveSocketBindToPort and primitiveSocketListenWithBacklog, not the changed function.  Only Socket>>setPort: reaches the changed function (grep of src/Network-Kernel in the Pharo tree).  The author labelled the TCP lines of the probe as a control.  The author changed the commit title and body.  The reproduction closes its sockets.  The author rejected no finding.
-
 ## Pull request text
 
-Socket>>setPort: on a UDP socket calls sqSocketListenOnPortBacklogSizeInterface in the SocketPlugin. This function ignores the results of bind() and listen(). A failed bind gives no error to the image. This change makes the primitive fail, with the system error, as sqSocketBindToPort does.
+### Problem
+
+SocketPlugin can report success when a port is already in use or listen() fails.
+
+### Proposed fix
+
+Check the results of bind() and listen(). Save the system error, fail the primitive and return before registering an accept handler.
+
+### Changed lines · `plugins/SocketPlugin/src/common/SocketPluginImpl.c` (excerpt)
+
+```diff
+-  bind(SOCKET(s), (struct sockaddr*) &saddr, sizeof(saddr));
++  if (bind(SOCKET(s), (struct sockaddr*) &saddr, sizeof(saddr)) < 0)
++    {
++      /* bind failed (port in use or bad address): report the system
++	 error to the image */
++      PSP(s)->sockError= getLastSocketError();
++      success(false);
++      return;
++    }
+```
 
 Related: pharo-project/pharo#11723
 
@@ -88,3 +96,17 @@ on the stock VM too.
 - The Windows code path shares this function. Windows and Linux were not tested.
 
 Generated with [Claude Code](https://claude.com/claude-code)
+
+---
+
+## Local data (not part of the PR text)
+
+- Upstream repo: pharo-project/pharo-vm, base branch pharo-12
+- Local branch: pr15/socket-listen-bind-result
+- Work tree: /Users/wohl/pharo-work/wt/vm-socket-listen-bind-result
+- Commit: 229cf8779 SocketPlugin: fail the listen primitive when bind or listen fails
+- Related issue: pharo-project/pharo#11723 (closed).  The records do not show whether the VM function changed, so this text makes no claim that the cause is the same
+- Source in this project: Cog branch fix/socket-listen-bind-result, measurement scripts/cogdiff/socket_bind_in_use.st, docs/upstream/cog-changes.md
+- Probe: scripts/upstream-pr/probes/socket-listen-bind-result.st
+- Review notes (round 1): The author corrected the commit trailer.  The author shortened the comment in the C code.  The author replaced the Notes bullet on the reuse option.  The author stated the platform of the measurement.  The author pasted the probe code into the PR text.  The author rejected no finding.
+- Review notes (round 2): The author removed the TCP reproduction as evidence, because in the Pharo 15 image Socket>>listenOn:backlogSize: uses primitiveSocketBindToPort and primitiveSocketListenWithBacklog, not the changed function.  Only Socket>>setPort: reaches the changed function (grep of src/Network-Kernel in the Pharo tree).  The author labelled the TCP lines of the probe as a control.  The author changed the commit title and body.  The reproduction closes its sockets.  The author rejected no finding.

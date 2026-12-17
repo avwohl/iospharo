@@ -1,38 +1,24 @@
 # Spur: signal low space before old space reaches its limit
 
-## Local data (not part of the PR text)
-
-- Upstream repository: pharo-project/pharo-vm, base branch pharo-12
-- Local branch: pr15/spur-low-space-before-limit
-- Work tree: /Users/wohl/pharo-work/wt/vm-spur-low-space-before-limit
-- Commits:
-  - 3efdc417d Spur: signal low space before old space reaches its limit
-  - a126b25e0 VMMakerTests: low space is signalled before old space reaches its limit
-- Related issue: pharo-project/pharo-vm#918 (OPEN, no linked PR). Also pharo-project/pharo#16900 (maybe related).
-- Source in this project: Cog branch fix/low-space-signal-before-old-space-limit, docs/upstream/cog-changes.md, docs/upstream/cog-low-space-before-old-space-limit.patch
-- Probe: scripts/cogdiff/lowspace_recursion.st (run with scripts/vmrun.sh eval --old-space 1024)
-- Review notes (round 1):
-  - Fixed: a refused segment (answer 0 of growOldSpaceByAtLeast:callingOperation:) now counts as "cannot grow", like the answer nil.
-  - Fixed: one local variable for the low space test, because the post-scavenge heap size has no second use.
-  - Fixed: new test for the garbage case. NOT run, because the review stage forbids a VM run. The validation stage must run the test.
-  - Not done: a test for the refused-segment path (the simulation cannot refuse a segment in a simple way) and a test for the case that growth is possible. Only the code review covers the refused-segment path.
-  - Kept: the grow loop uses max(growHeadroom, two new spaces). The text now states the exact condition.
-- Review notes (round 2):
-  - Fixed: the garbage test did not prove the full-GC block (the old code also answers true there). The test is now a guard test, and the .tests file lists the test as a guard, not as a "must fail before" test. The PR text no longer says that the test shows the full GC. A test that tells the two cases apart needs a run to choose heapSizeAtPreviousGC, and the stage forbids a VM run.
-  - Fixed: the commit body of the VM change has a line width of 72 columns.
-  - Fixed: local variable grown has the type size_t (Slang pragma). The pair "isNil or = 0" stays: in the simulation the answer is nil at the limit, and in C both cases are 0. The comment says so. Slang was not run, so the generated C was not checked.
-  - Fixed: the first test asserts that the free old space is above two new spaces before the allocation.
-  - Kept "Fixes #918" for the owner to decide: the match is probable (same messages), not proven. Change it to "Related: #918" if the owner does not agree. The Notes say that the workload of the reporter was not reproduced.
-- Review notes (round 3): the author rewrote the test. The memory map of the test refuses each segment (no logError: path), the test allocates an old-space chunk, sets heapGrowthToSizeGCRatio and heapSizeAtPreviousGC, and has no guard test. Measured: FAIL on unchanged pharo-12, PASS with the change, 3 runs, 4 variants. Logs: validate/spur-low-space-before-limit/vmtest-*-final.log.
-- Open point for the owner: the threshold of two new spaces is a design choice. If the old-space limit is very small, the VM signals low space at once.
-
 ## Pull request text
 
-Signal low space before old space reaches its limit
+### Problem
+
+Spur can keep trying to grow old space after a refusal and leave too little room to promote objects before the low-space watcher runs.
+
+### Proposed fix
+
+Stop retrying a refused allocation. When notifications are enabled, check for space below twice the new-space capacity and allow a full collection before signalling.
+
+### Changed lines · `smalltalksrc/VMMaker/SpurMemoryManager.class.st` (excerpt)
+
+```diff
++	lowMark := scavenger newSpaceCapacity * 2.
++	cannotGrow := false.
++	[ totalFreeOldSpace < (growHeadroom max: lowMark) and: [ cannotGrow not ] ] whileTrue: [
+```
 
 Fixes #918 (probable match, see Notes)
-
-This change makes `sufficientSpaceAfterGC:` signal low space early enough when old space cannot grow. Before the change, a runaway allocation with `--maxOldSpaceSize` stopped the VM before the image got the low space signal.
 
 ### The defect
 
@@ -131,3 +117,31 @@ on the stock VM too.
 - Related: pharo-project/pharo#16900.
 
 Generated with [Claude Code](https://claude.com/claude-code)
+
+---
+
+## Local data (not part of the PR text)
+
+- Upstream repository: pharo-project/pharo-vm, base branch pharo-12
+- Local branch: pr15/spur-low-space-before-limit
+- Work tree: /Users/wohl/pharo-work/wt/vm-spur-low-space-before-limit
+- Commits:
+  - 3efdc417d Spur: signal low space before old space reaches its limit
+  - a126b25e0 VMMakerTests: low space is signalled before old space reaches its limit
+- Related issue: pharo-project/pharo-vm#918 (OPEN, no linked PR). Also pharo-project/pharo#16900 (maybe related).
+- Source in this project: Cog branch fix/low-space-signal-before-old-space-limit, docs/upstream/cog-changes.md, docs/upstream/cog-low-space-before-old-space-limit.patch
+- Probe: scripts/cogdiff/lowspace_recursion.st (run with scripts/vmrun.sh eval --old-space 1024)
+- Review notes (round 1):
+  - Fixed: a refused segment (answer 0 of growOldSpaceByAtLeast:callingOperation:) now counts as "cannot grow", like the answer nil.
+  - Fixed: one local variable for the low space test, because the post-scavenge heap size has no second use.
+  - Fixed: new test for the garbage case. NOT run, because the review stage forbids a VM run. The validation stage must run the test.
+  - Not done: a test for the refused-segment path (the simulation cannot refuse a segment in a simple way) and a test for the case that growth is possible. Only the code review covers the refused-segment path.
+  - Kept: the grow loop uses max(growHeadroom, two new spaces). The text now states the exact condition.
+- Review notes (round 2):
+  - Fixed: the garbage test did not prove the full-GC block (the old code also answers true there). The test is now a guard test, and the .tests file lists the test as a guard, not as a "must fail before" test. The PR text no longer says that the test shows the full GC. A test that tells the two cases apart needs a run to choose heapSizeAtPreviousGC, and the stage forbids a VM run.
+  - Fixed: the commit body of the VM change has a line width of 72 columns.
+  - Fixed: local variable grown has the type size_t (Slang pragma). The pair "isNil or = 0" stays: in the simulation the answer is nil at the limit, and in C both cases are 0. The comment says so. Slang was not run, so the generated C was not checked.
+  - Fixed: the first test asserts that the free old space is above two new spaces before the allocation.
+  - Kept "Fixes #918" for the owner to decide: the match is probable (same messages), not proven. Change it to "Related: #918" if the owner does not agree. The Notes say that the workload of the reporter was not reproduced.
+- Review notes (round 3): the author rewrote the test. The memory map of the test refuses each segment (no logError: path), the test allocates an old-space chunk, sets heapGrowthToSizeGCRatio and heapSizeAtPreviousGC, and has no guard test. Measured: FAIL on unchanged pharo-12, PASS with the change, 3 runs, 4 variants. Logs: validate/spur-low-space-before-limit/vmtest-*-final.log.
+- Open point for the owner: the threshold of two new spaces is a design choice. If the old-space limit is very small, the VM signals low space at once.
