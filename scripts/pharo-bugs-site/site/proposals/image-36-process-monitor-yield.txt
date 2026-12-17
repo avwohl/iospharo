@@ -1,6 +1,26 @@
 ﻿# Image 36 · SUnit worker termination
 
-https://www.awohl.com/pharo_bugs1/image.html#image-36
+## Problem
+
+SUnit cleanup can return while a ready worker still needs one turn to terminate.
+
+## Proposed fix
+
+If the first yield makes no progress and a same-priority peer is ready, yield once more before checking for remaining processes.
+
+### Changed lines · `src/SUnit-Core/ProcessMonitorTestService.class.st` (excerpt)
+
+```diff
++			(remaining anySatisfy: [ :each | each state = #ready ])
++				ifFalse: [ ^ self ].
++			Processor yield.
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/image-36-process-monitor-yield.patch
+
+Report · https://www.awohl.com/pharo_bugs1/image.html#image-36
+
+---
 
 ## Regression tests · 14 December 2026
 

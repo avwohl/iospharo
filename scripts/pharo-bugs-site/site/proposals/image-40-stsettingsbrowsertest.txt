@@ -1,6 +1,33 @@
 ﻿# Image 40 · StSettingsBrowserTest
 
-https://www.awohl.com/pharo_bugs1/image.html#image-40
+## Problem
+
+The settings browser test depends on a specific settings-box name and can miss a mismatch between selection and details.
+
+## Proposed fix
+
+Select the first category by model object. Verify that the details pane refers to that category and has a populated layout.
+
+### Changed lines · `src/NewTools-SettingsBrowser-Tests/StSettingsBrowserTest.class.st` (excerpt)
+
+```diff
+-	| childSettingsLayout |
+-	
+-	self skip.
+-	categoriesPresenter categoryListPresenter clickItem: 1.
+-	childSettingsLayout := detailsPresenter presenterAt: #settingsBox.
+-		
+-	"(Delay forSeconds: 5) wait." 
++	| firstCategory shownSettings |
++	firstCategory := categoriesPresenter roots first.
++	categoriesPresenter selectItem: firstCategory.
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/image-40-stsettingsbrowsertest.patch
+
+Report · https://www.awohl.com/pharo_bugs1/image.html#image-40
+
+---
 
 Review category population in the settings browser fixture.
 

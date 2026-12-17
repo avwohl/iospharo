@@ -1,6 +1,26 @@
 ﻿# Image 24 · RunnerLongDurationTest
 
-https://www.awohl.com/pharo_bugs1/image.html#image-24
+## Problem
+
+Skipped long-duration tests leave the runner’s counts for repeated classes unchecked.
+
+## Proposed fix
+
+Run the long-test fixture once as a single class and three times as a collection. Verify the run and pass counts.
+
+### Changed lines · `src/TestRunner-Tests/RunnerLongDurationTest.class.st` (excerpt)
+
+```diff
+-	self skip.
+ 	runner runClass: self longTestClass.
+ 	self assert: runner runCount equals: 1.
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/image-24-runnerlongdurationtest.patch
+
+Report · https://www.awohl.com/pharo_bugs1/image.html#image-24
+
+---
 
 Run the long-duration runner tests that previously skipped. Elapsed times depend on scheduling.
 

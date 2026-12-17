@@ -1,6 +1,26 @@
 ﻿# Image 25 · SlotErrorsTest
 
-https://www.awohl.com/pharo_bugs1/image.html#image-25
+## Problem
+
+The test expects a builder error even when the superclass and subclass can both adopt VariableLayout.
+
+## Proposed fix
+
+Check both layouts after rebuilding and verify that the subclass still points to the correct superclass.
+
+### Changed lines · `src/Slot-Tests/SlotErrorsTest.class.st` (excerpt)
+
+```diff
++	self assert: superclass classLayout class equals: VariableLayout.
++	self assert: subclass superclass equals: superclass.
++	self assert: subclass classLayout class equals: VariableLayout.
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/image-25-sloterrorstest.patch
+
+Report · https://www.awohl.com/pharo_bugs1/image.html#image-25
+
+---
 
 Replace the expected recompilation error with checks that the superclass and subclass both adopt VariableLayout.
 

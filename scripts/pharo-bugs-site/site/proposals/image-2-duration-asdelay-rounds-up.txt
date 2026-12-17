@@ -1,6 +1,29 @@
 ﻿# Image 2 · Duration wait rounds up
 
-https://www.awohl.com/pharo_bugs1/image.html#image-2
+## Problem
+
+Duration>>asDelay turns 99.98 ms into a 99 ms delay, so the wait can end early.
+
+## Proposed fix
+
+Round positive fractional milliseconds up to the next whole millisecond. Keep exact millisecond values unchanged and handle negative durations separately.
+
+### Changed lines · `src/System-Time/Duration.class.st` (excerpt)
+
+```diff
+- 	^ Delay forMilliseconds: self asMilliSeconds
++	| nanoseconds |
++	nanoseconds := self asNanoSeconds.
++	^ Delay forMilliseconds: (nanoseconds negative
++			   ifTrue: [ nanoseconds // 1000000 ]
++			   ifFalse: [ nanoseconds + 999999 // 1000000 ])
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/image-2-duration-asdelay-rounds-up.patch
+
+Report · https://www.awohl.com/pharo_bugs1/image.html#image-2
+
+---
 
 Converting 99,980,000 nanoseconds with Duration>>asDelay produced a 99 ms delay. The proposed conversion rounds positive fractional milliseconds up to 100 ms in this example. The tests also cover zero, an exact millisecond boundary and a value just above it.
 

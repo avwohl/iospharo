@@ -1,6 +1,25 @@
 ﻿# Image 16 · NavigationInteractionTest
 
-https://www.awohl.com/pharo_bugs1/image.html#image-16
+## Problem
+
+Browsing implementors sends on:systemScope: to StMethodBrowser, which does not understand it.
+
+## Proposed fix
+
+Open ClyQueryBrowserMorph explicitly. For an ordinary implementor search, return the spawned browser alongside the result marker.
+
+### Changed lines · `src/Calypso-SystemTools-QueryBrowser/ClyBrowserMorph.extension.st` (excerpt)
+
+```diff
+-		spawnBrowser: (Smalltalk tools toolNamed: #messageList)
++		spawnBrowser: ClyQueryBrowserMorph
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/image-16-navigationinteractiontest.patch
+
+Report · https://www.awohl.com/pharo_bugs1/image.html#image-16
+
+---
 
 Browsing an implementor sent on:systemScope: to the class StMethodBrowser, which did not understand the message. The draft adjusts browser navigation and the corresponding test.
 

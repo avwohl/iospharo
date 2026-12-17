@@ -1,6 +1,26 @@
 ﻿# Image 17 · OCArrayLiteralTest
 
-https://www.awohl.com/pharo_bugs1/image.html#image-17
+## Problem
+
+A nested dynamic array can exceed the compiler’s stack limit even when the outer array has only 32 elements.
+
+## Proposed fix
+
+Estimate peak stack depth including earlier elements. Use the large-array construction path when the count or the estimate exceeds 32.
+
+### Changed lines · `src/OpalCompiler-Core/OCASTTranslator.class.st` (excerpt)
+
+```diff
+-	anArrayNode statements size > 32 ifTrue: [^ self visitLargeArrayNode: anArrayNode ].
++	"A brace array that needs more stack than the frame has is built with at:put: (pharo issue 19058)."
++	(anArrayNode statements size > 32 or: [ (self stackDepthOfBraceArrayElement: anArrayNode) > 32 ]) ifTrue: [ ^ self visitLargeArrayNode: anArrayNode ].
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/image-17-ocarrayliteraltest.patch
+
+Report · https://www.awohl.com/pharo_bugs1/image.html#image-17
+
+---
 
 A nested brace array hit a compiler error reporting that the stack including temporaries was too deep. The draft accounts for nested elements when deciding how to compile large arrays.
 

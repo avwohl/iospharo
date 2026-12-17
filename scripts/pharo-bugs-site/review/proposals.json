@@ -1,6 +1,7 @@
 {
   "pharo": {
     "atomic-shared-queue-wakeups": {
+      "submittedPR": 20569,
       "note": "Two reader tests returned nil where the fixture expected 2. A third check failed after terminating a reader during a read. Each failed in three runs with the new tests alone. The draft changes how waiting readers are signalled.",
       "grade": "Paired tests",
       "scope": "On stock Cog the first run loaded only the test changes into a copy of build 257. The second run loaded the whole diff into a separate copy. Each focused test ran three times. Regression classes ran once per variant. The two additional queue classes FIFOQueueTest and WaitfreeQueueTest were absent from the initial images. Both were loaded from the pinned source into each variant for the regression checks.",
@@ -272,6 +273,7 @@
       ]
     },
     "cog-same-thread-runner-callback-from-other-thread": {
+      "submittedPR": 1246,
       "note": "The C test lets a callback finish before its caller begins waiting. The original runner called both interpreter hooks. The patched runner wakes the caller without invoking either hook. The hooks are stand-ins. Nested callbacks, real interpreter state and shutdown still need separate coverage.",
       "grade": "Paired tests",
       "scope": "The stock binary skipped the same-thread case. The prepared image on the combined build opted in with PHARO_FFI_CALLBACK_FROM_OTHER_THREAD=1. There is no paired failure for that case.",
@@ -281,6 +283,7 @@
       ]
     },
     "cog-socket-option-values": {
+      "submittedPR": 1247,
       "note": "The original TCP socket returned zero after setting linger to five. It also gave different receive-buffer sizes for 0x800 and 2048. Separate tests check that linger can be enabled and disabled and that equal numeric requests give equal sizes, allowing for kernel adjustments.",
       "grade": "Paired tests",
       "scope": "The comparison is between a clean ARM64 build and a combined build of nine VM changes. It does not isolate the effect of one patch. Values in the table are the subsequent get results. Kernel buffer policies vary by platform.",

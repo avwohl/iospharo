@@ -1,6 +1,34 @@
 ﻿# Image 18 · OCParserTest
 
-https://www.awohl.com/pharo_bugs1/image.html#image-18
+## Problem
+
+The parser tests leave the expected error for a lone # and recovery from an unclosed temporary declaration unclear.
+
+## Proposed fix
+
+Expect OCCodeError for # and check that the incomplete declaration produces an error node and formats with a closing bar.
+
+### Changed lines · `src/AST-Core-Tests/OCParserTest.class.st` (excerpt)
+
+```diff
+-	"This test is here to chark that CI does not freeze or crash on code error."
+-	"The test sould just 'fail' gracefully."
+-	<expectedFailure>
+-
+-	"Force a parse error (from a simple tool class).
+-	The image (and CI) should not freeze :)"
+-	self parserClass parseExpression: '#'
++	"This test checks that the image (and CI) does not freeze or crash on a code error.
++	The parse error must be reported gracefully, as an OCCodeError."
++
++	self should: [ self parserClass parseExpression: '#' ] raise: OCCodeError
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/image-18-ocparsertest.patch
+
+Report · https://www.awohl.com/pharo_bugs1/image.html#image-18
+
+---
 
 Make malformed input tests assert the expected parse failure explicitly. Verify both the exception and the recovered syntax node.
 

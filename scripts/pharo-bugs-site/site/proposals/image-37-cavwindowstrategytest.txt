@@ -1,6 +1,25 @@
 ﻿# Image 37 · CavWindowStrategyTest
 
-https://www.awohl.com/pharo_bugs1/image.html#image-37
+## Problem
+
+A skipped replacement-window test leaves changes to window size and position undetected.
+
+## Proposed fix
+
+Remove the skip and revisit flag. Run the existing assertions for the replacement window’s extent and position.
+
+### Changed lines · `src/NewTools-Window-Profiles-Tests/CavWindowStrategyTest.class.st` (excerpt)
+
+```diff
+-	self skip.
+-	self flag: #revisitAlexis.
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/image-37-cavwindowstrategytest.patch
+
+Report · https://www.awohl.com/pharo_bugs1/image.html#image-37
+
+---
 
 Check window extent and position when replacing a window. This depends on the window manager.
 

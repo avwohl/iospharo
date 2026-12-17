@@ -1,6 +1,27 @@
 ﻿# Image 4 · SettingsStonReaderTest
 
-https://www.awohl.com/pharo_bugs1/image.html#image-4
+## Problem
+
+A saved setting that names a removed instance variable can cause an assertion failure or raise InstanceVariableNotFound.
+
+## Proposed fix
+
+Catch the missing variable, clear the stored value and return an empty collection if no settings load. Other settings in the file may need separate recovery.
+
+### Changed lines · `src/System-Settings-Core/SettingsStonReader.class.st` (excerpt)
+
+```diff
+-		storedSettings := reader next.
++		[ storedSettings := reader next ]
++			on: InstanceVariableNotFound
++			do: [ :ex | storedSettings := nil ]
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/image-4-settings-ston-stale-variable.patch
+
+Report · https://www.awohl.com/pharo_bugs1/image.html#image-4
+
+---
 
 Reading a stored setting for a removed instance variable failed an assertion on the ordinary path and raised InstanceVariableNotFound on the secure path. The draft treats that file as unreadable. Maintainers should consider whether to recover other settings in the same file.
 

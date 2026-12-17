@@ -1,0 +1,302 @@
+{
+  "akgrant43-geosphere": {
+    "problem": "Coordinate tests compare rounded examples more precisely than their printed digits allow.",
+    "change": "Set tolerances to match the precision of the expected degrees and distances, and check seconds to two decimal places.",
+    "excerpt": "self assert: c2 latitude closeTo: 53.1884 precision: 0.0001.",
+    "lines": 2
+  },
+  "apptivegrid-soil": {
+    "problem": "With duplicate B-tree keys, removing a stale entry by key can delete a live neighbor.",
+    "change": "Remove the entries marked as deleted. The file also changes index replay and related tests.",
+    "excerpt": "items removeAllSuchThat: [ :each | each value isRemoved ].",
+    "lines": 2
+  },
+  "ba-st-buoy": {
+    "problem": "The equality test expects ordered dictionaries with reversed key order to compare equal.",
+    "change": "Compare two dictionaries built in the same order and check that a reversed one differs.",
+    "excerpt": "self orderedAssociations reversed do: [:each | dictionaryThree add: each].",
+    "lines": 5
+  },
+  "ba-st-launchpad": {
+    "problem": "Environment helpers call a deprecated OSPlatform method.",
+    "change": "Read, update and remove variables through OSEnvironment current.",
+    "excerpt": "OSEnvironment current at: variableName put: value'.",
+    "lines": 1
+  },
+  "ba-st-sagan": {
+    "problem": "The SQLite binding loaded on Pharo 14 lacks the text reader the prepared statement calls.",
+    "change": "Supply stringFrom:at: using the column text API and adapt the test login and text binding.",
+    "excerpt": "^ self apiColumnText: aStatement atColumn: aColumn'.",
+    "lines": 1
+  },
+  "bouraqadi-pharomisc": {
+    "problem": "CodeMetrics relies on a package organizer from an older Pharo release.",
+    "change": "Update category lookup and class collection, then adapt the test fixtures and related package methods.",
+    "excerpt": "Smalltalk organization packages do: [ :package |",
+    "lines": 4
+  },
+  "chicoary-pharowiki": {
+    "problem": "Generator tests skip when the image’s Epicea log contains no class addition.",
+    "change": "Provide controlled log entries for the fixture and exercise the generator with them.",
+    "excerpt": "EpMonitor current: (EpMonitor newWithLog: (EpLog newWithEvents: { EpClassAddition class: aClass })).",
+    "lines": 2
+  },
+  "ducasse-comix2": {
+    "problem": "The XML visitor test expects a fixed calendar date even though the exporter writes today’s date.",
+    "change": "Build the expected XML with Date today and explicit line breaks. The file also adjusts import handling.",
+    "excerpt": "today := Date today asString.",
+    "lines": 2
+  },
+  "ducasse-osc": {
+    "problem": "The OSC timestamp test compares two clock readings that can differ by microseconds.",
+    "change": "Check the encoded time against the interval around serialization and account for the configured latency.",
+    "excerpt": "before := DateAndTime now.",
+    "lines": 3
+  },
+  "evref-bl-github-pharo-api": {
+    "problem": "Three GitHub user tests construct a GitLab client that their package does not load.",
+    "change": "Build the GitHub client in all three fixtures.",
+    "excerpt": "#(testGet testGetUnknowUsers testGetUserId) do: [ :selector |",
+    "lines": 2
+  },
+  "feenkcom-javascriptgenerator": {
+    "problem": "Serialization tests assume a fixed traversal order for dictionaries and sets.",
+    "change": "Check the delimiters and compare the emitted entries independently of hash order.",
+    "excerpt": "pairs := (string copyFrom: 2 to: string size - 1) splitOn: '' , ''.",
+    "lines": 3
+  },
+  "fouziray-escapeanalysispharo": {
+    "problem": "Older syntax-tree fixtures pass a string where the compiler expects a selector node.",
+    "change": "Build explicit selector nodes and update the analysis fixtures and their method context.",
+    "excerpt": "(OCAssignmentNode variable: aVariable value: (OCMessageNode",
+    "lines": 3
+  },
+  "gabriel-darbord-opentelemetry-pharo": {
+    "problem": "The exporter test skips when the gRPC transport fixture lacks its HTTP/2 mock stream.",
+    "change": "Provide the in-memory mock stream and adapt the transport tests to exercise the local stack.",
+    "excerpt": "(Object << #GRPCHTTP2MockStream",
+    "lines": 4
+  },
+  "j-brant-smacc": {
+    "problem": "Generated parser subclasses can lose class-side slots, and older generator code builds incompatible selector nodes.",
+    "change": "Copy class slots into the parser builder, construct selector nodes and update class creation in tests.",
+    "excerpt": "slots: (self instVarNames collect: [ :each | InstanceVariableSlot named: each ]);",
+    "lines": 2
+  },
+  "javierlarre-pharo-test-analysis": {
+    "problem": "Assertion detector tests ask RTDHelperVisitor for messages it cannot provide.",
+    "change": "Delegate messages to the helper’s message visitor.",
+    "excerpt": "^ messageVisitor messages'.",
+    "lines": 1
+  },
+  "jecisc-chanel": {
+    "problem": "Cleaner tests compile methods referring to variables that their temporary classes do not declare.",
+    "change": "Declare the required slots on the fixture classes and traits and adapt super sends.",
+    "excerpt": "slots: ((names reject: [ :each | aClass hasSlotNamed: each ]) collect: #asSlot);",
+    "lines": 1
+  },
+  "jordanmontt-pharo-instrumentation": {
+    "problem": "Printing an action block can produce a description that cannot compile as Smalltalk source.",
+    "change": "Take the source from the block’s syntax node and pass strings through unchanged.",
+    "excerpt": "^ anAction isString",
+    "lines": 3
+  },
+  "kendrickorg-kendrick": {
+    "problem": "The measles simulation fixtures need a consistent way to compare the peaks in their results.",
+    "change": "Add peak extraction helpers and revise the comparison tests for the simulation variants.",
+    "excerpt": "resultsBefore := self peaksOf: beforeDiagram.",
+    "lines": 2
+  },
+  "moosetechnology-carrefour": {
+    "problem": "The binder and its sample Java model use retired Famix queries and metamodel names.",
+    "change": "Update the model fixture and use the newer query and containment APIs in the binder and its dependencies.",
+    "excerpt": "'atScope:' -> 'containersOfType:'.",
+    "lines": 3
+  },
+  "moosetechnology-esope": {
+    "problem": "The rewriter can leave a space between the S__ marker and the slash that follows a parenthesis.",
+    "change": "Insert the marker immediately before the slash and exercise the affected translations.",
+    "excerpt": "slashPosition := inputSource indexOf: $/ startingAt: interval first.",
+    "lines": 4
+  },
+  "moosetechnology-fame": {
+    "problem": "Writing a relationship directly can replace its lazy holder and lose the inverse association.",
+    "change": "Set the value through the holder and preserve an explicit inverse when materializing the relationship.",
+    "excerpt": "talismans value: anObject'.",
+    "lines": 1
+  },
+  "moosetechnology-famix": {
+    "problem": "Smalltalk model classes can lack the lcom2 and lcom3 cohesion metrics.",
+    "change": "Include the cohesion metrics trait where available and revise the metric calculations and tests.",
+    "excerpt": "cls setTraitComposition: cls traitComposition + FamixTLCOMMetrics.",
+    "lines": 1
+  },
+  "moosetechnology-famixtagging": {
+    "problem": "Tag dependency lookup can miss links through the children of tagged entities.",
+    "change": "Follow dependencies of the tagged entities and their children, including the containers of those dependencies.",
+    "excerpt": "found := taggedEntity allChildrenDependenciesThrough: aDirectionStrategy.",
+    "lines": 3
+  },
+  "moosetechnology-fast": {
+    "problem": "Model comparison and copy tests use retired Moose description selectors.",
+    "change": "Use metadescription and asMetadescription to query model properties.",
+    "excerpt": "(node1 class asMetadescription allPrimitiveProperties)",
+    "lines": 2
+  },
+  "moosetechnology-fast-java": {
+    "problem": "The FAST visitor asks entities for children after Famix renamed the traversal API.",
+    "change": "Use containedEntities for traversal and update the parent and child helpers.",
+    "excerpt": "^ aFASTTEntity containedEntities do: [ :child | child accept: self ]'.",
+    "lines": 1
+  },
+  "mumez-pharosmalltalkinteropserver": {
+    "problem": "Tests can connect before the local server is running, and the status text can omit settings.",
+    "change": "Start the server during setup when needed and format its settings explicitly.",
+    "excerpt": "DefaultExecutionEnvironment beActiveDuring: [",
+    "lines": 2
+  },
+  "nathanfrund-blenny": {
+    "problem": "Authentication and socket tests need a way to inspect messages and closure without a live connection.",
+    "change": "Provide a fake WebSocket that records sends and closure, and adjust the authentication fixtures.",
+    "excerpt": "'sendMessage: aMessage",
+    "lines": 2
+  },
+  "neanasteisha-pharotales-books": {
+    "problem": "The initialization test always expects 2025 even though a new book uses the current year.",
+    "change": "Compare the publication year with Date today year.",
+    "excerpt": "self assert: tale publicationYear equals: Date today year'.",
+    "lines": 1
+  },
+  "newapplesho-aws-sdk-smalltalk": {
+    "problem": "The integration tests need two local AWS emulators that were unavailable during the review.",
+    "change": "Serve the expected responses from two local Zinc test servers. This does not test the external emulators.",
+    "excerpt": "self serverOn: 8000 selector: #handleDynamoDB:.",
+    "lines": 2
+  },
+  "olekscode-microuml": {
+    "problem": "The dummy package name begins with an underscore, which the package organizer rejects.",
+    "change": "Start the temporary package name with an uppercase letter.",
+    "excerpt": "packageName := ''Z_MicroUML__Dummy-Package__'''.",
+    "lines": 1
+  },
+  "pakarati-pharo-gsoc2025": {
+    "problem": "The coverage tree test expects three children from a builder that returns two.",
+    "change": "Check the percentage and uncovered-method nodes that the UI builder creates.",
+    "excerpt": "self assert: resultTree subResults size equals: 2'.",
+    "lines": 1
+  },
+  "pavel-krivanek-turbo": {
+    "problem": "Five layout fixtures place centered text in the wrong cell when the free space is odd.",
+    "change": "Align the expected text grids with the canvas rounding rule and re-enable the assertions.",
+    "excerpt": "self firePulse.",
+    "lines": 2
+  },
+  "pharo-ai-gaussian-mixture-model": {
+    "problem": "A cluster with identical values along one axis can produce a singular covariance matrix.",
+    "change": "Regularize the covariance diagonal during fitting and update the likelihood and responsibility calculations.",
+    "excerpt": "regularization := (PMSymmetricMatrix identity: aCollectionOfVectors anyOne size)",
+    "lines": 2
+  },
+  "pharo-ai-linear-models": {
+    "problem": "A file search can miss the system LAPACK library in the macOS shared cache.",
+    "change": "Look in common installation directories and fall back to the system library path. The file also updates two regression tests.",
+    "excerpt": "findAnyLibrary: #(''liblapack.dylib'') ]",
+    "lines": 3
+  },
+  "pharo-cig-pharo-cig": {
+    "problem": "The import fixture assumes a Linux layout for the C++ headers.",
+    "change": "Allow explicit include and SDK paths and pass each as a separate compiler argument.",
+    "excerpt": "sdk := OSEnvironment current at: 'PKG_CIG_SDKROOT' ifAbsent: [ nil ].",
+    "lines": 2
+  },
+  "pharo-contributions-cssparser": {
+    "problem": "Two unconditional skips prevent the font shorthand and font family assertions from running.",
+    "change": "Exercise both parsers with explicit font fixtures and check the resulting attributes.",
+    "excerpt": "prop := CSSProperty new",
+    "lines": 5
+  },
+  "pharo-contributions-ossubprocess": {
+    "problem": "The file stream asks WorkingSession about a read-only mode that Pharo 14 no longer exposes.",
+    "change": "Provide the missing session query and update the directory and termination tests.",
+    "excerpt": "'isReadOnlyAccessMode",
+    "lines": 5
+  },
+  "pharo-contributions-xml-xmlparser": {
+    "problem": "File and external-entity tests skip by default, and older name checks reject characters allowed by XML 1.0 edition 5.",
+    "change": "Enable the skipped groups and revise the conformance examples and entity fixtures.",
+    "excerpt": "XMLFileHandleTest stopSkippingAll.",
+    "lines": 2
+  },
+  "pharo-llm-pharo-dataset": {
+    "problem": "The exporter still calls a JSON array method removed during a migration to JSON Lines.",
+    "change": "Restore entriesAsCompletionJsonString and serialize the filtered entries with NeoJSONWriter.",
+    "excerpt": "^ NeoJSONWriter toString: (self filteredEntries collect: [ :entry |",
+    "lines": 3
+  },
+  "pharo-nosql-mongotalk": {
+    "problem": "The MongoDB tests expect a local database server that was unavailable.",
+    "change": "Use an in-image server double for the client’s wire protocol. A live database still needs separate testing.",
+    "excerpt": "(Object << #MongoServerDouble",
+    "lines": 4
+  },
+  "pharo-project-pharo-beacon": {
+    "problem": "Stack capture sends asRingDefinition to compiled blocks that do not implement it.",
+    "change": "Resolve each block to its enclosing compiled method before creating the Ring definition.",
+    "excerpt": "^ self relevantStackWithoutSelf collect: [ :each | each homeMethod asRingDefinition ]'.",
+    "lines": 1
+  },
+  "pharo-rdbms-glorp": {
+    "problem": "Glorp calls String>>convertToEncoding: even when the baseline omits the package that defines it.",
+    "change": "Supply the missing selector and delegate conversion to encodeWith:.",
+    "excerpt": "'convertToEncoding: encodingName",
+    "lines": 3
+  },
+  "pharo-xp-tools-sindarin-dap": {
+    "problem": "History messages with identical timestamps can appear in the wrong order.",
+    "change": "Record arrival order for each request, response and event and use it to order the history.",
+    "excerpt": "eventAsDict at: #arrival put: requests size + events size + responses size.",
+    "lines": 2
+  },
+  "punt-labs-anthropic-sdk-pharo": {
+    "problem": "The integration tests expect access to the live service and credentials.",
+    "change": "Use a local service double for the prepared run. The result does not establish live service behavior.",
+    "excerpt": "DoubleServer := ZnServer on: 0.",
+    "lines": 4
+  },
+  "punt-labs-postern": {
+    "problem": "The snippet parser catches CodeError and misses the more general OCCodeError raised by the compiler.",
+    "change": "Catch OCCodeError in the expression and method helpers and update the help examples.",
+    "excerpt": "value: { 'on: CodeError' -> 'on: OCCodeError'. 'RBParser' -> 'OCParser' }.",
+    "lines": 1
+  },
+  "reugalabf-datasetutilities4pharo": {
+    "problem": "Aggregation can try to parse JSON values that are already numbers.",
+    "change": "Use a common conversion helper for sums, minima and maxima that accepts numbers directly.",
+    "excerpt": "value := self numberFrom: (self computeValueOf: assocKey key asSymbol from: bulk).",
+    "lines": 2
+  },
+  "rko281-restoreforpharo": {
+    "problem": "SQLite can retain a pointer to temporary UTF-8 bytes that the garbage collector moves or reuses.",
+    "change": "Bind text with SQLITE_TRANSIENT so SQLite copies the bytes during the call.",
+    "excerpt": "apiBindText: aStatement",
+    "lines": 5
+  },
+  "romashmyhelskyi-pharoathleteproject": {
+    "problem": "Adding a prize immediately removes an item even when the three-tournament history is not full.",
+    "change": "Remove old amounts only when the history exceeds three entries. The file also updates goal tracking.",
+    "excerpt": "lastThreePrizeMoney addFirst: amount.",
+    "lines": 2
+  },
+  "svenvc-p3": {
+    "problem": "P3Client>>retryDelay: ignores its argument and always stores five seconds.",
+    "change": "Store the requested delay. The tests still require access to PostgreSQL.",
+    "excerpt": "settings at: #retryDelay put: seconds'.",
+    "lines": 1
+  },
+  "tinchodias-ficus": {
+    "problem": "Two paths for updating a set element produce different edits. The builder also accepts excluded variables.",
+    "change": "Use the same inclusion edit for updates and check membership before setting a variable.",
+    "excerpt": "^ self editInclude: aSimpleChange newValue'.",
+    "lines": 1
+  }
+}

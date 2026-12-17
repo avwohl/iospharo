@@ -1,6 +1,26 @@
 ﻿# Image 39 · StObjectTranscriptPresenterTest
 
-https://www.awohl.com/pharo_bugs1/image.html#image-39
+## Problem
+
+A remembered window size can mask the transcript presenter’s default size when the inspector is enabled.
+
+## Proposed fix
+
+Save the preferences, clear the remembered size and open the transcript with the inspector enabled. Restore both preferences during cleanup.
+
+### Changed lines · `src/NewTools-Transcript-Tests/StObjectTranscriptPresenterTest.class.st` (excerpt)
+
+```diff
+-	current := StObjectTranscriptPresenter showInspector.
+-	"StObjectTranscriptPresenter resetRememberedResizeExtent."
++	StObjectTranscriptPresenter resetRememberedResizeExtent.
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/image-39-stobjecttranscriptpresentertest.patch
+
+Report · https://www.awohl.com/pharo_bugs1/image.html#image-39
+
+---
 
 Review the test for showing the inspector in the transcript presenter.
 

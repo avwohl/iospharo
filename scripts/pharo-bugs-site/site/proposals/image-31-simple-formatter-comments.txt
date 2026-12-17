@@ -1,6 +1,25 @@
 ﻿# Image 31 · Simple formatter comments
 
-https://www.awohl.com/pharo_bugs1/image.html#image-31
+## Problem
+
+The simple formatter lost comments around a literal and failed 18 of 353 snippet comparisons.
+
+## Proposed fix
+
+Escape embedded double quotes, sort attached comments by source position and collect comments at statement boundaries. Give the simple formatter its own expected strings.
+
+### Changed lines · `src/AST-Core/OCSimpleFormatter.class.st` (excerpt)
+
+```diff
+-		nextPutAll: aComment contents;
++		nextPutAll: (aComment contents copyReplaceAll: '"' with: '""');
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/image-31-simple-formatter-comments.patch
+
+Report · https://www.awohl.com/pharo_bugs1/image.html#image-31
+
+---
 
 The original formatter failed 18 of the 353 snippet comparisons. One example dropped both comments around a literal. The proposed changes cover attached and hoisted comments.
 

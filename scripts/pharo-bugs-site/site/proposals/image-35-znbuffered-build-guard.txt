@@ -1,6 +1,25 @@
 ﻿# Image 35 · Zinc buffered stream build guard
 
-https://www.awohl.com/pharo_bugs1/image.html#image-35
+## Problem
+
+A build cutoff intended for Pharo 7 also skips Zinc buffered stream tests on early builds of later releases.
+
+## Proposed fix
+
+Apply the build 690 threshold only to Pharo 7 and keep the exclusion for earlier major versions.
+
+### Changed lines · `src/Zinc-Character-Encoding-Tests/ZnBufferedReadWriteStreamTest.class.st` (excerpt)
+
+```diff
+-	((SystemVersion current major < 7) or: [ SystemVersion current build < 690 ])
++	((SystemVersion current major < 7) or: [ SystemVersion current major = 7 and: [ SystemVersion current build < 690 ] ])
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/image-35-znbuffered-build-guard.patch
+
+Report · https://www.awohl.com/pharo_bugs1/image.html#image-35
+
+---
 
 Restrict the build 690 threshold to Pharo 7. The old condition also skips these two tests on early builds of newer major versions.
 

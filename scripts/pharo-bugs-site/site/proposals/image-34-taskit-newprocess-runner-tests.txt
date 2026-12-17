@@ -1,6 +1,26 @@
 ﻿# Image 34 · TaskIt new-process runner
 
-https://www.awohl.com/pharo_bugs1/image.html#image-34
+## Problem
+
+The TaskIt runner tests infer process identity from callback timing and identity hashes.
+
+## Proposed fix
+
+Return the process from each future, wait for the results and compare the actual objects with an IdentitySet and the caller.
+
+### Changed lines · `src/TaskIt-Tests/TKTNewProcessTaskRunnerTest.class.st` (excerpt)
+
+```diff
++	processes := IdentitySet new.
++	futures do: [ :each | processes add: (each synchronizeTimeout: 2 seconds) ].
++	self assert: processes size equals: 10
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/image-34-taskit-newprocess-runner-tests.patch
+
+Report · https://www.awohl.com/pharo_bugs1/image.html#image-34
+
+---
 
 Read the actual process from each future and compare process identities directly in the runner tests.
 

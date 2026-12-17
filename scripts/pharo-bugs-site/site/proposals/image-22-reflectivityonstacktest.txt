@@ -1,6 +1,26 @@
 ﻿# Image 22 · ReflectivityOnStackTest
 
-https://www.awohl.com/pharo_bugs1/image.html#image-22
+## Problem
+
+Installing a reflective link around suspended execution raised SubscriptOutOfBounds at index 16.
+
+## Proposed fix
+
+Use the compiled method’s cached bytecode-to-syntax mapping when available. Delegate to the superclass otherwise.
+
+### Changed lines · `src/Kernel-CodeModel/CompiledMethod.class.st` (excerpt)
+
+```diff
++	^ cache
++		  ifNil: [ super sourceNodeForPC: aPC ]
++		  ifNotNil: [ cache nodeForPC: aPC ]
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/image-22-reflectivityonstacktest.patch
+
+Report · https://www.awohl.com/pharo_bugs1/image.html#image-22
+
+---
 
 The focused test raised SubscriptOutOfBounds at index 16 while testing a link installed around suspended execution. Review the changes to CompiledMethod and the test expectations together.
 

@@ -1,6 +1,32 @@
 ﻿# Image 9 · Cly async results
 
-https://www.awohl.com/pharo_bugs1/image.html#image-9
+## Problem
+
+The inherited test expects an asynchronous browser result to discard its current items during a rebuild.
+
+## Proposed fix
+
+After itemsChanged, check that the result stays built and keeps its items while requesting replacement results.
+
+### Changed lines · `src/Calypso-NavigationModel-Tests/ClyAsyncQueryResultTest.class.st` (excerpt)
+
+```diff
+-	super testItemsChangedNotificationShouldResetItems
++	queryResult initializeItems.
++	self assert: queryResult isBuilt.
++
++	queryResult itemsChanged.
++
++	self assert: queryResult isBuilt.
++	self assert: queryResult items isNotNil.
++	self assert: queryResult needsRebuild
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/image-9-cly-async-results.patch
+
+Report · https://www.awohl.com/pharo_bugs1/image.html#image-9
+
+---
 
 Check that an asynchronous result retains existing items while waiting for a rebuild after itemsChanged.
 

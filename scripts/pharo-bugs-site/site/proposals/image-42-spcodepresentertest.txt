@@ -1,6 +1,25 @@
 ﻿# Image 42 · SpCodePresenterTest
 
-https://www.awohl.com/pharo_bugs1/image.html#image-42
+## Problem
+
+The code presenter can resolve a class outside its configured environment.
+
+## Proposed fix
+
+Look up the class in the presenter’s environment and verify membership before browsing. Handle undeclared-variable warnings during evaluation.
+
+### Changed lines · `src/Spec2-Code/SpCodePresenter.class.st` (excerpt)
+
+```diff
+-				classToBrowse := self class environment at: result ifAbsent: [ nil ].	
++				classToBrowse := self environment at: result ifAbsent: [ nil ].	
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/image-42-spcodepresentertest.patch
+
+Report · https://www.awohl.com/pharo_bugs1/image.html#image-42
+
+---
 
 The testEnvironment assertion failed on the control. Both browsing tests passed there. All three passed with the presenter and test changes loaded.
 

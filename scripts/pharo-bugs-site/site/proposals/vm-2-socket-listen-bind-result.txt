@@ -1,6 +1,32 @@
 ﻿# VM 2 · SocketPlugin bind and listen results
 
-https://www.awohl.com/pharo_bugs1/vm.html#vm-2
+## Problem
+
+SocketPlugin can report success when a port is already in use or listen() fails.
+
+## Proposed fix
+
+Check the results of bind() and listen(). Save the system error, fail the primitive and return before registering an accept handler.
+
+### Changed lines · `plugins/SocketPlugin/src/common/SocketPluginImpl.c` (excerpt)
+
+```diff
+-  bind(SOCKET(s), (struct sockaddr*) &saddr, sizeof(saddr));
++  if (bind(SOCKET(s), (struct sockaddr*) &saddr, sizeof(saddr)) < 0)
++    {
++      /* bind failed (port in use or bad address): report the system
++	 error to the image */
++      PSP(s)->sockError= getLastSocketError();
++      success(false);
++      return;
++    }
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/vm-2-socket-listen-bind-result.patch
+
+Report · https://www.awohl.com/pharo_bugs1/vm.html#vm-2
+
+---
 
 ## Regression tests · 14 December 2026
 

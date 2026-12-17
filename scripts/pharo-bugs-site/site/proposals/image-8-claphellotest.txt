@@ -1,6 +1,25 @@
 ﻿# Image 8 · ClapHelloTest
 
-https://www.awohl.com/pharo_bugs1/image.html#image-8
+## Problem
+
+When both voice flags are present, the Clap hello example can shout even when whisper comes last.
+
+## Proposed fix
+
+Scan the parsed options backward and use the last shout or whisper flag. The precedence rule still needs agreement.
+
+### Changed lines · `src/Clap-Examples/ClapCommandLineExamples.class.st` (excerpt)
+
+```diff
+-	^ self hasFlag: #shout
++	^ self latestVoiceFlag == #shout
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/image-8-claphellotest.patch
+
+Report · https://www.awohl.com/pharo_bugs1/image.html#image-8
+
+---
 
 With both shouting and whispering requested, one option order produced HELLO, WORLD! where the test expected (hello, world). The reverse order already passed. The intended precedence needs agreement.
 

@@ -1,6 +1,25 @@
 ﻿# Image 3 · Monticello method timestamps
 
-https://www.awohl.com/pharo_bugs1/image.html#image-3
+## Problem
+
+Monticello can lose a method’s timestamp when the definition still refers to its source by pointer.
+
+## Proposed fix
+
+Read the stamp through its accessor before installation and bulk loading. Leave the cache empty when lookup finds no stamp.
+
+### Changed lines · `src/Monticello-Model/MCMethodDefinition.class.st` (excerpt)
+
+```diff
+-			   changeStamp: timeStamp;
++			   changeStamp: self timeStamp;
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/image-3-mc-load-method-stamp.patch
+
+Report · https://www.awohl.com/pharo_bugs1/image.html#image-3
+
+---
 
 A method stamped 1/2/2020 10:20 lost its timestamp when loaded directly or through MCPackageLoader. The third test checks for a stale value during a deferred flush. Each failure reproduced three times.
 

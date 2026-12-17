@@ -1,6 +1,25 @@
 ﻿# Image 27 · Defects that the standard SUnit runner shows
 
-https://www.awohl.com/pharo_bugs1/image.html#image-27
+## Problem
+
+OutOfMemoryTest can start without a low-space watcher. Collections-Unordered also lists a stale System-Support dependency.
+
+## Proposed fix
+
+Reinstall the watcher during test setup and remove the stale manual dependency. Review these two changes independently.
+
+### Changed lines · `src/Collections-Unordered/ManifestCollectionsUnordered.class.st` (excerpt)
+
+```diff
+-	^ #(#'Collections-Streams' #'Math-Operations-Extensions' #'System-Support')
++	^ #(#'Collections-Streams' #'Math-Operations-Extensions')
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/image-27-defects-the-standard-runner-shows.patch
+
+Report · https://www.awohl.com/pharo_bugs1/image.html#image-27
+
+---
 
 The draft restores the low-space watcher as a test precondition and removes a stale System-Support dependency declaration from Collections-Unordered. Test order can affect the watcher. Review the two changes independently.
 

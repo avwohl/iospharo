@@ -1,6 +1,25 @@
 ﻿# Image 14 · Fuel cleanblock
 
-https://www.awohl.com/pharo_bugs1/image.html#image-14
+## Problem
+
+Fuel skips tests when clean blocks are enabled, and one generated method returns a block instead of its result.
+
+## Proposed fix
+
+Remove the compiler guards and send value to the block in the generated method.
+
+### Changed lines · `src/Fuel-Core-Tests/FLGlobalEnvironmentTest.class.st` (excerpt)
+
+```diff
+-		silentlyCompile: 'm  ^ [ 42 yourself ]'
++		silentlyCompile: 'm  ^ [ 42 yourself ] value'
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/image-14-fuel-cleanblock.patch
+
+Report · https://www.awohl.com/pharo_bugs1/image.html#image-14
+
+---
 
 Remove the clean-block compiler guard from Fuel tests and evaluate the block in one generated method.
 

@@ -1,6 +1,24 @@
 ﻿# VM 5 · Immutability of typed stores
 
-https://www.awohl.com/pharo_bugs1/vm.html#vm-5
+## Problem
+
+Four typed writes changed the bytes of a read-only receiver.
+
+## Proposed fix
+
+Check the destination in the interpreter and exit the JIT fast path for immutable receivers. Distinguish writing through an ExternalAddress from changing the address object.
+
+### Changed lines · `smalltalksrc/VMMaker/StackInterpreterPrimitives.class.st` (excerpt)
+
+```diff
++	(objectMemory isObjImmutable: rcvr) ifTrue: [ ^ self primitiveFailFor: PrimErrNoModification ].
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/vm-5-typed-stores-write-barrier.patch
+
+Report · https://www.awohl.com/pharo_bugs1/vm.html#vm-5
+
+---
 
 Four typed store operations changed a read-only receiver in the control build. The combined build rejected all four and preserved the bytes. The companion image tests exercise the higher-level accessors.
 

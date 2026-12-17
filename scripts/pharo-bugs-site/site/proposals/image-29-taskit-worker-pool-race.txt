@@ -1,6 +1,25 @@
 ﻿# Image 29 · TaskIt worker pool race
 
-https://www.awohl.com/pharo_bugs1/image.html#image-29
+## Problem
+
+TaskIt can remove a worker that still appears free just after it claims a task.
+
+## Proposed fix
+
+Check that the process is waiting on the queue semaphore, then check again without preemption before suspending it. Keep the pool size if every worker is busy.
+
+### Changed lines · `src/TaskIt/TKTCommonQueueWorkerPool.class.st` (excerpt)
+
+```diff
+-	removing := free anyOne.
++	removing := workers detect: [ :each | each suspendIfWaitingForTask ] ifNone: [ ^ self ].
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/image-29-taskit-worker-pool-race.patch
+
+Report · https://www.awohl.com/pharo_bugs1/image.html#image-29
+
+---
 
 ## Regression tests · 14 December 2026
 

@@ -1,6 +1,24 @@
 ﻿# Image 23 · Rubric anchors
 
-https://www.awohl.com/pharo_bugs1/image.html#image-23
+## Problem
+
+Three skipped Rubric tests leave the placement of embedded text anchors unchecked.
+
+## Proposed fix
+
+Remove the skips and check anchor drawing and placement in the editing area and the scrolled text morph.
+
+### Changed lines · `src/Rubric-Tests/RubEditingAreaTest.class.st` (excerpt)
+
+```diff
+-	self skip. "Somehow this test fails in the CI"
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/image-23-rubric-anchors.patch
+
+Report · https://www.awohl.com/pharo_bugs1/image.html#image-23
+
+---
 
 Exercise drawing of embedded text anchors. Headless assertions do not establish visual correctness.
 

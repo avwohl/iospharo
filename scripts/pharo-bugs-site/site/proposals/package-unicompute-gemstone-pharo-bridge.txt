@@ -1,0 +1,52 @@
+﻿# unicompute/GemStone-Pharo-Bridge · unicompute gemstone pharo bridge
+
+## Problem
+
+The mock session cannot answer capability queries for native storage and materialization traversal.
+
+## Proposed fix
+
+Implement both queries on MockGbsSession. Use a supplied stub or report native GCI transport as disabled.
+
+### Changed lines · `src/GemStone-Pharo-Tests/MockGbsSession.class.st` (excerpt)
+
+```diff
++MockGbsSession >> nativeStoreTraversalCapabilityReport [
++	^ self stubs at: #nativeStoreTraversalCapabilityReport ifAbsent: [
++		Dictionary new at: #nativeGciTransportsEnabled put: false; yourself ]
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/package-unicompute-gemstone-pharo-bridge.patch
+
+Report · https://www.awohl.com/pharo_bugs1/bugs/package-unicompute-gemstone-pharo-bridge.html
+
+---
+
+The draft changes the mock session. These results do not exercise a live GemStone server.
+
+## Review status
+
+Source loaded. Loaded and checked the changed definitions in a disposable package image. The package table records the broader prepared run, which includes other setup changes.
+
+## Source
+
+https://github.com/unicompute/GemStone-Pharo-Bridge/tree/79e29f26df91de3c8615a6910cc139bd0705aa3c
+
+Use a separate checkout of the commit below. Set PATCH to the full path of package-unicompute-gemstone-pharo-bridge.patch.
+
+```sh
+git rev-parse HEAD
+# Expected 79e29f26df91de3c8615a6910cc139bd0705aa3c
+git apply --check "$PATCH"
+git apply "$PATCH"
+```
+
+Load the changed definitions into a fresh image. For a behavioral comparison, load the same test definitions on the baseline first. Run the listed SUnit selectors with their parameters and compare results. Review setup, skip and expectation changes independently.
+
+### Changed files
+
+- src/GemStone-Pharo-Tests/MockGbsSession.class.st
+
+Test conditions and limitations are at https://www.awohl.com/pharo_bugs1/methods.html
+
+AI-assisted review material. No upstream submission or acceptance is implied. Review each change independently and run the project’s own checks in a disposable checkout. This report is dated 13 December 2026.

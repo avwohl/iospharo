@@ -1,6 +1,34 @@
 ﻿# Image 11 · Cly wrapper queries
 
-https://www.awohl.com/pharo_bugs1/image.html#image-11
+## Problem
+
+Generic query tests assume a wrapper can hold multiple subqueries, but the wrapper accepts only one.
+
+## Proposed fix
+
+Check that the wrapper shares its subquery’s scope, rejects multiple subqueries and retains the original one after the error.
+
+### Changed lines · `src/Calypso-NavigationModel-Tests/ClyWrapQueryTest.class.st` (excerpt)
+
+```diff
+-	<expectedFailure>
+-	"Async query must be created on single subquery.
+-	And in that case scope will be same as scope of this subquery"
+-	super testHasCompositeScopeFromSubqueries
++	"A wrapper query wraps exactly one subquery, so its scope is the scope of that subquery,
++	not a ClyCompositeScope (ClyWrapperQuery>>subqueries: refuses several subqueries)."
++	| scope subscope |
++	scope := query scope.
++	subscope := query subqueries anyOne scope.
++	self deny: scope class equals: ClyCompositeScope.
++	self assert: scope equals: subscope
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/image-11-cly-wrapper-queries.patch
+
+Report · https://www.awohl.com/pharo_bugs1/image.html#image-11
+
+---
 
 Exercise the wrapped queries across scopes. Check the expected result and execution count in each case.
 

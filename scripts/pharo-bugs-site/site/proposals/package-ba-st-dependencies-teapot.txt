@@ -1,0 +1,51 @@
+﻿# ba-st-dependencies/Teapot · ba st dependencies teapot
+
+## Problem
+
+The baseline’s Teapot-Tests rule for recent Pharo releases stops at Pharo 13.
+
+## Proposed fix
+
+Include Pharo 14 in the branch that loads Teapot-Core and Zinc-Zodiac for tests. This change does not enable Pharo 15.
+
+### Changed lines · `source/BaselineOfTeapot/BaselineOfTeapot.class.st` (excerpt)
+
+```diff
+-        for: #( #'pharo10.x' #'pharo11.x' #'pharo12.x' #'pharo13.x' )
++        for: #( #'pharo10.x' #'pharo11.x' #'pharo12.x' #'pharo13.x' #'pharo14.x' )
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/package-ba-st-dependencies-teapot.patch
+
+Report · https://www.awohl.com/pharo_bugs1/bugs/package-ba-st-dependencies-teapot.html
+
+---
+
+Add Pharo 14 to the baseline condition. The condition does not include Pharo 15.
+
+## Review status
+
+Source check. The patch applies to the pinned source. Changed Tonel class and extension files were parsed in Pharo. Dependency resolution and a clean load of this specific checkout were not established.
+
+## Source
+
+https://github.com/ba-st-dependencies/Teapot/tree/5e144bf239bfa218a6baab49da9fc2c5a8b776b6
+
+Use a separate checkout of the commit below. Set PATCH to the full path of package-ba-st-dependencies-teapot.patch.
+
+```sh
+git rev-parse HEAD
+# Expected 5e144bf239bfa218a6baab49da9fc2c5a8b776b6
+git apply --check "$PATCH"
+git apply "$PATCH"
+```
+
+Load the changed definitions into a fresh image. For a behavioral comparison, load the same test definitions on the baseline first. Run the listed SUnit selectors with their parameters and compare results. Review setup, skip and expectation changes independently.
+
+### Changed files
+
+- source/BaselineOfTeapot/BaselineOfTeapot.class.st
+
+Test conditions and limitations are at https://www.awohl.com/pharo_bugs1/methods.html
+
+AI-assisted review material. No upstream submission or acceptance is implied. Review each change independently and run the project’s own checks in a disposable checkout. This report is dated 13 December 2026.

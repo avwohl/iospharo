@@ -1,6 +1,25 @@
 ﻿# Image 26 · platform unix resolver
 
-https://www.awohl.com/pharo_bugs1/image.html#image-26
+## Problem
+
+A Unix-only guard can skip TMPDIR and XDG directory tests on macOS.
+
+## Proposed fix
+
+Admit macOS explicitly so the temporary-directory test and both XDG parsing cases run there.
+
+### Changed lines · `src/FileSystem-PlatformSpecific-Tests/UnixResolverTest.class.st` (excerpt)
+
+```diff
+-	OSPlatform current isUnix ifFalse: [ ^ self skip ].
++	(OSPlatform current isUnix or: [ OSPlatform current isMacOS ]) ifFalse: [ ^ self skip ].
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/image-26-platform-unix-resolver.patch
+
+Report · https://www.awohl.com/pharo_bugs1/image.html#image-26
+
+---
 
 Exercise the Unix resolver tests on macOS. A platform guard change needs testing on the other supported systems.
 

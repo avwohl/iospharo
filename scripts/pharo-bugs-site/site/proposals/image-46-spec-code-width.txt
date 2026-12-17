@@ -1,6 +1,33 @@
 ﻿# Image 46 · Spec code presenter width
 
-https://www.awohl.com/pharo_bugs1/image.html#image-46
+## Problem
+
+An interactive expected-failure entry can hide a regression in code presenter width.
+
+## Proposed fix
+
+Inherit the normal expected-failure list so testPropagateNaturalWidth counts normally. The patch leaves width calculation unchanged.
+
+### Changed lines · `src/Spec2-Code-Tests/SpCodePresenterTest.class.st` (excerpt)
+
+```diff
+-
+-	"This test do not pass on CI because headless image has display size = 0@0 and then 
+-	 morphic behaves weird. PropagateNaturalHeight/Width is weak on Morphic because of 
+-	 this (if not, see the algoritm I was forced to do), but for now passes (just, not on CI :)"
+-	Smalltalk isInteractive ifFalse: [ ^ #() ].
+-
+-	"This test will not work on SpCodePresenter because it uses a monospaced font (and this 
+-	 fails in morphic)"
+-	^ #(testPropagateNaturalWidth)
++	^ super expectedFailures
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/image-46-spec-code-width.patch
+
+Report · https://www.awohl.com/pharo_bugs1/image.html#image-46
+
+---
 
 The local change removes an expected-failure entry for the width test. The desktop result matters because the headless run can skip this test.
 

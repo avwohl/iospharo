@@ -1,6 +1,26 @@
 ﻿# Image 19 · OCProgramNodeTest
 
-https://www.awohl.com/pharo_bugs1/image.html#image-19
+## Problem
+
+A selection starting near the assignment operator can resolve to the right-hand value alone.
+
+## Proposed fix
+
+Return the assignment when the selection begins inside it before the value. Keep the lookup result for selections that begin in the value.
+
+### Changed lines · `src/AST-Core/OCAssignmentNode.class.st` (excerpt)
+
+```diff
++	^ (node == value and: [ anInterval first >= self start and: [ anInterval first < value start ] ])
++		ifTrue: [ self ]
++		ifFalse: [ node ]
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/image-19-ocprogramnodetest.patch
+
+Report · https://www.awohl.com/pharo_bugs1/image.html#image-19
+
+---
 
 A selection near the assignment operator failed the expected node assertion. The draft returns the assignment node for an interval starting before the value. Review the treatment of whitespace and boundary positions.
 

@@ -1,6 +1,25 @@
 ﻿# Image 13 · FloatTest
 
-https://www.awohl.com/pharo_bugs1/image.html#image-13
+## Problem
+
+An unconditional skip prevents the NaN comparison assertions from running.
+
+## Proposed fix
+
+Remove the skip and compare NaNs produced by Float nan and by subtracting infinity from itself. Leave the comparison operators unchanged.
+
+### Changed lines · `src/Kernel-Tests/FloatTest.class.st` (excerpt)
+
+```diff
+-	self skip.
+ 	compareSelectors := #(#< #<= #> #>= #=).
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/image-13-floattest.patch
+
+Report · https://www.awohl.com/pharo_bugs1/image.html#image-13
+
+---
 
 Exercise NaN comparisons by removing the unconditional skip. The comparison assertions remain in place.
 

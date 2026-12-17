@@ -1,6 +1,25 @@
 ﻿# Image 21 · RGMCClassTest
 
-https://www.awohl.com/pharo_bugs1/image.html#image-21
+## Problem
+
+Ring can import slot decorations as part of a name, and the trait test mixes local and inherited slots.
+
+## Proposed fix
+
+Strip symbol markers and spaces from slot names, take class-variable names before the equals sign and compare local slots on the class and metaclass.
+
+### Changed lines · `src/Ring-Monticello/MCClassDefinition.extension.st` (excerpt)
+
+```diff
+-				def addClassVariable: (RGClassVariable named: each name parent: def)].
++				def addClassVariable: (RGClassVariable named: ((each name copyUpTo: $=) copyWithout: $#) trimBoth parent: def)].
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/image-21-rgmcclasstest.patch
+
+Report · https://www.awohl.com/pharo_bugs1/image.html#image-21
+
+---
 
 Revisit skipped Ring tests for classes with traits. Check the fixture against the current class model.
 

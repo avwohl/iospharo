@@ -1,0 +1,52 @@
+﻿# KendrickOrg/kendrick · kendrickorg kendrick
+
+## Problem
+
+Kendrick-Core does not declare all the packages it needs to load.
+
+## Proposed fix
+
+Require DataFrame, PolyMath, PetitParser, CollectionExtensions and AIGraphAlgorithms. Review the branch and source paths before loading.
+
+### Changed lines · `src/BaselineOfKendrick/BaselineOfKendrick.class.st` (excerpt)
+
+```diff
++		spec package: 'Kendrick-Core' with: [ 
++			spec requires:
++					#( 'DataFrame' 'PolyMath' 'PetitParser' 'CollectionExtensions' 'AIGraphAlgorithms' ) ].
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/package-kendrickorg-kendrick.patch
+
+Report · https://www.awohl.com/pharo_bugs1/bugs/pkg-kendrick.html
+
+---
+
+Review baseline dependency locations and versions. Several references track moving branches.
+
+## Review status
+
+Source check. The patch applies to the pinned source. Changed Tonel class and extension files were parsed in Pharo. Dependency resolution and a clean load of this specific checkout were not established.
+
+## Source
+
+https://github.com/KendrickOrg/kendrick/tree/4fced265970a9a323f74965f5e54984185fdfb12
+
+Use a separate checkout of the commit below. Set PATCH to the full path of package-kendrickorg-kendrick.patch.
+
+```sh
+git rev-parse HEAD
+# Expected 4fced265970a9a323f74965f5e54984185fdfb12
+git apply --check "$PATCH"
+git apply "$PATCH"
+```
+
+Check the project baseline and dependency versions, then load the affected packages into a fresh image and run the project suite. Review any changed test groups before comparing counts.
+
+### Changed files
+
+- src/BaselineOfKendrick/BaselineOfKendrick.class.st
+
+Test conditions and limitations are at https://www.awohl.com/pharo_bugs1/methods.html
+
+AI-assisted review material. No upstream submission or acceptance is implied. Review each change independently and run the project’s own checks in a disposable checkout. This report is dated 13 December 2026.

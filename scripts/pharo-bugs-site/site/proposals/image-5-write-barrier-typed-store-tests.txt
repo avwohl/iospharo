@@ -1,6 +1,29 @@
 ﻿# Image 5 · WriteBarrierTest
 
-https://www.awohl.com/pharo_bugs1/image.html#image-5
+## Problem
+
+The floating-point fallback checks whether the FFI backend is read-only instead of checking the destination.
+
+## Proposed fix
+
+Check the destination, choose the retry method for the typed write and verify the values after making the array writable. Pair this with VM 5.
+
+### Changed lines · `src/ThreadedFFI/TFFIBackend.class.st` (excerpt)
+
+```diff
+-	self isReadOnlyObject ifTrue: [
+-		^ self
+-			  modificationForbiddenFor: #on:float32At:put:
++	anObject isReadOnlyObject ifTrue: [
++		^ anObject
++			  modificationForbiddenFor: #floatAt:put:
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/image-5-write-barrier-typed-store-tests.patch
+
+Report · https://www.awohl.com/pharo_bugs1/image.html#image-5
+
+---
 
 Check which object the float store tests for immutability. Run the companion typed-store VM change before accepting the new expectations.
 

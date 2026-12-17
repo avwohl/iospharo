@@ -1,6 +1,25 @@
 ﻿# Image 12 · Debugger kernel skips
 
-https://www.awohl.com/pharo_bugs1/image.html#image-12
+## Problem
+
+The debugger uses the same stop rules for source locations and low-level stepping. A missing-primitive check also stays skipped.
+
+## Proposed fix
+
+Keep returns and the first bytecode of a message or assignment as source stops. Give DebugSession a separate stepping method and enable the primitive check with VM 6.
+
+### Changed lines · `src/Debugger-Model/DebugSession.class.st` (excerpt)
+
+```diff
+-	[ debugInfo shouldStopAt: aContext pc ] whileFalse: [
++	[ debugInfo shouldStepStopAt: aContext pc ] whileFalse: [
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/image-12-debugger-kernel-skips.patch
+
+Report · https://www.awohl.com/pharo_bugs1/image.html#image-12
+
+---
 
 Review stepping and simulation behavior separately. The error-code test also depends on the VM response for a missing primitive.
 

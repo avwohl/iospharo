@@ -1,6 +1,24 @@
 ﻿# Image 15 · Fuel widestring globals
 
-https://www.awohl.com/pharo_bugs1/image.html#image-15
+## Problem
+
+Five Fuel tests raised FLGlobalNotFound when reading global names containing wide characters.
+
+## Proposed fix
+
+Encode global and class names as UTF-8. Decode them before interning, falling back to the stored string if decoding fails.
+
+### Changed lines · `src/Fuel-Core/FLGlobalCluster.class.st` (excerpt)
+
+```diff
++	anEncoder encodeString: aName asString utf8Encoded asString
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/image-15-fuel-widestring-globals.patch
+
+Report · https://www.awohl.com/pharo_bugs1/image.html#image-15
+
+---
 
 Five concrete serialization tests raised FLGlobalNotFound when reading a global with a wide-character name. The draft changes how Fuel encodes and decodes global names. Previously saved streams need a separate compatibility check.
 

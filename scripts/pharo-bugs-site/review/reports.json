@@ -234,7 +234,7 @@
       "pillar-markup-microdown"
     ],
     "tag": "Historical",
-    "note": "Check whether the former metadata initialization test is still present in Microdown. Its guard did not find it in build 257.",
+    "note": "The metadata initialization test was absent from the build 257 results, and its guard could not find the method.",
     "fix": "20-MicMetaDataBlockTest",
     "tests": [
       "MicMetaDataBlockTest>>testCreatingAnInstanceInitializeTheMetadatDictionary"
@@ -298,7 +298,7 @@
       "pharo"
     ],
     "tag": "Reviewed",
-    "note": "The test matrix here uses 64-bit runtimes. It cannot settle behavior of a 32-bit image.",
+    "note": "The 32-bit FFI layout and integer conversion checks skipped on every 64-bit runtime in this review.",
     "fix": "NA-platform-32bit",
     "tests": [
       "IntegerTest>>testCreationFromBytes3",
@@ -317,7 +317,7 @@
       "pharo"
     ],
     "tag": "Reviewed",
-    "note": "Assess which environment assertions are portable. This Mac run cannot validate Windows behavior.",
+    "note": "The macOS runs skipped Windows checks for environment variables, calling conventions and wide strings.",
     "fix": "20-NA-platform-windows",
     "tests": [
       "Win32EnvironmentTest>>testExistingEnvironmentVariableShouldReturnValue",
@@ -371,7 +371,7 @@
       "pharo"
     ],
     "tag": "Reviewed",
-    "note": "Separate resolver behavior from network configuration. A fallback address can mask a missing VM interface result.",
+    "note": "NetNameResolverTest skipped the local address check in the original image. A fallback address can mask a missing VM interface result.",
     "fix": "20-network-tests",
     "tests": [
       "ZnHTTPSTest>>testGetPharoVersion",
@@ -379,7 +379,8 @@
       "ZnClientTest>>testQueryGoogle",
       "ZnHTTPSTest>>testSNIPage"
     ],
-    "group": "20-network-tests"
+    "group": "20-network-tests",
+    "relatedProposal": "vm-3"
   },
   "image-ocarrayliteraltest": {
     "slug": "image-ocarrayliteraltest",
@@ -473,7 +474,7 @@
       "pharo-spec-spec"
     ],
     "tag": "Reviewed",
-    "note": "Review whether example methods exist before counting the corresponding presenter test as exercised.",
+    "note": "The original image skipped presenter examples. A passing test after preparation does not establish that each presenter defines an example method.",
     "fix": "20-presenter-examples",
     "tests": [
       "SpMenuPresenterTest>>testExample",
@@ -510,7 +511,7 @@
       "pharo"
     ],
     "tag": "Reviewed",
-    "note": "The draft measures a fraction of uncommented classes. That changes the release criterion and needs a threshold chosen by maintainers.",
+    "note": "The original image skipped the class documentation check. A proposed threshold for uncommented classes would change the release criterion and needs maintainer agreement.",
     "fix": "20-ReleaseTest",
     "tests": [
       "ReleaseTest>>testRatioOfCommentedClasses"
@@ -541,7 +542,7 @@
       "pharo"
     ],
     "tag": "Reviewed",
-    "note": "Check the distinction between a class-side method and a class-trait method during chunk import. A class schema change requires a migration review.",
+    "note": "Two tests for importing methods into a metaclass trait were expected failures. Distinguishing class-side methods from class-trait methods may require a schema migration.",
     "fix": "20-Ring2ChunkImporterTest",
     "tests": [
       "Ring2ChunkImporterTest>>testStandardMethodInNewMetaclassTrait",
@@ -662,7 +663,7 @@
       "pharo-spec-spec"
     ],
     "tag": "Reviewed",
-    "note": "Review how help text is propagated by the Morphic adapter. Changes spanning the presenter and adapter require backend review.",
+    "note": "The original image skipped both cases that check whether a change in help text reaches the Morphic widget. The adapter and presenter need review together.",
     "fix": "20-SpMorphPresenterTest",
     "tests": [
       "SpMorphPresenterTest>>testChangingHelpAffectTheWidget"
@@ -714,7 +715,7 @@
       "pharo-spec-newtools"
     ],
     "tag": "Reviewed",
-    "note": "Review declaration of a global during evaluation. The changes span more than one source project.",
+    "note": "The original image skipped global declaration during evaluation in both the playground and object context. The proposed changes span multiple projects.",
     "fix": "20-St-evaluate-declare-global",
     "tests": [
       "StPlaygroundPagePresenterTest>>testDoEvaluateDeclareGlobal",
@@ -783,7 +784,7 @@
       "pharo"
     ],
     "tag": "Reviewed",
-    "note": "Check callback ordering and the effect of the selected FFI runner. The same-thread runner needs separate VM validation.",
+    "note": "One cross-thread callback case still skipped on stock Cog and on the combined VM build. Coverage depends on the selected FFI runner.",
     "fix": "20-TFFI-disabled-tests",
     "tests": [
       "TFCallbacksTest>>testCallbackNotRespectingLIFOOrderFailsReturn",
@@ -791,7 +792,8 @@
       "TFUFFIFunctionCallTest>>testLongCalloutDoesNotBlockImage",
       "FFICallbackParametersTest>>testIdentityStruct"
     ],
-    "group": "20-TFFI-disabled-tests"
+    "group": "20-TFFI-disabled-tests",
+    "relatedProposal": "vm-7"
   },
   "image-weakannouncertest": {
     "slug": "image-weakannouncertest",
@@ -801,7 +803,7 @@
       "pharo"
     ],
     "tag": "Reviewed",
-    "note": "The draft retains a block subscription strongly. This changes lifetime semantics and requires explicit review before adoption.",
+    "note": "The weak block subscription test was an expected failure. Retaining the block strongly would change the lifetime of subscriptions.",
     "fix": "20-WeakAnnouncerTest",
     "tests": [
       "WeakAnnouncerTest>>testNoWeakBlock"
@@ -917,7 +919,7 @@
       "pharo"
     ],
     "tag": "Reviewed",
-    "note": "Neither the rename operation nor the two Pharo regression tests matched the previous guards. Do not assume the old method replacement is needed.",
+    "note": "Both Pharo class rename tests passed on the original image. The older replacement no longer matches the source, and the Chanel test is absent from this sweep.",
     "fix": "31-rename-class-changes",
     "tests": [
       "RBTransformationsTest>>testRenameClassTransform",
@@ -983,7 +985,7 @@
       "pharo"
     ],
     "tag": "Reviewed",
-    "note": "Review the order of callbacks and registration during deployment of a future. The test helper requires its own class definition.",
+    "note": "The original suite did not cover callbacks registered during deployment or a slow first callback. The prepared checks need a separate helper class.",
     "fix": "35-taskit-andthen-order",
     "tests": [
       "TKTFutureTest>>testFutureAndThenExecutesInOrderWithSlowFirstCallback",
@@ -1001,7 +1003,7 @@
       "pharo"
     ],
     "tag": "Reviewed",
-    "note": "Compare headless coverage to the separate interactive runs. Tests requiring a desktop have different preconditions.",
+    "note": "Headless runs skip mouse and native window operations that require a desktop. The interactive runs cover these separately.",
     "fix": "22-interactive-session-tests",
     "tests": [
       "SimulateMouseTest>>testSimulateClick",
@@ -1105,7 +1107,7 @@
       "pharo-spec-newtools"
     ],
     "tag": "Reviewed",
-    "note": "An intermittent failure was reported earlier. One passing sweep does not exclude a race. No independent cause or patch has been established.",
+    "note": "The playground contents test passed in all five sweeps. The earlier intermittent failure remains unexplained.",
     "fix": "open-stplaygroundpage-contents",
     "tests": [
       "StPlaygroundPageTest>>testContents"
@@ -1120,7 +1122,7 @@
       "pharo"
     ],
     "tag": "Historical",
-    "note": "An intermittent failure was reported earlier. One passing sweep does not exclude a race. No independent cause or patch has been established.",
+    "note": "Earlier runs raised concerns about concurrent glyph and width lookups. Neither thread-safety test appears in the December sweeps.",
     "fix": "open-freetype-cache-race",
     "tests": [
       "FreeTypeCacheTest>>testGlyphAccessIsThreadSafe",
@@ -1136,7 +1138,7 @@
       "pharo-spec-newtools"
     ],
     "tag": "Reviewed",
-    "note": "An intermittent failure was reported earlier. One passing sweep does not exclude a race. No independent cause or patch has been established.",
+    "note": "The selected transcript tab intermittently differed from the opened log in an earlier report. All five sweeps passed the selection test.",
     "fix": "open-transcript-presenter-updatetabs",
     "tests": [
       "StObjectTranscriptPresenterTest>>testOpenedLogIsSelectedLog"
@@ -1483,7 +1485,7 @@
       "ba-st-hyperspace"
     ],
     "tag": "Observed",
-    "note": "The prepared package run recorded non-passing cases. Test names and outcomes are given below. The cause has not been isolated.",
+    "note": "All 74 Mole cases passed. Five Hyperspace tests timed out on all three runtimes, including ZnClientHyperspaceExtensionsTest>>testQuery.",
     "fix": "",
     "tests": []
   },
@@ -1534,7 +1536,7 @@
       "georghagn-tsf-nexio"
     ],
     "tag": "Incomplete",
-    "note": "At least one load, preparation or test run did not complete. A missing result cannot establish an upstream defect.",
+    "note": "All four TSF packages failed to load. The review could not resolve the manifest references or establish repository availability.",
     "fix": "",
     "tests": []
   },
@@ -2052,9 +2054,10 @@
       "ba-st-superluminal"
     ],
     "tag": "Incomplete",
-    "note": "The URL equality change is tracked with Zinc in pharo-project/pharo. The package runs include other changes.",
+    "note": "URLs containing the same query fields in different orders compared unequal. The package runs also include unrelated changes.",
     "fix": "",
-    "tests": []
+    "tests": [],
+    "relatedProposal": "image-6"
   },
   "pkg-stargate": {
     "slug": "pkg-stargate",
@@ -2998,6 +3001,30 @@
     "tag": "Incomplete",
     "note": "At least one load, preparation or test run did not complete. A missing result cannot establish an upstream defect.",
     "fix": "",
+    "tests": []
+  },
+  "package-ba-st-dependencies-teapot": {
+    "slug": "package-ba-st-dependencies-teapot",
+    "section": "Package",
+    "title": "ba-st-dependencies/Teapot",
+    "keys": [
+      "ba-st-dependencies-teapot"
+    ],
+    "tag": "Source check",
+    "note": "This dependency was checked against its source revision. It has no separate row in the 200-package run.",
+    "fix": "source-ba-st-dependencies-teapot",
+    "tests": []
+  },
+  "package-moosetechnology-famix-fortran": {
+    "slug": "package-moosetechnology-famix-fortran",
+    "section": "Package",
+    "title": "moosetechnology/Famix-Fortran",
+    "keys": [
+      "moosetechnology-famix-fortran"
+    ],
+    "tag": "Source check",
+    "note": "This dependency was checked against its source revision. It has no separate row in the 200-package run.",
+    "fix": "source-moosetechnology-famix-fortran",
     "tests": []
   }
 }

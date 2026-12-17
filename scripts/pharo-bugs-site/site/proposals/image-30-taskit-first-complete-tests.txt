@@ -1,6 +1,25 @@
 ﻿# Image 30 · TaskIt first complete tests
 
-https://www.awohl.com/pharo_bugs1/image.html#image-30
+## Problem
+
+The firstCompleteOf: tests can choose the wrong winner when callbacks run in a different order from task completion.
+
+## Proposed fix
+
+Wait up to one second for the returned future before completing the competing future.
+
+### Changed lines · `src/TaskIt-Tests/TKTFutureTest.class.st` (excerpt)
+
+```diff
++	first waitForCompletion: 1 second.
+ 	secondFuture deploySuccess: 1.
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/image-30-taskit-first-complete-tests.patch
+
+Report · https://www.awohl.com/pharo_bugs1/image.html#image-30
+
+---
 
 Separate the order in which tasks complete from the order in which their callbacks run.
 

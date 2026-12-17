@@ -5,6 +5,27 @@ The [public review](https://www.awohl.com/pharo_bugs1/) is the contents of
 links to the per-repository archives. The [methods and results](https://www.awohl.com/pharo_bugs1/methods.html)
 describe what was exercised and which conclusions the tests support.
 
+## Reviewing a fix
+
+The [report index](https://www.awohl.com/pharo_bugs1/) and each report
+show the problem, the proposed change and an excerpt above the full code.
+Use **All changes** to select Git patches, local drafts only or observations
+without a patch. A report with both kinds of change appears under Git
+patches. The report title opens the results and source revision.
+
+All 79 Git patches have individual downloads. The 23 package patches
+include two dependencies without their own package run, Teapot from
+ba-st-dependencies and Famix-Fortran. These have source checks only.
+Keep [the report mappings](review/related.json) in sync with the archives.
+The generator requires each patch to appear in exactly one report.
+
+The 50 local drafts are Smalltalk file-ins for a prepared image. Their
+[descriptions](review/adaptations.json) identify an example in each
+archive’s `review/guarded.st` by its first line without surrounding
+whitespace and the number of lines to show. The full file-in may cover
+several changes. A passing prepared run alone cannot establish that a
+particular change fixed a failure.
+
 ## Numbered proposals
 
 The [VM](https://www.awohl.com/pharo_bugs1/vm.html) and
@@ -14,10 +35,23 @@ identifies the SocketPlugin bind and listen proposal. Keep these numbers when
 reordering reports. Give new proposals unused numbers. Use the repository
 heading to distinguish Pharo itself from other projects in the image.
 
+To mark a proposal as submitted, add its GitHub pull request number as
+`submittedPR` in [the proposal metadata](review/proposals.json). Run
+`refresh_proposals.py` and then `gen.py` to update the downloads and pages.
+Search the report index for **Submitted** to see these proposals. Related
+pull requests by other contributors use the separate `upstream` field in
+the report metadata.
+
 The VM list links to companion image drafts by their image numbers. Check
 the scope of each link before using a patch. Some refer only to a test.
 The renderer extracts individual patches unchanged from the project archives
 and adapts the proposal text to refer to the individual download names.
+
+Each **Proposal text** download and its matching `PROPOSAL.md` in the
+archive start with the problem, the proposed fix and a diff excerpt.
+The excerpt names the source file and includes both sides of a short
+replacement when possible. A link immediately below opens the full patch.
+The November [PR drafts](../../docs/upstream/prs/) use their own patches.
 
 Each entry includes a discussion, an excerpt and the full diff. The notes in
 [`review/discussion.json`](review/discussion.json) are keyed by the archive
@@ -75,10 +109,12 @@ are distinct from the runtime snapshots.
 
 Run these commands from the repository root with Python 3.10 or later.
 The first checks the committed files without changing them. The second
-renders the HTML and summary TSV files from the frozen evidence.
+checks that the index and report pages display each explanation and the
+complete archived code. The third renders the site from the frozen evidence.
 
 ```sh
 python3 scripts/pharo-bugs-site/gen.py --check
+python3 scripts/pharo-bugs-site/test_site.py
 python3 scripts/pharo-bugs-site/gen.py
 ```
 
@@ -88,6 +124,13 @@ the archive manifest, outer and inner checksums, regular file paths, patch
 membership and local links. It reads the focused and regression tables
 directly from the archives. It does not run tests, generate new patches,
 rebuild the tar files or publish anything.
+
+When editing the problem, fix or excerpt in `review/discussion.json`, run
+`python3 scripts/pharo-bugs-site/refresh_proposals.py` before rendering.
+This separate command refreshes the introductions in the affected project
+archives and updates their checksums and manifest. It preserves the patches,
+the recorded results and the remaining text of each proposal. Render and
+check the site again so all download sizes and hashes are current.
 
 Keep the SHA-256 files with their archives. For a new review, prepare fresh
 evidence and new versioned archives from the actual source checkouts. Use

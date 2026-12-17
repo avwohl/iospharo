@@ -1,6 +1,27 @@
 ﻿# Image 7 · BlockClosureTest
 
-https://www.awohl.com/pharo_bugs1/image.html#image-7
+## Problem
+
+Two unconditional skips leave BlockClosure>>on:fork: timing and stack isolation untested.
+
+## Proposed fix
+
+Remove the skips and run the existing checks for the error path and separate process stacks. Keep the Unix delay.
+
+### Changed lines · `src/Kernel-Tests/BlockClosureTest.class.st` (excerpt)
+
+```diff
+-	self
+-		flag: 'This test is too brittle, failing often on Windows CI';
+-		skip.
+-
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/image-7-blockclosuretest.patch
+
+Report · https://www.awohl.com/pharo_bugs1/image.html#image-7
+
+---
 
 Revisit the explicit skips in the two on:fork: tests. Check timing sensitivity separately under load.
 

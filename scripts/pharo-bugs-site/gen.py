@@ -12,6 +12,7 @@ import json
 import re
 import tarfile
 from collections import Counter, defaultdict
+from functools import cache
 from hashlib import sha256
 from html import escape as E
 from html.parser import HTMLParser
@@ -21,6 +22,7 @@ from urllib.parse import quote, unquote, urlsplit
 ROOT = Path(__file__).resolve().parent
 S = ROOT / "site"
 INPUT = ROOT / "review"
+ARCHIVE_DIFF = "[Full diff](change.patch)\n\n---\n\n"
 
 
 def load(name):
@@ -163,8 +165,8 @@ archives = {}
 sources = defaultdict(dict, load("proposals"))
 issues = defaultdict(list)
 guards = {key: [] for key in settings["guarded"]}
-adaptations = set()
-mapped = defaultdict(list)
+adaptations = {}
+mapped = {}
 
 
 def load_material():
@@ -216,7 +218,7 @@ def load_material():
                         f"Missing upstream reference for {slug} in {name}/{doc}"
                     )
         if "review/guarded.st" in entries:
-            adaptations.add(k)
+            adaptations[k] = entries["review/guarded.st"].decode()
         if "guards.tsv" in entries:
             guards[k] = [
                 " ".join(values) for values in read_table(entries["guards.tsv"])
@@ -265,7 +267,14 @@ def load_material():
         raise ValueError("Unexpected archive list")
     validate_hashes((folder / "SHA256SUMS").read_text(), hashes)
     for slug, relations in load("related").items():
-        mapped[slug] = [sources[k][name] for k, name in relations]
+        ((k, name),) = relations
+        mapped[slug] = sources[k][name]
+    # Every published diff must have a visible report, including dependencies
+    # without a row in the package run.
+    expected = Counter((k, name) for k, changes in sources.items() for name in changes)
+    actual = Counter((d["repo"], d["id"]) for d in mapped.values())
+    if expected != actual:
+        raise ValueError(f"Missing or duplicate reports: {expected - actual}, {actual - expected}")
 
 
 generated = {}
@@ -373,6 +382,18 @@ def para(t, cl=""):
     return '<p class="' + cl + '">' + E(str(t)) + "</p>"
 
 
+def submitted_url(change):
+    return f"https://github.com/{repo(change['repo'])}/pull/{change['submittedPR']}"
+
+
+def submission_badge(slug):
+    change = mapped.get(slug)
+    if not change or "submittedPR" not in change:
+        return ""
+    link = anchor(submitted_url(change), f"Submitted · PR #{change['submittedPR']}")
+    return f'<span class="badge">{link}</span>'
+
+
 def upstream_notice(report, *, brief=False):
     if "upstream" not in report:
         return ""
@@ -411,6 +432,12 @@ def tag(s):
     return f'<span class="badge {cls}">{E(s)}</span>'
 
 
+@cache
+def asset(name):
+    # The public host caches CSS for a week. Refresh it when its contents change.
+    return name + "?v=" + sha256((S / name).read_bytes()).hexdigest()[:12]
+
+
 def page(f, title, body, *, followup=False):
     pre = "../" if "/" in f else ""
     dates = "13–14 December 2026" if followup else "13 December 2026"
@@ -427,9 +454,9 @@ def page(f, title, body, *, followup=False):
         S / f,
         f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{E(title)} · Pharo maintenance reports</title><link rel="stylesheet" href="{pre}style.css"><script defer src="{pre}filter.js"></script></head>
+<title>{E(title)} · Pharo maintenance reports</title><link rel="stylesheet" href="{pre}{asset('style.css')}"><script defer src="{pre}{asset('filter.js')}"></script></head>
 <body><header><div><a class="identity" href="{pre}index.html">Pharo maintenance reports</a><nav>{nav}</nav></div></header>
-<main>{body}</main><footer>Independent, AI-assisted review · {dates} · No upstream pull requests submitted through this review. {anchor(pre + "methods.html", "Methods and limitations")}</footer></body></html>''',
+<main>{body}</main><footer>Independent, AI-assisted review · {dates} · {anchor(pre + "methods.html", "Methods and limitations")}</footer></body></html>''',
     )
 
 
@@ -524,7 +551,8 @@ def title(t, over, lead):
 def casesummary(d):
     if d["section"] == "Package":
         return " · ".join(
-            "Row " + str(pkg[k]["row"]) + " · " + rowstatus(k) for k in d["keys"]
+            f"Row {pkg[k]['row']} · {rowstatus(k)}" if k in pkg else "Dependency only"
+            for k in d["keys"]
         )
     return projlist(d["keys"])
 
@@ -538,8 +566,8 @@ def proposal_link(number):
     return number.split("-")[0] + ".html#" + number
 
 
-def proposal_files(entry):
-    base = entry["base"]
+def proposal_files(entry, prefix=""):
+    base = prefix + entry["base"]
     return (
         anchor(base + ".txt", "Proposal text")
         + " · "
@@ -564,7 +592,39 @@ def show_diff(lines):
     return "<pre><code>" + "&#10;".join(parts) + "</code></pre>"
 
 
-def proposal_discussion(d, note):
+def explanation(label, text):
+    return '<p class="change"><strong>' + E(label) + '</strong> ' + E(text) + '</p>'
+
+
+def code_review(filename, sample, summary, label, source):
+    return (
+        '<figure class="excerpt"><figcaption>'
+        + E(filename) + " · Excerpt</figcaption>" + sample + "</figure>"
+        + '<details class="patch"><summary>' + E(summary) + '</summary>'
+        + '<div tabindex="0" role="region" aria-label="' + E(label) + '">'
+        + source + "</div></details>"
+    )
+
+
+def draft_code(k, note):
+    lines = adaptations[k].split("\n")
+    start = next((i for i, line in enumerate(lines) if line.strip() == note["excerpt"]), None)
+    if start is None or not 0 < note["lines"] <= len(lines) - start:
+        raise ValueError(f"Stale Smalltalk excerpt for {k}")
+
+    def listing(text):
+        return "<pre>" + code(text).replace("\n", "&#10;") + "</pre>"
+
+    return code_review(
+        "guarded.st",
+        listing("\n".join(lines[start : start + note["lines"]])),
+        "View Smalltalk code · guarded.st",
+        "Local image draft",
+        listing(adaptations[k]),
+    )
+
+
+def proposal_excerpt(d, note, *, expand=False):
     # Extract a contiguous example from the same patch linked in the entry.
     # Matching the start of the line keeps the excerpt independent of indentation.
     lines = d["patch"].split("\n")
@@ -577,14 +637,61 @@ def proposal_discussion(d, note):
     if start is None or excerpt[0] not in "+-":
         raise ValueError(f"Stale code excerpt for {d['id']}")
     sample = lines[start : start + note["lines"]]
-    if len(sample) != note["lines"] or not all(
+    if not sample or len(sample) != note["lines"] or not all(
         line.startswith((" ", "+", "-")) for line in sample
     ):
         raise ValueError(f"Code excerpt crosses a hunk in {d['id']}")
     path = next(
         line[6:] for line in reversed(lines[:start]) if line.startswith("+++ b/")
     )
+    if expand:
+        # A proposal has room to show both sides of a short replacement.
+        # Keep the reviewed excerpt for long blocks and new files.
+        left, right = start, start + len(sample)
+        while left and lines[left - 1].startswith(("+", "-")):
+            left -= 1
+        while right < len(lines) and lines[right].startswith(("+", "-")):
+            right += 1
+        if (
+            right - left <= 12
+            and lines[left].startswith("-")
+            and sum(map(len, lines[left:right])) <= 700
+        ):
+            sample = lines[left:right]
+    return path, sample
+
+
+def proposal_intro(d, note):
+    path, sample = proposal_excerpt(d, note, expand=True)
+    submission = ""
+    if "submittedPR" in d:
+        submission = f"Submitted · PR #{d['submittedPR']} · {submitted_url(d)}\n\n"
+    return (
+        f"## Problem\n\n{note['problem']}\n\n"
+        f"## Proposed fix\n\n{note['change']}\n\n"
+        f"### Changed lines · `{path}` (excerpt)\n\n"
+        + "```diff\n" + "\n".join(sample) + "\n```\n\n"
+        + submission
+    )
+
+
+def proposal_discussion(d, note):
+    path, sample = proposal_excerpt(d, note)
     n = len(d["files"])
+    return (
+        explanation("Problem", note["problem"])
+        + explanation("Proposed fix", note["change"])
+        + code_review(
+            path.rsplit("/", 1)[-1],
+            show_diff(sample),
+            f"View full diff · {n} " + ("file" if n == 1 else "files"),
+            "Full patch",
+            show_diff(d["patch"].split("\n")),
+        )
+    )
+
+
+def proposal_evidence(d, note):
     results = ""
     if d["paired"]:
         count = len(d["paired"])
@@ -598,22 +705,7 @@ def proposal_discussion(d, note):
             f"{checks} · {before} before · {3 * count} passes after · macOS ARM64",
             "muted",
         )
-    return (
-        para(note["change"], "change")
-        + '<figure class="excerpt"><figcaption>'
-        + E(path.rsplit("/", 1)[-1])
-        + " · Excerpt</figcaption>"
-        + show_diff(sample)
-        + "</figure>"
-        + para(note["review"], "review")
-        + results
-        + '<details class="patch"><summary>View full diff · '
-        + str(n)
-        + (" file" if n == 1 else " files")
-        + '</summary><div tabindex="0" role="region" aria-label="Full patch">'
-        + show_diff(lines)
-        + "</div></details>"
-    )
+    return para(note["review"], "review") + results
 
 
 def proposal_row(number, entry, entries, numbering):
@@ -649,10 +741,12 @@ def proposal_row(number, entry, entries, numbering):
         + "</div>"
         + '<div class="proposal-links">'
         + tag(r["tag"])
+        + submission_badge(r["slug"])
         + proposal_files(entry)
         + upstream_notice(r, brief=True)
         + "</div>"
         + entry["discussion"]
+        + entry["evidence"]
         + related
         + "</div></li>"
     )
@@ -662,49 +756,63 @@ def render_proposals():
     """Keep public numbers independent of sort order, test results and GitHub PRs."""
     numbering = load("numbering")
     discussions = load("discussion")
-    entries = {}
-    reports = {
-        r["fix"]: r
-        for r in catalog.values()
-        if r["section"] in ("VM", "Image") and mapped[r["slug"]]
-    }
-    for number, (change, title_text) in numbering["proposals"].items():
-        r = reports.pop(change)
-        if not re.fullmatch(r["section"].lower() + r"-[1-9][0-9]*", number):
-            raise ValueError(f"Invalid proposal number {number} for {change}")
-        (d,) = mapped[r["slug"]]
-        if d["id"] != change or not re.fullmatch("[A-Za-z0-9-]+", change):
-            raise ValueError(f"Proposal and report disagree for {number}")
-        name = number + "-" + striptail(change).lower().replace(" ", "-")
+    by_slug = {}
+    numbers = {change: n for n, (change, _) in numbering["proposals"].items()}
+    for slug, d in mapped.items():
+        r = catalog[slug]
+        change = d["id"]
+        if d["repo"] not in r["keys"] or not re.fullmatch("[A-Za-z0-9-]+", change):
+            raise ValueError(f"Proposal and report disagree for {slug}")
+        number = numbers.pop(change, None)
+        if r["section"] == "Package":
+            if number:
+                raise ValueError(f"Unexpected VM or image number for {slug}")
+            target = "bugs/" + slug + ".html"
+        else:
+            pattern = r["section"].lower() + r"-[1-9][0-9]*"
+            if r["fix"] != change or not re.fullmatch(pattern, number or ""):
+                raise ValueError(f"Invalid proposal number {number} for {change}")
+            target = proposal_link(number)
+        name = (number or "package") + "-" + striptail(change).lower().replace(" ", "-")
         base = "proposals/" + name
-        entries[number] = dict(
-            report=r, title=title_text, base=base, repo=d["repo"],
+        note = discussions.pop(change)
+        by_slug[slug] = dict(
+            report=r, base=base, repo=d["repo"], number=number, grade=d["grade"],
             has_tests=bool(d["test_patch"]),
-            discussion=proposal_discussion(d, discussions.pop(change)),
+            discussion=proposal_discussion(d, note),
         )
+        if number:
+            by_slug[slug].update(
+                title=numbering["proposals"][number][1],
+                evidence=proposal_evidence(d, note),
+            )
         # Keep the patch byte-identical and adapt the archive instructions.
         write(S / (base + ".patch"), d["patch"])
-        text = d["proposal"].replace("the adjacent change.patch", name + ".patch")
+        heading, body = d["proposal"].split("\n\n", 1)
+        intro = proposal_intro(d, note)
+        if not body.startswith(intro + ARCHIVE_DIFF):
+            raise ValueError(f"Stale PROPOSAL.md in {d['repo']} for {change}")
+        root = "https://www.awohl.com/pharo_bugs1/"
+        body = body.removeprefix(intro + ARCHIVE_DIFF)
+        body = body.replace("the adjacent change.patch", name + ".patch")
         if d["test_patch"]:
             write(S / (base + "-tests.diff"), d["test_patch"])
-            text = text.replace("regression-tests.patch", name + "-tests.diff")
-        text = text.replace(
-            "# ",
-            f"# {proposal_label(number)} · ",
-            1,
-        )
-        text = text.replace(
-            "\n\n",
-            f"\n\nhttps://www.awohl.com/pharo_bugs1/{proposal_link(number)}\n\n",
-            1,
+            body = body.replace("regression-tests.patch", name + "-tests.diff")
+        if number:
+            heading = heading.replace("# ", f"# {proposal_label(number)} · ", 1)
+        body = re.sub(r"[ \t]+$", "", body, flags=re.MULTILINE)
+        text = (
+            heading + "\n\n" + intro
+            + f"Full diff · {root}{base}.patch\n\nReport · {root}{target}\n\n---\n\n"
+            + body
         )
         # The host serves text/plain without a charset. Mark only the text as UTF-8.
-        text = re.sub(r"[ \t]+$", "", text, flags=re.MULTILINE)
         write(S / (base + ".txt"), "\ufeff" + text)
-    if reports or discussions:
-        missing = sorted(reports.keys() | discussions.keys())
-        raise ValueError(f"Unnumbered proposals or notes {missing}")
+    if numbers or discussions:
+        raise ValueError(f"Unused numbers or notes {sorted(numbers.keys() | discussions.keys())}")
 
+    numbered = {e["number"]: e for e in by_slug.values() if e["number"]}
+    entries = {n: numbered[n] for n in numbering["proposals"]}
     for area, heading, other, lead in [
         (
             "vm", "VM", "image",
@@ -741,7 +849,8 @@ def render_proposals():
         body += (
             '<details class="jump" id="contents"><summary>Jump to a proposal</summary>'
             + "".join(
-                anchor(proposal_link(n), proposal_label(n) + " · " + entry["title"])
+                anchor(proposal_link(n), proposal_label(n) + " · " + entry["title"]
+                       + (" · Submitted" if "submittedPR" in mapped[entry["report"]["slug"]] else ""))
                 for n, entry in entries.items() if n.startswith(area + "-")
             )
             + "</details>"
@@ -767,18 +876,90 @@ def render_proposals():
                 + "</ol>"
             )
         page(area + ".html", page_title, body, followup=True)
-    return {e["report"]["slug"]: n for n, e in entries.items()}
+    return by_slug
+
+
+def observation(r):
+    """Show a concrete result when there is no patch or local draft to review."""
+    if r["section"] != "Package" or len(r["keys"]) > 1 or r["slug"] == "pkg-pillar":
+        return r["note"]
+    (k,) = r["keys"]
+    p = pkg[k]
+    if not p["done"]:
+        return {
+            "LOAD-FAIL": "The package could not be loaded, so the test run did not start.",
+            "PREP-FAIL": "The package setup failed before the tests could run.",
+            "NO-TEST-CLASSES": "The runner found no test classes in this configuration.",
+            "COG-INCOMPLETE": "The stock Cog run did not finish, leaving the runtime comparison incomplete.",
+        }.get(p["status"].split()[0], r["note"])
+    if issues[k]:
+        test, *outcomes = issues[k][0]
+        verbs = {"FAIL": "failed", "TIMEOUT": "timed out", "ERROR": "raised an error", "PASS": "passed"}
+        if len(set(outcomes)) == 1:
+            result = verbs[outcomes[0]] + " on all three runtimes"
+        else:
+            result = ", ".join(
+                f"{verbs[value]} on {runner}" for runner, value in zip(headers[1:], outcomes)
+            )
+        others = len(issues[k]) - 1
+        more = ""
+        if others:
+            noun = "test" if others == 1 else "tests"
+            more = f" The report lists {others} more affected {noun}."
+        return f"{test} {result}." + more
+    if p["signal"]:
+        return " · ".join(
+            f"{runner} {fmt({s: n for s, n in t.items() if s in ('FAIL', 'ERROR', 'TIMEOUT')})}"
+            for runner, t in zip(headers[1:], p["tests"])
+        )
+    return "The prepared runs recorded no unexpected failures. The original issue remains unconfirmed on a clean checkout."
+
+
+def report_summary(r, entry, drafts, *, on_report=False):
+    """Share the visible problem, fix and code between the index and the report."""
+    body = ""
+    if entry:
+        body = (
+            entry["discussion"]
+            + '<div class="proposal-links">'
+            + (tag(entry["grade"]) if entry["grade"] != r["tag"] else "")
+            + proposal_files(entry, "../" if on_report else "")
+            + "</div>"
+        )
+    for k in r["keys"]:
+        if not recipe(k):
+            continue
+        note = drafts[k]
+        body += (
+            explanation("Local issue" if entry else "Problem", note["problem"])
+            + explanation("Local image draft", note["change"])
+            + draft_code(k, note)
+        )
+    if not body:
+        body = explanation("Observation", observation(r))
+        if related := r.get("relatedProposal"):
+            prefix = "../" if on_report else ""
+            body += (
+                '<p class="review">No separate ' + E(r["section"].lower()) + " patch. See "
+                + anchor(prefix + proposal_link(related), proposal_label(related))
+                + " for the related proposal.</p>"
+            )
+        else:
+            body += para("No patch proposed.", "review")
+    return '<div class="proposal">' + body + "</div>"
 
 
 def render():
-    numbers = render_proposals()
+    proposals = render_proposals()
+    drafts = load("adaptations")
+    if drafts.keys() != adaptations.keys():
+        raise ValueError(f"Local draft descriptions disagree with archives: {drafts.keys() ^ adaptations.keys()}")
     proposal_links = (
         anchor("vm.html", "VM proposals", True)
         + anchor("image.html", "Pharo image proposals", True)
     )
     R = list(catalog.values())
     idx = []
-    fields = []
     priority = [
         "Paired tests",
         "Combined build",
@@ -788,6 +969,7 @@ def render():
         "Mixed evidence",
         "Tested draft",
         "Source loaded",
+        "Source check",
         "Numerical draft",
         "Build only",
         "Reviewed",
@@ -797,69 +979,73 @@ def render():
         "Retired",
         "Timing sensitive",
     ]
-    for r in sorted(R, key=lambda d: (priority.index(d["tag"]), d["title"].casefold())):
+
+    kinds = ["Git patch", "Local draft only", "No patch"]
+
+    def report_kind(r):
+        if r["slug"] in proposals:
+            return "Git patch"
+        return "Local draft only" if any(map(recipe, r["keys"])) else "No patch"
+
+    def report_order(r):
+        return kinds.index(report_kind(r)), priority.index(r["tag"]), r["title"].casefold()
+
+    for r in sorted(R, key=report_order):
         slug = r["slug"]
-        idx.append(
-            [
-                anchor("bugs/" + slug + ".html", r["title"])
-                + "<small>"
-                + E(casesummary(r))
-                + "</small>"
-                + upstream_notice(r, brief=True),
-                E(r["section"]),
-                tag(r["tag"]),
-            ]
+        entry = proposals.get(slug)
+        number = entry and entry["number"]
+        area = anchor(proposal_link(number), proposal_label(number)) if number else E(r["section"])
+        data = attrs(
+            " ".join([*r["tests"], r["note"], slug, projlist(r["keys"])]),
+            area=r["section"],
+            status=r["tag"],
+            kind=report_kind(r),
         )
-        fields.append(
-            attrs(
-                " ".join(r["tests"])
-                + " "
-                + r["note"]
-                + " "
-                + slug
-                + " "
-                + projlist(r["keys"]),
-                area=r["section"],
-                status=r["tag"],
-            )
+        idx.append(
+            f'<article {data}><div class="report-heading">'
+            + '<div class="report-meta">' + area + tag(r["tag"]) + submission_badge(slug) + "</div>"
+            + "<h3>" + anchor("bugs/" + slug + ".html", r["title"]) + "</h3>"
+            + "<small>" + E(casesummary(r)) + "</small>"
+            + upstream_notice(r, brief=True)
+            + "</div>"
+            + report_summary(r, entry, drafts)
+            + "</article>"
         )
     patchcount = sum(map(len, sources.values()))
     repoct = sum(bool(sources[k]) for k in projects)
     index = title(
         "Pharo 15 test reports",
         "13–14 December 2026 · Independent review",
-        "Reproducible test comparisons, proposed changes and unresolved observations for Pharo, its virtual machine and add-on packages.",
+        f"{patchcount} Git patches · {len(drafts)} local image drafts · {len(pkg)} packages checked",
     )
-    index += stats(
-        (sum(r["tag"] == "Paired tests" for r in R), "Reports with paired tests"),
-        (len(vmorder), "VM proposals"),
-        (patchcount, "Reviewable Git diffs"),
-        (200, "Packages checked"),
-    )
+    index += '<div class="actions">' + proposal_links + "</div>"
+    submitted = []
+    for slug, change in mapped.items():
+        if "submittedPR" in change:
+            number = proposals[slug]["number"]
+            label = proposal_label(number) if number else catalog[slug]["title"]
+            submitted.append(anchor(submitted_url(change), f"{label} · PR #{change['submittedPR']}"))
+    if submitted:
+        index += '<div class="flex"><strong>Submitted pull requests</strong>' + "".join(submitted) + "</div>"
     index += (
-        '<div class="actions">'
-        + proposal_links
-        + anchor("projects.html", "Browse project archives")
-        + anchor("methods.html", "Read the test results")
-        + anchor("packages.html", "See all package runs")
-        + "</div>"
-    )
-    index += para(
-        "Paired tests show at least one failure or error before a change and a pass afterward. The original VM comparison used nine changes together. Six VM proposals now also have individual regression tests.",
-        "muted",
-    )
-    index += (
-        "<h2>Report index</h2>"
+        '<details class="guide"><summary>How to read the reports</summary>'
         + para(
-            "Search for “PR #” to find known upstream pull requests as of 13 December 2026. Other reports may also have work in progress upstream.",
-            "muted",
+            "Select a title for the test results and source revision. Each excerpt comes from the proposed change. A minus sign marks a deletion and a plus sign marks an addition. Expand the diff to see every file. Local image drafts can change fixtures or simulate services. Some reports include both a patch and a local draft."
         )
+        + para(
+            "Paired tests show at least one failure or error before a change and a pass afterward. The original VM comparison used nine changes together. Six VM proposals also have individual regression tests. Search for “Submitted” to find proposals sent upstream or “PR #” to include related pull requests."
+        )
+        + anchor("projects.html", "Browse project archives") + " · "
+        + anchor("methods.html", "Read the test results") + " · "
+        + anchor("packages.html", "See all package runs")
+        + "</details>"
         + filters(
-            "Search projects, classes or selectors",
+            "Search reports, fixes or selectors",
             area=("All areas", ["Image", "VM", "Package"]),
+            kind=("All changes", kinds),
             status=("All evidence", sorted({d["tag"] for d in R})),
         )
-        + table(["Report", "Area", "Evidence"], idx, True, fields)
+        + '<section class="reports" aria-label="Report index">' + "".join(idx) + "</section>"
     )
     page("index.html", "Pharo 15 test reports", index, followup=True)
     proj = title(
@@ -905,6 +1091,7 @@ def render():
         reports = "".join(
             "<small>"
             + anchor("bugs/" + slug + ".html", catalog[slug]["title"])
+            + " " + submission_badge(slug)
             + "</small>"
             + upstream_notice(catalog[slug], brief=True)
             for slug in links[k]
@@ -956,9 +1143,10 @@ def render():
             if p["signal"]
             else "No unexpected failures"
         )
+        package_reports = [s for s in links[k] if catalog[s]["section"] == "Package"]
         label = (
-            anchor("bugs/" + links[k][0] + ".html", repo(k))
-            if links[k]
+            anchor("bugs/" + package_reports[0] + ".html", repo(k))
+            if package_reports
             else anchor(url(k), repo(k))
         )
         idx.append(
@@ -1014,13 +1202,15 @@ def render():
     for r in R:
         slug = r["slug"]
         keys = r["keys"]
+        entry = proposals.get(slug)
+        number = entry and entry["number"]
         content = (
             '<div class="crumb">'
             + anchor("../index.html", "All reports")
             + " / "
             + (
-                anchor("../" + proposal_link(numbers[slug]), proposal_label(numbers[slug]))
-                if slug in numbers
+                anchor("../" + proposal_link(number), proposal_label(number))
+                if number
                 else E(r["section"])
             )
             + "</div>"
@@ -1034,10 +1224,13 @@ def render():
             + E(r["title"])
             + "</h1>"
             + tag(r["tag"])
-            + para(r["note"], "lead")
+            + " " + submission_badge(slug)
+            + report_summary(r, entry, drafts, on_report=True)
             + upstream_notice(r)
         )
-        if r["section"] == "Package":
+        if entry or any(map(recipe, keys)):
+            content += para(r["note"], "muted")
+        if r["section"] == "Package" and all(k in pkg for k in keys):
             for k in keys:
                 p = pkg[k]
                 content += (
@@ -1108,11 +1301,10 @@ def render():
                 "These results use prepared Pharo 15 images. Local setup can mask a failure or introduce one. Checked source references may be newer than the code loaded in December’s suite.",
                 "muted",
             )
-        for d in mapped[slug]:
+        if entry:
+            d = mapped[slug]
             content += (
-                '<section class="panel"><h2>'
-                + ("Patch review" if len(mapped[slug]) == 1 else E(striptail(d["id"])))
-                + "</h2>"
+                '<section class="panel"><h2>Patch review</h2>'
                 + (tag(d["grade"]) if r["tag"] != d["grade"] else "")
             )
             if d["note"] != r["note"]:
@@ -1137,15 +1329,6 @@ def render():
                     content += (
                         "<h3>" + h + "</h3>" + table(["Check", "Before", "After"], v)
                     )
-            content += (
-                "<h3>Proposed change</h3><p>"
-                + download(d["repo"], on_report=True)
-                + " and open "
-                + code("changes/" + d["id"] + "/PROPOSAL.md")
-                + " and the adjacent "
-                + code("change.patch")
-                + ".</p>"
-            )
             content += "<details><summary>Files at the checked revision</summary><ul>"
             for path in d["files"]:
                 pathlink = (
@@ -1180,11 +1363,6 @@ def render():
                     content += "<h3>Separate interactive runs</h3>" + table(
                         ["Test", "iospharo ARM64", "iospharo x86-64"], desktop
                     )
-            if not mapped[slug]:
-                content += para(
-                    "This report has no independently recommended patch. The observations above are limited to the configurations recorded here.",
-                    "hint",
-                )
             if r["group"] in methods:
                 m = methods[r["group"]]
                 content += (
@@ -1244,7 +1422,7 @@ def render():
         )
         page(
             "bugs/" + slug + ".html", r["title"], content,
-            followup=any(d["paired"] for d in mapped[slug]),
+            followup=bool(entry and entry["has_tests"]),
         )
     runlabels = [
         "Stock Cog · original image",

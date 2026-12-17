@@ -1,6 +1,25 @@
 ﻿# Image 41 · Spotter preview updates
 
-https://www.awohl.com/pharo_bugs1/image.html#image-41
+## Problem
+
+Spotter requests a preview for an intermediate selection while replacing the list.
+
+## Proposed fix
+
+Suppress previews during the update. Refresh once if the final selection differs from the previous one and a preview container exists.
+
+### Changed lines · `src/NewTools-Spotter/StSpotter.class.st` (excerpt)
+
+```diff
+-		self showPreview: selection selectedItem ]
++		updating ifFalse: [ self showPreview: selection selectedItem ] ]
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/image-41-spotter-preview.patch
+
+Report · https://www.awohl.com/pharo_bugs1/image.html#image-41
+
+---
 
 ## Regression tests · 14 December 2026
 

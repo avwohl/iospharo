@@ -1,6 +1,25 @@
 ﻿# VM 6 · Error code for an absent named primitive
 
-https://www.awohl.com/pharo_bugs1/vm.html#vm-6
+## Problem
+
+Simulating a missing named primitive loses the error code that the direct call reports.
+
+## Proposed fix
+
+Return PrimErrNotFound when lookup yields address zero so both paths report the same failure.
+
+### Changed lines · `smalltalksrc/VMMaker/StackInterpreterPrimitives.class.st` (excerpt)
+
+```diff
+-	addr = 0 ifTrue: [ ^ self primitiveFailFor: -1 ]. "could not find function; answer generic failure (see below)"
++	addr = 0 ifTrue: [ ^ self primitiveFailFor: PrimErrNotFound ]. "could not find function; the same code as primitiveExternalCall gives for the real call"
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/vm-6-cog-named-primitive-not-found.patch
+
+Report · https://www.awohl.com/pharo_bugs1/vm.html#vm-6
+
+---
 
 ## Regression tests · 14 December 2026
 

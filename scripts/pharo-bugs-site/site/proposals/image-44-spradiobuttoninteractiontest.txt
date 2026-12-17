@@ -1,6 +1,29 @@
 ﻿# Image 44 · SpRadioButtonInteractionTest
 
-https://www.awohl.com/pharo_bugs1/image.html#image-44
+## Problem
+
+The visibility tests target the composite presenter, which can have no widget adapter of its own.
+
+## Proposed fix
+
+Open the composite, hide and show its radio1 child and check the child adapter’s visibility after each action.
+
+### Changed lines · `src/Spec2-Backend-Tests/SpRadioButtonInteractionTest.class.st` (excerpt)
+
+```diff
+-	"Composable presenters do not have adapters so this test breaks..."
+-	self skip
++	"A composable presenter has no adapter: hide the radio button presenter that owns the widget."
++	self openInstance.
++	self presenter radio1 hide.
++	self deny: self presenter radio1 adapter isVisible
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/image-44-spradiobuttoninteractiontest.patch
+
+Report · https://www.awohl.com/pharo_bugs1/image.html#image-44
+
+---
 
 Exercise the radio button that owns the widget when the composite presenter has no adapter.
 

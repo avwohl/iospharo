@@ -1,6 +1,26 @@
 ﻿# Image 47 · Geometry intersections
 
-https://www.awohl.com/pharo_bugs1/image.html#image-47
+## Problem
+
+The ellipse intersection operation is unimplemented, so arc and ellipse checks raise errors.
+
+## Proposed fix
+
+Sample one ellipse at 720 angles, test the other ellipse’s equation and refine crossings by bisection. Examine nearby extrema for tangencies.
+
+### Changed lines · `src/Geometry/GEllipse.class.st` (excerpt)
+
+```diff
++	n := 720.
++	h := Float twoPi / n.
++	tol := 1.0e-9.
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/image-47-geometry-intersections.patch
+
+Report · https://www.awohl.com/pharo_bugs1/image.html#image-47
+
+---
 
 Review the proposed numerical search for ellipse intersections. Sampling can miss closely spaced roots. More tests are needed for tangencies and nearly degenerate ellipses.
 

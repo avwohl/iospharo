@@ -460,5 +460,17 @@
       "pharo-cig-pharo-cig",
       "source-pharo-cig-pharo-cig"
     ]
+  ],
+  "package-ba-st-dependencies-teapot": [
+    [
+      "ba-st-dependencies-teapot",
+      "source-ba-st-dependencies-teapot"
+    ]
+  ],
+  "package-moosetechnology-famix-fortran": [
+    [
+      "moosetechnology-famix-fortran",
+      "source-moosetechnology-famix-fortran"
+    ]
   ]
 }

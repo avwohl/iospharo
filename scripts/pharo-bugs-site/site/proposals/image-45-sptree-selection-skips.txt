@@ -1,6 +1,28 @@
 ﻿# Image 45 · SpTree selection skips
 
-https://www.awohl.com/pharo_bugs1/image.html#image-45
+## Problem
+
+Skipped tree tests leave the mapping between presenter selection and widget paths unchecked.
+
+## Proposed fix
+
+In both tree adapters, select item 20 and check for path #(2). Clear the selection and verify that no paths remain.
+
+### Changed lines · `src/Spec2-Backend-Tests/SpTreeAdapterSingleSelectionTest.class.st` (excerpt)
+
+```diff
+-	
+-	self skip. "No selectItem for the moment"
++
++	presenter selectItem: 20.
++	self assert: (self adapter selectedPaths includes: #(2))
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/image-45-sptree-selection-skips.patch
+
+Report · https://www.awohl.com/pharo_bugs1/image.html#image-45
+
+---
 
 Check that selecting and clearing a presenter item changes the selected paths in both tree adapters.
 

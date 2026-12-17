@@ -1,6 +1,25 @@
 ﻿# Image 33 · Metalink uninstall order
 
-https://www.awohl.com/pharo_bugs1/image.html#image-33
+## Problem
+
+Metalink lookup can return the wrong object for equivalent parse trees. Uninstalling a link can also change the collection under iteration.
+
+## Proposed fix
+
+Prefer the requested node when present. Iterate over snapshots and check that each node is still linked before removing it.
+
+### Changed lines · `src/Reflectivity/MetaLinkInstaller.class.st` (excerpt)
+
+```diff
++			((aMetaLink nodes includes: node) and: [ linkToNodesMapper isNode: node ownedBy: object ])
++				ifTrue: [ self uninstall: aMetaLink fromNode: node forObject: object ] ] ]
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/image-33-metalink-uninstall-order.patch
+
+Report · https://www.awohl.com/pharo_bugs1/image.html#image-33
+
+---
 
 ## Regression tests · 14 December 2026
 

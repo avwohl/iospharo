@@ -1,6 +1,30 @@
 ﻿# Image 10 · Cly misc queries
 
-https://www.awohl.com/pharo_bugs1/image.html#image-10
+## Problem
+
+Inherited Calypso expectations do not fit every query. A constant query can return items even in an empty scope.
+
+## Proposed fix
+
+Give five tests query-specific expectations for empty and package scopes, unbound queries and extensions inherited through traits.
+
+### Changed lines · `src/Calypso-SystemQueries-Tests/ClyConstantMethodQueryTest.class.st` (excerpt)
+
+```diff
+-	"Constant query do not depends on scope. So we redefine this method"
+-	<expectedFailure>
+-	super testIsEmptyFromEmptyMethodScope
++	"Constant query does not depend on the scope. The inherited test expects an empty result from an empty method scope; this query always returns its own methods, so the result is not empty."
++	query scope: (ClyMethodScope emptyIn: environment).
++
++	self deny: query checkEmptyResult
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/image-10-cly-misc-queries.patch
+
+Report · https://www.awohl.com/pharo_bugs1/image.html#image-10
+
+---
 
 Review the skipped assertions for constant and unknown queries against the scopes used in the tests.
 

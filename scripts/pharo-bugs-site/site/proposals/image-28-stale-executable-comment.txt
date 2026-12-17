@@ -1,6 +1,25 @@
 ﻿# Image 28 · A stale comment of Context class>>tallyInstructions:
 
-https://www.awohl.com/pharo_bugs1/image.html#image-28
+## Problem
+
+The example for tallyInstructions: expects 120 instructions to print 3.14159. Build 257 counted 131.
+
+## Proposed fix
+
+Check that the instruction tally is nonempty so changes to the float printer do not invalidate the example.
+
+### Changed lines · `src/Debugging-Core/Context.extension.st` (excerpt)
+
+```diff
+-	"(Context tallyInstructions: [3.14159 printString]) size >>> 120"
++	"(Context tallyInstructions: [3.14159 printString]) notEmpty >>> true"
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/image-28-stale-executable-comment.patch
+
+Report · https://www.awohl.com/pharo_bugs1/image.html#image-28
+
+---
 
 Context class>>tallyInstructions: contains an example expecting a count of 120. The result on build 257 was 131. The proposed example avoids depending on the current implementation of float printing.
 

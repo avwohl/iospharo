@@ -1,0 +1,53 @@
+﻿# chicoary/PharoWiki · chicoary pharowiki
+
+## Problem
+
+The repository advertises FileTree metadata for sources stored in Tonel format.
+
+## Proposed fix
+
+Replace src/.filetree with a src/.properties file declaring Tonel.
+
+### Changed lines · `src/.properties` (excerpt)
+
+```diff
++{
++  #format : 'tonel'
++}
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/package-chicoary-pharowiki.patch
+
+Report · https://www.awohl.com/pharo_bugs1/bugs/pkg-pharowiki.html
+
+---
+
+Align the repository metadata with the Tonel layout.
+
+## Review status
+
+Source check. Metadata change only. Git application was checked. The package load is a separate test.
+
+## Source
+
+https://github.com/chicoary/PharoWiki/tree/222c302f1a7e3c2d1bbac82cf6a2d3d617e4e42c
+
+Use a separate checkout of the commit below. Set PATCH to the full path of package-chicoary-pharowiki.patch.
+
+```sh
+git rev-parse HEAD
+# Expected 222c302f1a7e3c2d1bbac82cf6a2d3d617e4e42c
+git apply --check "$PATCH"
+git apply "$PATCH"
+```
+
+Check the project baseline and dependency versions, then load the affected packages into a fresh image and run the project suite. Review any changed test groups before comparing counts.
+
+### Changed files
+
+- src/.filetree
+- src/.properties
+
+Test conditions and limitations are at https://www.awohl.com/pharo_bugs1/methods.html
+
+AI-assisted review material. No upstream submission or acceptance is implied. Review each change independently and run the project’s own checks in a disposable checkout. This report is dated 13 December 2026.

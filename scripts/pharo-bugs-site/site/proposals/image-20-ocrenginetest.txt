@@ -1,6 +1,24 @@
 ﻿# Image 20 · OCRengineTest
 
-https://www.awohl.com/pharo_bugs1/image.html#image-20
+## Problem
+
+The definition lookup test does not establish which node defines a reference to a block argument.
+
+## Proposed fix
+
+Parse a block with an argument named each and check that the reference resolves to the enclosing OCBlockNode.
+
+### Changed lines · `src/Refactoring-Transformations-Tests/OCRengineTest.class.st` (excerpt)
+
+```diff
+-	self skip.
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/image-20-ocrenginetest.patch
+
+Report · https://www.awohl.com/pharo_bugs1/image.html#image-20
+
+---
 
 Exercise variable definition lookup for a block argument. Review which syntax nodes should count as definitions.
 

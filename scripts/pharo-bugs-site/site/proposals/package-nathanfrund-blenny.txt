@@ -1,0 +1,54 @@
+﻿# NathanFrund/blenny · nathanfrund blenny
+
+## Problem
+
+The baseline closes the configuration block before the Tests and Datastar groups.
+
+## Proposed fix
+
+Close the block after Datastar and request only the Core group of JSONWebToken v3.
+
+### Changed lines · `src/BaselineOfBlenny/BaselineOfBlenny.class.st` (excerpt)
+
+```diff
+-            group: 'PostgreSQL' with: #( 'Blenny-Persistence' ) ];
++            group: 'PostgreSQL' with: #( 'Blenny-Persistence' );
+ 				group: 'Tests' with: #( 'Blenny-Tests' );
+-				group: 'Datastar' with: #( 'Blenny-Datastar' ).
++				group: 'Datastar' with: #( 'Blenny-Datastar' ) ].
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/package-nathanfrund-blenny.patch
+
+Report · https://www.awohl.com/pharo_bugs1/bugs/pkg-blenny.html
+
+---
+
+Review the JSONWebToken repository and version in the baseline.
+
+## Review status
+
+Source check. The patch applies to the pinned source. Changed Tonel class and extension files were parsed in Pharo. Dependency resolution and a clean load of this specific checkout were not established.
+
+## Source
+
+https://github.com/NathanFrund/blenny/tree/a222d54228ce5c521de6e6a1fe8891a42fc9e8f1
+
+Use a separate checkout of the commit below. Set PATCH to the full path of package-nathanfrund-blenny.patch.
+
+```sh
+git rev-parse HEAD
+# Expected a222d54228ce5c521de6e6a1fe8891a42fc9e8f1
+git apply --check "$PATCH"
+git apply "$PATCH"
+```
+
+Check the project baseline and dependency versions, then load the affected packages into a fresh image and run the project suite. Review any changed test groups before comparing counts.
+
+### Changed files
+
+- src/BaselineOfBlenny/BaselineOfBlenny.class.st
+
+Test conditions and limitations are at https://www.awohl.com/pharo_bugs1/methods.html
+
+AI-assisted review material. No upstream submission or acceptance is implied. Review each change independently and run the project’s own checks in a disposable checkout. This report is dated 13 December 2026.

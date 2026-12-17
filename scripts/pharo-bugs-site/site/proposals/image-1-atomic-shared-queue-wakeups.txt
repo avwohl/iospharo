@@ -1,6 +1,28 @@
 ﻿# Image 1 · AtomicSharedQueue wakeups
 
-https://www.awohl.com/pharo_bugs1/image.html#image-1
+## Problem
+
+An AtomicSharedQueue reader can miss a wakeup and return nil even though an item is available.
+
+## Proposed fix
+
+Recheck the queue before waiting, wake another reader when items remain and restore the queue link if a read is interrupted.
+
+### Changed lines · `src/Collections-Atomic/AtomicSharedQueue.class.st` (excerpt)
+
+```diff
+-		keepWaiting ] whileTrue: [ self waitForNewItems ].
++		"Look again before the wait: a writer can have put an item in after this reader reset the signals. #isEmpty answers true for a locked queue, and the reader that has the lock gives a signal after its read."
++		keepWaiting ] whileTrue: [ self isEmpty ifTrue: [ self waitForNewItems ] ].
+```
+
+Submitted · PR #20569 · https://github.com/pharo-project/pharo/pull/20569
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/image-1-atomic-shared-queue-wakeups.patch
+
+Report · https://www.awohl.com/pharo_bugs1/image.html#image-1
+
+---
 
 Two reader tests returned nil where the fixture expected 2. A third check failed after terminating a reader during a read. Each failed in three runs with the new tests alone. The draft changes how waiting readers are signalled.
 
@@ -49,4 +71,4 @@ Each line lists the check, before and after. A dash means no result was recorded
 
 Test conditions and limitations are at https://www.awohl.com/pharo_bugs1/methods.html
 
-AI-assisted review material. No upstream submission or acceptance is implied. Review each change independently and run the project’s own checks in a disposable checkout. This report is dated 13 December 2026.
+AI-assisted review material. Review each change independently and run the project’s own checks in a disposable checkout. This report is dated 13 December 2026.

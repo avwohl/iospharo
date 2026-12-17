@@ -1,6 +1,30 @@
 ﻿# VM 1 · Cogit literal forwarding and the remembered set
 
-https://www.awohl.com/pharo_bugs1/vm.html#vm-1
+## Problem
+
+When Cogit follows a forwarded literal, an old method can point to a young object without entering the remembered set.
+
+## Proposed fix
+
+Write the new literal through the garbage collector’s store barrier so the next young collection revisits the method.
+
+### Changed lines · `smalltalksrc/VMMaker/Cogit.class.st` (excerpt)
+
+```diff
+-				objectMemory longAt: (i * objectMemory bytesPerOop
+-				                 + objectMemory baseHeaderSize + methodOop) put: methodLiteral].
++				"The method is usually old and the followed literal can be young (a become
++				 of an old object into a young one).  Only storePointer:ofObject:withValue:
++				 adds the method to the remembered set; a plain longAt:put: leaves the method
++				 pointing at a young object that the next scavenge moves."
++				objectMemory storePointer: i ofObject: methodOop withValue: methodLiteral].
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/vm-1-cogit-indexforselector-store-check.patch
+
+Report · https://www.awohl.com/pharo_bugs1/vm.html#vm-1
+
+---
 
 The aarch64 simulation failed the remembered-set assertion after Cogit followed a young literal in an old method. The draft uses the store check on this path. No particular crash is attributed to this result.
 

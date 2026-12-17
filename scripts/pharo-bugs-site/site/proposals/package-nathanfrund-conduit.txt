@@ -1,0 +1,51 @@
+﻿# NathanFrund/Conduit · nathanfrund conduit
+
+## Problem
+
+The baseline asks for ConduitCore-Tests, but the package is named Conduit-Tests.
+
+## Proposed fix
+
+Use the existing package name in both the declaration and the Tests group.
+
+### Changed lines · `src/BaselineOfConduit/BaselineOfConduit.class.st` (excerpt)
+
+```diff
+-				group: 'Tests' with: #( 'ConduitCore-Tests' ) ]
++				group: 'Tests' with: #( 'Conduit-Tests' ) ]
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/package-nathanfrund-conduit.patch
+
+Report · https://www.awohl.com/pharo_bugs1/bugs/pkg-conduit.html
+
+---
+
+Align the test group with the Conduit-Tests package name.
+
+## Review status
+
+Source check. The patch applies to the pinned source. Changed Tonel class and extension files were parsed in Pharo. Dependency resolution and a clean load of this specific checkout were not established.
+
+## Source
+
+https://github.com/NathanFrund/Conduit/tree/a4ecdf44b2a3cd15eb5d9d2fe5c853af3f1c4b79
+
+Use a separate checkout of the commit below. Set PATCH to the full path of package-nathanfrund-conduit.patch.
+
+```sh
+git rev-parse HEAD
+# Expected a4ecdf44b2a3cd15eb5d9d2fe5c853af3f1c4b79
+git apply --check "$PATCH"
+git apply "$PATCH"
+```
+
+Check the project baseline and dependency versions, then load the affected packages into a fresh image and run the project suite. Review any changed test groups before comparing counts.
+
+### Changed files
+
+- src/BaselineOfConduit/BaselineOfConduit.class.st
+
+Test conditions and limitations are at https://www.awohl.com/pharo_bugs1/methods.html
+
+AI-assisted review material. No upstream submission or acceptance is implied. Review each change independently and run the project’s own checks in a disposable checkout. This report is dated 13 December 2026.

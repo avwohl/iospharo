@@ -1,6 +1,27 @@
 ﻿# Image 38 · StDebugger skips
 
-https://www.awohl.com/pharo_bugs1/image.html#image-38
+## Problem
+
+Debugger tests use stale context descriptions and fixtures that cannot reliably exercise resuming, stepping and modal requests.
+
+## Proposed fix
+
+Derive descriptions from the context, use a separate resumable process, verify inspector selections while stepping and supply a test response for the modal request.
+
+### Changed lines · `src/NewTools-Debugger-Tests/StDebuggerContextPredicateTest.class.st` (excerpt)
+
+```diff
+-	self skip.
+-	self assert: predicate printDescription equals: '0'
++
++	self assert: predicate printDescription equals: context printString
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/image-38-stdebugger-skips.patch
+
+Report · https://www.awohl.com/pharo_bugs1/image.html#image-38
+
+---
 
 Revisit debugger descriptions and inspector assertions. Some guards for earlier sources no longer match the current image.
 

@@ -1,6 +1,26 @@
 ﻿# VM 4 · Spur low-space notification
 
-https://www.awohl.com/pharo_bugs1/vm.html#vm-4
+## Problem
+
+Spur can keep trying to grow old space after a refusal and leave too little room to promote objects before the low-space watcher runs.
+
+## Proposed fix
+
+Stop retrying a refused allocation. When notifications are enabled, check for space below twice the new-space capacity and allow a full collection before signalling.
+
+### Changed lines · `smalltalksrc/VMMaker/SpurMemoryManager.class.st` (excerpt)
+
+```diff
++	lowMark := scavenger newSpaceCapacity * 2.
++	cannotGrow := false.
++	[ totalFreeOldSpace < (growHeadroom max: lowMark) and: [ cannotGrow not ] ] whileTrue: [
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/vm-4-spur-low-space-before-limit.patch
+
+Report · https://www.awohl.com/pharo_bugs1/vm.html#vm-4
+
+---
 
 The control failed the simulator assertion about repeated requests for old-space growth in four configurations. The draft adjusts when low space is signalled. This check does not reproduce an operating-system memory exhaustion event.
 

@@ -1,6 +1,24 @@
 ﻿# Image 43 · SpEasy skips
 
-https://www.awohl.com/pharo_bugs1/image.html#image-43
+## Problem
+
+Easy presenters raise MessageNotUnderstood for sort notification registration and nested tree path lookup.
+
+## Proposed fix
+
+Forward sorting-block notifications and conversions between index paths and item paths to the respective content views.
+
+### Changed lines · `src/Spec2-ListView/SpEasyColumnViewPresenter.class.st` (excerpt)
+
+```diff
++	contentView whenSortingBlockChangedDo: aBlock
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/image-43-speasy-skips.patch
+
+Report · https://www.awohl.com/pharo_bugs1/image.html#image-43
+
+---
 
 ## Regression tests · 14 December 2026
 

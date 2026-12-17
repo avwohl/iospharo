@@ -1,6 +1,27 @@
 ﻿# Image 32 · Code importer snippets
 
-https://www.awohl.com/pharo_bugs1/image.html#image-32
+## Problem
+
+The CodeImporter tests exclude blank input and a snippet that begins with an unmatched closing bracket.
+
+## Proposed fix
+
+Exercise those snippets and accept empty or whitespace-only input in the test. Leave the importer unchanged.
+
+### Changed lines · `src/CodeImport-Tests/CodeImporterCodeSnippetTest.class.st` (excerpt)
+
+```diff
+-	"Code importer meed a plain expression or use a custom format"
+-	snippet source isAllSeparators ifTrue: [ ^ self skip ].
++	"An empty source and a source of separators are legal chunk input. The checks below apply to them as to each other snippet."
++	
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/image-32-code-importer-snippets.patch
+
+Report · https://www.awohl.com/pharo_bugs1/image.html#image-32
+
+---
 
 Exercise snippets previously skipped by the importer test. Compare the syntax and side effects of the affected examples.
 
