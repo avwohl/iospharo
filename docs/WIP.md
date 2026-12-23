@@ -1,4 +1,4 @@
-# WIP — 2026-11-17
+# WIP — 2026-12-23
 
 Current state only. This file was 4882 lines of stacked session entries going
 back to 2026-05-27; on 2026-08-23 it was pruned the same way `docs/deferred.md`
@@ -15,13 +15,25 @@ before concluding it was never known.
 
 Routing to the durable docs is in the header of `docs/deferred.md`.
 
+## Pharo submissions (2026-12-23)
+
+The [proposal list](upstream/STATUS.md) groups the December proposals by
+submission status. VM 3 is [issue #1257](https://github.com/pharo-project/pharo-vm/issues/1257).
+We included the experimental patch for discussion. The choice of a local
+address on a host with several interfaces remains open.
+
+VM 8 has two PRs. [VM #1247](https://github.com/pharo-project/pharo-vm/pull/1247)
+changes SocketPlugin. [Image #20714](https://github.com/pharo-project/pharo/pull/20714)
+adds the regression tests. Once the VM includes the fix, remove the two
+`<expectedFailure>` pragmas from `TCPSocketTest`.
+
 ## Pull requests for the Pharo group (2026-11-23)
 
 The owner asked for pull requests for 10 defects of the Pharo 15 image or
 of the VM (not of the tests), for review.  The result is
 [upstream/prs/README.md](upstream/prs/README.md): 11 local branches
 (`pr15/*` in `~/src/pharo` and `~/src/pharo-vm`), each with a description,
-a patch file and measured before and after results.  Nothing was pushed.
+a patch file and measured before and after results. These were local drafts in November.
 
 - Work trees: `~/pharo-work/wt/pharo-*` and `~/pharo-work/wt/vm-*`.  The
   merge of the 5 VM branches is `pr15/all-five`

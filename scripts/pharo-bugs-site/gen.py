@@ -22,6 +22,8 @@ from urllib.parse import quote, unquote, urlsplit
 ROOT = Path(__file__).resolve().parent
 S = ROOT / "site"
 INPUT = ROOT / "review"
+TRACKER = ROOT.parents[1] / "docs" / "upstream" / "STATUS.md"
+SUBMISSION_STATES = ("PR submitted", "Issue only", "Unsubmitted")
 ARCHIVE_DIFF = "[Full diff](change.patch)\n\n---\n\n"
 
 
@@ -382,16 +384,39 @@ def para(t, cl=""):
     return '<p class="' + cl + '">' + E(str(t)) + "</p>"
 
 
-def submitted_url(change):
-    return f"https://github.com/{repo(change['repo'])}/pull/{change['submittedPR']}"
+def submission_status(change):
+    if "submittedPR" in change:
+        return "PR submitted"
+    if "submittedIssue" in change:
+        return "Issue only"
+    return "Unsubmitted"
+
+
+def submission_links(change):
+    """Keep an earlier issue visible if a proposal later gets a PR."""
+    base = "https://github.com/" + repo(change["repo"])
+    if "submittedPR" in change:
+        pr = change["submittedPR"]
+        yield f"Submitted · PR #{pr}", f"{base}/pull/{pr}"
+    if "companionPR" in change:
+        if "submittedPR" not in change:
+            raise ValueError(f"Missing main PR for {change['id']}")
+        companion = change["companionPR"]
+        pr = companion["number"]
+        yield f"Companion · PR #{pr}", f"https://github.com/{repo(companion['repo'])}/pull/{pr}"
+    if "submittedIssue" in change:
+        issue = change["submittedIssue"]
+        yield f"Reported · Issue #{issue}", f"{base}/issues/{issue}"
 
 
 def submission_badge(slug):
     change = mapped.get(slug)
-    if not change or "submittedPR" not in change:
+    if not change:
         return ""
-    link = anchor(submitted_url(change), f"Submitted · PR #{change['submittedPR']}")
-    return f'<span class="badge">{link}</span>'
+    return " ".join(
+        f'<span class="badge">{anchor(url, label)}</span>'
+        for label, url in submission_links(change)
+    )
 
 
 def upstream_notice(report, *, brief=False):
@@ -663,9 +688,9 @@ def proposal_excerpt(d, note, *, expand=False):
 
 def proposal_intro(d, note):
     path, sample = proposal_excerpt(d, note, expand=True)
-    submission = ""
-    if "submittedPR" in d:
-        submission = f"Submitted · PR #{d['submittedPR']} · {submitted_url(d)}\n\n"
+    submission = "".join(f"{label} · {url}\n\n" for label, url in submission_links(d))
+    if "submissionNote" in d:
+        submission += d["submissionNote"] + "\n\n"
     return (
         f"## Problem\n\n{note['problem']}\n\n"
         f"## Proposed fix\n\n{note['change']}\n\n"
@@ -680,6 +705,7 @@ def proposal_discussion(d, note):
     n = len(d["files"])
     return (
         explanation("Problem", note["problem"])
+        + (explanation("Submission", d["submissionNote"]) if "submissionNote" in d else "")
         + explanation("Proposed fix", note["change"])
         + code_review(
             path.rsplit("/", 1)[-1],
@@ -778,6 +804,7 @@ def render_proposals():
         note = discussions.pop(change)
         by_slug[slug] = dict(
             report=r, base=base, repo=d["repo"], number=number, grade=d["grade"],
+            problem=note["problem"],
             has_tests=bool(d["test_patch"]),
             discussion=proposal_discussion(d, note),
         )
@@ -850,7 +877,7 @@ def render_proposals():
             '<details class="jump" id="contents"><summary>Jump to a proposal</summary>'
             + "".join(
                 anchor(proposal_link(n), proposal_label(n) + " · " + entry["title"]
-                       + (" · Submitted" if "submittedPR" in mapped[entry["report"]["slug"]] else ""))
+                       + " · " + submission_status(mapped[entry["report"]["slug"]]))
                 for n, entry in entries.items() if n.startswith(area + "-")
             )
             + "</details>"
@@ -877,6 +904,52 @@ def render_proposals():
             )
         page(area + ".html", page_title, body, followup=True)
     return by_slug
+
+
+def render_tracker(proposals):
+    """Count each proposal once, including those with a companion PR."""
+    groups = {state: [] for state in SUBMISSION_STATES}
+    areas = ("VM", "Image", "Package")
+    totals = Counter()
+    for slug, entry in proposals.items():
+        change = mapped[slug]
+        number = entry["number"]
+        area = entry["report"]["section"]
+        name = proposal_label(number) if number else area
+        title = entry.get("title", repo(change["repo"]))
+        proposal = f"[{name} · {title}](../../scripts/pharo-bugs-site/site/{entry['base']}.txt)"
+        links = [f"[{label}]({url})" for label, url in submission_links(change)]
+        if "upstream" in entry["report"]:
+            pr, _ = upstream_urls(entry["report"])
+            links.append(f"[Related PR by another contributor]({pr})")
+        if "submissionNote" in change:
+            links.append(change["submissionNote"])
+        if not number:
+            links.append(entry["problem"])
+        elif not links:
+            links.append(repo(change["repo"]))
+        order = (areas.index(area), int(number.split("-")[1]) if number else 0, title.lower())
+        state = submission_status(change)
+        groups[state].append((order, proposal, "<br>".join(links)))
+        totals[area, state] += 1
+        totals["Total", state] += 1
+
+    lines = [
+        "# Pharo 15 proposal status", "",
+        "This list tracks our submissions for the December 2026 review. Each proposal counts once, even if it has a companion PR.",
+        "The links show the current review and merge status on GitHub. Other contributors’ PRs do not count as our submissions.", "",
+        "[How to update this list](../../scripts/pharo-bugs-site/README.md#numbered-proposals)", "",
+        "| Area | " + " | ".join(SUBMISSION_STATES) + " | Total |",
+        "|---|---:|---:|---:|---:|",
+    ]
+    for area in (*areas, "Total"):
+        counts = [totals[area, state] for state in SUBMISSION_STATES]
+        lines.append("| " + " | ".join(map(str, [area, *counts, sum(counts)])) + " |")
+    for state, rows in groups.items():
+        lines.extend(["", f"## {state} ({len(rows)})", "", "| Proposal | Repository and notes |", "|---|---|"])
+        for _, proposal, notes in sorted(rows):
+            lines.append(f"| {proposal} | {notes} |")
+    write(TRACKER, "\n".join(lines) + "\n")
 
 
 def observation(r):
@@ -951,6 +1024,7 @@ def report_summary(r, entry, drafts, *, on_report=False):
 
 def render():
     proposals = render_proposals()
+    render_tracker(proposals)
     drafts = load("adaptations")
     if drafts.keys() != adaptations.keys():
         raise ValueError(f"Local draft descriptions disagree with archives: {drafts.keys() ^ adaptations.keys()}")
@@ -1000,6 +1074,7 @@ def render():
             area=r["section"],
             status=r["tag"],
             kind=report_kind(r),
+            submission=submission_status(mapped[slug]) if entry else "",
         )
         idx.append(
             f'<article {data}><div class="report-heading">'
@@ -1021,19 +1096,19 @@ def render():
     index += '<div class="actions">' + proposal_links + "</div>"
     submitted = []
     for slug, change in mapped.items():
-        if "submittedPR" in change:
-            number = proposals[slug]["number"]
-            label = proposal_label(number) if number else catalog[slug]["title"]
-            submitted.append(anchor(submitted_url(change), f"{label} · PR #{change['submittedPR']}"))
+        number = proposals[slug]["number"]
+        label = proposal_label(number) if number else catalog[slug]["title"]
+        for reference, target in submission_links(change):
+            submitted.append(anchor(target, f"{label} · {reference}"))
     if submitted:
-        index += '<div class="flex"><strong>Submitted pull requests</strong>' + "".join(submitted) + "</div>"
+        index += '<div class="flex"><strong>Our PRs and issues</strong>' + "".join(submitted) + "</div>"
     index += (
         '<details class="guide"><summary>How to read the reports</summary>'
         + para(
             "Select a title for the test results and source revision. Each excerpt comes from the proposed change. A minus sign marks a deletion and a plus sign marks an addition. Expand the diff to see every file. Local image drafts can change fixtures or simulate services. Some reports include both a patch and a local draft."
         )
         + para(
-            "Paired tests show at least one failure or error before a change and a pass afterward. The original VM comparison used nine changes together. Six VM proposals also have individual regression tests. Search for “Submitted” to find proposals sent upstream or “PR #” to include related pull requests."
+            "Paired tests show at least one failure or error before a change and a pass afterward. The original VM comparison used nine changes together. Six VM proposals also have individual regression tests. Filter by submission status to see our proposals. Other contributors’ PRs do not count as our submissions."
         )
         + anchor("projects.html", "Browse project archives") + " · "
         + anchor("methods.html", "Read the test results") + " · "
@@ -1043,6 +1118,7 @@ def render():
             "Search reports, fixes or selectors",
             area=("All areas", ["Image", "VM", "Package"]),
             kind=("All changes", kinds),
+            submission=("Submission status", SUBMISSION_STATES),
             status=("All evidence", sorted({d["tag"] for d in R})),
         )
         + '<section class="reports" aria-label="Report index">' + "".join(idx) + "</section>"

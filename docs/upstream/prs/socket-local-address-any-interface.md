@@ -111,7 +111,7 @@ Generated with [Claude Code](https://claude.com/claude-code)
 - Local branch: pr15/socket-local-address-any-interface
 - Work tree: /Users/wohl/pharo-work/wt/vm-socket-local-address-any-interface
 - Commit: 6cad97900, title "SocketPlugin: local address from any interface that is up, not only eth0 and wlan0" (run git log in the work tree for the hash)
-- Related issues: pharo-project/pharo#4394 (closed, and the image answers 127.0.0.1 as a fallback). No open pharo-vm issue found.
+- On 2026-12-23 we opened [VM issue #1257](https://github.com/pharo-project/pharo-vm/issues/1257) for this defect. We included the patch for discussion only. The earlier [image issue #4394](https://github.com/pharo-project/pharo/issues/4394) describes the fallback to `127.0.0.1`.
 - Origin in this project: Cog branch fix/resolver-local-address-any-interface, docs/upstream/cog-socketplugin-local-address.patch, docs/upstream/cog-changes.md, image-side entry N1/N2 in scripts/image-fixes/20-network-tests.st
 - Probe: scripts/upstream-pr/probes/socket-local-address-any-interface.st
 - The Pharo image test NetNameResolverTest>>testLocalHostAddress has "self skip" in Pharo 15. A later image PR can remove the skip and the 127.0.0.1 fallback in NetNameResolver class>>localHostAddress when a VM with this fix is the minimum. That image PR is not part of this PR.

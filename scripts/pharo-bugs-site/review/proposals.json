@@ -244,6 +244,8 @@
       ]
     },
     "socket-local-address-any-interface": {
+      "submittedIssue": 1257,
+      "submissionNote": "We reported the IPv4 lookup bug. The patch is experimental. It can select the wrong interface when several are active.",
       "note": "A simulated active adapter named en7 has the address 192.0.2.1. The original resolver ignored it. The patched resolver returns the address and rejects down and loopback interfaces. The fixture does not establish route selection when several adapters are active.",
       "grade": "Paired tests",
       "scope": "The comparison is between a clean ARM64 build and a combined build of nine VM changes. It does not isolate the effect of one patch.",
@@ -284,6 +286,8 @@
     },
     "cog-socket-option-values": {
       "submittedPR": 1247,
+      "companionPR": {"repo": "pharo", "number": 20714},
+      "submissionNote": "The companion PR moves the two socket tests to TCPSocketTest in Pharo 15. Remove the expectedFailure pragmas once the VM includes the fix.",
       "note": "The original TCP socket returned zero after setting linger to five. It also gave different receive-buffer sizes for 0x800 and 2048. Separate tests check that linger can be enabled and disabled and that equal numeric requests give equal sizes, allowing for kernel adjustments.",
       "grade": "Paired tests",
       "scope": "The comparison is between a clean ARM64 build and a combined build of nine VM changes. It does not isolate the effect of one patch. Values in the table are the subsequent get results. Kernel buffer policies vary by platform.",

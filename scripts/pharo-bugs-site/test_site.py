@@ -1,6 +1,8 @@
 """Check the index, individual reports and downloadable proposals."""
 
+import re
 import unittest
+from collections import Counter
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -87,22 +89,49 @@ class ReportTests(unittest.TestCase):
 
     def test_submissions_are_distinct_from_related_upstream_prs(self):
         index = ReportText(gen.S / "index.html").articles
+        tracker = gen.TRACKER.read_text()
         numbers = {name: number for number, (name, _) in gen.load("numbering")["proposals"].items()}
         for slug, change in gen.mapped.items():
             with self.subTest(slug=slug):
-                pr = change.get("submittedPR")
-                self.assertEqual("Submitted · PR #" in index[slug], pr is not None)
-                if pr is None:
-                    continue
-                url = f"https://github.com/{gen.repo(change['repo'])}/pull/{pr}"
-                label = f"Submitted · PR #{pr}"
-                self.assertIn(label, index[slug])
-                self.assertIn(f"{label} · {url}", change["proposal"])
+                self.assertEqual("Submitted · PR #" in index[slug], "submittedPR" in change)
+                self.assertEqual("Reported · Issue #" in index[slug], "submittedIssue" in change)
+                self.assertEqual("Companion · PR #" in index[slug], "companionPR" in change)
                 pages = ["index.html", "projects.html", f"bugs/{slug}.html"]
                 if number := numbers.get(change["id"]):
                     pages.append(gen.proposal_link(number).split("#")[0])
-                for page in pages:
-                    self.assertIn(gen.anchor(url, label), (gen.S / page).read_text())
+                for label, url in gen.submission_links(change):
+                    self.assertIn(label, index[slug])
+                    self.assertIn(f"{label} · {url}", change["proposal"])
+                    self.assertIn(f"[{label}]({url})", tracker)
+                    for page in pages:
+                        self.assertIn(gen.anchor(url, label), (gen.S / page).read_text())
+
+    def test_tracker_and_filter_cover_every_proposal_once(self):
+        tracker = gen.TRACKER.read_text()
+        targets = re.findall(r"\]\(([^)]+\.txt)\)", tracker)
+        self.assertCountEqual(
+            [(gen.TRACKER.parent / path).resolve() for path in targets],
+            (gen.S / "proposals").glob("*.txt"),
+        )
+        index = (gen.S / "index.html").read_text()
+        counts = Counter(re.findall(r'data-submission="([^"]+)"', index))
+        self.assertEqual(sum(counts.values()), len(gen.mapped))
+        for state in gen.SUBMISSION_STATES:
+            self.assertIn(f"<option>{state}</option>", index)
+            self.assertIn(f"## {state} ({counts[state]})", tracker)
+
+    def test_issue_then_pr_preserves_both_links(self):
+        change = {"repo": "pharo-vm"}
+        self.assertEqual(gen.submission_status(change), "Unsubmitted")
+        change["submittedIssue"] = 1257
+        self.assertEqual(gen.submission_status(change), "Issue only")
+        change.update(submittedPR=1, companionPR={"repo": "pharo", "number": 2})
+        self.assertEqual(gen.submission_status(change), "PR submitted")
+        self.assertCountEqual([url for _, url in gen.submission_links(change)], [
+            "https://github.com/pharo-project/pharo-vm/issues/1257",
+            "https://github.com/pharo-project/pharo-vm/pull/1",
+            "https://github.com/pharo-project/pharo/pull/2",
+        ])
 
     def check_excerpt(self, intro, patch):
         path = intro.split("### Changed lines · `")[1].split("`")[0]

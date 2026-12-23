@@ -21,7 +21,7 @@ def refresh_archive(path, changes, notes):
         heading, body = files[name].decode().split("\n\n", 1)
         if body.startswith("## Problem\n"):
             _, body = body.split(gen.ARCHIVE_DIFF, 1)
-        if "submittedPR" in data:
+        if "submittedPR" in data or "submittedIssue" in data:
             body = body.replace("No upstream submission or acceptance is implied. ", "")
         intro = gen.proposal_intro(data, notes[change])
         result = (heading + "\n\n" + intro + gen.ARCHIVE_DIFF + body).encode()

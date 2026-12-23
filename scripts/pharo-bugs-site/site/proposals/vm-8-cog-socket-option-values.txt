@@ -17,6 +17,10 @@ Parse numeric options regardless of string length. Read and write SO_LINGER as a
 
 Submitted · PR #1247 · https://github.com/pharo-project/pharo-vm/pull/1247
 
+Companion · PR #20714 · https://github.com/pharo-project/pharo/pull/20714
+
+The companion PR moves the two socket tests to TCPSocketTest in Pharo 15. Remove the expectedFailure pragmas once the VM includes the fix.
+
 Full diff · https://www.awohl.com/pharo_bugs1/proposals/vm-8-cog-socket-option-values.patch
 
 Report · https://www.awohl.com/pharo_bugs1/vm.html#vm-8

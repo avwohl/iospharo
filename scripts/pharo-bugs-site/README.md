@@ -35,12 +35,25 @@ identifies the SocketPlugin bind and listen proposal. Keep these numbers when
 reordering reports. Give new proposals unused numbers. Use the repository
 heading to distinguish Pharo itself from other projects in the image.
 
-To mark a proposal as submitted, add its GitHub pull request number as
-`submittedPR` in [the proposal metadata](review/proposals.json). Run
-`refresh_proposals.py` and then `gen.py` to update the downloads and pages.
-Search the report index for **Submitted** to see these proposals. Related
-pull requests by other contributors use the separate `upstream` field in
+The [proposal status list](../../docs/upstream/STATUS.md) and the report
+index use the same [proposal metadata](review/proposals.json). The
+**Submission status** filter covers Git patches only. Local image drafts
+and observations have no submission status.
+
+| Status | What we recorded |
+|---|---|
+| PR submitted | Our `submittedPR` number, with any earlier issue and companion PR |
+| Issue only | Our `submittedIssue` number without a PR |
+| Unsubmitted | No PR or issue from us |
+
+Edit the proposal metadata to update the list. Keep the issue number when
+you add a PR. For a companion PR, set `companionPR` to the repository key
+and PR number, as in VM 8. Use `submissionNote` for context or follow-up
+work. Keep other contributors’ PRs in the separate `upstream` field in
 the report metadata.
+
+Run `refresh_proposals.py` and then `gen.py` to update the archives, list
+and pages. Run `gen.py --check` to check the result.
 
 The VM list links to companion image drafts by their image numbers. Check
 the scope of each link before using a patch. Some refer only to a test.

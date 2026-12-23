@@ -1,14 +1,19 @@
 # Pull requests for Pharo 15 and Cog, for review by the owner (2026-11-23)
 
+See the [current proposal status](../STATUS.md) for PRs, issues and
+unsubmitted drafts. November item 5 became VM 3
+([issue #1257](https://github.com/pharo-project/pharo-vm/issues/1257)).
+November item 6 became Image 1
+([PR #20569](https://github.com/pharo-project/pharo/pull/20569)).
+
 For the [13 December Pharo 15 review](https://www.awohl.com/pharo_bugs1/)
 use the [project archives](https://www.awohl.com/pharo_bugs1/projects.html).
 The earlier drafts below use older source revisions. The new review records
 the tested revisions, comparison results and limitations for each proposal.
 
-This directory has 11 pull requests for 10 defects of the Pharo 15 image and
+This directory has 11 November drafts for 10 defects of the Pharo 15 image and
 of the stock Cog VM.  Each defect is in the code of the image or of the VM,
-not in a test.  The tests of this project found the defects.  Nothing here
-was sent to a pharo-project repository: no push, no issue, no pull request.
+not in a test.  The tests of this project found the defects.
 
 For each pull request:
 
