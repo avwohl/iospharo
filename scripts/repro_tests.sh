@@ -7,7 +7,7 @@
 # usage: repro_tests.sh <image> 'Class>>sel' ['Class>>sel' ...]
 # Use the CLEAN Pharo.image to avoid FakeGUI/Morphic startup corruption.
 set -u
-VM="${VM:-/Users/wohl/src/iospharo/build/test_load_image}"
+VM="${VM:-/Users/wohl/src/iospharo/build/rel/test_load_image}"
 IMG="$1"; shift
 
 pairs=""

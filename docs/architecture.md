@@ -13,7 +13,7 @@ iospharo/
 ├── iospharo/         SwiftUI app (Metal renderer, bridge, views)
 ├── scripts/          Build scripts (VM xcframework, third-party libraries)
 ├── docs/             Technical reference (bytecode spec, architecture)
-├── Frameworks/       Built xcframeworks (gitignored)
+├── build/            VM binaries, xcframeworks and packages (gitignored)
 └── CMakeLists.txt    CMake build for the VM library
 ```
 

@@ -19,7 +19,7 @@
 
 ```bash
 cat > /tmp/a3-watch.lldb <<'EOF'
-target create /Users/wohl/src/iospharo/build/test_load_image
+target create /Users/wohl/src/iospharo/build/rel/test_load_image
 breakpoint set --name _ZN5pharo11Interpreter18sendMustBeBooleanENS_3OopE
 breakpoint command add --script-type default 1
 bt 3
@@ -84,7 +84,7 @@ commands.  Example debugging pattern for the iOS Pharo VM:
 1. Create a target and set breakpoints:
 
    ```
-   target create /Users/wohl/src/iospharo/build/test_load_image
+   target create /Users/wohl/src/iospharo/build/rel/test_load_image
    breakpoint set --name _ZN5pharo11Interpreter18sendMustBeBooleanENS_3OopE --auto-continue true
    breakpoint command add --script-type default 1
    bt 3

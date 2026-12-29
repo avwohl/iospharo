@@ -14,7 +14,7 @@ pharo /tmp/Pharo.image eval "1 tinyBenchmarks"
 # => "2718114840 bytecodes/sec; 247952910 sends/sec"
 
 # On our VM (results written to Transcript):
-./build/test_load_image /tmp/Pharo.image
+./build/rel/test_load_image /tmp/Pharo.image
 ```
 
 ### Benchmark suite

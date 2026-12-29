@@ -13,7 +13,7 @@
 #   box-safe-run.sh <unit-name> <runtime-sec> <env-assignments...> -- <argv...>
 # e.g.
 #   box-safe-run.sh sv 120 PHARO_SISTA_DISPATCH=1 -- \
-#       ./build/test_load_image ~/harness/Pharo.image
+#       ./build/rel/test_load_image ~/harness/Pharo.image
 set -u
 
 UNIT="${1:?unit name}"; shift

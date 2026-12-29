@@ -23,7 +23,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
-OUR_VM="$PROJECT_ROOT/build/test_load_image"
+OUR_VM="$PROJECT_ROOT/build/rel/test_load_image"
 
 HARNESS_DIR="${HARNESS_DIR:-$PHARO_HARNESS}"
 IMAGE_SRC="$HARNESS_DIR/Pharo.image.bak"
@@ -60,7 +60,7 @@ expected() {
 }
 
 # --- preflight ---
-[ -x "$OUR_VM" ]   || { echo "ERROR: $OUR_VM not built. Run: cmake --build build" >&2; exit 2; }
+[ -x "$OUR_VM" ]   || { echo "ERROR: $OUR_VM not built. Run: cmake --build build/rel" >&2; exit 2; }
 [ -f "$IMAGE_SRC" ] || { echo "ERROR: $IMAGE_SRC not found. Stage with: curl -sL $PHARO_VM_URL | bash" >&2; exit 2; }
 [ -f "$HARNESS_DIR/pharo" ] || { echo "ERROR: $HARNESS_DIR/pharo not found. Cannot inject startup handler." >&2; exit 2; }
 

@@ -6,7 +6,7 @@
 # variable is JIT on vs off on the same image.
 set -u
 IMAGE="${IMAGE:-/tmp/harness/Pharo-jit.image}"
-VM="${VM:-/Users/wohl/src/iospharo/build/test_load_image}"
+VM="${VM:-/Users/wohl/src/iospharo/build/rel/test_load_image}"
 OUTDIR="${OUTDIR:-/Users/wohl/src/iospharo/docs/results/jitpkg}"
 TO="${TO:-900}"
 

@@ -19,7 +19,7 @@ RUN_ID=${RUN_ID:-x86-gui-$(date -u +%Y%m%d)}
 OUT=${OUT:-/home/ubuntu/results/$RUN_ID}
 BUCKET=${BUCKET:-iospharo-build-670060058357}
 S3=${S3:-s3://$BUCKET/sweeps/$RUN_ID}
-VM="$REPO/build/test_load_image"
+VM="$REPO/build/rel/test_load_image"
 mkdir -p "$OUT"
 
 log() { echo "[$(date -u '+%H:%M:%S')] $*"; }

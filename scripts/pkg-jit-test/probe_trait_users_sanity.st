@@ -13,7 +13,7 @@
  This runs the trait block itself and then reports the offenders, rather than
  just asserting.  Writes /tmp/trait_users_sanity.txt.
 
- Run: build-rel/test_load_image <image> eval
+ Run: build/rel/test_load_image <image> eval
         ""'<this file>' asFileReference fileIn""
  Also useful BEFORE running anything, to confirm a pristine image is clean."
 | out check classes path flush |

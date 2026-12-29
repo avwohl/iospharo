@@ -222,6 +222,17 @@ int main() {
         check(failed == 1, "fails at offset 1 (CallPrimitive)");
     }
 
+#if !PHARO_JIT_ENABLED
+    // The interpreter can lift bytecodes, but the lowerer must emit no code.
+    {
+        Lowering lowering;
+        uint32_t failed = UINT32_MAX;
+        std::vector<uint32_t> entries{1};
+        check(lowering.lower(m, &failed, nullptr, 0, &entries) == nullptr,
+              "the interpreter returns no native code");
+        check(failed == 0 && entries.empty(), "the lowerer resets both outputs");
+    }
+#else
     // Lowering round-trip: lift → lower → execute → verify.
     // Minimal JITState stand-in matching the real layout (offsets from
     // src/vm/jit/JITState.hpp).  Only the fields the minimal subset
@@ -470,6 +481,8 @@ int main() {
         check(state.returnValue == 9ULL, "PushOne/Dup/Pop/Ret yields 1");
     }
 
+#endif
+
     // Phase 4 setter-shape tests: lift-only — verify the IR shapes the
     // inliner pattern-matches against (tryInlineConstReturn).  If the
     // lifter ever changes shape, this test fires before the inliner
@@ -566,6 +579,7 @@ int main() {
         std::cout << "--- pattern: 4-value return-value setter\n";
     }
 
+#if PHARO_JIT_ENABLED
     // Round-trip 7.8: Setter — PushTemp 0, PopStoreRecvVar 1, ReturnReceiver.
     // Simulates `x: aValue  x := aValue. ^ self`.
     //
@@ -1263,6 +1277,8 @@ int main() {
                   << std::hex << state.returnValue << std::dec << "\n";
     }
 
+#endif
+
     // Diagnostic: replay a bytecode pattern that malforms over real
     // images — expose the exact failure path for debugging.
     {
@@ -1296,6 +1312,7 @@ int main() {
         std::cout << "--- diag: malform sample ok (orphan-skip works)\n";
     }
 
+#if PHARO_JIT_ENABLED
     // Round-trip 7.Q: bytecodeBase wiring — send bail uses absolute
     // state.ip (bytecodeBase + bcOffset), not just the offset.  This
     // is what runtime integration needs.
@@ -1614,6 +1631,7 @@ int main() {
                      "entry@0 → literal, entry@4 → stack slot\n";
     }
 
+#endif
     std::cout << "PASS\n";
     return 0;
 }

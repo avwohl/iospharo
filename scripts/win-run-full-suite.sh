@@ -16,7 +16,7 @@ WORK=$(dirname "$(cygpath -u "$IMG_SRC" 2>/dev/null || echo "$IMG_SRC")")
 PREPPED="$WORK/Pharo-sunit.image"
 REFVM="$WORK/refvm/pharo-vm/PharoConsole.exe"
 RUNNER="$REPO/scripts/pharo-headless-test/run_sunit_tests.st"
-OURVM="$REPO/build-win/test_load_image.exe"
+OURVM="$REPO/build/win/test_load_image.exe"
 
 mkdir -p /c/tmp
 [ -f "$OURVM" ] || { echo "Build our VM first (scripts/build-windows.sh)"; exit 1; }

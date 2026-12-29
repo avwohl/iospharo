@@ -36,18 +36,18 @@ jobs:
             libssl-dev libgtk-4-dev libcurl4-openssl-dev libminizip-dev dpkg-dev desktop-file-utils
       - name: Build and package
         run: |
-          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DPHARO_DISABLE_LTO=ON \
+          cmake -S . -B build/rel -G Ninja -DCMAKE_BUILD_TYPE=Release -DPHARO_DISABLE_LTO=ON \
             -DPHARO_DESKTOP=ON -DPHARO_WITH_CRYPTO=ON
-          cmake --build build --target iospharo iospharo-cli TestLibrary test_ssl_pem
+          cmake --build build/rel --target iospharo iospharo-cli TestLibrary test_ssl_pem
           desktop-file-validate packaging/linux/iospharo.desktop
-          packaging/linux/build-deb.sh build "0~ci$GITHUB_RUN_NUMBER"
-          sudo apt-get install -y ./dist/*.deb
-          python3 scripts/test_ssl_pem.py build/test_ssl_pem
+          packaging/linux/build-deb.sh build/rel "0~ci$GITHUB_RUN_NUMBER"
+          sudo apt-get install -y ./build/dist/*.deb
+          python3 scripts/test_ssl_pem.py build/rel/test_ssl_pem
       - name: Test the packaged VM on Pharo 14 and 15
         run: |
-          dpkg-deb -x dist/*.deb runtime
-          cp build/libTestLibrary.so runtime/usr/lib/iospharo/
-          python3 scripts/test_desktop.py runtime/usr/bin/iospharo-cli --arch ${{ matrix.arch }}
+          dpkg-deb -x build/dist/*.deb build/runtime
+          cp build/rel/libTestLibrary.so build/runtime/usr/lib/iospharo/
+          python3 scripts/test_desktop.py build/runtime/usr/bin/iospharo-cli --arch ${{ matrix.arch }}
 
   windows:
     strategy:
@@ -79,11 +79,11 @@ jobs:
       - name: Build and stage
         shell: msys2 {0}
         run: |
-          BUILD_DIR="$PWD/build" BUILD_TYPE=Release scripts/build-windows.sh
-          cmake --build build --target TestLibrary
+          BUILD_DIR="$PWD/build/rel" BUILD_TYPE=Release scripts/build-windows.sh
+          cmake --build build/rel --target TestLibrary
       - name: Test outside the toolchain shell on Pharo 14 and 15
         shell: pwsh
         run: |
-          $runtime = 'build/runtime/${{ matrix.target }}'
-          Copy-Item build/TestLibrary.dll $runtime
+          $runtime = 'build/rel/runtime/${{ matrix.target }}'
+          Copy-Item build/rel/TestLibrary.dll $runtime
           python scripts/test_desktop.py "$runtime/iospharo-cli.exe" --arch ${{ matrix.arch }}

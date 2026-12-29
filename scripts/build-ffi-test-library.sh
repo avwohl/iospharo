@@ -15,7 +15,7 @@ set -euo pipefail
 
 PHARO_VM_SRC="${PHARO_VM_SRC:-$HOME/esrc/pharo-vm}"
 SRC_DIR="$PHARO_VM_SRC/ffiTestLibrary"
-OUT_DIR="${1:-$(cd "$(dirname "$0")/.." && pwd)/build}"
+OUT_DIR="${1:-$(cd "$(dirname "$0")/.." && pwd)/build/rel}"
 # Target arch. Defaults to the host. For the x86_64 (Rosetta) VM tree pass
 # ARCH=x86_64 rather than wrapping this script in `arch -x86_64`: the Command
 # Line Tools' xcrun shim is arm64-only, so an x86_64 shell cannot even launch
@@ -51,4 +51,4 @@ done
 echo "symbols ok: shortCallout, singleCallToCallback"
 echo
 echo "The image looks the library up by plain name, so run tests with:"
-echo "    DYLD_LIBRARY_PATH=$OUT_DIR ./build/test_load_image <image>"
+echo "    DYLD_LIBRARY_PATH=$OUT_DIR ./build/rel/test_load_image <image>"

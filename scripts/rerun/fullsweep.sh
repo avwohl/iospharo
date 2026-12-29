@@ -8,7 +8,7 @@ export PHARO_CODE_ZONE_MB=192 PHARO_MAX_STEPS=4000000000000
 for arch in rel x86; do
   rm -rf $MY/sweep-$arch
   STEP=50 PER_BATCH_TIMEOUT=900 $R/scripts/sunit-sweep.sh \
-      $R/build-$arch/test_load_image $MY/work/sunit.image $MY/sweep-$arch \
+      $R/build/$arch/test_load_image $MY/work/sunit.image $MY/sweep-$arch \
       > $MY/sweep-$arch.log 2>&1
   echo "=== $arch rc=$? $(date '+%H:%M:%S') ==="
   sed -n '/=== TOTALS ===/,$p' $MY/sweep-$arch.log

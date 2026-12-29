@@ -65,7 +65,7 @@ message(STATUS "Building for platform: ${CMAKE_SYSTEM_NAME}")
 message(STATUS "XCFramework slice: ${XCFRAMEWORK_PLATFORM}")
 message(STATUS "Crypto support: ${PHARO_WITH_CRYPTO}")
 
-# Frameworks/ is gitignored and holds the third-party xcframeworks. Without it
+# build/Frameworks/ is gitignored and holds the third-party xcframeworks. Without it
 # the build gets all the way to compiling Primitives.cpp before dying on a
 # missing <ffi.h>, which says nothing about the actual cause -- it looks like a
 # source problem rather than a missing prerequisite. Check the two xcframeworks
@@ -73,7 +73,7 @@ message(STATUS "Crypto support: ${PHARO_WITH_CRYPTO}")
 # from their own scripts, not from build-third-party.sh.
 # APPLE ONLY. An xcframework is an Apple packaging format and
 # XCFRAMEWORK_PLATFORM is only set inside the if(APPLE) block above, so on Linux
-# this checked for "Frameworks/SDL2.xcframework/" with an empty slice and failed
+# this checked for "build/Frameworks/SDL2.xcframework/" with an empty slice and failed
 # every build -- including CI, which is Linux. Linux gets libffi and SDL2 from
 # the system.
 if(APPLE)
@@ -81,9 +81,9 @@ if(APPLE)
         string(REPLACE ":" ";" XCF_PARTS ${REQUIRED_XCF})
         list(GET XCF_PARTS 0 XCF_NAME)
         list(GET XCF_PARTS 1 XCF_SCRIPT)
-        if(NOT EXISTS ${CMAKE_SOURCE_DIR}/Frameworks/${XCF_NAME}.xcframework/${XCFRAMEWORK_PLATFORM})
+        if(NOT EXISTS ${CMAKE_SOURCE_DIR}/build/Frameworks/${XCF_NAME}.xcframework/${XCFRAMEWORK_PLATFORM})
             message(FATAL_ERROR
-                "Missing Frameworks/${XCF_NAME}.xcframework/${XCFRAMEWORK_PLATFORM}.\n"
+                "Missing build/Frameworks/${XCF_NAME}.xcframework/${XCFRAMEWORK_PLATFORM}.\n"
                 "The third-party xcframeworks are not checked in. Build them once with:\n"
                 "    ./scripts/build-libffi.sh\n"
                 "    ./scripts/build-sdl2.sh\n"
@@ -465,8 +465,8 @@ target_include_directories(PharoVMCore PUBLIC
 # Linux: use system pkg-config (added later in this file).
 if(APPLE)
     target_include_directories(PharoVMCore PUBLIC
-        ${CMAKE_SOURCE_DIR}/Frameworks/SDL2.xcframework/${XCFRAMEWORK_PLATFORM}/Headers
-        ${CMAKE_SOURCE_DIR}/Frameworks/libffi.xcframework/${XCFRAMEWORK_PLATFORM}/Headers
+        ${CMAKE_SOURCE_DIR}/build/Frameworks/SDL2.xcframework/${XCFRAMEWORK_PLATFORM}/Headers
+        ${CMAKE_SOURCE_DIR}/build/Frameworks/libffi.xcframework/${XCFRAMEWORK_PLATFORM}/Headers
     )
     # libffi's x86 ffitarget.h picks its ABI enum with
     #   #elif defined(X86_64) || (defined (__x86_64__) && defined (X86_DARWIN))
@@ -600,7 +600,7 @@ if(APPLE)
     endfunction()
 
     # Link SDL2 static library with force_load to ensure all symbols are available for dlsym
-    set(SDL2_LIBRARY ${CMAKE_SOURCE_DIR}/Frameworks/SDL2.xcframework/${XCFRAMEWORK_PLATFORM}/libSDL2.a)
+    set(SDL2_LIBRARY ${CMAKE_SOURCE_DIR}/build/Frameworks/SDL2.xcframework/${XCFRAMEWORK_PLATFORM}/libSDL2.a)
     _pharo_lib_has_arch(${SDL2_LIBRARY} _SDL2_OK)
     if(EXISTS ${SDL2_LIBRARY} AND _SDL2_OK)
         # Force load all symbols from SDL2 so they're available via dlsym at runtime
@@ -614,7 +614,7 @@ if(APPLE)
     endif()
 
     # Link libffi static library
-    set(LIBFFI_LIBRARY ${CMAKE_SOURCE_DIR}/Frameworks/libffi.xcframework/${XCFRAMEWORK_PLATFORM}/libffi.a)
+    set(LIBFFI_LIBRARY ${CMAKE_SOURCE_DIR}/build/Frameworks/libffi.xcframework/${XCFRAMEWORK_PLATFORM}/libffi.a)
     _pharo_lib_has_arch(${LIBFFI_LIBRARY} _LIBFFI_OK)
     if(EXISTS ${LIBFFI_LIBRARY} AND _LIBFFI_OK)
         target_link_libraries(PharoVMCore ${LIBFFI_LIBRARY})
@@ -656,7 +656,7 @@ if(APPLE)
             # whole Catalyst app fails to build (regression after an SDK update
             # added the iOS availability attributes).
             target_include_directories(PharoVMCore BEFORE PUBLIC
-                "${CMAKE_SOURCE_DIR}/Frameworks/libffi.xcframework/macos-arm64_x86_64/Headers")
+                "${CMAKE_SOURCE_DIR}/build/Frameworks/libffi.xcframework/macos-arm64_x86_64/Headers")
             message(STATUS "libffi: Catalyst/iOS ('${XCFRAMEWORK_PLATFORM}') using system -lffi + bundled macos (unrestricted) ffi headers")
         endif()
     endif()
@@ -777,7 +777,7 @@ if(APPLE)
         string(REPLACE ":" ";" LIB_PARTS ${LIB_ENTRY})
         list(GET LIB_PARTS 0 XCF_NAME)
         list(GET LIB_PARTS 1 LIB_FILE)
-        set(LIB_XCF ${CMAKE_SOURCE_DIR}/Frameworks/${XCF_NAME}.xcframework/${XCFRAMEWORK_PLATFORM}/${LIB_FILE})
+        set(LIB_XCF ${CMAKE_SOURCE_DIR}/build/Frameworks/${XCF_NAME}.xcframework/${XCFRAMEWORK_PLATFORM}/${LIB_FILE})
         if(EXISTS ${LIB_XCF})
             target_link_libraries(PharoVMCore ${LIB_XCF})
             message(STATUS "Using ${XCF_NAME}: ${LIB_XCF}")
@@ -787,7 +787,7 @@ if(APPLE)
     # Crypto xcframeworks (conditional, Apple-only for now)
     if(PHARO_WITH_CRYPTO)
         foreach(LIB_NAME ssl crypto ssh2 git2)
-            set(LIB_XCF ${CMAKE_SOURCE_DIR}/Frameworks/lib${LIB_NAME}.xcframework/${XCFRAMEWORK_PLATFORM}/lib${LIB_NAME}.a)
+            set(LIB_XCF ${CMAKE_SOURCE_DIR}/build/Frameworks/lib${LIB_NAME}.xcframework/${XCFRAMEWORK_PLATFORM}/lib${LIB_NAME}.a)
             if(EXISTS ${LIB_XCF})
                 target_link_libraries(PharoVMCore ${LIB_XCF})
                 message(STATUS "Using lib${LIB_NAME}: ${LIB_XCF}")
@@ -894,7 +894,7 @@ if(NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
     # Cog layout) for libSDL3.dylib; this VM shipped none, so every test of the
     # package ended with "Cannot locate any of #('libSDL3.dylib' ...)".
     # scripts/build-sdl3.sh builds a version-pinned library per arch into
-    # third-party-build/sdl3-install/.  Real SDL3 only: the SDL2 static slice
+    # build/third-party/sdl3-install/.  Real SDL3 only: the SDL2 static slice
     # linked into the VM is a different library.  macOS only; iOS has no
     # dlopen of loose libraries and renders through Metal (docs/sdl3.md).
     if(APPLE AND NOT IOS)
@@ -903,7 +903,7 @@ if(NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
         else()
             set(_sdl3_arch ${CMAKE_HOST_SYSTEM_PROCESSOR})
         endif()
-        set(_sdl3_lib "${CMAKE_SOURCE_DIR}/third-party-build/sdl3-install/macos-${_sdl3_arch}/lib/libSDL3.0.dylib")
+        set(_sdl3_lib "${CMAKE_SOURCE_DIR}/build/third-party/sdl3-install/macos-${_sdl3_arch}/lib/libSDL3.0.dylib")
         if(EXISTS "${_sdl3_lib}")
             add_custom_command(TARGET test_load_image POST_BUILD
                 COMMAND ${CMAKE_COMMAND} -E make_directory
@@ -1017,7 +1017,7 @@ if(NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
 endif()
 
 message(STATUS "PharoVM Clean C++ configured")
-message(STATUS "  Build tests with: cmake --build build -- test_load_image test_platform")
+message(STATUS "  Build tests with: cmake --build \"${CMAKE_BINARY_DIR}\" --target test_load_image test_platform")
 message(STATUS "  For Swift apps, use Xcode with the bridging header")
 
 # The desktop host is independent of the Apple application and optional for

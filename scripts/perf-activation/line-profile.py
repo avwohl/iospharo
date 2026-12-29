@@ -8,15 +8,15 @@ line.  Its call graph does carry the leaf addresses, so this script walks the
 graph, takes each node's SELF count (its count minus its direct children's),
 spreads it over the node's addresses, and asks atos for file:line.
 
-The binary needs line tables.  build-rel has none (-O3, no -g), and with
+The binary needs line tables.  build/rel has none (-O3, no -g), and with
 ThinLTO the debug info lives in temporary objects the linker deletes, so a
 plain -g build still symbolizes to function+offset only.  What works:
 
-    cmake -S . -B build-prof -G Ninja -DCMAKE_BUILD_TYPE=Release \\
+    cmake -S . -B build/prof -G Ninja -DCMAKE_BUILD_TYPE=Release \\
         -DCMAKE_CXX_FLAGS=-g -DCMAKE_C_FLAGS=-g \\
-        -DCMAKE_EXE_LINKER_FLAGS="-Wl,-object_path_lto,$PWD/build-prof/lto-objs"
-    cmake --build build-prof --target test_load_image
-    dsymutil build-prof/test_load_image -o build-prof/test_load_image.dSYM
+        -DCMAKE_EXE_LINKER_FLAGS="-Wl,-object_path_lto,$PWD/build/prof/lto-objs"
+    cmake --build build/prof --target test_load_image
+    dsymutil build/prof/test_load_image -o build/prof/test_load_image.dSYM
 
 Only the busiest thread is used unless a thread substring is given.
 """

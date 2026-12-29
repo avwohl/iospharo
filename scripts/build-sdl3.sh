@@ -23,14 +23,14 @@
 # The version matches the SDL3 in the stock Cog bundle (current version
 # 401.10.0 is SDL 3.4.10), so the package gives the same result on both VMs.
 #
-# Output: third-party-build/sdl3-install/macos-<arch>/lib/libSDL3.0.dylib
+# Output: build/third-party/sdl3-install/macos-<arch>/lib/libSDL3.0.dylib
 # CMakeLists.txt copies the file for the build arch into
 # <build dir>/Plugins/ beside test_load_image when it exists.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
-BUILD_ROOT="${PROJECT_DIR}/third-party-build"
+BUILD_ROOT="${PROJECT_DIR}/build/third-party"
 SOURCES_DIR="${BUILD_ROOT}/sources"
 MIN_FLAG="-mmacosx-version-min=11.0"
 

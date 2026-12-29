@@ -39,7 +39,7 @@
 set -u
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 IMG="${1:-/tmp/harness/Pharo-jit.image}"
-VM="$ROOT/build/test_load_image"
+VM="$ROOT/build/rel/test_load_image"
 PHARO="${PHARO:-/tmp/harness/pharo}"
 RUNNER="$ROOT/scripts/pharo-headless-test/run_sunit_tests.st"
 LIST="${LIST:-/tmp/sunit_all_class_names.txt}"

@@ -10,7 +10,7 @@
 set -e
 . "$(dirname "${BASH_SOURCE[0]}")/pharo-version.sh" || exit 2
 
-VM="./build/test_load_image"
+VM="./build/rel/test_load_image"
 SCRIPT="scripts/pharo-headless-test/run_sunit_tests.st"
 RESULTS="/tmp/sunit_test_results_combined.txt"
 DETAILS="/tmp/sunit_test_detail_combined.txt"

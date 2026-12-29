@@ -7,7 +7,7 @@
 # On a 16-vCPU box this turns a ~3h (load-dominated) sequential sweep into ~45m.
 #
 #   PHARO=/home/ubuntu/h3/pharo BASE_IMAGE=/home/ubuntu/h3/Pharo.image \
-#   CUSTOM_VM=$PWD/build/test_load_image PHARO_X86_JIT=1 OUT=/home/ubuntu/pkg200 \
+#   CUSTOM_VM=$PWD/build/rel/test_load_image PHARO_X86_JIT=1 OUT=/home/ubuntu/pkg200 \
 #   WORKERS=8 scripts/pkg-jit-test/run-sweep-parallel.sh [manifest.tsv]
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"

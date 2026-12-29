@@ -33,7 +33,7 @@
 
  Run, in a new directory that holds a copy of a pristine Pharo 14 image:
    rm -f startup.st
-   timeout 14 <repo>/build-nojit-x86/test_load_image Pharo.image eval \
+   timeout 14 <repo>/build/nojit-x86/test_load_image Pharo.image eval \
      ""Smalltalk compiler evaluate: ('<repo>/scripts/repro/x86-poller-wedge.st' asFileReference contents)""
    rm -f /tmp/sunit_run_completed.txt
  The script compiles four methods in the protocol 'tb' of Object and sets the

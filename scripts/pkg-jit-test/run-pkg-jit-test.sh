@@ -14,7 +14,7 @@
 #
 # Env:
 #   PHARO=/tmp/h3/pharo                         stock Cog launcher
-#   CUSTOM_VM=.../build-rel/test_load_image     custom JIT VM (use the -O2 build)
+#   CUSTOM_VM=.../build/rel/test_load_image     custom JIT VM (use the -O2 build)
 #   PRESERVE_S3=s3://bucket/prefix              upload each package's logs and
 #                                               .fails as soon as they exist, so
 #                                               a box that dies mid-sweep still
@@ -27,7 +27,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 . "$HERE/lib-extract.sh"
 RUNNER="$HERE/run_pkg_tests.st"
 PHARO="${PHARO:-/tmp/h3/pharo}"
-CUSTOM_VM="${CUSTOM_VM:-$HERE/../../build-rel/test_load_image}"
+CUSTOM_VM="${CUSTOM_VM:-$HERE/../../build/rel/test_load_image}"
 OUT="${OUT:-/tmp/pkgtest}"
 mkdir -p "$OUT"
 

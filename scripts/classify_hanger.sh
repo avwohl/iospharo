@@ -8,7 +8,7 @@
 #      OUT (default /tmp/classify.txt)
 set -u
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-VM="$ROOT/build/test_load_image"
+VM="$ROOT/build/rel/test_load_image"
 IMG="${IMG:-/tmp/harness/Pharo-dbg.image}"
 TMO="${TMO:-75}"
 OUT="${OUT:-/tmp/classify.txt}"

@@ -115,8 +115,8 @@ git submodule update --init scripts/pharo-headless-test 2>/dev/null \
 # lifetime (a full LTO build is ~15 min — long enough to get reclaimed
 # mid-link), and the x86 JIT dev loop doesn't need an LTO-optimized binary.
 # Override with PHARO_DISABLE_LTO= (empty) for a release-grade build.
-mkdir -p build
-PHARO_DISABLE_LTO="${PHARO_DISABLE_LTO-1}" ./scripts/build-linux.sh 2>&1 | tee build/build.log
+mkdir -p build/rel
+PHARO_DISABLE_LTO="${PHARO_DISABLE_LTO-1}" ./scripts/build-linux.sh 2>&1 | tee build/rel/build.log
 
 # --- smoke test against a fresh Pharo image ---------------------------------
 HARNESS="${HARNESS:-/home/ubuntu/harness$PHARO_SUFFIX}"
@@ -133,9 +133,9 @@ SMOKE=/home/ubuntu/smoke-result.txt
 set +e +o pipefail
 {
     echo "host=$(uname -m) cpus=$(nproc) date=$(date -u +%Y%m%dT%H%M%SZ)"
-    echo "binary: $(file ./build/test_load_image)"
+    echo "binary: $(file ./build/rel/test_load_image)"
     echo "--- test_load_image output (90s cap) ---"
-    timeout 90 ./build/test_load_image "$HARNESS/Pharo.image" 2>&1 | tail -45
+    timeout 90 ./build/rel/test_load_image "$HARNESS/Pharo.image" 2>&1 | tail -45
     echo "--- exit: ${PIPESTATUS[0]} (124=timeout/headless-no-quit — both fine) ---"
 } 2>&1 | tee "$SMOKE"
 set -e -o pipefail
@@ -146,6 +146,6 @@ set -e -o pipefail
 S3="s3://${BUCKET:-iospharo-build-670060058357}/$(uname -m)-builder/smoke"
 ts=$(date -u +%Y%m%dT%H%M%SZ)
 aws s3 cp "$SMOKE" "$S3/result-${ts}.txt" --no-progress 2>/dev/null || true
-[ -f build/build.log ] && aws s3 cp build/build.log "$S3/build-${ts}.log" --no-progress 2>/dev/null || true
+[ -f build/rel/build.log ] && aws s3 cp build/rel/build.log "$S3/build-${ts}.log" --no-progress 2>/dev/null || true
 
 echo "clone-and-build.sh complete; built on $(uname -m) / $(nproc) cpus"

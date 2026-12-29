@@ -57,8 +57,7 @@ scripts/pkg-jit-test/run-pkg-jit-test.sh /tmp/pkgtest/polymath.image polymath Ma
 ```
 
 It prints both VMs' RESULT lines and the JIT-only / Cog-only failure sets.
-Always use the `-O2` `build-rel/test_load_image` for fair timing (the default
-`build/` is -O0, ~9x slower).
+For timing tests, use the Release binary in `build/rel/test_load_image`.
 
 Native libraries must match what Cog finds, or the two VMs run different
 code.  On macOS, the bundle of Cog includes `libcrypto.1.1.dylib` (OpenSSL

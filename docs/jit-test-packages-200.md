@@ -44,7 +44,7 @@ its `BaselineOf` file exists on that branch.
 ```sh
 # on the box (16 vCPU), after a stock Pharo 13.1 + launcher is in place:
 PHARO=/tmp/h3/pharo BASE_IMAGE=/tmp/h3/Pharo.image \
-  CUSTOM_VM=$PWD/build-rel/test_load_image \
+  CUSTOM_VM=$PWD/build/rel/test_load_image \
   scripts/pkg-jit-test/run-manifest.sh            # resumable; writes /tmp/pkg200/summary.tsv
 ```
 Per package it: copies a clean image → stock-Cog Metacello load+save → runs the

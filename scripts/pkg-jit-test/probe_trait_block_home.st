@@ -8,7 +8,7 @@
  trait's.  If it names the trait's, the match cannot succeed against the frame
  actually on the stack and the VM sends cannotReturn: on a live home.
 
- Run: build-rel/test_load_image <image> eval ""'<this file>' asFileReference fileIn""
+ Run: build/rel/test_load_image <image> eval ""'<this file>' asFileReference fileIn""
  or paste the body into an eval.  Writes /tmp/trait_block_home.txt."
 | out report |
 report := [ :cls :sel |

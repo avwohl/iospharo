@@ -33,7 +33,7 @@ echo "== prep: fileIn SUnit runner into image =="
 run() {  # $1=label  $2=sista(0/1)
     rm -f /tmp/sunit_test_results.txt
     local pfx=""; [ "$2" = 1 ] && pfx="PHARO_SISTA_DISPATCH=1"
-    env $pfx timeout 300 "$REPO/build/test_load_image" "$HARNESS/Pharo.image" \
+    env $pfx timeout 300 "$REPO/build/rel/test_load_image" "$HARNESS/Pharo.image" \
         > "/tmp/sunit_$1.log" 2>&1
     echo "[$1] vm_exit=$?"
     cp -f /tmp/sunit_test_results.txt "/tmp/results_$1.txt" 2>/dev/null || echo "  (no results file)"

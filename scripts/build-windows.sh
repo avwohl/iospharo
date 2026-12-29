@@ -3,8 +3,8 @@
 # for development. With no arguments produce a self-contained desktop runtime.
 set -euo pipefail
 case "${MSYSTEM:-}" in
-    CLANG64) arch=x64; jit=1; default_build=build-win ;;
-    CLANGARM64) arch=arm64; jit=0; default_build=build-win-arm64 ;;
+    CLANG64) arch=x64; jit=1; default_build=build/win ;;
+    CLANGARM64) arch=arm64; jit=0; default_build=build/win-arm64 ;;
     *) echo "Use an MSYS2 CLANG64 or CLANGARM64 shell." >&2; exit 2 ;;
 esac
 

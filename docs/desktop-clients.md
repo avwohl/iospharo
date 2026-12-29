@@ -35,9 +35,9 @@ git submodule update --init --recursive
 sudo apt-get install build-essential cmake pkg-config libffi-dev libsdl2-dev \
     libssl-dev libgtk-4-dev libcurl4-openssl-dev libminizip-dev dpkg-dev
 PHARO_DESKTOP=ON ./scripts/build-linux.sh
-./build/iospharo
-./packaging/linux/build-deb.sh build '0.2.0~preview1'
-sudo apt install "./dist/iospharo_0.2.0~preview1_$(dpkg --print-architecture).deb"
+./build/rel/iospharo
+./packaging/linux/build-deb.sh build/rel '0.2.0~preview1'
+sudo apt install "./build/dist/iospharo_0.2.0~preview1_$(dpkg --print-architecture).deb"
 ```
 
 The package installs the two executables, a desktop entry and an optional
@@ -57,10 +57,10 @@ pacman -S --needed "$MINGW_PACKAGE_PREFIX"-{clang,llvm,llvm-tools,cmake,ninja,pk
 ./scripts/build-windows.sh
 ```
 
-The x64 runtime is in `build-win/runtime/x64`. It uses the x86-64 JIT.
-The ARM64 runtime is in `build-win-arm64/runtime/arm64`. It runs natively
+The x64 runtime is in `build/win/runtime/x64`. It uses the x86-64 JIT.
+The ARM64 runtime is in `build/win-arm64/runtime/arm64`. It runs natively
 with the interpreter by default. For experimental ARM64 JIT checks use
-`PHARO_JIT_ENABLED=1 BUILD_DIR=build-win-arm64-jit ./scripts/build-windows.sh`.
+`PHARO_JIT_ENABLED=1 BUILD_DIR=build/win-arm64-jit ./scripts/build-windows.sh`.
 Keep that build separate until broader exception, GC and callback tests pass.
 
 Copy the entire runtime folder to a Windows machine and launch
@@ -79,18 +79,18 @@ The standalone x64 runtime is also useful on Windows 11 Arm when an
 external FFI library only exists as an x64 DLL.
 
 Place the two clean runtime folders under a single directory named
-`runtime`, with `runtime\x64\iospharo.exe` and `runtime\arm64\iospharo.exe`.
+`build\runtime`, with `build\runtime\x64\iospharo.exe` and `build\runtime\arm64\iospharo.exe`.
 On a machine with the Windows SDK, rehearse packaging in Windows PowerShell.
 
 ```powershell
-.\packaging\windows\build-msixbundle.ps1 -Version 0.2.0.1 -Staging .\runtime
+.\packaging\windows\build-msixbundle.ps1 -Version 0.2.0.1 -Staging .\build\runtime
 ```
 
-The unsigned bundle in `dist` is for inspection. Use the portable folders
-for early testing. The beta manifest declares the `.image` association and
+The unsigned bundle in `build/dist` is for inspection. Use the portable folders
+for the first tests. The beta manifest declares the `.image` association and
 the `iospharo-cli.exe` console alias. Keep its identity separate from any
-Store submission. The existing x64 NSIS build can also consume the staged
-x64 runtime via `packaging\windows\build-installer.ps1 -NoSign`.
+Store submission. To package the x64 runtime with NSIS, run
+`packaging\windows\build-installer.ps1 -NoSign`.
 
 For an authorized beta, set `IOSPHARO_SIGNING_KIT` to the existing beta
 signing kit directory containing `sign.ps1` and `IOSPHARO_PUBLISHER` to

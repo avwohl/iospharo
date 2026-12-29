@@ -254,10 +254,10 @@ test with freshly downloaded images, not saved ones.
 
 ## Build + run
 
-    cmake --build build                                      # normal rebuild
+    cmake --build build/rel                                      # normal rebuild
     xcodebuild -project iospharo.xcodeproj -scheme iospharo \
       -configuration Debug -destination 'platform=macOS,variant=Mac Catalyst' build
-    ./build/test_load_image <image-path>                     # quick VM test
+    ./build/rel/test_load_image <image-path>                     # quick VM test
     timeout 60 "path/to/Pharo Smalltalk.app/Contents/MacOS/Pharo Smalltalk" \
       --image <image inside the app container>               # auto-launch bypass library
 
@@ -284,7 +284,7 @@ What's wired up:
   the lldb MCP server is registered for the session.
 - `test_load_image` is codesigned with `get-task-allow` + JIT
   entitlements via the CMake POST_BUILD step (commit `5b715fc2`),
-  so `lldb -p <pid>` and `lldb ./build/test_load_image` both attach
+  so `lldb -p <pid>` and `lldb ./build/rel/test_load_image` both attach
   cleanly without the macOS task-port hang.
 - The MCP wrapper restarts lldb fresh per session to dodge a known
   Apple lldb-2100 socket-leak bug (commit `00c93286`).
@@ -302,7 +302,7 @@ corrupts, P80 terminates" / sentinel-pattern bugs:
 CLI invocation if MCP isn't loaded for some reason:
 
     lldb -O 'b Interpreter::terminateCurrentProcess' \
-         ./build/test_load_image -- /tmp/harness/Pharo.image
+         ./build/rel/test_load_image -- /tmp/harness/Pharo.image
 
 Memory: `project_jit_session_2026_05_06.md` documents prior
 lldb-driven JIT debug sessions.
@@ -331,7 +331,7 @@ Repro pattern for a timing-sensitive JIT bug:
 
     printf 'AIPrimTest\n' > /tmp/sunit_class_names.txt
     PHARO_T1_INLINE_GETTER=1 PHARO_DET_SCHED=1 \
-      ./build/test_load_image /tmp/harness/Pharo-jit.image
+      ./build/rel/test_load_image /tmp/harness/Pharo-jit.image
     # ERROR=2 every run; now safe to attach lldb / add traces without
     # suppressing it. Bisect emit knobs (NO_INLINE_GETTER, T1_NO_INLINE_PRIM_AT,
     # NO_J2J, ...) deterministically to isolate the interacting specializations.
@@ -365,7 +365,7 @@ OFF, `GET_DEBUG_BOOL` on a plain `DEBUG_BOOL` knob is the constant `false`, so
 the check and the trace code behind it are deleted -- 12-22% faster on
 send-heavy code.  Setting such a knob on a fast build prints `[KNOB] ... has no
 effect` at startup.  To hunt a bug with knobs, configure a tree with
-`-DPHARO_DIAG_KNOBS=ON` (build-dbg has it).  Knobs a user or script sets on a
+`-DPHARO_DIAG_KNOBS=ON` (build/dbg has it).  Knobs a user or script sets on a
 normal build (display mode, scheduler mode, eval harness) are declared
 `DEBUG_BOOL_RT(...)` and stay live everywhere; do not use `_RT` for traces.
 
@@ -422,10 +422,10 @@ If a stock VM gives that error, download the VM again.
     ./pharo Pharo.image eval '42 factorial printString'
     ./pharo T.image eval --save 'Smalltalk at: #X put: 4242. 1'    # persists
 
-Use the native arm64 stock VM for a baseline against `build-rel`
+Use the native arm64 stock VM for a baseline against `build/rel`
 (`COG_ARCH=native scripts/cog-sweep.sh ...`).  The x86_64 stock VM under
 Rosetta (`arch -x86_64`, the default of `cog-sweep.sh`) is the fair baseline
-for `build-x86` only.
+for `build/x86` only.
 
 A stock-VM prep that fails to start saves an image WITHOUT the runner, and
 each later suite launch then writes no results file.  That state looks like a
@@ -483,7 +483,7 @@ Also remember our VM's eval mode touches /tmp/sunit_run_completed.txt
     # Then scripts/pharo-image-fixes.st: seven image/test defects that fail
     # on stock Cog too (docs/image_issues.md).  Each fix is guarded on the
     # defect being present, so the same file is right for Pharo 13 and 14.
-    ./build/test_load_image /tmp/harness/Pharo-jit.image eval \
+    ./build/rel/test_load_image /tmp/harness/Pharo-jit.image eval \
       "'$PWD/scripts/pharo-headless-test/setup_fake_gui.st' asFileReference fileIn.
        '$PWD/scripts/pharo-image-fixes.st' asFileReference fileIn.
        '$PWD/scripts/pharo-headless-test/run_sunit_tests.st' asFileReference fileIn.
@@ -491,7 +491,7 @@ Also remember our VM's eval mode touches /tmp/sunit_run_completed.txt
     # verify it took: a prepped Pharo 13 image jumps ~54 MB -> ~73 MB
     ls -la /tmp/harness/Pharo-jit.image
     # run: no eval args — SessionManager fires SUnitRunner>>startUp: on resume
-    ./build/test_load_image /tmp/harness/Pharo-jit.image
+    ./build/rel/test_load_image /tmp/harness/Pharo-jit.image
 
     # --- stock-Cog baseline (separate image, run_sunit_cog.st executes inline) ---
     # For a whole-suite baseline use scripts/cog-sweep.sh (COG_ARCH=native).

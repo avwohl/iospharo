@@ -4,7 +4,7 @@
 # contains a hanger times out and is recorded as TIMEOUT; the rest complete.
 # Aggregates pass/fail/error counts. Run from native Git Bash (USERPROFILE set).
 set -u
-EXE=/c/temp/src/iospharo-jit/build-win/test_load_image.exe
+EXE=/c/temp/src/iospharo-jit/build/win/test_load_image.exe
 IMG="C:/temp/pharo-win-test/Pharo.image"
 LIST=/c/tmp/tc_names.txt
 OUT=/c/tmp/win_sunit_batches.txt

@@ -10,13 +10,13 @@
 #   ./run.sh noartifact # same scope but callees ALSO inline-J2J'd -> CLEAN (proves it's an artifact)
 #   ./run.sh lldb      # launch the real repro under lldb (Rosetta x86)
 #
-# Requires: build-x86/test_load_image (x86 JIT build). Image at $IMG.
+# Requires: build/x86/test_load_image (x86 JIT build). Image at $IMG.
 set -u
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-BIN="${BIN:-$ROOT/build-x86/test_load_image}"
+BIN="${BIN:-$ROOT/build/x86/test_load_image}"
 IMG="${IMG:-/tmp/harness/Pharo.image}"
 
-if [ ! -x "$BIN" ]; then echo "build x86 first: cmake --build build-x86 --target test_load_image"; exit 1; fi
+if [ ! -x "$BIN" ]; then echo "build x86 first: cmake --build build/x86 --target test_load_image"; exit 1; fi
 if [ ! -f "$IMG" ]; then
   echo "image $IMG missing. Restore: cp /tmp/harness/Pharo-prepped.image $IMG"
   exit 1

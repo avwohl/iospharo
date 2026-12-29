@@ -3,7 +3,7 @@ Local.xcconfig
 
 *.pyc
 
-# Build outputs.
+# Build outputs go under build/. Keep the patterns for older work trees.
 # Match the SHAPE of a build directory, not a list of names.  This was ~25
 # hardcoded entries; build-hunt/ was not among them, so 21 MB of object files,
 # .o.d dependency files and a.out binaries were committed by accident

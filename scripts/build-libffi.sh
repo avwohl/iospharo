@@ -20,7 +20,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
-BUILD_ROOT="${PROJECT_DIR}/third-party-build"
+BUILD_ROOT="${PROJECT_DIR}/build/third-party"
 SOURCES_DIR="${BUILD_ROOT}/sources"
 
 LIBFFI_VERSION="3.5.2"
@@ -31,7 +31,7 @@ LIBFFI_SRC="${SOURCES_DIR}/libffi-${LIBFFI_VERSION}"
 # `tar`.  Recorded 2026-08-10 from the upstream release asset.
 LIBFFI_SHA256="f3a3082a23b37c293a4fcd1053147b371f2ff91fa7ea1b2a52e335676bac82dc"
 
-OUTPUT="${PROJECT_DIR}/Frameworks/libffi.xcframework"
+OUTPUT="${PROJECT_DIR}/build/Frameworks/libffi.xcframework"
 
 GREEN='\033[0;32m'
 NC='\033[0m'
@@ -306,7 +306,7 @@ done
 # `xcodebuild -create-xcframework` can leave a directory behind without ever
 # writing Info.plist.  SDL2.xcframework sat in exactly that state from
 # 2026-06-02 to 2026-08-10 -- an orphaned slice directory, no manifest,
-# unusable by Xcode -- and because Frameworks/ is gitignored, nothing surfaced
+# unusable by Xcode -- and because build/Frameworks/ is gitignored, nothing surfaced
 # it.  Producing wreckage and still exiting 0 is the failure mode worth
 # closing.
 #

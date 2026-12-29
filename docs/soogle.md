@@ -82,7 +82,7 @@ VERDICT for the JIT branch (UPDATED after fixes): HEALTHY, Fuel RESOLVED.
 
 vm/SUnit + all 4 soogle packages now RUN and are RECORDED on BOTH arches (perfdb,
 machine neoA18 Apple A18 Pro; x86_64 = build-x86 run via Rosetta).  Record an x86 run
-with: `OUR_ARCH=x86_64 OUR_VM=build-x86/test_load_image bash record-sunit.sh ...`.
+with: `OUR_ARCH=x86_64 OUR_VM=build/x86/test_load_image bash record-sunit.sh ...`.
 
     suite             arm64        x86_64       notes
     sunit-kernel      12673/0/2    12651/5/19   x86 19E was FFI_BAD_ABI (now FIXED, see below),

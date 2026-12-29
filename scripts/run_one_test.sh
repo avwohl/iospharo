@@ -11,7 +11,7 @@
 # handler fires on resume and runs exactly one method.
 #
 # Env: BASE   prepped base image           (default /tmp/harness/Pharo-jit.image)
-#      VM     our VM binary                (default ./build/test_load_image)
+#      VM     our VM binary                (default ./build/rel/test_load_image)
 #      PHARO  stock Cog launcher           (default /tmp/harness/pharo)
 #      NOJIT=1 run our VM interpreter-only
 #      COG=1   also run on stock Cog for comparison
@@ -19,7 +19,7 @@ set -u
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SPEC="${1:?usage: run_one_test.sh 'Class>>selector'}"
 BASE="${BASE:-/tmp/harness/Pharo-jit.image}"
-VM="${VM:-$ROOT/build/test_load_image}"
+VM="${VM:-$ROOT/build/rel/test_load_image}"
 PHARO="${PHARO:-/tmp/harness/pharo}"
 RUNNER="$ROOT/scripts/pharo-headless-test/run_one_test.st"
 printf '%s' "$SPEC" > /tmp/sunit_one.txt

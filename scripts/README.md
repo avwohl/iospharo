@@ -106,7 +106,7 @@ pass in `pharo-headless-test/run_sunit_tests.st`.
 Run one against our VM:
 
     cp /tmp/Pharo.image /tmp/t.image
-    ./build/test_load_image /tmp/t.image eval "
+    ./build/rel/test_load_image /tmp/t.image eval "
       | res |
       '$(pwd)/scripts/test_warpblt.st' asFileReference fileIn.
       res := (Smalltalk at: #WarpBltTest) suite run.

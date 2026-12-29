@@ -9,12 +9,12 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
-VM="$PROJECT_DIR/build/test_load_image"
+VM="$PROJECT_DIR/build/rel/test_load_image"
 COMBINED="/tmp/pkg_test_results_all.txt"
 WORKDIR="/tmp/pkg_tests"
 
 if [ ! -x "$VM" ]; then
-  echo "ERROR: VM not found at $VM — run cmake --build build first"
+  echo "ERROR: VM not found at $VM — run cmake --build build/rel first"
   exit 1
 fi
 

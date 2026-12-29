@@ -3,7 +3,7 @@
 # compare the answers.
 #
 #   PHARO=/c/h/stock/pharo BASE_IMAGE=/c/h/stock/Pharo.image \
-#   CUSTOM_VM=$PWD/build-win/test_load_image.exe OUT=/c/h/cogdiff \
+#   CUSTOM_VM=$PWD/build/win/test_load_image.exe OUT=/c/h/cogdiff \
 #     scripts/cogdiff/run-cogdiff.sh [script.st ...]
 #
 # MODES is a list of our-VM configurations.  Each is a name, or name:VAR=1.

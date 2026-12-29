@@ -3,7 +3,7 @@
  which primitive/operation diverges from the reference VM.
  Results: /tmp/arb_precision_diag.txt
  Usage: pharo Pharo.image eval --save thisFile asFileReference fileIn
-        Then run with our VM: ./build/test_load_image Pharo.image"!
+        Then run with our VM: ./build/rel/test_load_image Pharo.image"!
 
 Object subclass: #ArbPrecisionDiag
   instanceVariableNames: ''

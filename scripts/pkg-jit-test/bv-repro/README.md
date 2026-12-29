@@ -8,7 +8,7 @@ whose home is inline-J2J'd into its caller (`cmpatTop`), containing a BV
 
 Run (custom VM, neojson.image or any std image):
 
-    VM=build-rel/test_load_image
+    VM=build/rel/test_load_image
     # FAILS with BV-on (DNU: Array did not understand #<=) after ~75k iters:
     PHARO_T1_INLINE_BLOCK_VALUE=1 PHARO_BV_MAX_CAP=1 PHARO_MAX_STEPS=2e12 \
       $VM <img> eval "$(cat bv_cross_FAILS.st)"

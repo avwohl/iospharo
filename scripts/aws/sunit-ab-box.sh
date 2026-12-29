@@ -7,8 +7,8 @@
 # diffs the per-class totals.  No stock pharo / no prep needed on the box.
 set -u
 REPO=/home/ubuntu/src/iospharo
-VM="$REPO/build/test_load_image"
-[ -x "$VM" ] || VM="$REPO/build-opt/test_load_image"
+VM="$REPO/build/rel/test_load_image"
+[ -x "$VM" ] || VM="$REPO/build/opt/test_load_image"
 H=/home/ubuntu/harness
 IMG=$H/Pharo-prepped.image
 

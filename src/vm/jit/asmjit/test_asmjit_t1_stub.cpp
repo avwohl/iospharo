@@ -17,8 +17,8 @@
  * the field write.
  *
  * Build & run:
- *   cmake --build build --target test_asmjit_t1_stub
- *   ./build/test_asmjit_t1_stub
+ *   cmake --build build/rel --target test_asmjit_t1_stub
+ *   ./build/rel/test_asmjit_t1_stub
  * Exit 0 on success, non-zero on any failure.
  */
 

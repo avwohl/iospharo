@@ -11,7 +11,7 @@
 # while this Claude drives it.  This is a LONG job — run it backgrounded + polled.
 #
 #   PHARO=/tmp/h3/pharo BASE_IMAGE=/tmp/h3/Pharo.image \
-#   CUSTOM_VM=$PWD/build-rel/test_load_image \
+#   CUSTOM_VM=$PWD/build/rel/test_load_image \
 #     scripts/pkg-jit-test/run-manifest.sh [manifest.tsv] [start_row] [count]
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -20,7 +20,7 @@ MANIFEST="${1:-$HERE/packages-200.tsv}"
 START="${2:-1}"; COUNT="${3:-100000}"
 PHARO="${PHARO:-/tmp/h3/pharo}"
 BASE_IMAGE="${BASE_IMAGE:-/tmp/h3/Pharo.image}"
-CUSTOM_VM="${CUSTOM_VM:-$HERE/../../build-rel/test_load_image}"
+CUSTOM_VM="${CUSTOM_VM:-$HERE/../../build/rel/test_load_image}"
 FAKE_GUI="${FAKE_GUI:-$HERE/../pharo-headless-test/setup_fake_gui.st}"
 OUT="${OUT:-/tmp/pkg200}"; mkdir -p "$OUT"
 # The load step runs in a scratch directory (see below), so every path handed to

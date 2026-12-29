@@ -25,7 +25,7 @@ TEST_ID="${1:?usage: bisect.sh <test_id>}"
 CORPUS="$REPO/scripts/jit-diff/corpus.txt"
 IMAGE="${PHARO_DIFF_IMAGE:-/tmp/Pharo.image}"
 TIMEOUT="${PHARO_DIFF_TIMEOUT:-15}"
-VM="$REPO/build/test_load_image"
+VM="$REPO/build/rel/test_load_image"
 OUTDIR="$REPO/scripts/jit-diff/results/bisect_$TEST_ID"
 mkdir -p "$OUTDIR"
 

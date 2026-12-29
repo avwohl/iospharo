@@ -173,7 +173,7 @@ class AppExporter {
             "libffi",
         ]
 
-        // Frameworks are in the iospharo source tree under Frameworks/
+        // Frameworks are in the iospharo source tree under build/Frameworks/
         // Locate them relative to the main bundle or from a known path
         let fwSourceDir = Self.frameworksSourceDirectory()
 
@@ -311,7 +311,7 @@ class AppExporter {
 
         // In Mac Catalyst, the bundle is at:
         //   .../DerivedData/.../Build/Products/Debug-maccatalyst/iospharo.app
-        // The source tree Frameworks/ is at the project root
+        // The project stores the xcframeworks in build/Frameworks/
         if let resourcePath = bundle.resourcePath {
             // Check if xcframeworks are embedded in the app bundle's Frameworks/
             let bundleFW = URL(fileURLWithPath: resourcePath)
@@ -329,7 +329,7 @@ class AppExporter {
         var candidate = execURL
         for _ in 0..<10 {
             candidate = candidate.deletingLastPathComponent()
-            let fwDir = candidate.appendingPathComponent("Frameworks")
+            let fwDir = candidate.appendingPathComponent("build/Frameworks")
             if FileManager.default.fileExists(
                 atPath: fwDir.appendingPathComponent("PharoVMCore.xcframework").path) {
                 return fwDir
@@ -337,6 +337,6 @@ class AppExporter {
         }
 
         // Last resort: hardcoded development path
-        return URL(fileURLWithPath: "/Users/wohl/src/iospharo/Frameworks")
+        return URL(fileURLWithPath: "/Users/wohl/src/iospharo/build/Frameworks")
     }
 }

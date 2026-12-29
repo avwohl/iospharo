@@ -3,7 +3,7 @@
 set -euo pipefail
 build=${1:?usage: build-deb.sh BUILD VERSION [OUT]}
 version=${2:?missing package version}
-out=${3:-dist}
+out=${3:-build/dist}
 root=$(cd "$(dirname "$0")/../.." && pwd)
 arch=$(dpkg --print-architecture)
 dpkg --validate-version "$version"

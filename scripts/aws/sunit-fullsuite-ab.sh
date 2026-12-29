@@ -17,7 +17,7 @@ REPO=/home/ubuntu/src/iospharo
 HARNESS="${HARNESS:-/home/ubuntu/harness$PHARO_SUFFIX}"
 STOCK="${STOCK:-/home/ubuntu/stockvm$PHARO_SUFFIX}"
 OUT=/home/ubuntu/results
-VM="$REPO/build-opt/test_load_image"
+VM="$REPO/build/opt/test_load_image"
 mkdir -p "$OUT"
 
 if [ ! -x "$STOCK/pharo" ]; then
@@ -28,9 +28,9 @@ fi
 [ -f "$HARNESS/Pharo.image" ] || (mkdir -p "$HARNESS" && cd "$HARNESS" && curl -sL "$PHARO_IMAGE_URL" | bash >/dev/null 2>&1)
 
 if [ ! -x "$VM" ]; then
-    echo "== building build-opt =="
-    cmake -S "$REPO" -B "$REPO/build-opt" -DCMAKE_BUILD_TYPE=RelWithDebInfo
-    cmake --build "$REPO/build-opt" --target test_load_image -j"$(nproc)"
+    echo "== building build/opt =="
+    cmake -S "$REPO" -B "$REPO/build/opt" -DCMAKE_BUILD_TYPE=RelWithDebInfo
+    cmake --build "$REPO/build/opt" --target test_load_image -j"$(nproc)"
 fi
 
 cp "$REPO/scripts/pharo-headless-test/test_classes.txt" /tmp/sunit_test_classes.txt

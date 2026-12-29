@@ -23,8 +23,9 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 cd "$REPO_ROOT"
 
-mkdir -p "${BUILD_DIR:-build}"
-cd "${BUILD_DIR:-build}"
+build_dir=${BUILD_DIR:-build/rel}
+mkdir -p "$build_dir"
+cd "$build_dir"
 
 # Configure: assume Release; pass through PHARO_DISABLE_LTO if set.
 EXTRA_FLAGS=()

@@ -1,6 +1,34 @@
 # Building iospharo
 
-This text was in README.md until 2026-10-17.
+## Build directories
+
+Use a separate CMake directory for each configuration. Run the commands
+in this guide from the root of the repository.
+
+| Directory | Contents |
+|---|---|
+| `build/rel/` | Release build for the host. The VM runner calls it `ours`. |
+| `build/dbg/` | VM with diagnostic options |
+| `build/nojit/` | Interpreter without the JIT compiler |
+| `build/x86/` | Intel build on a Mac |
+| `build/win/`, `build/win-arm64/` | Windows builds and runtime files |
+| `build/third-party/` | Dependency sources, builds and installed libraries |
+| `build/Frameworks/` | Apple frameworks for CMake and Xcode |
+| `build/xcframework/` | Intermediate files for the VM framework |
+| `build/dist/` | Packages and checksums |
+
+### Move an existing build
+
+1. If `build/CMakeCache.txt` exists, move the old `build` directory to a safe location.
+2. Create the parent directory with `mkdir -p build`.
+3. Move any existing `Frameworks` and `dist` directories into `build/`.
+   Check for existing copies at the destination first.
+4. Keep any old `build-*` and `third-party-build` directories until you check the new builds.
+   CMake records absolute paths in its cache. Configure each build again in its new location.
+5. To clean one configuration, use a command such as `cmake --build build/rel --target clean`.
+   If you remove all of `build/`, you also lose the frameworks, packages and any local archives.
+
+Git ignores the build tree. The test scripts keep their working images and logs separate.
 
 ## Prerequisites
 
@@ -42,7 +70,7 @@ xcodebuild -downloadComponent MetalToolchain
 ```
 
 You also need:
-- **A Pharo 13 or 14 image** — download from https://pharo.org/download
+- **A Pharo 13, 14 or 15 image** — download from https://pharo.org/download
 
 ### Clone with submodules
 
@@ -105,7 +133,7 @@ To manually rebuild the VM xcframework (e.g. after a git pull):
 scripts/build-xcframework.sh
 ```
 
-This produces `Frameworks/PharoVMCore.xcframework` with slices for iOS device
+The script builds `build/Frameworks/PharoVMCore.xcframework` with slices for iOS device
 (arm64), iOS Simulator (arm64 + x86_64), and Mac Catalyst (arm64 + x86_64).
 
 **Code signing (optional):** To deploy to a physical device or the App Store,
@@ -116,14 +144,14 @@ Developer Team ID. `Local.xcconfig` is gitignored.
 
 For faster iteration on VM internals. This builds a headless command-line binary
 (not the iOS/Catalyst app). Requires Steps 1 and 2 above — the cmake build
-links against the xcframeworks in `Frameworks/`.
+links against the xcframeworks in `build/Frameworks/`.
 
 ```bash
-cmake -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build
+cmake -B build/rel -DCMAKE_BUILD_TYPE=Release
+cmake --build build/rel
 
 # Run headless with a Pharo image
-./build/test_load_image /path/to/Pharo.image
+./build/rel/test_load_image /path/to/Pharo.image
 ```
 
 ### Interpreter-only build (JIT off)
@@ -134,8 +162,8 @@ configuration.  After a change in `src/vm`, build the JIT-off configuration
 on the Mac:
 
 ```bash
-cmake -B build-nojit -DCMAKE_BUILD_TYPE=Release -DPHARO_JIT_ENABLED=0
-cmake --build build-nojit
+cmake -B build/nojit -DCMAKE_BUILD_TYPE=Release -DPHARO_JIT_ENABLED=0
+cmake --build build/nojit
 ```
 
 CI does the same build on Linux.  CI cannot find a link error of the app,

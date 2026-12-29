@@ -92,14 +92,14 @@ iospharo/                # Swift app (Mac Catalyst + iOS)
   Image/                 #   ImageManager.swift (download, catalog, import)
 
 scripts/                 # Build and test helpers
-  build-third-party.sh   #   Builds cairo, freetype, etc. as xcframeworks → Frameworks/
+  build-third-party.sh   #   Builds cairo, freetype, etc. as xcframeworks → build/Frameworks/
   build-xcframework.sh   #   Builds PharoVMCore.xcframework (3 platform slices)
   build-libffi.sh        #   Builds libffi.xcframework
   build-sdl2.sh          #   Builds SDL2.xcframework
   run_sunit_tests.st     #   Injects SUnit test runner into a Pharo image
   run_batch_tests.sh     #   Runs full test suite in batches
 
-Frameworks/              # Built xcframeworks (gitignored, not in repo)
+build/Frameworks/        # Apple frameworks that Git ignores
 
 docs/                    # Documentation
   SistaV1-Bytecode-Spec.md  # Local copy of the Sista V1 bytecode spec
@@ -116,8 +116,8 @@ docs/                    # Documentation
 
 ### Quick build (local testing)
 ```bash
-cmake -B build -G Ninja && cmake --build build
-./build/test_load_image /path/to/Pharo.image
+cmake -B build/rel -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build build/rel
+./build/rel/test_load_image /path/to/Pharo.image
 ```
 
 ### Full Mac Catalyst app

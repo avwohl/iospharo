@@ -40,7 +40,7 @@ miss + branch-mispredict per instruction) on the bench process for real
 per-instruction data:
 
     xctrace record --template 'CPU Counters' --launch -- \
-      ./build/test_load_image /tmp/harness/Pharo.image.bak eval "$(cat scripts/perf-activation/bench_activation.st)"
+      ./build/rel/test_load_image /tmp/harness/Pharo.image.bak eval "$(cat scripts/perf-activation/bench_activation.st)"
 
 Status 2026-07-05: harness written; QUIET-MACHINE BASELINE recorded
 (arm64, M-series, 4 runs):

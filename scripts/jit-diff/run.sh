@@ -14,7 +14,7 @@
 #
 # Per-test timeout: PHARO_DIFF_TIMEOUT (default 30s).
 # Image: PHARO_DIFF_IMAGE (default /tmp/Pharo.image).
-# Test_load_image: $REPO/build/test_load_image (must already be built).
+# Test_load_image: $REPO/build/rel/test_load_image (must already be built).
 
 set -uo pipefail
 
@@ -23,7 +23,7 @@ CORPUS="${1:-$REPO/scripts/jit-diff/corpus.txt}"
 OUTDIR="${2:-$REPO/scripts/jit-diff/results}"
 IMAGE="${PHARO_DIFF_IMAGE:-/tmp/Pharo.image}"
 TIMEOUT="${PHARO_DIFF_TIMEOUT:-30}"
-VM="$REPO/build/test_load_image"
+VM="$REPO/build/rel/test_load_image"
 
 if [ ! -x "$VM" ]; then
     echo "ERROR: $VM not built — run 'PHARO_DISABLE_LTO=1 bash scripts/build-linux.sh'" >&2

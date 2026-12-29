@@ -18,11 +18,10 @@ PROJECT_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 PERFDB="$SCRIPT_DIR/perfdb.py"
 RUNNERS="$PROJECT_ROOT/scripts/pharo-headless-test"
 
-OUR_VM="${OUR_VM:-$PROJECT_ROOT/build-rel/test_load_image}"
-[ -x "$OUR_VM" ] || OUR_VM="$PROJECT_ROOT/build/test_load_image"
+OUR_VM="${OUR_VM:-$PROJECT_ROOT/build/rel/test_load_image}"
 # OUR_ARCH labels the JIT vm_build in the perfdb.  Defaults to the host arch, but
-# the x86_64 binary (build-x86, run via Rosetta on Apple Silicon) must be recorded
-# as x86_64, not the host arm64 — set OUR_ARCH=x86_64 OUR_VM=build-x86/test_load_image.
+# the x86_64 binary (build/x86, run via Rosetta on Apple Silicon) must be recorded
+# as x86_64, not the host arm64 — set OUR_ARCH=x86_64 OUR_VM=build/x86/test_load_image.
 OUR_ARCH="${OUR_ARCH:-$(uname -m)}"
 HARNESS_DIR="${HARNESS_DIR:-$PHARO_HARNESS}"
 COG_VM="$HARNESS_DIR/pharo"

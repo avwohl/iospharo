@@ -9,7 +9,7 @@
 # Prerequisites:
 #   - Reference VM: `pharo` on PATH, or set PHARO_VM=/path/to/Pharo
 #     (download from https://pharo.org/download)
-#   - Our VM: ./build/test_load_image (cmake --build build)
+#   - Our VM: ./build/rel/test_load_image (cmake --build build/rel)
 #
 # Output:
 #   /tmp/pharo_benchmarks_ref.txt    Reference VM results
@@ -21,7 +21,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
 BENCH_ST="$SCRIPT_DIR/run_benchmarks.st"
-OUR_VM="$PROJECT_ROOT/build/test_load_image"
+OUR_VM="$PROJECT_ROOT/build/rel/test_load_image"
 
 # Find reference Pharo VM
 if [ -n "${PHARO_VM:-}" ]; then
@@ -119,7 +119,7 @@ fi
 if $RUN_OURS; then
     if [ ! -x "$OUR_VM" ]; then
         echo "ERROR: Our VM not found at $OUR_VM"
-        echo "Build with: cmake -B build && cmake --build build"
+        echo "Build with: cmake -B build/rel && cmake --build build/rel"
         exit 1
     fi
     echo "[3b] Running our VM..."

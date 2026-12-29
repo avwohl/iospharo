@@ -24,7 +24,7 @@ echo "== push $WORK_BRANCH =="
 git -C "$HERE/../.." push origin "$WORK_BRANCH" 2>&1 | tail -2
 
 BUILD="cd ~/src/iospharo && git fetch -q origin $WORK_BRANCH && git reset -q --hard origin/$WORK_BRANCH && \
-       cmake --build build -j\$(nproc) 2>&1 | tail -5"
+       cmake --build build/rel -j\$(nproc) 2>&1 | tail -5"
 [ "$MODE" = nobuild ] && BUILD='echo "(skip build)"'
 
 echo "== remote sync + build + Sista run =="
@@ -32,7 +32,7 @@ timeout 300 ssh -i "$PEM" -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-n
   set -e
   $BUILD
   echo '== run: PHARO_SISTA_DISPATCH=1 =='
-  PHARO_SISTA_DISPATCH=1 timeout 90 ./build/test_load_image ~/harness/Pharo.image > /tmp/sista_run.log 2>&1
+  PHARO_SISTA_DISPATCH=1 timeout 90 ./build/rel/test_load_image ~/harness/Pharo.image > /tmp/sista_run.log 2>&1
   echo \"VM_EXIT=\$?\"
   echo '--- crash? ---'
   grep -iE 'segmentation|sigsegv|signal |abort|assert fail' /tmp/sista_run.log | head

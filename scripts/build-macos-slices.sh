@@ -14,13 +14,13 @@
 #
 # CMakeLists.txt reads exactly two paths per library for a native build:
 #
-#     Frameworks/libffi.xcframework/macos-arm64_x86_64/{Headers,libffi.a}
-#     Frameworks/SDL2.xcframework/macos-arm64_x86_64/{Headers,libSDL2.a}
+#     build/Frameworks/libffi.xcframework/macos-arm64_x86_64/{Headers,libffi.a}
+#     build/Frameworks/SDL2.xcframework/macos-arm64_x86_64/{Headers,libSDL2.a}
 #
 # It never opens Info.plist. So on a CLT-only host this script builds the two
 # macOS slices with the same flags the full scripts use and lays them out in
-# those directories. That is enough for `cmake -B build-rel` and
-# `cmake -B build-x86`, i.e. for every headless test tier.
+# those directories. That is enough for `cmake -B build/rel` and
+# `cmake -B build/x86`, i.e. for every headless test tier.
 #
 # WHAT IT IS NOT
 #
@@ -39,9 +39,9 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
-BUILD_ROOT="${PROJECT_DIR}/third-party-build"
+BUILD_ROOT="${PROJECT_DIR}/build/third-party"
 SOURCES_DIR="${BUILD_ROOT}/sources"
-FRAMEWORKS="${PROJECT_DIR}/Frameworks"
+FRAMEWORKS="${PROJECT_DIR}/build/Frameworks"
 SLICE=macos-arm64_x86_64
 MIN_FLAG="-mmacosx-version-min=11.0"
 
@@ -180,5 +180,5 @@ build_sdl2_arch x86_64
 stage_sdl2
 
 log "done. Configure the VM with:"
-log "    cmake -S . -B build-rel -DCMAKE_BUILD_TYPE=Release"
-log "    cmake -S . -B build-x86 -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES=x86_64"
+log "    cmake -S . -B build/rel -DCMAKE_BUILD_TYPE=Release"
+log "    cmake -S . -B build/x86 -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES=x86_64"

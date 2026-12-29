@@ -10,7 +10,7 @@
  SoilMigrationTest>>testSerializingObjectWithChangedShapeAfterReading:
  PrimitiveFailed instVarAt:).
 
- Run:  ./build-rel/test_load_image Pharo.image eval \
+ Run:  ./build/rel/test_load_image Pharo.image eval \
          ""'scripts/repro/class-reshape-twice.st' asFileReference fileIn""
  Pass: three=nil allInst=1.  Before the fix: three=ERR ... allInst=0."
 | cls o r |

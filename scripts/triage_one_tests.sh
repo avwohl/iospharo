@@ -18,7 +18,7 @@ set -u
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 LIST="${1:?usage: triage_one_tests.sh LISTFILE}"
 BASE="${BASE:-/tmp/harness/Pharo-jit.image}"
-VM="${VM:-$ROOT/build/test_load_image}"
+VM="${VM:-$ROOT/build/rel/test_load_image}"
 PHARO="${PHARO:-/tmp/harness/pharo}"
 RUNNER="$ROOT/scripts/pharo-headless-test/run_one_test.st"
 NOJIT="${NOJIT:-1}"

@@ -24,7 +24,7 @@
 !define ABOUTURL "https://github.com/avwohl/iospharo"
 
 Name "${APPNAME}"
-OutFile "..\..\dist\iospharo-${VERSIONMAJOR}.${VERSIONMINOR}.${VERSIONBUILD}-setup.exe"
+OutFile "..\..\build\dist\iospharo-${VERSIONMAJOR}.${VERSIONMINOR}.${VERSIONBUILD}-setup.exe"
 Unicode true
 InstallDir "$LOCALAPPDATA\Programs\${APPNAME}"
 InstallDirRegKey HKCU "Software\${COMPANYNAME}\${APPNAME}" "InstallDir"
@@ -57,7 +57,7 @@ Section "iospharo VM" SecMain
 
     SetOutPath "$INSTDIR"
 
-    File /x uninstall.nsh "staging\*"
+    File /x uninstall.nsh "..\..\build\win\staging\*"
 
     ; Start menu
     CreateDirectory "$SMPROGRAMS\${APPNAME}"
@@ -100,7 +100,7 @@ Section /o ".image file association" SecFileAssoc
 SectionEnd
 
 Section "Uninstall"
-    !include "staging\uninstall.nsh"
+    !include "..\..\build\win\staging\uninstall.nsh"
     Delete "$SMPROGRAMS\${APPNAME}\${APPNAME}.lnk"
     Delete "$INSTDIR\uninstall.exe"
     RMDir "$INSTDIR"

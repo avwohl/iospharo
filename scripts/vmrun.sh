@@ -37,8 +37,8 @@
 #                                          lock; no copy into the app of cogp
 #
 # <vm> is a name or a path of a VM binary:
-#   ours     build-rel/test_load_image           nojit  build-nojit/test_load_image
-#   x86      build-x86/test_load_image           dbg    build-dbg/test_load_image
+#   ours     build/rel/test_load_image           nojit  build/nojit/test_load_image
+#   x86      build/x86/test_load_image           dbg    build/dbg/test_load_image
 #   cog      stock Pharo 14 VM (/tmp/harness14)  cog13  stock Pharo 13 VM (/tmp/harness)
 #   cog15    stock Pharo 15 VM (/tmp/harness15)
 #   cogp     the Cog build with the changes of docs/upstream ($PHARO_WORK/cogbuild-all)
@@ -97,10 +97,10 @@ vm_pids() {
 
 resolve_vm() {                      # sets VM (binary) and KIND (ours|cog)
     case "$1" in
-        ours)  VM=$REPO/build-rel/test_load_image;   KIND=ours ;;
-        nojit) VM=$REPO/build-nojit/test_load_image; KIND=ours ;;
-        x86)   VM=$REPO/build-x86/test_load_image;   KIND=ours ;;
-        dbg)   VM=$REPO/build-dbg/test_load_image;   KIND=ours ;;
+        ours)  VM=$REPO/build/rel/test_load_image;   KIND=ours ;;
+        nojit) VM=$REPO/build/nojit/test_load_image; KIND=ours ;;
+        x86)   VM=$REPO/build/x86/test_load_image;   KIND=ours ;;
+        dbg)   VM=$REPO/build/dbg/test_load_image;   KIND=ours ;;
         cog)   VM=/tmp/harness14/pharo-vm/Pharo.app/Contents/MacOS/Pharo; KIND=cog ;;
         cog13) VM=/tmp/harness/pharo-vm/Pharo.app/Contents/MacOS/Pharo;   KIND=cog ;;
         cog15) VM=/tmp/harness15/pharo-vm/Pharo.app/Contents/MacOS/Pharo; KIND=cog ;;
@@ -547,7 +547,7 @@ pkgs)
 run)
     name=${1:?usage: vmrun.sh run <vm> <image> [image arguments ...]}; image=${2:?image}; shift 2
     case "$name" in
-        */test_class_table|*/test_sista_ir|*/test_sista_survey|*/test_asmjit_t1_stub|*/test_ios_bridge|*/test_platform|*/test_relaunch)
+        */codeparadise-client|*/test_class_table|*/test_sista_ir|*/test_sista_survey|*/test_asmjit_t1_stub|*/test_ios_bridge|*/test_platform|*/test_relaunch)
             [ -x "$name" ] || { say "no test binary at $name"; exit 2; }
             VM=$(cd "$(dirname "$name")" && pwd)/$(basename "$name")
             KIND=ours ;;

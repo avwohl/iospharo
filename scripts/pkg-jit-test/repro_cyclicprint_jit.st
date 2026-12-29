@@ -17,7 +17,7 @@
  STON deep-recursion issue.  Needs lldb (break at the mustBeBoolean / non-boolean
  conditional-jump site, walk the JIT frames) to pin the corrupting instruction.
 
- Run:  build-rel/test_load_image IMAGE eval <this file>
+ Run:  build/rel/test_load_image IMAGE eval <this file>
  Want: RECPRINT OK size=<n>.  Bug: RECPRINT EXC NonBooleanReceiver..."
 
 | log a b r |

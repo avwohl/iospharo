@@ -20,9 +20,9 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $RepoRoot = Resolve-Path (Join-Path $PSScriptRoot '..\..')
-$BuildWin = Join-Path $RepoRoot 'build-win'
-$Staging  = Join-Path $PSScriptRoot 'staging'
-$Dist     = Join-Path $RepoRoot 'dist'
+$BuildWin = Join-Path $RepoRoot 'build\win'
+$Staging  = Join-Path $BuildWin 'staging'
+$Dist     = Join-Path $RepoRoot 'build\dist'
 $Version  = "$VersionMajor.$VersionMinor.$VersionBuild"
 
 $runtime = Join-Path $BuildWin 'runtime\x64'

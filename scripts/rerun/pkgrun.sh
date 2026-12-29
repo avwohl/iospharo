@@ -19,7 +19,7 @@ export PHARO_CODE_ZONE_MB=192 PHARO_MAX_STEPS=4000000000000
 # arm64: load with our own VM (no stock Cog on this host) and test.
 echo "=== arm64 packages $(date '+%H:%M:%S') ==="
 WORK=$MY/pkg-arm $R/scripts/package-tests-selfhosted.sh \
-    $R/build-rel/test_load_image $MY/work/base.image > $MY/pkg-arm.log 2>&1
+    $R/build/rel/test_load_image $MY/work/base.image > $MY/pkg-arm.log 2>&1
 echo "arm rc=$?"
 cat $MY/pkg-arm/summary.txt 2>/dev/null
 
@@ -30,7 +30,7 @@ cat $MY/pkg-arm/summary.txt 2>/dev/null
 # works is itself a result worth recording rather than assuming.
 echo "=== x86_64 packages, native load $(date '+%H:%M:%S') ==="
 WORK=$MY/pkg-x86 $R/scripts/package-tests-selfhosted.sh \
-    $R/build-x86/test_load_image $MY/work/base.image > $MY/pkg-x86.log 2>&1
+    $R/build/x86/test_load_image $MY/work/base.image > $MY/pkg-x86.log 2>&1
 echo "x86 native rc=$?"
 cat $MY/pkg-x86/summary.txt 2>/dev/null
 

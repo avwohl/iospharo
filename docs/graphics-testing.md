@@ -73,7 +73,7 @@ below).
     # Preinstalled-package workflow:
     cp /tmp/<pkg>_test_classes.txt /tmp/sunit_class_names.txt
     rm -f /tmp/sunit_test_results.txt /tmp/sunit_test_detail.txt
-    ./build/test_load_image /tmp/harness/Pharo-ws.image
+    ./build/rel/test_load_image /tmp/harness/Pharo-ws.image
 
 For **Metacello-loaded** packages (Athens, Bloc, PolyMath):
 
@@ -101,7 +101,7 @@ For **Metacello-loaded** packages (Athens, Bloc, PolyMath):
 
     # 5. Run on our VM
     rm -f /tmp/sunit_test_results.txt /tmp/sunit_test_detail.txt
-    ./build/test_load_image /tmp/harness/Pharo-roassal.image
+    ./build/rel/test_load_image /tmp/harness/Pharo-roassal.image
 
     # 6. Baseline on stock Cog (separate image — graphics packages tend
     #    to have version drift between VMs)

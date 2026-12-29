@@ -23,7 +23,7 @@
 #
 # src/vm/FFI.cpp:getLibSearchPaths() puts the executable's OWN directory first
 # in the FFI search order, ahead of Homebrew.  So dylibs beside
-# build-x86/test_load_image are found by a bare-name lookup.  Same mechanism
+# build/x86/test_load_image are found by a bare-name lookup.  Same mechanism
 # the TFUFFI fixture libs already rely on.
 #
 # WHY BOTTLES AND NOT A SOURCE BUILD
@@ -34,7 +34,7 @@
 # x86_64 binaries, so no cross-compile toolchain is involved.
 set -euo pipefail
 
-OUT=${1:-build-x86}
+OUT=${1:-build/x86}
 shift || true
 ROOTS=("$@")
 [ ${#ROOTS[@]} -gt 0 ] || ROOTS=(cairo libgit2)

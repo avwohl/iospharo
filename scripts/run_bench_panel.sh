@@ -18,7 +18,7 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
 N="${1:-5}"
 IMAGE="${PHARO_BENCH_IMAGE:-/tmp/harness/PharoBenchPanel.image}"
-VM="$PROJECT_ROOT/build/test_load_image"
+VM="$PROJECT_ROOT/build/rel/test_load_image"
 
 if [ ! -f "$IMAGE" ]; then
   echo "ERROR: bench panel image not found at $IMAGE" >&2
@@ -26,7 +26,7 @@ if [ ! -f "$IMAGE" ]; then
   exit 1
 fi
 if [ ! -x "$VM" ]; then
-  echo "ERROR: VM not built at $VM (run cmake --build build)" >&2
+  echo "ERROR: VM not built at $VM (run cmake --build build/rel)" >&2
   exit 1
 fi
 

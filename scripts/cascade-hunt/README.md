@@ -15,7 +15,7 @@ State of the backward chase (round 5):
   auto-continues.  Run:
       EXPR=$(cat scripts/cascade-hunt/repro2.st)
       lldb --batch -s scripts/cascade-hunt/watch-driver2.lldb -- \
-        ./build/test_load_image /tmp/harness/Pharo.image.bak eval "$EXPR"
+        ./build/rel/test_load_image /tmp/harness/Pharo.image.bak eval "$EXPR"
   (repro2.st = parent/child form that survives cascade-death and
   refires; repro.st = single-shot form.)
 - Round-5 finding: the caught JIT writes are temp<->stack COPIES

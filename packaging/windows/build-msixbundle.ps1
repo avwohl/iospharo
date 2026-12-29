@@ -4,7 +4,7 @@
 param(
     [Parameter(Mandatory)][version]$Version,
     [Parameter(Mandatory)][string]$Staging,
-    [string]$Out = (Join-Path $PSScriptRoot '..\..\dist'),
+    [string]$Out = (Join-Path $PSScriptRoot '..\..\build\dist'),
     [string]$Icon = (Join-Path $PSScriptRoot '..\..\iospharo\Assets.xcassets\AppIcon.appiconset\icon_256x256.png'),
     [string]$Publisher = $env:IOSPHARO_PUBLISHER,
     [string]$SigningKit = $env:IOSPHARO_SIGNING_KIT,

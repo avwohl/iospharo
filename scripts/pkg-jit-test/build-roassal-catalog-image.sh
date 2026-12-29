@@ -6,7 +6,7 @@
 # Pharo-13 stock Cog VM for ARM64 Linux. But Smalltalk images are
 # ARCHITECTURE-NEUTRAL: build the image here (x86 Linux, apt cairo works), then
 # scp it to a macOS-ARM machine and run it with the custom ARM VM
-# (build/test_load_image) — the storm's native environment.
+# (build/rel/test_load_image) — the storm's native environment.
 #
 # After building: prep the image with the custom VM locally
 #   test_load_image cat.image eval "'scripts/pharo-headless-test/setup_fake_gui.st' asFileReference fileIn.

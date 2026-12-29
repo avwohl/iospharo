@@ -17,10 +17,10 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
 cd "$PROJECT_DIR"
 
-BUILD_BASE="$PROJECT_DIR/build-xcframework"
-XCFRAMEWORK_OUTPUT="$PROJECT_DIR/Frameworks/PharoVMCore.xcframework"
+BUILD_BASE="$PROJECT_DIR/build/xcframework"
+XCFRAMEWORK_OUTPUT="$PROJECT_DIR/build/Frameworks/PharoVMCore.xcframework"
 
-XCFRAMEWORK_TMP="$PROJECT_DIR/Frameworks/PharoVMCore-tmp.xcframework"
+XCFRAMEWORK_TMP="$PROJECT_DIR/build/Frameworks/PharoVMCore-tmp.xcframework"
 
 echo "=== Building PharoVMCore.xcframework (iOS Device + Mac Catalyst + iOS Simulator) ==="
 
@@ -35,7 +35,7 @@ echo "=== Building PharoVMCore.xcframework (iOS Device + Mac Catalyst + iOS Simu
 rm -rf "$BUILD_BASE"
 rm -rf "$XCFRAMEWORK_TMP"
 mkdir -p "$BUILD_BASE"
-mkdir -p "$PROJECT_DIR/Frameworks"
+mkdir -p "$PROJECT_DIR/build/Frameworks"
 
 # Helper: configure, build, and find the output library
 build_slice() {
@@ -108,7 +108,7 @@ build_slice() {
         "libssh2:libssh2.a"; do
         local xcf_name="${xcf_entry%%:*}"
         local lib_file="${xcf_entry##*:}"
-        local lib_path="$PROJECT_DIR/Frameworks/${xcf_name}.xcframework/${xcfw_platform}/${lib_file}"
+        local lib_path="$PROJECT_DIR/build/Frameworks/${xcf_name}.xcframework/${xcfw_platform}/${lib_file}"
         if [ -f "$lib_path" ]; then
             # Extract single-arch slice from potentially fat libraries
             local thin_path="$thindir/${xcf_name}-${lib_file}"
@@ -204,7 +204,7 @@ xcodebuild -create-xcframework \
 # working xcframework.  `xcodebuild -create-xcframework` can leave a directory
 # behind without ever writing Info.plist -- SDL2.xcframework sat in exactly
 # that state from 2026-06-02 to 2026-08-10, unusable by Xcode, and because
-# Frameworks/ is gitignored nothing surfaced it.  Driven by the manifest rather
+# build/Frameworks/ is gitignored nothing surfaced it.  Driven by the manifest rather
 # than hardcoded slice names: every slice the plist declares must exist on disk
 # with its library, and the count must match what we passed to xcodebuild.
 validate_xcframework() {

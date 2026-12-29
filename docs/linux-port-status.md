@@ -14,7 +14,7 @@ there for the full runbook). Ubuntu 24.04, gcc 13 / libstdc++, 8 vCPU / 32 GiB.
     ./scripts/build-linux.sh                 # Release, JIT on, crypto off
     PHARO_DISABLE_LTO=1 ./scripts/build-linux.sh   # fast, non-LTO (default on the spot box)
 
-Produces `build/test_load_image` (x86-64 ELF). LTO off is the spot-box default:
+Produces `build/rel/test_load_image` (x86-64 ELF). LTO off is the spot-box default:
 a ~3-5 min build finishes inside a spot lifetime; a full LTO build (~15 min)
 risks reclaim mid-link.
 
@@ -103,7 +103,7 @@ prove the fusion FIRED vs bailed to tier-1.
 
 Run: prep a fresh image with stock pharo `eval --save` fileIn of the bench .st,
 then `rm -f /tmp/sista_bench_done.txt` and
-`box-safe-run.sh sfuse 120 PHARO_SISTA_DISPATCH=1 PHARO_SISTA_BAIL_LOG=1 -- ./build/test_load_image .../Pharo-bench.image`.
+`box-safe-run.sh sfuse 120 PHARO_SISTA_DISPATCH=1 PHARO_SISTA_BAIL_LOG=1 -- ./build/rel/test_load_image .../Pharo-bench.image`.
 
 PORTED + VERIFIED-CORRECT on x86 (fusion fired + answer correct, EMIT counter):
     kCountedLoopInjectInto          inject_array=55       EMIT>0

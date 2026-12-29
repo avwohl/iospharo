@@ -61,12 +61,12 @@ jobs:
         run: PHARO_DISABLE_LTO=1 ./scripts/build-linux.sh
 
       - name: SqueakSSL PEM server handshakes
-        run: python3 scripts/test_ssl_pem.py build/test_ssl_pem
+        run: python3 scripts/test_ssl_pem.py build/rel/test_ssl_pem
 
-      - name: Built artifact exists
+      - name: Check the release VM and Sista IR
         run: |
-          find build -maxdepth 2 -name 'test_load_image' -o -maxdepth 2 -name '*.a' \
-            | head -5 | grep -q . || { echo "::error::build produced nothing"; exit 1; }
+          test -x build/rel/test_load_image
+          build/rel/test_sista_ir
 
       # The iOS device slice and the iOS Simulator slices compile with the
       # JIT off (PHARO_JIT_ENABLED=0).  No other build used that
@@ -78,11 +78,12 @@ jobs:
       # Xcode build is still the only check for those.
       - name: Build with the JIT off (the iOS configuration)
         run: |
-          cmake -S . -B build-nojit -DCMAKE_BUILD_TYPE=Release \
+          cmake -S . -B build/nojit -DCMAKE_BUILD_TYPE=Release \
             -DPHARO_WITH_CRYPTO=ON -DPHARO_DISABLE_LTO=ON -DPHARO_JIT_ENABLED=0
-          cmake --build build-nojit -j"$(nproc)"
-          test -x build-nojit/test_load_image \
+          cmake --build build/nojit -j"$(nproc)"
+          test -x build/nojit/test_load_image \
             || { echo "::error::JIT-off build produced no test_load_image"; exit 1; }
+          build/nojit/test_sista_ir
 
   warpblt-regression:
     name: WarpBlt expression-stack regression
@@ -141,8 +142,8 @@ jobs:
       - name: Run the probe under deterministic scheduling
         id: probe
         run: |
-          VM=$(find build -maxdepth 2 -name test_load_image -type f | head -1)
-          test -n "$VM" || { echo "::error::no VM binary"; exit 1; }
+          VM=build/rel/test_load_image
+          test -x "$VM" || { echo "::error::no VM binary"; exit 1; }
           cd /tmp/harness && rm -f startup.st
           PHARO_DET_SCHED=1 PHARO_MAX_STEPS=2000000000000 timeout 900 \
             "$GITHUB_WORKSPACE/$VM" /tmp/harness/Pharo.image eval \

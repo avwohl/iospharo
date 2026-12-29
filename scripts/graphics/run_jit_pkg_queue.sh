@@ -11,7 +11,7 @@
 # file already exists unless FORCE_RERUN=1.
 set -u
 IMAGE="${IMAGE:-/tmp/harness/Pharo-gfx.image}"
-VM="${VM:-/Users/wohl/src/iospharo/build/test_load_image}"
+VM="${VM:-/Users/wohl/src/iospharo/build/rel/test_load_image}"
 OUTDIR="${OUTDIR:-/Users/wohl/src/iospharo/docs/results/jitpkg}"
 TIMEOUT_S="${TIMEOUT_S:-2400}"
 PROGRESS="$OUTDIR/_progress.txt"

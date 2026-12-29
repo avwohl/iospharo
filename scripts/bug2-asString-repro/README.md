@@ -41,7 +41,7 @@ Faithful, deterministic repro (no scoping):
 
     env PHARO_T1_X86_XMETHOD_SENDS=1 PHARO_X86_JIT=1 PHARO_DET_SCHED=1 \
         PHARO_MAX_STEPS=2000000000000 \
-        build-x86/test_load_image /tmp/harness/Pharo.image eval "3 + 4"
+        build/x86/test_load_image /tmp/harness/Pharo.image eval "3 + 4"
 
 → `#asForm` DNU on a `PragmaMenuAndShortcutRegistrationItem`, call stack:
 

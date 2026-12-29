@@ -25,8 +25,8 @@ Build with `PHARO_WITH_CRYPTO=ON` and run the following from the repository
 root. Use the path to your build tree and have the OpenSSL CLI on PATH.
 
 ```sh
-cmake --build build --target test_ssl_pem
-python3 scripts/test_ssl_pem.py build/test_ssl_pem
+cmake --build build/rel --target test_ssl_pem
+python3 scripts/test_ssl_pem.py build/rel/test_ssl_pem
 ```
 
 The driver generates temporary RSA-2048 and P-256 keys. It exercises the

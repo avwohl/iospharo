@@ -9,7 +9,7 @@
 
 set -u
 IMAGE="${IMAGE:-/tmp/harness/Pharo-gfx.image}"
-VM="${VM:-/Users/wohl/src/iospharo/build/test_load_image}"
+VM="${VM:-/Users/wohl/src/iospharo/build/rel/test_load_image}"
 OUTDIR="${OUTDIR:-/Users/wohl/src/iospharo/docs/results}"
 TIMEOUT_S="${TIMEOUT_S:-3600}"
 

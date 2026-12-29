@@ -8,7 +8,7 @@ REPO=/home/ubuntu/src/iospharo
 HARNESS="${HARNESS:-/home/ubuntu/harness$PHARO_SUFFIX}"
 STOCK="${STOCK:-/home/ubuntu/stockvm$PHARO_SUFFIX}"
 OUT=/home/ubuntu/results
-VM="$REPO/build/test_load_image"
+VM="$REPO/build/rel/test_load_image"
 mkdir -p "$OUT"
 
 # Stock Pharo VM.  Needed because our VM cannot file the SUnit runner into the

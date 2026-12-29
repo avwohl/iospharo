@@ -19,7 +19,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
-BUILD_ROOT="${PROJECT_DIR}/third-party-build"
+BUILD_ROOT="${PROJECT_DIR}/build/third-party"
 INSTALL_ROOT="${BUILD_ROOT}/install"
 SOURCES_DIR="${BUILD_ROOT}/sources"
 
@@ -612,7 +612,7 @@ create_fat_lib() {
 # `xcodebuild -create-xcframework` can leave a directory behind without ever
 # writing Info.plist.  That is exactly the state SDL2.xcframework sat in from
 # 2026-06-02 to 2026-08-10: an orphaned slice directory, no manifest, unusable
-# by Xcode -- and because Frameworks/ is gitignored, nothing ever surfaced it.
+# by Xcode -- and because build/Frameworks/ is gitignored, nothing ever surfaced it.
 # Producing wreckage and still exiting 0 is the failure mode worth closing.
 #
 # Validation is driven by the manifest rather than hardcoded slice names, so it
@@ -667,9 +667,9 @@ create_xcframework() {
     local device_dir="${INSTALL_ROOT}/ios-device-arm64"
     local sim_fat="${BUILD_ROOT}/fat-ios-simulator"
     local cat_fat="${BUILD_ROOT}/fat-maccatalyst"
-    local output="${PROJECT_DIR}/Frameworks/${xcf_name}.xcframework"
+    local output="${PROJECT_DIR}/build/Frameworks/${xcf_name}.xcframework"
 
-    mkdir -p "${PROJECT_DIR}/Frameworks"
+    mkdir -p "${PROJECT_DIR}/build/Frameworks"
     rm -rf "$output"
 
     local args=()
@@ -833,8 +833,8 @@ main() {
     # Package as xcframeworks
     package_xcframeworks
 
-    log "Done! xcframeworks created in ${PROJECT_DIR}/Frameworks/"
-    ls -la "${PROJECT_DIR}"/Frameworks/*.xcframework 2>/dev/null || warn "No xcframeworks found"
+    log "Done! xcframeworks created in ${PROJECT_DIR}/build/Frameworks/"
+    ls -la "${PROJECT_DIR}"/build/Frameworks/*.xcframework 2>/dev/null || warn "No xcframeworks found"
 }
 
 main "$@"

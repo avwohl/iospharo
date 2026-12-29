@@ -6,7 +6,7 @@ needs the file to exist).  Run with both knobs set so the surface is created in
 eval mode AND the rendered frames are dumped:
 
     PHARO_FORCE_DISPLAY=1 PHARO_DUMP_DISPLAY=1 \
-      build-win/test_load_image.exe <image> eval \
+      build/win/test_load_image.exe <image> eval \
       \"'scripts/win-gui-render-check.st' asFileReference fileIn\"
 
 Then convert /tmp/vm-display-{20,60,150}.ppm to PNG and view — it shows the live
