@@ -21,16 +21,8 @@ B. Test files that no repository and no archive holds (BioBEDTest 8 tests with
    assertions name (4801 and 1323 features).  The GFF3 data is synthetic: it
    tests the parser on the format and on the counts, not on real miRBase lines.
 
-C. BioGtUnixSubprocessTest (7 tests): BioGtUnixSubprocess sends to the class
-   GtUnixSubprocess (and GtSubprocessWithInMemoryOutput), which only Glamorous
-   Toolkit has.  No repository of the run holds the class, and the Pharo 14
-   image does not.  The test checks an adapter for another distribution of
-   Pharo, so the test cannot work here.  setUp of the test class skips the test
-   with that reason when the class is absent.  testProviderClass compares a
-   Symbol only, runs on any image, and stays.  No stand-in class is made: a
-   class of that name in the image makes BioGtUnixSubprocess a valid adapter,
-   and other tests (BioCutadaptWrapperTest, BioNCBIBlastClientTest) then
-   choose it and fail on GtSubprocessWithInMemoryOutput.
+C. Load the GToolkit process classes and both native libraries.
+   Run all seven command tests with the real adapter.
 
 D. BioPathwayTest (10 tests) and BioOntologyTest (2 tests) send #metabolite:,
    #protein:, #gene: and #id:name:type: to BioSpecies.  BioSpecies is the class
@@ -255,14 +247,6 @@ fix value: #BioGFF3Test value: #baseDirectory
 	self class ensureFixturesIn: directory.
 	^ directory'.
 
-"=== C. BioGtUnixSubprocessTest is a test for Glamorous Toolkit ==="
-
-(Smalltalk globals at: #PkgFixPut) value: #BioGtUnixSubprocessTest value: #setUp value: 'running' value:
-'setUp
-	super setUp.
-	((self selector beginsWith: ''testExecute'') and: [ (Smalltalk globals includesKey: #GtUnixSubprocess) not ])
-		ifTrue: [ self skip: ''BioGtUnixSubprocess is an adapter for Glamorous Toolkit: the class GtUnixSubprocess exists only in a Glamorous Toolkit image, so the test cannot run on a Pharo image'' ]'.
-
 "=== D. BioSpecies is BioPathwaySpecies in the pathway and ontology tests ==="
 
 #(BioPathwayTest BioOntologyTest) do: [ :className |
@@ -389,3 +373,17 @@ fix value: #BioCutadaptWrapperTest value: #testExecuteWithFiltering
 
 Smalltalk globals removeKey: #PkgFixRewrite ifAbsent: [ ].
 Smalltalk globals removeKey: #PkgFixPut ifAbsent: [ ].
+
+"Use the POSIX shell to find an executable on a Unix host. Do not use
+the diagnostic text from a failed lookup as a command name."
+fix value: #'BioGtUnixSubprocess class' value: #locateProgramNamed:
+    value: [ :source | source includesSubstring: 'where ' ]
+    value: 'locateProgramNamed: programName
+    | subprocess |
+    (programName isEmpty or: [ programName anySatisfy: [ :item |
+        (item isAlphaNumeric or: [ ''-._/'' includes: item ]) not ] ]) ifTrue: [ ^ '''' ].
+    subprocess := GtSubprocessWithInMemoryOutput new
+        shellCommand: ''command -v '' , programName;
+        runAndWait;
+        yourself.
+    ^ subprocess stdout trimBoth'.

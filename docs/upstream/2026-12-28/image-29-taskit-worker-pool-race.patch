@@ -1,0 +1,160 @@
+diff --git a/src/Collections-Atomic/AtomicSharedQueue.class.st b/src/Collections-Atomic/AtomicSharedQueue.class.st
+index 80f5f99..3d3878e 100644
+--- a/src/Collections-Atomic/AtomicSharedQueue.class.st
++++ b/src/Collections-Atomic/AtomicSharedQueue.class.st
+@@ -52,2 +52,9 @@ AtomicSharedQueue >> waitForNewItems [
+ 	availSema wait
+ ]
++
++{ #category : 'testing' }
++AtomicSharedQueue >> isProcessWaiting: aProcess [
++	"Answer if aProcess waits in #next for an item.  A process in that state holds no item of the queue."
++
++	^ aProcess suspendingList == availSema
++]
+diff --git a/src/TaskIt-Tests/TKTCommonQueueWorkerPoolTest.class.st b/src/TaskIt-Tests/TKTCommonQueueWorkerPoolTest.class.st
+index cdf1554..5908d72 100644
+--- a/src/TaskIt-Tests/TKTCommonQueueWorkerPoolTest.class.st
++++ b/src/TaskIt-Tests/TKTCommonQueueWorkerPoolTest.class.st
+@@ -126,2 +126,25 @@ TKTCommonQueueWorkerPoolTest >> testWorkerPoolWorkersProcessesAreTerminatedAfter
+ 	self assertWithGarbageCollect: [ workerProcess isTerminated ]
+ ]
++
++{ #category : 'tests' }
++TKTCommonQueueWorkerPoolTest >> testShrinkPreservesTaskBetweenDequeueAndExecution [
++	"Pause immediately after next, before executeTask: records the task.
++	 The worker still reports that it is free, but it already has a task."
++
++	| pool queue worker future |
++	pool := TKTCommonQueueWorkerPool new.
++	queue := TKTQueueWithClaimBarrier new.
++	pool instVarNamed: #taskQueue put: queue.
++	[
++		pool privateNewWorker.
++		worker := pool workers anyOne.
++		future := worker future: [ 42 ].
++		self deny: (queue claimed wait: 2 seconds).
++		self assert: worker isFree.
++		self assert: queue isEmpty.
++		pool privateRemoveIdleWorkerIfNeeded.
++		self assert: (pool workers includes: worker).
++		queue release signal.
++		self assert: (future synchronizeTimeout: 2 seconds) equals: 42
++	] ensure: [ pool stop ]
++]
+diff --git a/src/TaskIt-Tests/TKTQueueWithClaimBarrier.class.st b/src/TaskIt-Tests/TKTQueueWithClaimBarrier.class.st
+new file mode 100644
+index 0000000..07eb1f2
+--- /dev/null
++++ b/src/TaskIt-Tests/TKTQueueWithClaimBarrier.class.st
+@@ -0,0 +1,44 @@
++"
++I pause a reader after it takes a task and before it runs that task.
++"
++Class {
++	#name : 'TKTQueueWithClaimBarrier',
++	#superclass : 'AtomicSharedQueue',
++	#instVars : [
++		'claimed',
++		'release'
++	],
++	#category : 'TaskIt-Tests-Worker',
++	#package : 'TaskIt-Tests',
++	#tag : 'Worker'
++}
++
++{ #category : 'accessing' }
++TKTQueueWithClaimBarrier >> claimed [
++
++	^ claimed
++]
++
++{ #category : 'initialization' }
++TKTQueueWithClaimBarrier >> initialize [
++
++	super initialize.
++	claimed := Semaphore new.
++	release := Semaphore new
++]
++
++{ #category : 'accessing' }
++TKTQueueWithClaimBarrier >> next [
++
++	| task |
++	task := super next.
++	claimed signal.
++	release wait.
++	^ task
++]
++
++{ #category : 'accessing' }
++TKTQueueWithClaimBarrier >> release [
++
++	^ release
++]
+diff --git a/src/TaskIt/TKTCommonQueueWorkerPool.class.st b/src/TaskIt/TKTCommonQueueWorkerPool.class.st
+index 3fe4af3..091d103 100644
+--- a/src/TaskIt/TKTCommonQueueWorkerPool.class.st
++++ b/src/TaskIt/TKTCommonQueueWorkerPool.class.st
+@@ -147,11 +147,14 @@ TKTCommonQueueWorkerPool >> privateNewWorker [
+ { #category : 'private' }
+ TKTCommonQueueWorkerPool >> privateRemoveIdleWorkerIfNeeded [
+-	| removing free waitingFree |
++	"Keep one free worker for each queued task. A worker can wait on a different
++	semaphore while it owns a task. Stop a worker only if it still waits on the task queue."
++
++	| removing free |
+ 	free := self privateFreeWorkers.
+ 	free size <= taskQueue size
+ 		ifTrue: [ ^ self ].
+-	waitingFree := free select: [ :each | each process process isWaiting ].
+-	waitingFree ifEmpty: [ ^ self ].
+-	removing := waitingFree anyOne.
++	removing := free
++		detect: [ :each | each suspendIfWaitingForTask ]
++		ifNone: [ ^ self ].
+ 	workers remove: removing.
+ 	removing stop
+diff --git a/src/TaskIt/TKTWorker.class.st b/src/TaskIt/TKTWorker.class.st
+index e204301..aad9fe0 100644
+--- a/src/TaskIt/TKTWorker.class.st
++++ b/src/TaskIt/TKTWorker.class.st
+@@ -201,2 +201,14 @@ TKTWorker >> taskQueue: anAtomicSharedQueue [
+ 	process ifNotNil: [ process taskQueue: queue ]
+ ]
++
++{ #category : 'testing' }
++TKTWorker >> isWaitingForTask [
++
++	^ process ifNil: [ false ] ifNotNil: [ process isWaitingForTask ]
++]
++
++{ #category : 'starting' }
++TKTWorker >> suspendIfWaitingForTask [
++
++	^ process ifNil: [ false ] ifNotNil: [ process suspendIfWaitingForTask ]
++]
+diff --git a/src/TaskIt/TKTWorkerProcess.class.st b/src/TaskIt/TKTWorkerProcess.class.st
+index 422cda4..3385aa3 100644
+--- a/src/TaskIt/TKTWorkerProcess.class.st
++++ b/src/TaskIt/TKTWorkerProcess.class.st
+@@ -112,2 +112,19 @@ TKTWorkerProcess >> workerLoop [
+ 	[ self executeTask: self privateNextTask ] repeat
+ ]
++
++{ #category : 'testing' }
++TKTWorkerProcess >> isWaitingForTask [
++	"A free worker can already hold a task. Check which semaphore the process waits on."
++
++	^ process isNotNil and: [ taskQueue isNotNil and: [ taskQueue isProcessWaiting: process ] ]
++]
++
++{ #category : 'start-stop' }
++TKTWorkerProcess >> suspendIfWaitingForTask [
++	"Check the queue and suspend the worker at the same priority. The worker cannot take a task between the two operations."
++
++	self isWaitingForTask ifFalse: [ ^ false ].
++	^ [ (taskQueue isProcessWaiting: process)
++		    ifTrue: [ process suspend. true ]
++		    ifFalse: [ false ] ] valueUnpreemptively
++]

@@ -32,3 +32,14 @@ fix value: #OSPlatform value: #removeEnvironmentKey:
 'removeEnvironmentKey: variableName
 
 	OSEnvironment current removeKey: variableName'.
+
+(MemoryLogger canUnderstand: #entries) ifTrue: [
+    add value: #MemoryLogger value: #recordings value: 'accessing' value:
+'recordings
+    ^ self entries' ].
+
+"Fuel must advance the write cursor before it can extend the read limit."
+fix value: #WriteStream value: #nextBytesPutAll:
+    value: [ :source | source includesSubstring: 'self position: newEnd' ]
+    value: ((WriteStream >> #nextBytesPutAll:) sourceCode
+        copyReplaceAll: 'self position: newEnd' with: 'position := newEnd').

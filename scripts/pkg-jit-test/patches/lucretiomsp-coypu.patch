@@ -1,0 +1,20 @@
+diff --git a/src/BaselineOfCoypu/BaselineOfCoypu.class.st b/src/BaselineOfCoypu/BaselineOfCoypu.class.st
+--- a/src/BaselineOfCoypu/BaselineOfCoypu.class.st
++++ b/src/BaselineOfCoypu/BaselineOfCoypu.class.st
+@@ -13,12 +13,14 @@
+ 			spec
+ 				package: 'OSC'
+ 				with: [ spec repository: 'github://Ducasse/OSC/src' ];
+-				baseline: 'Phausto'
++				baseline: 'PharoSound'
++                with: [ spec repository: 'github://lucretiomsp/pharo-sound:main'; loads: #('MIDI') ];
++                baseline: 'Phausto'
+ 				with: [ spec repository: 'github://lucretiomsp/phausto:main/src' ].
+ 
+ 			"Project packages"
+ 			spec
+-				package: 'Coypu' with: [ spec requires: #( 'OSC' 'Phausto' ) ];
++				package: 'Coypu' with: [ spec requires: #( 'OSC' 'Phausto' 'PharoSound' ) ];
+ 				package: 'Coypu-Tests' with: [ spec requires: #( 'Coypu' ) ].
+ 
+ 			spec group: 'default' with: #( 'Coypu' 'Coypu-Tests' ) ]

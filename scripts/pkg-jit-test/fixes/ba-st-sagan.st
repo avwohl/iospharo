@@ -105,3 +105,8 @@ fix value: #SQLite3Library value: #apiBindText:atColumn:with:with:with:
 	The last argument is the destructor.  It is a pointer, so it is a 64-bit integer here (SQLITE_TRANSIENT is -1)."
 
 	^ self ffiCall: #(int sqlite3_bind_text (sqlite3_stmt* aStatement, int aColumn, String aString, int anInteger, sqlite3_int64 anotherInteger))'.
+
+(MemoryLogger canUnderstand: #entries) ifTrue: [
+    add value: #MemoryLogger value: #recordings value: 'accessing' value:
+'recordings
+    ^ self entries' ].

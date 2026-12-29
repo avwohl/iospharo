@@ -28,6 +28,33 @@ four causes.
    method of the test class.  defaultPackageName answers the name of the
    package of loose classes, #_UnpackagedPackage, as the old RPackage did."
 
+"Pharo 15 removed the old syntax tree and change class names.
+Update the package methods before recompiling individual selectors."
+(Smalltalk globals includesKey: #RBMethodNode) ifFalse: [
+    | replacements |
+    replacements := OrderedCollection new.
+    #(AssignmentNode BlockNode CascadeNode LiteralNode MessageNode MethodNode
+      ParseTreeRewriter Parser ProgramNode ReturnNode SequenceNode VariableNode)
+        do: [ :name | replacements add: ('RB', name) -> ('OC', name) ].
+    #(AddClassChange AddInstanceVariableChange AddMethodChange RemoveMethodChange)
+        do: [ :name | replacements add: ('RB', name) -> ('Re', name) ].
+    replacements add: 'RBRefactoryChangeManager' -> 'ReChangeManager';
+        add: 'RBCompositeRefactoryChange' -> 'ReCompositeChange'.
+    #(SmaCCCodeReplaceExpression SmaCCDefinitionScanner SmaCCMethodNodeSourceIntervalFinder
+      SmaCCReplaceExpressionScanner SmaCCRewriteCodeTransformation SmaCCRewriteRuleFileScanner
+      SmaCCRewriteTypeMatch SmaCCSmalltalkCodeGenerator SmaCCSourceReduceCode StParser)
+        do: [ :name | Smalltalk globals at: name ifPresent: [ :cls |
+            { cls. cls class } do: [ :side |
+                side localMethods asArray do: [ :method |
+                    | source revised |
+                    source := method sourceCode.
+                    revised := source.
+                    replacements do: [ :pair |
+                        (source includesSubstring: pair key) ifTrue: [
+                            revised := revised copyReplaceAll: pair key with: pair value ] ].
+                    revised = source ifFalse: [
+                        side compile: revised classified: method protocolName ] ] ] ] ] ].
+
 add value: #Class value: #'smaccSubclass:instanceVariableNames:classVariableNames:category:' value: '*SmaCC_Tests' value:
 'smaccSubclass: aName instanceVariableNames: aString classVariableNames: aClassVars category: aPackageName
 	"The old class creation message that the tests of SmaCC send, built on the fluid class builder of Pharo 14."
@@ -100,3 +127,27 @@ fix value: #SmaCCSmalltalkCodeGenerator value: #defaultPackageName
 					pairs do: [ :pair | newSource := newSource copyReplaceAll: pair key with: pair value ].
 					cls compile: newSource classified: (cls >> sel) protocolName.
 					Stdio stdout nextPutAll: 'FIXED ', spec first, '>>', sel; lf; flush ] ] ].
+
+fix value: #'SmaCCGLRParser' value: #mergeStates
+    value: [ :source | source includesSubstring: 'otherStates notEmpty' ]
+    value: (((resolve value: #'SmaCCGLRParser') >> #mergeStates) sourceCode
+        copyReplaceAll: 'otherStates notEmpty' with: 'otherStates isNotEmpty').
+
+fix value: #'SmaCCGLRParser' value: #actionsForCurrentToken
+    value: [ :source | source includesSubstring: 'actions notEmpty' ]
+    value: (((resolve value: #'SmaCCGLRParser') >> #actionsForCurrentToken) sourceCode
+        copyReplaceAll: 'actions notEmpty' with: 'actions isNotEmpty').
+
+"Avoid a deprecation notification for each token in a Python program."
+#(PythonParser Python2Parser) do: [ :name |
+    Smalltalk globals at: name ifPresent: [ :cls |
+        (cls includesSelector: #actionsForCurrentToken) ifTrue: [
+            fix value: name value: #actionsForCurrentToken
+                value: [ :source | source includesSubstring: 'actions notEmpty' ]
+                value: ((cls >> #actionsForCurrentToken) sourceCode
+                    copyReplaceAll: 'actions notEmpty' with: 'actions isNotEmpty') ] ] ].
+
+fix value: #'SmaCCParser' value: #shortestPathsFrom:
+    value: [ :source | source includesSubstring: 'todo notEmpty' ]
+    value: (((resolve value: #'SmaCCParser') >> #shortestPathsFrom:) sourceCode
+        copyReplaceAll: 'todo notEmpty' with: 'todo isNotEmpty').

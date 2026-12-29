@@ -74,6 +74,22 @@ Smalltalk globals at: #PosternPatchBlock put: [ :clsName :sel :pairs | | cls |
 (Smalltalk globals at: #PosternPatchBlock) value: #'PosternHelp class' value: #expectedPharoVersion
 	value: { 'Pharo-12.0.0' -> 'Pharo-14.0.0' }.
 
+"Pharo 15 moved the parser, formatter and change manager. Keep an explicit
+version check so a new major release still requires a review of the examples."
+(SystemVersion current major = 15) ifTrue: [
+    #(api browse git lessons pharo tableOfContents expectedPharoVersion) do: [ :selector |
+        (Smalltalk globals at: #PosternPatchBlock) value: #'PosternHelp class' value: selector
+            value: { 'Pharo 14' -> 'Pharo 15'.
+                'Pharo-14.0.0' -> 'Pharo-15.0.0'.
+                'RBRefactoryChangeManager default' -> 'ReChangeManager instance' } ] ].
+
+(Smalltalk globals includesKey: #OCSimpleFormatter) ifTrue: [
+    (Smalltalk globals at: #PosternPatchBlock) value: #PosternRequestDetailPresenter value: #formatCode:
+        value: { 'RBSimpleFormatter' -> 'OCSimpleFormatter'. 'RBParser' -> 'OCParser' } ].
+
+(Smalltalk globals at: #PosternPatchBlock) value: #'PosternServer class' value: #enableAuthFor:
+    value: { 'Smalltalk os' -> 'OSPlatform current' }.
+
 "3. the LF to CR test"
 fix value: #PosternServerTest value: #testDelegateNormalizesLfToCr
 	value: [ :source | source includesSubstring: '42'' , String lf' ]

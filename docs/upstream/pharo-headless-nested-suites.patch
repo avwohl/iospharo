@@ -1,0 +1,23 @@
+diff --git a/run_sunit.st b/run_sunit.st
+index 6bb270d..866bfb2 100644
+--- a/run_sunit.st
++++ b/run_sunit.st
+@@ -145,7 +145,17 @@ batchClasses do: [ :klass |
+ 	 parameters of a parametrized test) without white space."
+ 	tests := abstract
+ 		ifTrue: [ #() ]
+-		ifFalse: [ [ klass buildSuite tests asArray ] on: Error do: [ :ex |
++		ifFalse: [ [
++			| cases visit |
++			"Some packages group tests by parameter in nested suites.
++			 Keep the original cases with their parameters and duplicates."
++			cases := OrderedCollection new.
++			visit := [ :entry |
++				(entry isKindOf: TestSuite)
++					ifTrue: [ entry tests do: visit ]
++					ifFalse: [ cases add: entry ] ].
++			klass buildSuite tests do: visit.
++			cases asArray ] on: Error do: [ :ex |
+ 			stream nextPutAll: '  ERROR: buildSuite ('; nextPutAll: ex class name; nextPutAll: ': ';
+ 				nextPutAll: (ex messageText ifNil: [ '' ]); nextPutAll: ')'; lf.
+ 			ce := ce + 1.

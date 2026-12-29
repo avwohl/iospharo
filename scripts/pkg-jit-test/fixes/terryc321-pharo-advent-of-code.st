@@ -231,3 +231,11 @@ add value: #AOC2015Day25Test value: #defaultTimeLimit value: 'accessing' value:
 	"testPart1 makes 18 million Generator steps."
 
 	^ 2 minutes'.
+
+"A trace for each equal score can produce thousands of deprecation
+notifications before the worker signals completion on Pharo 15."
+(Object canUnderstand: #traceNewLine) ifTrue: [
+    fix value: #AOC2015Day15 value: #bruteHelper:with:
+        value: [ :source | source includesSubstring: 'best printString traceCr' ]
+        value: ((AOC2015Day15 >> #bruteHelper:with:) sourceCode
+            copyReplaceAll: 'best printString traceCr' with: 'best printString traceNewLine') ].

@@ -21,8 +21,10 @@ add value: #TFUFFICallbackTest value: #sameThreadRunnerTakesCallbackFromOtherThr
 	^ (Smalltalk vm interpreterSourceVersion includesSubstring: ''iospharo'')
 		or: [ (OSEnvironment current at: ''PHARO_FFI_CALLBACK_FROM_OTHER_THREAD'' ifAbsent: [ nil ]) notNil ]'.
 
-fix value: #TFUFFICallbackTest value: #testCallbacksInOtherThread
-	value: [ :source | source includesSubstring: 'ffiLibrary = TFTestLibraryUsingSameThreadRunner ifTrue: [ ^ self skip ].' ]
-	value: ((TFUFFICallbackTest >> #testCallbacksInOtherThread) sourceCode
-		copyReplaceAll: 'ffiLibrary = TFTestLibraryUsingSameThreadRunner ifTrue: [ ^ self skip ].'
-		with: '(ffiLibrary = TFTestLibraryUsingSameThreadRunner and: [ self sameThreadRunnerTakesCallbackFromOtherThread not ]) ifTrue: [ ^ self skip ].').
+(resolve value: #TFUFFICallbackTest) ifNotNil: [ :testClass |
+	(testClass includesSelector: #testCallbacksInOtherThread) ifTrue: [
+		fix value: #TFUFFICallbackTest value: #testCallbacksInOtherThread
+			value: [ :source | source includesSubstring: 'ffiLibrary = TFTestLibraryUsingSameThreadRunner ifTrue: [ ^ self skip ].' ]
+			value: ((testClass >> #testCallbacksInOtherThread) sourceCode
+				copyReplaceAll: 'ffiLibrary = TFTestLibraryUsingSameThreadRunner ifTrue: [ ^ self skip ].'
+				with: '(ffiLibrary = TFTestLibraryUsingSameThreadRunner and: [ self sameThreadRunnerTakesCallbackFromOtherThread not ]) ifTrue: [ ^ self skip ].') ] ].

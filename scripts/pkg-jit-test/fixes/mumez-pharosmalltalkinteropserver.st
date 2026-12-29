@@ -43,7 +43,9 @@ fix value: #SisServer value: #statusString
 	value:
 'statusString
 	| associations |
-	associations := self settings settingsDict associations.
+	associations := ((self settings respondsTo: #asDictionary)
+        ifTrue: [ self settings asDictionary ]
+        ifFalse: [ self settings settingsDict ]) associations.
 	^ ''isRunning={1}, settings={2}'' format: {
 			  self isRunning printString.
 			  associations isEmpty

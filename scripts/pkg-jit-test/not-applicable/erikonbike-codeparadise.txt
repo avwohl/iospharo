@@ -1,5 +1,5 @@
-# Tests that cannot apply in a server image.  One test for each line:
-# Class>>selector.  A line that starts with # has the proof.
+# The package runner now starts CP-Node. All seven tests must pass.
+# Keep the original notes here for runs that use only a server.
 #
 # CodeParadise runs a web application as two images: a server image (this one,
 # Pharo 14, has CpServerEnvironment) and a tiny client image that runs in the
@@ -54,14 +54,3 @@
 #     classVariableNames:package:', which Pharo 14 does not have
 #     (MessageNotUnderstood), and the decoder of a class builds the class with
 #     the format of the client image.
-#
-# Open point for the owner: testSortedCollection PASSES on both VMs when the
-# stand-in is set.  It is kept as not applicable because the stand-in is the
-# thing the repair rule forbids (a fake client).  A decision for the owner.
-CpClientEnvironmentTest>>testInstallClass
-CpClientEnvironmentTest>>testInstallMethod
-CpClientEnvironmentTest>>testInstallMethodWithClassVarAccess
-CpClientEnvironmentTest>>testInstallMethodWithInstVarAccess
-CpEncodeDecodeObjectTest>>testCompiledMethod
-CpEncodeDecodeObjectTest>>testCompiledMethodWithAdditionalMethodState
-CpEncodeDecodeObjectTest>>testSortedCollection

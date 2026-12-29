@@ -4179,13 +4179,14 @@ fix value: #ByteArray value: #integerAt:put:size:signed:
 	value:
 'integerAt: byteOffset put: value size: nBytes signed: aBoolean
 
+	| sizeIndex |
 	self isReadOnlyObject ifTrue: [
-		| selectors |
-		selectors := aBoolean
-			ifTrue: [ #( #signedByteAt:put: #signedShortAt:put: nil #signedLongAt:put: nil nil nil #signedLongLongAt:put: ) ]
-			ifFalse: [ #( #unsignedByteAt:put: #unsignedShortAt:put: nil #unsignedLongAt:put: nil nil nil #unsignedLongLongAt:put: ) ].
+		sizeIndex := #( 1 2 4 8 ) indexOf: nBytes.
+		sizeIndex = 0 ifTrue: [ ^ self primitiveFailed ].
 		^ self
-			  modificationForbiddenFor: (selectors at: nBytes)
+			  modificationForbiddenFor: ((aBoolean
+					   ifTrue: [ #( #signedByteAt:put: #signedShortAt:put: #signedLongAt:put: #signedLongLongAt:put: ) ]
+					   ifFalse: [ #( #unsignedByteAt:put: #unsignedShortAt:put: #unsignedLongAt:put: #unsignedLongLongAt:put: ) ]) at: sizeIndex)
 			  index: byteOffset
 			  value: value ].
 
@@ -4600,16 +4601,21 @@ add value: #TKTWorker value: #suspendIfWaitingForTask value: 'starting'
 	^ process ifNil: [ false ] ifNotNil: [ process suspendIfWaitingForTask ]'.
 
 fix value: #TKTCommonQueueWorkerPool value: #privateRemoveIdleWorkerIfNeeded
-	value: [ :source | (source includesSubstring: 'suspendIfWaitingForTask') not ]
+	value: [ :source |
+		(source includesSubstring: 'free size < taskQueue size') or: [
+			source includesSubstring: 'each process process isWaiting' ] ]
 	value:
 'privateRemoveIdleWorkerIfNeeded
-	"Stop one worker that waits for a task.  A free worker can hold a task that it did not record yet, and can start a task after the list of the free workers is made: the stop of such a worker loses the task.  suspendIfWaitingForTask takes a worker out of the task queue only when the worker waits there, and such a worker holds no task."
+	"Keep one free worker for each queued task. A worker can wait on a different
+	semaphore while it owns a task. Stop a worker only if it still waits on the task queue."
 
 	| removing free |
 	free := self privateFreeWorkers.
-	free size < taskQueue size
+	free size <= taskQueue size
 		ifTrue: [ ^ self ].
-	removing := workers detect: [ :each | each suspendIfWaitingForTask ] ifNone: [ ^ self ].
+	removing := free
+		detect: [ :each | each suspendIfWaitingForTask ]
+		ifNone: [ ^ self ].
 	workers remove: removing.
 	removing stop'.
 !
@@ -4795,165 +4801,497 @@ add := [ :clsName :sel :protocol :src | | cls |
 					cls compile: src classified: protocol.
 					Stdio stdout nextPutAll: 'ADDED ', clsName, '>>', sel; lf; flush ] ] ].
 
-"Collections-Atomic: AtomicSharedQueue loses a wake-up when it has two or more
-readers, and a reader that is terminated can leave the queue locked
-(2026-11-17).  A TaskIt worker pool is such a queue with many readers.  Found
-by a review of the TaskIt repair (25-taskit-worker-pool-race.st).  The three
-tests of this file (a new class AtomicSharedQueueTest) fail on stock Cog and
-on our VM before the repair.
+"AtomicSharedQueue can miss a wake-up or keep the queue locked.
+A reader can use the signal for an item while another process holds the lock.
+The reader then waits again. A writer can also add an item just before
+another process resets the signals.
 
-The image runs with preemptionYields, so a process can lose the processor to
-a process of its own priority at each method or block activation and at each
-backward jump.
+After each read, search or flush, wake a reader if an item remains.
+Restore the queue link before the signal, even if a process stops during
+the scan. A peek must never reset signals. The tests control the order
+of the operations with process steps and semaphores.
 
-Q1. A reader that finds the queue locked.  WaitfreeQueue>>nextIfNone: locks
-the queue for the time of one read (dummy makeCircular).  Reader B wakes for
-a second item while reader A has the lock.  B gets the answer 'no item',
-waits again in AtomicSharedQueue>>next, and the signal for its item is used.
-A ends its read and gives no signal.  The second item stays in the queue
-until the next nextPut: or until A reads again.  Repair: a reader gives a
-signal after its read when items are left (AtomicSharedQueue>>nextIfNone:).
-
-Q2. A reader that resets the signals.  A reader that finds only removed
-items sends signalNoMoreItems (availSema consumeAllSignals).  The send is a
-method activation.  A writer that runs there links a new item and gives a
-signal.  The reader then resets that signal and waits, with an item in the
-queue.  Repair: AtomicSharedQueue>>next looks again (isEmpty) before it
-waits.  isEmpty answers true for a locked queue, and the reader that has the
-lock gives the signal of Q1.
-
-Q3. A reader that is terminated in nextIfNone: leaves the queue locked, and
-no reader gets an item after that.  flush: and nextOrNilSuchThat: give the
-queue back with ifCurtailed:, and nextIfNone: did not.  Repair: the read runs
-in a block with ifCurtailed:.  No process switch can come between the lock
-and the start of that block: the VM makes no interrupt check when it
-activates ifCurtailed: (primitive 198) and the block of valueNoContextSwitch,
-and the two lines between have no send."
+These changes also update images that contain the November repair."
 
 fix value: #WaitfreeQueue value: #nextIfNone:
-	value: [ :source | (source includesSubstring: 'ifCurtailed:') not ]
+	value: [ :source | source includesSubstring: '[ (result := item object) == dummy' ]
 	value:
 'nextIfNone: aBlock
-	"Attempt to fetch the next item from queue. Evaluate a block if attempt is failed i.e. there is no items available or queue is locked by another process"
+	"Return the next item. If the queue is empty or busy, return the value of aBlock."
 
-	| item result found |
+	| item result |
 
-	(item := dummy makeCircular) == dummy ifTrue: [
-		"queue is either empty or currently locked by other feeder,
-		just give a quick answer that item not found"
-		 ^ aBlock value  ].
+	(item := dummy makeCircular) == dummy ifTrue: [ ^ aBlock value ].
 
-	"The queue is locked from here.  A process that is terminated in the block below gives the queue back: the chain from item has all the items that are left."
-	found := false.
-	[
-		[ (result := item object) == dummy and: [ item isCircular not ] ] whileTrue: [ item := item next ].
-		result == dummy
-			ifTrue: [
-				"only removed items are left"
-				self signalNoMoreItems.
-				dummy next: item ]
-			ifFalse: [
-				item object: dummy.
-				dummy next: item next.
-				found := true ]
-	] ifCurtailed: [ dummy next: item ].
+	"Restore the link if the scan stops early. Remove the item and release the lock
+	after the scan so cleanup cannot overwrite a later change to the queue."
+	result := [
+		| object |
+		[ (object := item object) == dummy and: [ item isCircular not ] ] whileTrue: [
+			item := item next ].
+		object == dummy ifTrue: [ self signalNoMoreItems ].
+		object ] ifCurtailed: [ dummy next: item ].
 
-	^ found ifTrue: [ result ] ifFalse: [ aBlock value ]'.
+	result == dummy ifTrue: [
+		dummy next: item.
+		^ aBlock value ].
 
-add value: #AtomicSharedQueue value: #nextIfNone: value: 'accessing'
-	value:
-'nextIfNone: aBlock
-	"A reader that woke for a later item can have found the queue locked by this reader.  That reader waits again, and the signal for its item is used.  Give a signal when items are left."
-
-	| failed result |
-	failed := false.
-	result := super nextIfNone: [ failed := true ].
-	failed ifTrue: [ ^ aBlock value ].
-	self isEmpty ifFalse: [ self signalAddedNewItem ].
+	item object: dummy.
+	dummy next: item next.
 	^ result'.
 
+add value: #WaitfreeQueue value: #nextOrNilSuchThat:after: value: 'private - accessing'
+	value:
+'nextOrNilSuchThat: aBlock after: first
+	"The caller holds the lock. The first item did not match."
+
+	| previous item object |
+
+	previous := first.
+	[ previous isCircular ] whileFalse: [
+		item := previous next.
+		object := item object.
+		object == dummy
+			ifTrue: [
+				item isCircular ifTrue: [ ^ nil ].
+				previous next: item next ]
+			ifFalse: [
+				(aBlock value: object) ifTrue: [
+					item object: dummy.
+					previous next: item next.
+					^ object ].
+				previous := item ] ].
+	^ nil'.
+
+fix value: #WaitfreeQueue value: #nextOrNilSuchThat:
+	value: [ :source | source includesSubstring: 'ifCurtailed:' ]
+	value:
+'nextOrNilSuchThat: aBlock
+	"Remove the first match. Return nil if the queue is busy or no item matches.
+	The block can make a non-local return."
+
+	| first object |
+
+	(first := dummy makeCircular) == dummy ifTrue: [ ^ nil ].
+	^ [
+		"Keep the last removed item until a writer links its successor."
+		[ (object := first object) == dummy ] whileTrue: [
+			first isCircular ifTrue: [
+				self signalNoMoreItems.
+				^ nil ].
+			first := first next ].
+
+		(aBlock value: object) ifTrue: [
+			first object: dummy.
+			first := first next.
+			^ object ].
+		self nextOrNilSuchThat: aBlock after: first ]
+		ensure: [ dummy next: first ]'.
+
+fix value: #WaitfreeQueue value: #flush:
+	value: [ :source | source includesSubstring: 'ifCurtailed:' ]
+	value:
+'flush: aFlushBlock
+	"Remove each item that the block receives, even if the block exits early."
+
+	| item |
+
+	(item := dummy makeCircular) == dummy ifTrue: [ ^ self ].
+	[
+		[ | object |
+			object := item object.
+			object == dummy ifFalse: [
+				[ aFlushBlock value: object ] ensure: [ item object: dummy ] ].
+			item isCircular ifTrue: [
+				self signalNoMoreItems.
+				^ self ].
+			item := item next ] repeat ]
+		ensure: [ dummy next: item ]'.
+
+fix value: #WaitfreeQueue value: #flushAllSuchThat:
+	value: [ :source | source includesSubstring: 'ifCurtailed:' ]
+	value:
+'flushAllSuchThat: aBlock
+	"Remove all items that satisfy aBlock. Keep the other items in their original order."
+
+	| item first |
+
+	(first := dummy makeCircular) == dummy ifTrue: [ ^ self ].
+	item := first.
+	[
+		[ | object |
+			object := item object.
+			(object ~~ dummy and: [ aBlock value: object ]) ifTrue: [
+				item object: dummy ].
+			item isCircular ifTrue: [ ^ self ].
+			item := item next ] repeat ]
+		ensure: [ dummy next: first ]'.
+
+fix value: #WaitfreeQueue value: #peek
+	value: [ :source | source includesSubstring: 'self signalNoMoreItems' ]
+	value:
+'peek
+	"Return the first item without removal, or nil if the queue is empty or busy.
+	Another reader can take the item before the next read. Only a reader with the lock can reset signals."
+
+	| item result |
+
+	item := dummy next.
+
+	[ (result := item object) == dummy ] whileTrue: [
+		item isCircular ifTrue: [ ^ nil ].
+		item := item next.
+	].
+
+	^ result'.
+
+add value: #AtomicSharedQueue value: #signalRemainingItems value: 'signaling'
+	value:
+'signalRemainingItems
+	"A reader can use a signal while another process holds the queue lock.
+	Wake a reader if an item remains after the operation."
+
+	self isEmpty ifFalse: [ self signalAddedNewItem ]'.
+
+[ :source |
+	(AtomicSharedQueue includesSelector: #nextIfNone:)
+		ifTrue: [
+			fix value: #AtomicSharedQueue value: #nextIfNone:
+				value: [ :old | old includesSubstring: 'self isEmpty ifFalse: [ self signalAddedNewItem ]' ]
+				value: source ]
+		ifFalse: [ add value: #AtomicSharedQueue value: #nextIfNone: value: 'accessing' value: source ]
+] value:
+'nextIfNone: aBlock
+	"Wake another reader before the caller runs the fallback block. That block can wait."
+
+	| failed result |
+
+	failed := false.
+	result := [ super nextIfNone: [ failed := true ] ]
+		ensure: [ self signalRemainingItems ].
+	failed ifTrue: [ ^ aBlock value ].
+	^ result'.
+
+add value: #AtomicSharedQueue value: #nextOrNilSuchThat: value: 'accessing'
+	value:
+'nextOrNilSuchThat: aBlock
+
+	^ [ super nextOrNilSuchThat: aBlock ] ensure: [ self signalRemainingItems ]'.
+
+add value: #AtomicSharedQueue value: #flush: value: 'accessing'
+	value:
+'flush: aFlushBlock
+
+	^ [ super flush: aFlushBlock ] ensure: [ self signalRemainingItems ]'.
+
+add value: #AtomicSharedQueue value: #flushAllSuchThat: value: 'accessing'
+	value:
+'flushAllSuchThat: aBlock
+
+	^ [ super flushAllSuchThat: aBlock ] ensure: [ self signalRemainingItems ]'.
+
 fix value: #AtomicSharedQueue value: #next
-	value: [ :source | (source includesSubstring: 'isEmpty') not ]
+	value: [ :source | source includesSubstring: 'whileTrue: [ self waitForNewItems ]' ]
 	value:
 'next
-	"Fetch the next item from queue. If queue is locked or empty, block the sender until operation can complete"
+	"Wait for an item if another reader holds the queue or the queue is empty."
 
 	| result |
 
 	[ | keepWaiting |
 		keepWaiting := false.
 		result := self nextIfNone: [ keepWaiting := true ].
-		"Look again before the wait: a writer can have put an item in after this reader reset the signals.  isEmpty answers true for a locked queue, and the reader that has the lock gives a signal after its read."
+		"A writer can add an item just before the reader resets the signals. Check the queue again before the wait."
 		keepWaiting ] whileTrue: [ self isEmpty ifTrue: [ self waitForNewItems ] ].
 
 	^ result'.
 
-"The released image has no test class for AtomicSharedQueue (the package Collections-Atomic-Tests of the sources is not in the image)."
-(Smalltalk globals includesKey: #AtomicSharedQueueTest)
-	ifTrue: [ Stdio stdout nextPutAll: 'SKIP AtomicSharedQueueTest (class already present)'; lf; flush ]
-	ifFalse: [
-		(TestCase << #AtomicSharedQueueTest) package: 'Collections-Atomic-Tests'; install.
-		Stdio stdout nextPutAll: 'ADDED AtomicSharedQueueTest'; lf; flush ].
+(Smalltalk globals includesKey: #AtomicSharedQueueTest) ifFalse: [
+	(TestCase << #AtomicSharedQueueTest) package: 'Collections-Atomic-Tests'; install.
+	Stdio stdout nextPutAll: 'ADDED AtomicSharedQueueTest'; lf; flush ].
 
-add value: #AtomicSharedQueueTest value: #testSecondReaderGetsItemWhenFirstReaderHadTheLock value: 'tests'
+add value: #AtomicSharedQueueTest value: #assertReaderGets:from:after: value: 'helper methods'
 	value:
-'testSecondReaderGetsItemWhenFirstReaderHadTheLock
-	"Reader A has the lock of the queue.  Reader B wakes for the second item, finds the queue locked and waits again.  When reader A is done, reader B must get the second item."
+'assertReaderGets: expected from: queue after: aBlock
+	"Run the reader until it waits. Only then let the other process release the queue."
 
-	| queue readerA readerB gotA gotB steps deadline |
-	queue := AtomicSharedQueue new.
-	queue nextPut: 1; nextPut: 2.
-	readerA := [ gotA := queue next ] newProcess.
-	steps := 0.
-	[ queue dummy isCircular or: [ steps > 5000 ] ] whileFalse: [ readerA step. steps := steps + 1 ].
-	self assert: queue dummy isCircular.
-	readerB := [ gotB := queue next ] forkAt: Processor activePriority + 1.
+	| done waiting result |
+
+	result := nil.
+	done := Semaphore new.
+	waiting := [ result := queue next. done signal ] forkAt: Processor activePriority + 1.
 	[
-		self assert: gotB isNil.
-		readerA resume.
-		deadline := Time millisecondClockValue + 2000.
-		[ gotB isNil and: [ Time millisecondClockValue < deadline ] ] whileTrue: [ (Delay forMilliseconds: 5) wait ].
-		self assert: gotA equals: 1.
-		self assert: gotB equals: 2 ]
-		ensure: [ readerA terminate. readerB terminate ]'.
+		self assert: waiting isWaiting.
+		aBlock value.
+		self deny: (done waitTimeoutMilliseconds: 2000).
+		self assert: result equals: expected ]
+		ensure: [ waiting terminate ]'.
 
-add value: #AtomicSharedQueueTest value: #testReaderGetsItemThatCameWhileItResetTheSignals value: 'tests'
+add value: #AtomicSharedQueueTest value: #queueWithRemovedItem value: 'helper methods'
 	value:
-'testReaderGetsItemThatCameWhileItResetTheSignals
-	"A reader finds only a removed item and is about to reset the signals.  A writer puts an item in at that moment.  The reader must get the item."
+'queueWithRemovedItem
 
-	| queue reader result steps deadline |
+	| queue |
+
 	queue := AtomicSharedQueue new.
 	queue nextPut: 1.
 	self assert: queue next equals: 1.
-	reader := [ result := queue next ] newProcess.
-	steps := 0.
-	[ reader suspendedContext selector == #signalNoMoreItems or: [ steps > 5000 ] ] whileFalse: [ reader step. steps := steps + 1 ].
-	self assert: reader suspendedContext selector equals: #signalNoMoreItems.
-	queue nextPut: 2.
+	^ queue'.
+
+add value: #AtomicSharedQueueTest value: #step:until: value: 'helper methods'
+	value:
+'step: aProcess until: aBlock
+
+	5000 timesRepeat: [
+		aBlock value ifTrue: [ ^ self ].
+		"At this point, terminateRealActive would stop the test runner."
+		aProcess suspendedContext selector == #terminateRealActive ifTrue: [
+			self fail: ''The process finished before it reached the expected state'' ].
+		aProcess step ].
+	self fail: ''The process did not reach the expected state'''.
+
+add value: #AtomicSharedQueueTest value: #step:untilEntering: value: 'helper methods'
+	value:
+'step: aProcess untilEntering: aSelector
+
+	self step: aProcess until: [ aProcess suspendedContext selector == aSelector ]'.
+
+add value: #AtomicSharedQueueTest value: #testFlushDoesNotClearSignalForNewItem value: 'tests'
+	value:
+'testFlushDoesNotClearSignalForNewItem
+
+	| queue reader flush result done |
+
+	queue := AtomicSharedQueue new.
+	result := nil.
+	done := Semaphore new.
+	reader := [ result := queue next. done signal ] newProcess.
+	flush := [ queue flush ] newProcess priority: Processor activePriority + 1.
 	[
+		self step: reader untilEntering: #waitForNewItems.
+		queue nextPut: 1.
+		self step: flush untilEntering: #signalNoMoreItems.
+		queue nextPut: 2.
+		flush resume.
 		reader resume.
-		deadline := Time millisecondClockValue + 2000.
-		[ result isNil and: [ Time millisecondClockValue < deadline ] ] whileTrue: [ (Delay forMilliseconds: 5) wait ].
+		self deny: (done waitTimeoutMilliseconds: 2000).
+		self assert: result equals: 2 ]
+		ensure: [ flush terminate. reader terminate ]'.
+
+add value: #AtomicSharedQueueTest value: #testNextOrNilAnswersTheItemAndNilWhenEmpty value: 'tests'
+	value:
+'testNextOrNilAnswersTheItemAndNilWhenEmpty
+	"The nextIfNone: override must preserve the result of nextOrNil."
+
+	| queue |
+
+	queue := AtomicSharedQueue new.
+	self assert: queue nextOrNil isNil.
+	queue nextPut: 1; nextPut: 2.
+	self assert: queue nextOrNil equals: 1.
+	self assert: queue nextOrNil equals: 2.
+	self assert: queue nextOrNil isNil'.
+
+add value: #AtomicSharedQueueTest value: #testPeekDoesNotClearSignalForNewItem value: 'tests'
+	value:
+'testPeekDoesNotClearSignalForNewItem
+	"Pause the reader before its wait. Let peek see an empty queue before the writer adds the item."
+
+	| queue reader peeker result done |
+
+	queue := AtomicSharedQueue new.
+	result := nil.
+	done := Semaphore new.
+	reader := [ result := queue next. done signal ] newProcess.
+	peeker := [ queue peek ] newProcess priority: Processor activePriority + 1.
+	[
+		self step: reader untilEntering: #waitForNewItems.
+		self step: peeker untilEntering: #isCircular.
+		self step: peeker untilEntering: #peek.
+		queue nextPut: 1.
+		peeker resume.
+		reader resume.
+		self deny: (done waitTimeoutMilliseconds: 2000).
+		self assert: result equals: 1 ]
+		ensure: [ peeker terminate. reader terminate ]'.
+
+[ :source |
+	((Smalltalk globals at: #AtomicSharedQueueTest) includesSelector: #testQueueIsFreeAfterReaderIsTerminatedInARead)
+		ifTrue: [
+			fix value: #AtomicSharedQueueTest value: #testQueueIsFreeAfterReaderIsTerminatedInARead
+				value: [ :old | old includesSubstring: 'steps := 0' ]
+				value: source ]
+		ifFalse: [ add value: #AtomicSharedQueueTest value: #testQueueIsFreeAfterReaderIsTerminatedInARead value: 'tests' value: source ]
+] value:
+'testQueueIsFreeAfterReaderIsTerminatedInARead
+	"If a reader stops during the scan, the next reader must be able to read a new item."
+
+	| queue reader |
+
+	queue := self queueWithRemovedItem.
+	reader := [ queue next ] newProcess.
+	[
+		self step: reader untilEntering: #signalNoMoreItems.
+		self assert: queue dummy isCircular ]
+		ensure: [ reader terminate ].
+	self deny: queue dummy isCircular.
+	queue nextPut: 2.
+	self assert: queue nextOrNil equals: 2'.
+
+[ :source |
+	((Smalltalk globals at: #AtomicSharedQueueTest) includesSelector: #testReaderGetsItemThatCameWhileItResetTheSignals)
+		ifTrue: [
+			fix value: #AtomicSharedQueueTest value: #testReaderGetsItemThatCameWhileItResetTheSignals
+				value: [ :old | old includesSubstring: 'steps := 0' ]
+				value: source ]
+		ifFalse: [ add value: #AtomicSharedQueueTest value: #testReaderGetsItemThatCameWhileItResetTheSignals value: 'tests' value: source ]
+] value:
+'testReaderGetsItemThatCameWhileItResetTheSignals
+	"A writer adds an item just before the reader resets the signals."
+
+	| queue reader result done |
+
+	queue := self queueWithRemovedItem.
+	result := nil.
+	done := Semaphore new.
+	reader := [ result := queue next. done signal ] newProcess.
+	[
+		self step: reader untilEntering: #signalNoMoreItems.
+		queue nextPut: 2.
+		reader resume.
+		self deny: (done waitTimeoutMilliseconds: 2000).
 		self assert: result equals: 2 ]
 		ensure: [ reader terminate ]'.
 
-add value: #AtomicSharedQueueTest value: #testQueueIsFreeAfterReaderIsTerminatedInARead value: 'tests'
-	value:
-'testQueueIsFreeAfterReaderIsTerminatedInARead
-	"A reader is terminated while it has the lock of the queue.  The queue must be free after that, and the item must still be there."
+[ :source |
+	((Smalltalk globals at: #AtomicSharedQueueTest) includesSelector: #testSecondReaderGetsItemWhenFirstReaderHadTheLock)
+		ifTrue: [
+			fix value: #AtomicSharedQueueTest value: #testSecondReaderGetsItemWhenFirstReaderHadTheLock
+				value: [ :old | old includesSubstring: 'steps := 0' ]
+				value: source ]
+		ifFalse: [ add value: #AtomicSharedQueueTest value: #testSecondReaderGetsItemWhenFirstReaderHadTheLock value: 'tests' value: source ]
+] value:
+'testSecondReaderGetsItemWhenFirstReaderHadTheLock
 
-	| queue reader steps |
+	| queue first result done |
+
+	queue := AtomicSharedQueue new.
+	queue nextPut: 1; nextPut: 2.
+	result := nil.
+	done := Semaphore new.
+	first := [ result := queue next. done signal ] newProcess.
+	[
+		self step: first until: [ queue dummy isCircular ].
+		self assertReaderGets: 2 from: queue after: [ first resume ].
+		self deny: (done waitTimeoutMilliseconds: 2000).
+		self assert: result equals: 1 ]
+		ensure: [ first terminate ]'.
+
+add value: #AtomicSharedQueueTest value: #testWaitingReaderGetsItemWhenFlushLeavesIt value: 'tests'
+	value:
+'testWaitingReaderGetsItemWhenFlushLeavesIt
+
+	| queue gate flush |
+
 	queue := AtomicSharedQueue new.
 	queue nextPut: 1.
-	reader := [ queue next ] newProcess.
-	steps := 0.
-	[ (queue dummy isCircular and: [ reader suspendedContext selector == #object: ]) or: [ steps > 5000 ] ]
-		whileFalse: [ reader step. steps := steps + 1 ].
-	self assert: queue dummy isCircular.
-	self assert: reader suspendedContext selector equals: #object:.
-	reader terminate.
-	self assert: queue nextOrNil equals: 1'.
+	gate := Semaphore new.
+	flush := [ queue flushAllSuchThat: [ :each | gate wait. false ] ] forkAt: Processor activePriority + 1.
+	[
+		self assert: queue dummy isCircular.
+		self assertReaderGets: 1 from: queue after: [ gate signal ] ]
+		ensure: [ flush terminate ]'.
+
+add value: #AtomicSharedQueueTest value: #testWaitingReaderGetsItemWhenOtherReaderFindsNothing value: 'tests'
+	value:
+'testWaitingReaderGetsItemWhenOtherReaderFindsNothing
+
+	| queue other |
+
+	queue := self queueWithRemovedItem.
+	other := [ queue nextOrNil ] newProcess.
+	[
+		self assertReaderGets: 2 from: queue after: [
+			self step: other untilEntering: #signalNoMoreItems.
+			queue nextPut: 2.
+			other resume ] ]
+		ensure: [ other terminate ]'.
+
+add value: #AtomicSharedQueueTest value: #testWaitingReaderGetsItemWhenOtherReaderIsTerminated value: 'tests'
+	value:
+'testWaitingReaderGetsItemWhenOtherReaderIsTerminated
+
+	| queue other |
+
+	queue := self queueWithRemovedItem.
+	other := [ queue next ] newProcess.
+	[
+		self assertReaderGets: 2 from: queue after: [
+			self step: other untilEntering: #signalNoMoreItems.
+			queue nextPut: 2.
+			other terminate ] ]
+		ensure: [ other terminate ]'.
+
+add value: #AtomicSharedQueueTest value: #testWaitingReaderGetsItemWhenSearchIsTerminatedDuringReset value: 'tests'
+	value:
+'testWaitingReaderGetsItemWhenSearchIsTerminatedDuringReset
+
+	| queue search |
+
+	queue := self queueWithRemovedItem.
+	search := [ queue nextOrNilSuchThat: [ :each | false ] ] newProcess.
+	[
+		self assertReaderGets: 2 from: queue after: [
+			self step: search untilEntering: #signalNoMoreItems.
+			queue nextPut: 2.
+			search terminate ] ]
+		ensure: [ search terminate ]'.
+
+add value: #AtomicSharedQueueTest value: #testWaitingReaderGetsItemWhenSearchMatchesNothing value: 'tests'
+	value:
+'testWaitingReaderGetsItemWhenSearchMatchesNothing
+
+	| queue gate search |
+
+	queue := AtomicSharedQueue new.
+	queue nextPut: 1.
+	gate := Semaphore new.
+	search := [ queue nextOrNilSuchThat: [ :each | gate wait. false ] ] forkAt: Processor activePriority + 1.
+	[
+		self assert: queue dummy isCircular.
+		self assertReaderGets: 1 from: queue after: [ gate signal ] ]
+		ensure: [ search terminate ]'.
+
+add value: #AtomicSharedQueueTest value: #testWaitingReaderGetsItemWhenSelectiveFlushStopsAfterPredicate value: 'tests'
+	value:
+'testWaitingReaderGetsItemWhenSelectiveFlushStopsAfterPredicate
+
+	| queue flush |
+
+	queue := AtomicSharedQueue new.
+	queue nextPut: 1.
+	flush := [ queue flushAllSuchThat: [ :each | false ] ] newProcess.
+	[
+		self step: flush untilEntering: #isCircular.
+		self assert: queue dummy isCircular.
+		self assertReaderGets: 1 from: queue after: [ flush terminate ] ]
+		ensure: [ flush terminate ]'.
+
+add value: #AtomicSharedQueueTest value: #testWaitingReaderGetsNextItemWhenFlushIsTerminated value: 'tests'
+	value:
+'testWaitingReaderGetsNextItemWhenFlushIsTerminated
+	"The flush block received the first item. Only the second item must remain."
+
+	| queue gate flush |
+
+	queue := AtomicSharedQueue new.
+	queue nextPut: 1; nextPut: 2.
+	gate := Semaphore new.
+	flush := [ queue flush: [ :each | gate wait ] ] forkAt: Processor activePriority + 1.
+	[
+		self assert: queue dummy isCircular.
+		self assertReaderGets: 2 from: queue after: [ flush terminate ] ]
+		ensure: [ flush terminate ]'.
 !
 
 "=== 28-simple-formatter-comments.st ==="
@@ -5004,7 +5342,8 @@ F3. formatStatementCommentsFor: prints all comments of the statement subtree, so
 F4. formatBlock:, formatArray:, formatCommentsFor: print the own comments of a block or a brace array after the opening bracket, sorted by position.
 F5. privateFormatMethodPatternMonoLineFor: prints the comments of each pattern argument.
 F6. OCCodeSnippet>>simpleFormattedCode and OCCodeSnippet class>>simpleFormattedCodes: the expected text of the simple formatter, formattedCode where the two formatters agree.
-F7. The test reads simpleFormattedCode. The skip of the group goes."
+F7. The test reads simpleFormattedCode. Remove the skip for the group.
+F8. In Pharo 15, Enlumineur changed the position of some comments. Keep the previous text for the simple formatter. Run the eight cases that Pharo now skips in badExpressions and badScanner."
 
 fix value: #OCSimpleFormatter value: #basicFormatCommentFor:
 	value: [ :source | source includesSubstring: 'nextPutAll: aComment contents;' ]
@@ -5107,11 +5446,21 @@ fix value: #OCSimpleFormatter value: #privateFormatMethodPatternMonoLineFor:
 		separatedBy: [ self space ]'.
 
 "The expected text of the simple formatter. The key is the snippet source without separators."
-add value: #'OCCodeSnippet class' value: #simpleFormattedCodes value: 'accessing' value:
+[ | expected |
+expected :=
 'simpleFormattedCodes
 
-	"Expected output of OCSimpleFormatter where it differs from formattedCode (the output of the Enlumineur formatter, which drops or moves comments). The key is the snippet source without separators. The simple formatter prints each comment one time, after the statement that holds it; a block and a brace array print their comments after the opening bracket."
+	"The expected text for OCSimpleFormatter can differ from the text for Enlumineur. The key omits separators."
 	^ Dictionary new
+		at: ''"a"1"b"."c"2"d"'' put: ''1. "a" "b" "c" 2 "d"'';
+		at: ''"a"["b"1"c"."d"2"e"]"f"'' put: ''[ "a" "b" "f" 1. "c" "d" 2 "e" ]'';
+		at: ''"a"["b":"c"x"d":"e"y"f"|"g"]"h"'' put: ''[ :x "a" "b" "c" "d" :y "e" "f" | "g" "h" ]'';
+		at: ''"a"["b"|"c"x"d"y"e"|"f"]"g"'' put: ''[ "a" "b" "g" | x "c" "d" y "e" | "f" ]'';
+		at: ''"a"|"b"x"c"|"d"x"e":="f"5"g"'' put: ''| x "a" "b" "c" | "d" x := 5 "e" "f" "g"'';
+		at: ''foo"a"<"b"bar"c">"d"<"e"baz"f">"g"'' put: ''foo "a" "b" "c" "d" "e" "f" "g" <bar> <baz>'';
+		at: ''foo"a"<"b"bar:"c"1"d"z:"e"2"f">"g"'' put: ''foo "a" "b" "c" "d" "e" "f" "g" <bar: 1 z: 2>'';
+		at: ''[(#("a"("b"###("c"###["d"]#["e"]["f"]))))]'' put: ''[ #( #( #( #[ ] #[ ] #''''['''' #'''']'''' ) ) ) "a" "b" "c" "d" "e" "f" ]'';
+		at: ''+1.-a.-1.-"A"1'' put: ''+ 1. - a. - 1. - 1 "A"'';
 		at: ''"com"1"ment"'' put: ''1 "com" "ment"'';
 		at: ''"a"1"b"max:"c"2"d"+"e"3"f"abs"g"'' put: ''1 max: 2 + 3 abs "a" "b" "c" "d" "e" "f" "g"'';
 		at: ''"a"("b"("c"1"d")"e")"f"'' put: ''1 "a" "b" "c" "d" "e" "f"'';
@@ -5128,11 +5477,15 @@ add value: #'OCCodeSnippet class' value: #simpleFormattedCodes value: 'accessing
 		at: ''#(#"A"##"B")'' put: ''#(# ##) "A" "B"'';
 		at: ''#(:="A"aa:="B":=="C"cc:=="D")'' put: ''#(#'''':='''' aa: #= #'''':='''' #= cc: #''''=='''') "A" "B" "C" "D"'';
 		yourself'.
+add value: #'OCCodeSnippet class' value: #simpleFormattedCodes value: 'accessing' value: expected.
+fix value: #'OCCodeSnippet class' value: #simpleFormattedCodes
+	value: [ :source | source includesSubstring: 'Expected output of OCSimpleFormatter where it differs from formattedCode' ]
+	value: expected ] value.
 
 add value: #OCCodeSnippet value: #simpleFormattedCode value: 'accessing' value:
 'simpleFormattedCode
 
-	"The expected output of OCSimpleFormatter: formattedCode, unless the two formatters differ."
+	"Use the common text where the two formatters agree."
 	^ self class simpleFormattedCodes
 		at: ((source ifNil: [ '''' ]) reject: #isSeparator)
 		ifAbsent: [ self formattedCode ]'.
@@ -5148,6 +5501,14 @@ fix value: #'OCCodeSnippet class' value: #badComments
 	value: (((OCCodeSnippet class >> #badComments) sourceCode
 		copyReplaceAll: 'skip: #testSimpleFormattedCode;' with: '')
 		copyReplaceAll: '"The simple one is too much broken"' with: '').
+
+
+#(badExpressions badScanner) do: [ :selector |
+	(OCCodeSnippet class includesSelector: selector) ifTrue: [
+		fix value: #'OCCodeSnippet class' value: selector
+			value: [ :source | source includesSubstring: 'skip: #testSimpleFormattedCode;' ]
+			value: ((OCCodeSnippet class >> selector) sourceCode
+				copyReplaceAll: 'skip: #testSimpleFormattedCode;' with: '') ] ].
 !
 
 "=== 29-code-importer-snippets.st ==="
@@ -5280,11 +5641,13 @@ add value: #TFUFFICallbackTest value: #sameThreadRunnerTakesCallbackFromOtherThr
 	^ (Smalltalk vm interpreterSourceVersion includesSubstring: ''iospharo'')
 		or: [ (OSEnvironment current at: ''PHARO_FFI_CALLBACK_FROM_OTHER_THREAD'' ifAbsent: [ nil ]) notNil ]'.
 
-fix value: #TFUFFICallbackTest value: #testCallbacksInOtherThread
-	value: [ :source | source includesSubstring: 'ffiLibrary = TFTestLibraryUsingSameThreadRunner ifTrue: [ ^ self skip ].' ]
-	value: ((TFUFFICallbackTest >> #testCallbacksInOtherThread) sourceCode
-		copyReplaceAll: 'ffiLibrary = TFTestLibraryUsingSameThreadRunner ifTrue: [ ^ self skip ].'
-		with: '(ffiLibrary = TFTestLibraryUsingSameThreadRunner and: [ self sameThreadRunnerTakesCallbackFromOtherThread not ]) ifTrue: [ ^ self skip ].').
+(resolve value: #TFUFFICallbackTest) ifNotNil: [ :testClass |
+	(testClass includesSelector: #testCallbacksInOtherThread) ifTrue: [
+		fix value: #TFUFFICallbackTest value: #testCallbacksInOtherThread
+			value: [ :source | source includesSubstring: 'ffiLibrary = TFTestLibraryUsingSameThreadRunner ifTrue: [ ^ self skip ].' ]
+			value: ((testClass >> #testCallbacksInOtherThread) sourceCode
+				copyReplaceAll: 'ffiLibrary = TFTestLibraryUsingSameThreadRunner ifTrue: [ ^ self skip ].'
+				with: '(ffiLibrary = TFTestLibraryUsingSameThreadRunner and: [ self sameThreadRunnerTakesCallbackFromOtherThread not ]) ifTrue: [ ^ self skip ].') ] ].
 !
 
 "=== 31-rename-class-changes.st ==="
@@ -6310,7 +6673,21 @@ add := [ :clsName :sel :protocol :src | | cls |
 
  The repairs: #loadWithLoader: sends #timeStamp, the accessor that computes the stamp;
  #basicLoad reads the stamps of the method definitions before it defers the flush, so
- the accessor answers the stamp that the definition cached."
+ the accessor answers the stamp that the definition cached. If an earlier read
+ returned an empty stamp, #timeStamp must try again after the flush."
+
+fix value: #MCMethodDefinition value: #timeStamp
+	value: [ :src | src includesSubstring: 'timeStamp := SourcesManager current timeStampAt: pointer' ]
+	value: 'timeStamp
+	"During a deferred flush, the sources manager can return an empty stamp.
+	Cache only a nonempty stamp so that the next read can try again."
+
+	^ timeStamp ifNil: [
+		  sourcePointer ifNotNil: [ :pointer |
+			  | stamp |
+			  stamp := SourcesManager current timeStampAt: pointer.
+			  stamp isNotEmpty ifTrue: [ timeStamp := stamp ].
+			  stamp ] ]'.
 
 fix value: #MCMethodDefinition value: #loadWithLoader:
 	value: [ :src | src includesSubstring: 'changeStamp: timeStamp;' ]
@@ -6394,6 +6771,37 @@ add := [ :clsName :sel :protocol :src | | cls |
 				copyReplaceAll: selection with: selection, '
 		(previewContainer notNil and: [ previous ~~ resultList selectedItem ])
 			ifTrue: [ self showPreview: resultList selectedItem ] ] value.') ] ].
+
+"NewTools now waits for the end of a search and has no updating variable.
+Only suppress the preview listener. Other selection listeners still run."
+(resolve value: #StSpotter) ifNotNil: [ :cls | | panel update listener replace normalized |
+	panel := cls compiledMethodAt: #addPreviewPanelTo: ifAbsent: [ nil ].
+	update := cls compiledMethodAt: #queuedUpdateResultList ifAbsent: [ nil ].
+	normalized := [ :text | text withLineEndings: String cr ].
+	listener := 'self showPreview: selection selectedItem'.
+	replace := normalized value: 'resultList presenters: presenters.
+	selectedPresenter ifNotNil: [ resultList selectItem: selectedPresenter ]'.
+	(panel notNil and: [ update notNil and: [
+		(panel sourceCode includesSubstring: listener) and: [
+		(panel sourceCode includesSubstring: '#updatingSpotterResults') not and: [
+		(update sourceCode includesSubstring: 'self model isSearchFinished') and: [
+		(normalized value: update sourceCode) includesSubstring: replace ] ] ] ] ]) ifTrue: [
+		fix value: #StSpotter value: #addPreviewPanelTo:
+			value: [ :source | source includesSubstring: listener ]
+			value: (panel sourceCode copyReplaceAll: listener with:
+				'(self propertyAt: #updatingSpotterResults ifAbsent: [ false ])
+			ifFalse: [ self showPreview: selection selectedItem ]').
+		fix value: #StSpotter value: #queuedUpdateResultList
+			value: [ :source | (normalized value: source) includesSubstring: replace ]
+			value: ((normalized value: update sourceCode) copyReplaceAll: replace with:
+				'[ | previous |
+	previous := resultList selectedItem.
+	self propertyAt: #updatingSpotterResults put: true.
+	[ resultList presenters: presenters.
+	  selectedPresenter ifNotNil: [ resultList selectItem: selectedPresenter ] ]
+		ensure: [ self removeProperty: #updatingSpotterResults ].
+	(previewContainer notNil and: [ previous ~~ resultList selectedItem ])
+		ifTrue: [ self showPreview: resultList selectedItem ] ] value') ] ].
 !
 
 "=== 40-udp-broadcast.st ==="
@@ -6570,10 +6978,232 @@ fix value: #ProcessMonitorTestService value: #allowRunningProcessesToFinish
 		Processor yield.
 		remaining := running reject: [ :each | each isTerminated ].
 		remaining size = running size ifTrue: [
-			(remaining anySatisfy: [ :each | each state = #ready ])
+			(remaining anySatisfy: [ :each | (each respondsTo: #state) and: [ each state = #ready ] ])
 				ifFalse: [ ^ self ].
 			Processor yield.
 			remaining := remaining reject: [ :each | each isTerminated ].
 			remaining size = running size ifTrue: [ ^ self ] ].
 		running := remaining ]'.
+!
+
+"=== 43-heap-storage.st ==="
+"00-header.st -- the helper blocks for the entries files of this directory.
+ scripts/gen-image-fixes.py puts this header in front of each entries file,
+ so an entries file holds entries only.
+
+ fix value: #Class value: #selector value: [ :source | <true when the defect
+     is in the current source> ] value: '<new source of the method>'.
+   Replaces one existing method.  Use #'Foo class' as the class symbol for a
+   class-side method.
+ add value: #Class value: #selector value: '<protocol>' value: '<source>'.
+   Compiles a method that the class does not have yet.
+ Each entry prints one line: FIXED, ADDED or SKIP with the reason."
+| fix add resolve |
+resolve := [ :clsName | | base |
+	(clsName endsWith: ' class')
+		ifTrue: [ base := Smalltalk globals at: (clsName allButLast: 6) asSymbol ifAbsent: [ nil ]. base ifNotNil: [ base class ] ]
+		ifFalse: [ Smalltalk globals at: clsName asSymbol ifAbsent: [ nil ] ] ].
+fix := [ :clsName :sel :guard :src | | cls |
+	cls := resolve value: clsName.
+	(cls notNil and: [ cls includesSelector: sel ])
+		ifFalse: [ Stdio stdout nextPutAll: 'SKIP ', clsName, '>>', sel, ' (absent)'; lf; flush ]
+		ifTrue: [
+			(guard value: (cls >> sel) sourceCode)
+				ifFalse: [ Stdio stdout nextPutAll: 'SKIP ', clsName, '>>', sel, ' (defect not present)'; lf; flush ]
+				ifTrue: [
+					cls compile: src classified: (cls >> sel) protocolName.
+					Stdio stdout nextPutAll: 'FIXED ', clsName, '>>', sel; lf; flush ] ] ].
+add := [ :clsName :sel :protocol :src | | cls |
+	cls := resolve value: clsName.
+	cls
+		ifNil: [ Stdio stdout nextPutAll: 'SKIP ', clsName, '>>', sel, ' (class absent)'; lf; flush ]
+		ifNotNil: [
+			(cls includesSelector: sel)
+				ifTrue: [ Stdio stdout nextPutAll: 'SKIP ', clsName, '>>', sel, ' (already present)'; lf; flush ]
+				ifFalse: [
+					cls compile: src classified: protocol.
+					Stdio stdout nextPutAll: 'ADDED ', clsName, '>>', sel; lf; flush ] ] ].
+
+"Heap keeps the live elements in the first tally slots. It rejects public
+indexed access. Use its array to merge and check those elements."
+
+fix value: #Heap value: #growTo:
+	value: [ :source | source includesSubstring: 'replaceFrom: 1 to: array size with: array' ]
+	value:
+'growTo: newSize
+	| newArray |
+	newArray := Array new: (newSize max: tally).
+	newArray replaceFrom: 1 to: tally with: array startingAt: 1.
+	array := newArray'.
+
+fix value: #Heap value: #mergeFirst:middle:last:into:by:
+	value: [ :source | source includesSubstring: 'val1 := self at: i1' ]
+	value:
+'mergeFirst: first middle: middle last: last into: dst by: aBlock
+	| target |
+	target := (dst isKindOf: Heap) ifTrue: [ dst array ] ifFalse: [ dst ].
+	array mergeFirst: first middle: middle last: last into: target by: aBlock'.
+
+fix value: #Heap value: #sort:
+	value: [ :source | (source includesSubstring: 'mergeSortFrom: 1') and: [
+		(source includesSubstring: 'sortBlock :=') not ] ]
+	value:
+'sort: aSortBlock
+	| order |
+	order := aSortBlock ifNil: [ self defaultSortBlock ].
+	self mergeSortFrom: 1 to: tally by: order.
+	sortBlock := order.
+	indexUpdateBlock ifNotNil: [
+		1 to: tally do: [ :index | self updateObjectIndex: index ] ]'.
+
+fix value: #Heap value: #sorted:
+	value: [ :source | source includesSubstring: 'self copy sort: aSortBlockOrNil' ]
+	value:
+'sorted: aSortBlockOrNil
+	"Do not report positions in the copy to the owner of the original heap."
+	^ self copy
+		indexUpdateBlock: nil;
+		sort: aSortBlockOrNil'.
+
+fix value: #Heap value: #isSorted
+	value: [ :source | source includesSubstring: 'elm := self at: index' ]
+	value:
+'isSorted
+	^ self isSortedBy: self defaultSortBlock'.
+
+fix value: #Heap value: #isSortedBy:
+	value: [ :source | source includesSubstring: 'elm := self at: index' ]
+	value:
+'isSortedBy: aBlock
+	2 to: tally do: [ :index |
+		(aBlock value: (array at: index - 1) value: (array at: index))
+			ifFalse: [ ^ false ] ].
+	^ true'.
+
+add value: #HeapTest value: #testTrimSpareCapacityAndGrow value: 'tests' value:
+'testTrimSpareCapacityAndGrow
+	| heap |
+	heap := Heap new: 12.
+	heap trim.
+	self assert: heap array isEmpty.
+	heap addAll: #(5 3 7).
+	heap trim.
+	self assert: heap array size equals: 3.
+	heap add: 2.
+	self assert: ((1 to: 4) collect: [ :i | heap removeFirst ]) asArray equals: #(2 3 5 7)'.
+
+add value: #HeapTest value: #testSortPreservesHeapOrder value: 'tests' value:
+'testSortPreservesHeapOrder
+	| heap order |
+	heap := Heap new: 12.
+	heap addAll: #(1 5 2 5 4).
+	self deny: heap isSorted.
+	order := [ :a :b | a >= b ].
+	heap sort: order.
+	self assert: (heap isSortedBy: order).
+	self assert: heap asArray equals: #(5 5 4 2 1).
+	heap add: 6.
+	self assert: ((1 to: 6) collect: [ :i | heap removeFirst ]) asArray equals: #(6 5 5 4 2 1)'.
+
+add value: #HeapTest value: #testSortedCopyDoesNotChangeIndexes value: 'tests' value:
+'testSortedCopyDoesNotChangeIndexes
+	| heap indexes sorted |
+	heap := Heap withAll: #(1 4 2).
+	indexes := Dictionary new.
+	heap indexUpdateBlock: [ :item :index | indexes at: item put: index ].
+	sorted := heap sorted: [ :a :b | a >= b ].
+	self assert: sorted asArray equals: #(4 2 1).
+	self assert: heap first equals: 1.
+	self assert: indexes isEmpty.
+	heap sort.
+	self assert: heap isSorted.
+	self assert: (indexes at: 4) equals: 3.
+	self assert: (indexes at: 2) equals: 2.
+	self assert: (indexes at: 1) equals: 1'.
+
+add value: #HeapTest value: #testMergeHeapRangesIntoArray value: 'tests' value:
+'testMergeHeapRangesIntoArray
+	| heap output |
+	heap := Heap new: 8.
+	heap addAll: #(1 5 2 6).
+	output := Array new: 4.
+	heap mergeFirst: 1 middle: 2 last: 4 into: output by: [ :a :b | a <= b ].
+	self assert: output equals: #(1 2 5 6).
+	self should: [ heap at: 1 ] raise: ShouldNotImplement'.
+!
+
+"=== 44-calypso-expected-failure.st ==="
+"00-header.st -- the helper blocks for the entries files of this directory.
+ scripts/gen-image-fixes.py puts this header in front of each entries file,
+ so an entries file holds entries only.
+
+ fix value: #Class value: #selector value: [ :source | <true when the defect
+     is in the current source> ] value: '<new source of the method>'.
+   Replaces one existing method.  Use #'Foo class' as the class symbol for a
+   class-side method.
+ add value: #Class value: #selector value: '<protocol>' value: '<source>'.
+   Compiles a method that the class does not have yet.
+ Each entry prints one line: FIXED, ADDED or SKIP with the reason."
+| fix add resolve |
+resolve := [ :clsName | | base |
+	(clsName endsWith: ' class')
+		ifTrue: [ base := Smalltalk globals at: (clsName allButLast: 6) asSymbol ifAbsent: [ nil ]. base ifNotNil: [ base class ] ]
+		ifFalse: [ Smalltalk globals at: clsName asSymbol ifAbsent: [ nil ] ] ].
+fix := [ :clsName :sel :guard :src | | cls |
+	cls := resolve value: clsName.
+	(cls notNil and: [ cls includesSelector: sel ])
+		ifFalse: [ Stdio stdout nextPutAll: 'SKIP ', clsName, '>>', sel, ' (absent)'; lf; flush ]
+		ifTrue: [
+			(guard value: (cls >> sel) sourceCode)
+				ifFalse: [ Stdio stdout nextPutAll: 'SKIP ', clsName, '>>', sel, ' (defect not present)'; lf; flush ]
+				ifTrue: [
+					cls compile: src classified: (cls >> sel) protocolName.
+					Stdio stdout nextPutAll: 'FIXED ', clsName, '>>', sel; lf; flush ] ] ].
+add := [ :clsName :sel :protocol :src | | cls |
+	cls := resolve value: clsName.
+	cls
+		ifNil: [ Stdio stdout nextPutAll: 'SKIP ', clsName, '>>', sel, ' (class absent)'; lf; flush ]
+		ifNotNil: [
+			(cls includesSelector: sel)
+				ifTrue: [ Stdio stdout nextPutAll: 'SKIP ', clsName, '>>', sel, ' (already present)'; lf; flush ]
+				ifFalse: [
+					cls compile: src classified: protocol.
+					Stdio stdout nextPutAll: 'ADDED ', clsName, '>>', sel; lf; flush ] ] ].
+
+"Calypso needs a method with the expectedFailure pragma. As in SUnitTest,
+keep the example separate from the test that checks its behavior."
+
+(resolve value: #ClyTestedClassMockTest) ifNotNil: [ :mock |
+	(resolve value: #ClyExpectedFailedTestMethodsQueryTest) ifNotNil: [ :queries |
+		| original usesExample selectors |
+		original := [ :source |
+			(source includesSubstring: '<expectedFailure>') and: [
+				source includesSubstring: 'self assert: false description: ''it is example test with expected failure''' ] ].
+		usesExample := [ :source | source includesSubstring: 'ClyTestedClassMockTest >> #testExpectedFailure' ].
+		selectors := #(testCheckIfEmpty testFromTwoMethods testSelectsTestMethodWithExpectedFailurePragma).
+		"Check both classes before we change either one."
+		((mock includesSelector: #testExpectedFailure) and: [
+			(original value: (mock >> #testExpectedFailure) sourceCode) and: [
+			(mock canUnderstand: #expectedFailureExample) not and: [
+			selectors allSatisfy: [ :sel |
+				(queries includesSelector: sel) and: [ usesExample value: (queries >> sel) sourceCode ] ] ] ] ]) ifTrue: [
+			add value: mock name value: #expectedFailureExample value: 'private' value:
+'expectedFailureExample
+	<expectedFailure>
+	self fail: ''Calypso example failure'''.
+			fix value: mock name value: #testExpectedFailure value: original value:
+'testExpectedFailure
+
+	| example |
+	example := self class selector: #expectedFailureExample.
+	self deny: example shouldPass.
+	self
+		should: [ example performTest ]
+		raise: TestFailure
+		withExceptionDo: [ :failure |
+			self assert: failure messageText equals: ''Calypso example failure'' ]'.
+			selectors do: [ :sel |
+				fix value: queries name value: sel value: usesExample
+					value: ((queries >> sel) sourceCode
+						copyReplaceAll: 'testExpectedFailure' with: 'expectedFailureExample') ] ] ] ].
 !

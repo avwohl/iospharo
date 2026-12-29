@@ -1,0 +1,11 @@
+--- a/src/BaselineOfCarrefour/BaselineOfCarrefour.class.st
++++ b/src/BaselineOfCarrefour/BaselineOfCarrefour.class.st
+@@ -21,7 +21,7 @@
+ { #category : 'baselines' }
+ BaselineOfCarrefour >> customProjectAttributes [
+ 
+-	^ RPackageOrganizer default packages
++	^ Smalltalk organization packages
+ 		  detect: [ :package | package name = 'BaselineOfTinyLogger' ]
+ 		  ifFound: [ #(  ) ]
+ 		  ifNone: [ #( #NeedsTinyLogger ) ]

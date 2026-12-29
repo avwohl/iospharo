@@ -29,8 +29,8 @@ A. The six tests of CpCommunicatorTest were disabled with 'self skip.' (comment:
       (the code of CpCommunicator class>>newForOwner:) through a helper.
    6. All tests use port 1701.  A test that stops early left its ZnServer and its
       channels.  setUp and tearDown of the test class now stop them.
-B. Seven tests need the client environment and keep their skip, now with a reason
-   text: they cannot apply in a server image (proof in the .not-applicable.txt file).
+B. Seven tests need a client. The package runner starts CP-Node
+   and records the replies. A server by itself cannot run those tests.
 C. CpReadStreamExtensionTest>>testLookAheadAt asserts the index of before commit
    9f09c7f (2021).  That commit moved the index by one in ReadStream>>lookAheadAt:
    and in its callers, and did not change the test.  The test now uses the index of
@@ -628,3 +628,68 @@ fix value: #CpReadStreamExtensionTest value: #testLookAheadAt value: [ :source |
 	self assert: (readStream lookAheadAt: 1) isNil description: ''Look at second Character from end''.
 	self assert: (readStream lookAheadAt: -1) = $d description: ''Current at end''.
 	self assert: (readStream lookAheadAt: -2) = $l description: ''Previous at end'''.
+
+"Pharo 15 uses Sista bytecodes with a nonnegative header. The client
+still uses bit 30 to distinguish Sista from V3."
+(Smalltalk version beginsWith: 'Pharo15') ifTrue: [
+    fix value: #CpObjectEncoder value: #normalizeHeader:
+        value: [ :source | source includesSubstring: 'header < 0' ]
+        value: 'normalizeHeader: header
+    ^ (header bitAnd: 16r3FFFFFFF) bitOr: 16r40000000' ].
+
+"Check the replies from the corresponding CP-Node run. Keep the
+server checks active when the caller does not supply a client."
+(OSEnvironment current includesKey: 'PKG_CP_RESULTS') ifTrue: [
+
+add value: #'CpClientEnvironmentTest' value: #assertClientReply: value: 'private' value:
+'assertClientReply: index
+    | file replies |
+    file := (OSEnvironment current at: ''PKG_CP_RESULTS'') asFileReference.
+    replies := file contents lines.
+    self assert: replies size equals: 7.
+    self assert: (replies at: index) asInteger equals: index'.
+
+fix value: #'CpClientEnvironmentTest' value: #testInstallClass
+    value: [ :source | source includesSubstring: 'self skip:' ]
+    value: 'testInstallClass
+    self assertClientReply: 1'.
+
+fix value: #'CpClientEnvironmentTest' value: #testInstallMethod
+    value: [ :source | source includesSubstring: 'self skip:' ]
+    value: 'testInstallMethod
+    self assertClientReply: 2'.
+
+fix value: #'CpClientEnvironmentTest' value: #testInstallMethodWithClassVarAccess
+    value: [ :source | source includesSubstring: 'self skip:' ]
+    value: 'testInstallMethodWithClassVarAccess
+    self assertClientReply: 3'.
+
+fix value: #'CpClientEnvironmentTest' value: #testInstallMethodWithInstVarAccess
+    value: [ :source | source includesSubstring: 'self skip:' ]
+    value: 'testInstallMethodWithInstVarAccess
+    self assertClientReply: 4'.
+
+add value: #'CpEncodeDecodeObjectTest' value: #assertClientReply: value: 'private' value:
+'assertClientReply: index
+    | file replies |
+    file := (OSEnvironment current at: ''PKG_CP_RESULTS'') asFileReference.
+    replies := file contents lines.
+    self assert: replies size equals: 7.
+    self assert: (replies at: index) asInteger equals: index'.
+
+fix value: #'CpEncodeDecodeObjectTest' value: #testCompiledMethod
+    value: [ :source | source includesSubstring: 'self skip:' ]
+    value: 'testCompiledMethod
+    self assertClientReply: 5'.
+
+fix value: #'CpEncodeDecodeObjectTest' value: #testCompiledMethodWithAdditionalMethodState
+    value: [ :source | source includesSubstring: 'self skip:' ]
+    value: 'testCompiledMethodWithAdditionalMethodState
+    self assertClientReply: 6'.
+
+fix value: #'CpEncodeDecodeObjectTest' value: #testSortedCollection
+    value: [ :source | source includesSubstring: 'self skip:' ]
+    value: 'testSortedCollection
+    self assertClientReply: 7'.
+
+].

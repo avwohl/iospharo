@@ -22,3 +22,10 @@ fix value: #ParametrizedTestMatrix value: #addCase:
 		as: Array).
 
 	^ self'.
+
+"The image already expands each selector with its parameter matrix."
+(ParametrizedTestCase class includesSelector: #suiteForSelector:) ifTrue: [
+    fix value: #'ParametrizedTestCase class' value: #buildSuite
+        value: [ :source | source includesSubstring: 'expandMatrix' ]
+        value: 'buildSuite
+    ^ super buildSuite' ].

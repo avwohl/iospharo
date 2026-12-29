@@ -1763,11 +1763,13 @@ How to run one row again: `scripts/vmrun.sh pkgs --redo <outdir> <row>`.
     with copies of an older Pharo.  The copy of `allSlotsForBuilder:` leaves
     the slots of the superclass out.  Pharo 14 builds each class with that
     method, so a load of the file breaks the build of classes after it.
-- Repair (`patches/seandenigris-pharo-enhancements.patch`, for the owner of
-  the package): the baseline uses `PackageOrganizer default`, and the
+- The [original patch](../../scripts/pharo-bugs-site/site/proposals/package-seandenigris-pharo-enhancements.patch)
+  uses `PackageOrganizer default`, and the
   extension file of `TraitBuilderEnhancer` is gone (no code of the package
   uses its two methods).
-- Result: the load ends with no error, and 4 of 4 tests pass on the two VMs.
+- On 28 December, all four tests passed without the patch on ARM64 Cog
+  and on ARM64 and Intel iospharo. The runner now uses the
+  [upstream repair](review-2026-12-28.md#package-changes).
 
 ## CodeParadise (`ErikOnBike/CodeParadise`, row 121)
 

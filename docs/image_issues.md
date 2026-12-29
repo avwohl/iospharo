@@ -6,6 +6,79 @@ that we need to patch locally for our VM to work the same way as
 stock Cog.  See also `docs/vm-compat-bugs.md` for open VM-side defects, and
 `docs/deferred.md` for intentional platform gaps.
 
+## Pharo 15 build 360 (2026-12-28)
+
+**Calypso expected failure (44).** The full suite ran a deliberate
+failure as a test. Calypso needs the marked method to test its queries.
+The [local fix](../scripts/image-fixes/44-calypso-expected-failure.st)
+moves the example to `expectedFailureExample`. The query tests now look
+for that method. The original `testExpectedFailure` checks that SUnit
+expects the failure and that the example raises `TestFailure` with the
+correct message.
+
+The [Pharo 15 patch](upstream/2026-12-28/calypso-expected-failure.patch)
+applies to [revision 95eb971f8e](https://github.com/pharo-project/pharo/tree/95eb971f8e3d2229d29bcfa31282de1c0eaf7351).
+The 50 tests in the four affected classes passed on Pharo 13, 14 and 15.
+We tested each image on ARM64 Cog, both iospharo JITs and the ARM64
+interpreter. On Pharo 15, all 62 tests in the package passed on each VM.
+The test also detected a missing pragma, a missing failure, a different
+message and an error in place of the failure.
+
+The [December review](upstream/review-2026-12-28.md) covers the new
+formatter expectations, deferred time stamps, typed stores and Spotter.
+With fixes 28 and 29, all 353 snippets passed both the formatter test
+and the importer test. The older counts below refer to earlier images.
+
+## Soogle packages on Pharo 15 build 355 (2026-12-26)
+
+**FFI callbacks (30).** A package can load a different version of the FFI
+tests. In that case, the image can lack the test class or its callback method.
+Check both before reading the source of the method. Keep the existing check
+for VMs that can safely run a callback from another thread.
+
+**Process monitor (42).** FAST registers a `MockCleaningProcessHook`.
+It supports `isTerminated` but does not implement `state`. A request for
+its state caused an error during test cleanup. Check for that method before
+looking for a process in the ready state. Keep the extra yield for ready
+processes.
+
+**Heap storage (43).** PharoAIActions exposed two errors in the image.
+`Heap>>trim` asks for a smaller array. The old code copied all slots
+into that array, including the unused slots. Copy only the live elements.
+The sort and order checks used `at:`, which a heap rejects. Merge the
+two ranges in the internal arrays. Use the same order for later insertions.
+When a sort changes element positions, update the index of each element.
+An independent copy must not report its positions to the original owner.
+
+Four `HeapTest` cases check these operations. The package tests now use
+`asArray` for an independent copy and check both possible results for the
+order predicates. They still check that direct indexed access raises
+`ShouldNotImplement`.
+
+## AtomicSharedQueue and TaskIt on Pharo 15 build 355 (2026-12-26)
+
+**Queue repair (27).** A reader can use a signal while another process
+holds the queue lock. The reader then waits again. If the other process
+leaves an item in the queue, it must wake a reader when it releases the lock.
+
+The repair covers reads, searches and both types of flush. It also
+restores the queue link if a process stops during a scan. A read-only
+`peek` no longer clears signals.
+
+The nine new tests in `AtomicSharedQueueTest` failed on
+[`c5a2b51` in PR #20569](https://github.com/pharo-project/pharo/pull/20569/commits/c5a2b511a64ef35490ac1ba2a44894de22760a5e).
+Three cases came from [Stéphane Ducasse’s review](https://github.com/pharo-project/pharo/pull/20569#issuecomment-8002738571).
+With the revised queue code, all 13 tests passed 20 times on each VM on macOS arm64.
+
+**Worker repair (25).** A TaskIt worker can wait on a different semaphore
+while it owns a task. In a trace of a timeout, the pool stopped such a
+worker. The task queue was empty and unlocked. Only 90 of 100 tasks
+finished.
+
+The pool now checks the task queue semaphore and suspends the worker in
+one step. It also keeps the Pharo 15 check that prevents removal
+if the number of free workers equals the number of queued tasks.
+
 ## Pharo 15 build 257 on macOS (2026-12-13)
 
 The image preparation step applies these changes on both VMs. The source
@@ -530,7 +603,17 @@ The record of each repair (cause, fix and proof) is in `docs/upstream/pharo-imag
 | `34-znurl-query-order.st` | `ZnUrl>>equals:`, new `ZnUrlTest>>testEqualsWithQueryFieldsInAnotherOrder` | Two URLs with the same query fields in another order are equal in Pharo 13 and not equal in Pharo 14 | image code | section "Defects that the package run found" |
 | `35-taskit-andthen-order.st` | `TKTFuture>>andThen:`, `deploySuccess:`, `deployFailure:`, `onSuccessDo:`, `onFailureDo:`, `initialize`; 3 new tests of `TKTFutureTest` | The blocks of several `andThen:` sends to one future run in any order; a callback that one process registers while another process deploys the result can be lost | image code | section "Defects that the package run found" |
 | `37-znbuffered-build-guard.st` | `ZnBufferedReadWriteStreamTest>>testReadThenWrite`, `>>testWriteThenRead` | The guard `SystemVersion current build < 690` skips the two tests in each Pharo 15 build before 690: the build number starts again for each Pharo version | test | [pharo15-check.md](pharo15-check.md) |
-| `38-mc-load-keeps-method-stamp.st` | `MCMethodDefinition>>loadWithLoader:`, `MCPackageLoader>>basicLoad` | A Monticello load of a snapshot of the image installs each method with no stamp.  Two causes: the loader gives the method installer the instance variable `timeStamp`, which stays nil for a definition with a lazy stamp; and the load runs inside `deferFlushDuring:`, where `FilesSourcesManager>>timeStampAt:for:` answers `''`.  `MCStWriterTest` fails after `MCPackageTest` in one image (Pharo 14 and 15) | image code | [pharo15-check.md](pharo15-check.md) |
+| `38-mc-load-keeps-method-stamp.st` | `MCMethodDefinition>>loadWithLoader:`, `MCMethodDefinition>>timeStamp`, `MCPackageLoader>>basicLoad` | The loader can install a method without its time stamp. Read the stamp before the loader defers the flush. If a read returns an empty string during the delay, retry on the next call. See the [Pharo 15 tests](upstream/review-2026-12-28.md#image-tests). | image code | [pharo15-check.md](pharo15-check.md) |
+
+### Spotter preview updates on 28 December 2026
+
+The new Spotter waits for the search to finish. When it replaces the list,
+it clears the selection and then selects an item. Both events can request a
+preview. [Fix 39](../scripts/image-fixes/39-spotter-preview.st) now covers
+both versions of Spotter. It leaves other listeners active and requests
+a preview only if the final selection changes.
+The [regression test](upstream/2026-12-28/image-41-spotter-preview.patch)
+also checks an ordinary selection outside a list update.
 
 ### The code snippet skips (2026-11-17, repaired)
 

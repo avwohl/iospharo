@@ -116,8 +116,10 @@ escapeAnalyzer escapeAnalyze:
 self assert:
 	(escapeAnalyzer findVariableByNameSymbol: #project) escapeStatus.
 self assert:
-	(escapeAnalyzer findVariableByNameSymbol: #projectClassInstance)
-		escapeStatus'.
+    (escapeAnalyzer findVariableByNameSymbol:
+        (((MetacelloMonticelloLoader >> #loadProject:engine:) ast body temporaryNames includes: #projectClassInstance)
+            ifTrue: [ #projectClassInstance ]
+            ifFalse: [ #projectClass ])) escapeStatus'.
 
 fix value: #ReferencingTest value: #testInlinedCandidateReferences
 	value: [ :source | source includesSubstring: '1 halt' ]
@@ -153,10 +155,10 @@ objInliner
 	in: method.
 self
 	assert: candidatesAssociatedWithTV first key
-	equals: (ASTAssignmentNode
-			 variable: (ASTVariableNode named: ''point1'')
-			 value: (ASTMessageNode
-					  receiver: (ASTVariableNode named: ''PointInlined'')
+	equals: (OCAssignmentNode
+			 variable: (OCVariableNode named: ''point1'')
+			 value: (OCMessageNode
+					  receiver: (OCVariableNode named: ''PointInlined'')
 					  selector: (OCSelectorNode value: #new)))'.
 
 fix value: #ObjectInliningTest value: #testInliningObjectPoint2
@@ -170,10 +172,10 @@ candidates := objInliner findCandidatesOf: method.
 candidatesAssociatedWithTV := candidates collect: [ :c | c -> (objInliner escapeAnalyzer  findVariableByNameSymbol:  c variable name) ].
 objInliner inlineRefactorCandidateObjects: candidatesAssociatedWithTV in: method.
 
-self assert: candidatesAssociatedWithTV first key equals: (ASTAssignmentNode
-		 variable: (ASTVariableNode named: ''point1'')
-		 value: (ASTMessageNode
-				  receiver: (ASTVariableNode named: ''PointInlined'')
+self assert: candidatesAssociatedWithTV first key equals: (OCAssignmentNode
+		 variable: (OCVariableNode named: ''point1'')
+		 value: (OCMessageNode
+				  receiver: (OCVariableNode named: ''PointInlined'')
 				  selector: (OCSelectorNode value: #new)))'.
 
 fix value: #ObjectInliningTest value: #testReturnedAssigment
@@ -185,10 +187,10 @@ objInliner allowedDepth: 8.
 candidates := objInliner findCandidatesOf:
 	              HGSimulator class >> #lint2000 .
 
-self assert: candidates first equals: (ASTAssignmentNode
-		 variable: (ASTVariableNode named: ''random'')
-		 value: (ASTMessageNode
-				  receiver: (ASTVariableNode named: ''Random'')
+self assert: candidates first equals: (OCAssignmentNode
+		 variable: (OCVariableNode named: ''random'')
+		 value: (OCMessageNode
+				  receiver: (OCVariableNode named: ''Random'')
 				  selector: (OCSelectorNode value: #new)))'.
 
 fix value: #EscapeAnalyzerVisitor value: #visitBlockNode:
@@ -703,7 +705,7 @@ fix value: #ObjectInlining value: #refactorOccurencesOf:
 
 		(astClone allChildren select: [ :e |
 			 e isVariable and: [ e name = tv name ] ]) do: [ :aCandidate |
-			aCandidate replaceWith: (ASTVariableNode named: ''self'').
+			aCandidate replaceWith: (OCVariableNode named: ''self'').
 			self refactorOccurencesOf: tv trackedVarsReferencingSelf ].
 
 		tv associatedMethod classBinding value compile: astClone asString ] ]'.
@@ -730,11 +732,11 @@ newNodes do: [ :newNode |
 	sequence := statement parent.
 	sequence addTemporaryNamed: tmpName.
 	sequence
-		addNode: (ASTAssignmentNode
-				 variable: (ASTVariableNode named: tmpName)
+		addNode: (OCAssignmentNode
+				 variable: (OCVariableNode named: tmpName)
 				 value: newNode copy)
 		before: statement.
-	newNode replaceWith: (ASTVariableNode named: tmpName) ].
+	newNode replaceWith: (OCVariableNode named: tmpName) ].
 astClone selector: #inlinedTmp_ , astClone selector.
 selector := aCompiledMethod methodClass
 	            compile: astClone newSource
@@ -767,3 +769,95 @@ candidatesAssociatedWithTV := candidates collect: [ :c | c -> (objInliner escape
 objInliner inlineRefactorCandidateObjects: candidatesAssociatedWithTV in: newMethod.
 "The method adds each of the objects to the simulator and returns the simulator: no object stays inside the method, so there is no candidate. The old test took the candidate point1 of the test for the method foo: of the fixture: HGSimulator class >> bouncingBalls has no variable point1 and no PointInlined."
 self assert: candidatesAssociatedWithTV isEmpty'.
+
+fix value: #'ObjectInlining' value: #mergeMethod:of:in:tv:
+    value: [ :source | source includesSubstring: 'ASTParseTreeRewriter' ]
+    value: (((resolve value: #'ObjectInlining') >> #mergeMethod:of:in:tv:) sourceCode
+        copyReplaceAll: 'ASTParseTreeRewriter' with: 'OCParseTreeRewriter').
+
+fix value: #'ObjectInlining' value: #inlineRefactorCandidateObjects:in:
+    value: [ :source | source includesSubstring: 'ASTVariableNode' ]
+    value: (((resolve value: #'ObjectInlining') >> #inlineRefactorCandidateObjects:in:) sourceCode
+        copyReplaceAll: 'ASTVariableNode' with: 'OCVariableNode').
+
+[ | selector original replacement |
+selector := #renamecallSitesOfAst:withArgument:inlinedTo:in:.
+original := (ObjectInlining >> selector) sourceCode.
+replacement := original.
+#(VariableNode MessageNode LiteralValueNode BlockNode SequenceNode ParseTreeRewriter) do: [ :name |
+    replacement := replacement copyReplaceAll: 'AST', name with: 'OC', name ].
+fix value: #ObjectInlining value: selector
+    value: [ :source | source ~= replacement ] value: replacement ] value.
+
+"Use the current AST query for variable names. Visit synchronous iteration blocks in the caller."
+
+fix value: #EscapeAnalyzerVisitor value: #blockReferencesTVs:
+    value: [ :src | src includesSubstring: ' references: ' ]
+    value: ((EscapeAnalyzerVisitor >> #blockReferencesTVs:) sourceCode copyReplaceAll: ' references: ' with: ' referencesVariableNamed: ').
+
+fix value: #EscapeAnalyzerVisitor value: #visitArrayNode:
+    value: [ :src | src includesSubstring: ' references: ' ]
+    value: ((EscapeAnalyzerVisitor >> #visitArrayNode:) sourceCode copyReplaceAll: ' references: ' with: ' referencesVariableNamed: ').
+
+add value: #'EscapeAnalyzerVisitor' value: #runsGraphBlockImmediately: value: 'private' value:
+'runsGraphBlockImmediately: node
+    | owner |
+    node arguments ifEmpty: [ ^ false ].
+    node arguments last isBlock ifFalse: [ ^ false ].
+    owner := context currentMethod methodClass.
+    "These graph operations enumerate their collections or query the node
+    dictionary. They do not store the block. Other sends need full analysis."
+    (owner == AIGraphAlgorithm and: [ node selector = #findNode:ifAbsent: ]) ifTrue: [
+        ^ node receiver isSelfVariable and: [ context currentMethod selector = #addNodeFor: ] ].
+    node selector = #do: ifFalse: [ ^ false ].
+    ^ (owner == AIGraphAlgorithm and: [
+        #(nodes: edges:from:to:weight:) includes: context currentMethod selector ]) or: [
+        owner == AIAstar and: [ context currentMethod selector = #run ] ]'.
+
+[ | source |
+    source := (EscapeAnalyzerVisitor >> #visitMessageNode:) sourceCode.
+    fix value: #EscapeAnalyzerVisitor value: #visitMessageNode:
+        value: [ :s | s includesSubstring: 'aMessageNode isInlined ifTrue:' ]
+        value: (source copyReplaceAll: 'aMessageNode isInlined ifTrue:' with: '(self runsGraphBlockImmediately: aMessageNode) ifTrue: [
+    self visitNode: aMessageNode receiver.
+    ^ self visitNode: aMessageNode arguments last body ].
+aMessageNode isInlined ifTrue:') ] value.
+
+fix value: #'EscapeTest' value: #testComplexWeighterGraph
+    value: [ :source | source includesSubstring: 'self skip.' ]
+    value: 'testComplexWeighterGraph
+	escapeAnalyzer allowedDepth: 10000.
+	escapeAnalyzer allowedWorklistSize: 10000.
+	escapeAnalyzer escapeAnalyze:
+		FixtureEscapeAnalysis >> #runComplexWeightedGraph2.
+	self deny:
+		(escapeAnalyzer findVariableByNameSymbol: #astar) escapeStatus.
+	self deny:
+		(escapeAnalyzer findVariableByNameSymbol: #graph) escapeStatus'.
+
+add value: #'EscapeAnalyzerVisitor' value: #allocationClassReturnedBy: value: 'private' value:
+'allocationClassReturnedBy: aMessage
+    | receiver target ast answer writes expression |
+    receiver := self findVariableByName: aMessage receiver.
+    (receiver isNil or: [ receiver hasType not ]) ifTrue: [ ^ nil ].
+    target := receiver type lookupSelector: aMessage selector.
+    target ifNil: [ ^ nil ].
+    ast := target ast.
+    (ast body statements isEmpty or: [ ast body statements last isReturn not ]) ifTrue: [ ^ nil ].
+    (ast allChildren count: #isReturn) = 1 ifFalse: [ ^ nil ].
+    answer := ast body statements last value.
+    (answer isVariable and: [ answer isTempVariable ]) ifFalse: [ ^ nil ].
+    writes := ast allChildren select: [ :node |
+        node isAssignment and: [ node variable variable = answer variable ] ].
+    (writes size = 1 and: [ writes first parent == ast body ]) ifFalse: [ ^ nil ].
+    expression := writes first value.
+    (self isAllocationMessage: expression) ifFalse: [ ^ nil ].
+    ^ Smalltalk globals at: expression receiver name ifAbsent: [ nil ]'.
+
+fix value: #EscapeAnalyzerVisitor value: #visitAssignmentNode:
+    value: [ :src | src includesSubstring: 'abstractVariable := self findVariableByName: aNode variable.' ]
+    value: ((EscapeAnalyzerVisitor >> #visitAssignmentNode:) sourceCode copyReplaceAll: 'abstractVariable := self findVariableByName: aNode variable.' with:
+        'abstractVariable := self findVariableByName: aNode variable.
+            aNode value isMessage ifTrue: [
+                (self allocationClassReturnedBy: aNode value) ifNotNil: [ :class |
+                    self setTypeOf: abstractVariable as: class ] ].').

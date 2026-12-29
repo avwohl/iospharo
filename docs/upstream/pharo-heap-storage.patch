@@ -1,0 +1,181 @@
+diff --git a/src/Collections-Sequenceable/Heap.class.st b/src/Collections-Sequenceable/Heap.class.st
+--- a/src/Collections-Sequenceable/Heap.class.st
++++ b/src/Collections-Sequenceable/Heap.class.st
+@@ -258,6 +258,6 @@
+ Heap >> growTo: newSize [
+-	"Grow to the requested size."
++
+ 	| newArray |
+ 	newArray := Array new: (newSize max: tally).
+-	newArray replaceFrom: 1 to: array size with: array startingAt: 1.
++	newArray replaceFrom: 1 to: tally with: array startingAt: 1.
+ 	array := newArray
+@@ -285,13 +285,12 @@
+ Heap >> isSorted [
+-	"Return true if the receiver is sorted by the given criterion.
+-	Optimization for isSortedBy: [:a :b | a <= b]."
+-
+-	| lastElm elm |
+-	self isEmpty ifTrue: [^ true].
+-	lastElm := self first.
+-	2 to: self size do:
+-		[:index |
+-		elm := self at: index.
+-		lastElm <= elm ifFalse: [^ false].
+-		lastElm := elm].
++
++	^ self isSortedBy: self defaultSortBlock
++]
++
++{ #category : 'sorting' }
++Heap >> isSortedBy: aBlock [
++
++	2 to: tally do: [ :index |
++		(aBlock value: (array at: index - 1) value: (array at: index))
++			ifFalse: [ ^ false ] ].
+ 	^ true
+@@ -300,41 +299,7 @@
+ { #category : 'sorting' }
+-Heap >> isSortedBy: aBlock [
+-	"Return true if the receiver is sorted by the given criterion."
+-
+-	| lastElm elm |
+-	self isEmpty ifTrue: [^ true].
+-	lastElm := self first.
+-	2 to: self size do:
+-		[:index |
+-		elm := self at: index.
+-		(aBlock value: lastElm value: elm) ifFalse: [^ false].
+-		lastElm := elm].
+-	^ true
+-]
+-
+-{ #category : 'sorting' }
+ Heap >> mergeFirst: first middle: middle last: last into: dst by: aBlock [
+-	"Private. Merge the sorted ranges [first..middle] and [middle+1..last]
+-	of the receiver into the range [first..last] of dst."
+-
+-	| i1 i2 val1 val2 out |
+-	i1 := first.
+-	i2 := middle + 1.
+-	val1 := self at: i1.
+-	val2 := self at: i2.
+-	out := first - 1.  "will be pre-incremented"
+-
+-	"select 'lower' half of the elements based on comparator"
+-	[(i1 <= middle) and: [i2 <= last]] whileTrue:
+-		[(aBlock value: val1 value: val2)
+-			ifTrue: [dst at: (out := out + 1) put: val1.
+-					val1 := self at: (i1 := i1 + 1)]
+-			ifFalse: [dst at: (out := out + 1) put: val2.
+-					i2 := i2 + 1.
+-					i2 <= last ifTrue: [val2 := self at: i2]]].
+-
+-	"copy the remaining elements"
+-	i1 <= middle
+-		ifTrue: [dst replaceFrom: out + 1 to: last with: self startingAt: i1]
+-		ifFalse: [dst replaceFrom: out + 1 to: last with: self startingAt: i2]
++
++	| target |
++	target := (dst isKindOf: Heap) ifTrue: [ dst array ] ifFalse: [ dst ].
++	array mergeFirst: first middle: middle last: last into: target by: aBlock
+ ]
+@@ -472,9 +437,9 @@
+ Heap >> sort: aSortBlock [
+-	"Sort this array using aSortBlock. The block should take two arguments
+-	and return true if the first element should preceed the second one."
+-
+-	self
+-		mergeSortFrom: 1
+-		to: self size
+-		by: aSortBlock
++
++	| order |
++	order := aSortBlock ifNil: [ self defaultSortBlock ].
++	self mergeSortFrom: 1 to: tally by: order.
++	sortBlock := order.
++	indexUpdateBlock ifNotNil: [
++		1 to: tally do: [ :index | self updateObjectIndex: index ] ]
+ ]
+@@ -502,8 +467,7 @@
+ Heap >> sorted: aSortBlockOrNil [
+-	"Return a new sequenceable collection which contains the same elements as self but its
+-elements are sorted by aSortBlockOrNil. The block should take two arguments and return true if
+-the first element should preceed the second one. If aSortBlock is nil then <= is used for
+-comparison."
+-
+-	^self copy sort: aSortBlockOrNil
++
++	"Do not report positions in the copy to the owner of the original heap."
++	^ self copy
++		indexUpdateBlock: nil;
++		sort: aSortBlockOrNil
+ ]
+diff --git a/src/Collections-Sequenceable-Tests/HeapTest.class.st b/src/Collections-Sequenceable-Tests/HeapTest.class.st
+--- a/src/Collections-Sequenceable-Tests/HeapTest.class.st
++++ b/src/Collections-Sequenceable-Tests/HeapTest.class.st
+@@ -545,2 +545,14 @@
+ { #category : 'tests - basic' }
++HeapTest >> testMergeHeapRangesIntoArray [
++
++	| heap output |
++	heap := Heap new: 8.
++	heap addAll: #(1 5 2 6).
++	output := Array new: 4.
++	heap mergeFirst: 1 middle: 2 last: 4 into: output by: [ :a :b | a <= b ].
++	self assert: output equals: #(1 2 5 6).
++	self should: [ heap at: 1 ] raise: ShouldNotImplement
++]
++
++{ #category : 'tests - basic' }
+ HeapTest >> testRemove [
+@@ -568,2 +580,49 @@
+ 
++{ #category : 'tests - basic' }
++HeapTest >> testSortPreservesHeapOrder [
++
++	| heap order |
++	heap := Heap new: 12.
++	heap addAll: #(1 5 2 5 4).
++	self deny: heap isSorted.
++	order := [ :a :b | a >= b ].
++	heap sort: order.
++	self assert: (heap isSortedBy: order).
++	self assert: heap asArray equals: #(5 5 4 2 1).
++	heap add: 6.
++	self assert: ((1 to: 6) collect: [ :i | heap removeFirst ]) asArray equals: #(6 5 5 4 2 1)
++]
++
++{ #category : 'tests - basic' }
++HeapTest >> testSortedCopyDoesNotChangeIndexes [
++
++	| heap indexes sorted |
++	heap := Heap withAll: #(1 4 2).
++	indexes := Dictionary new.
++	heap indexUpdateBlock: [ :item :index | indexes at: item put: index ].
++	sorted := heap sorted: [ :a :b | a >= b ].
++	self assert: sorted asArray equals: #(4 2 1).
++	self assert: heap first equals: 1.
++	self assert: indexes isEmpty.
++	heap sort.
++	self assert: heap isSorted.
++	self assert: (indexes at: 4) equals: 3.
++	self assert: (indexes at: 2) equals: 2.
++	self assert: (indexes at: 1) equals: 1
++]
++
++{ #category : 'tests - basic' }
++HeapTest >> testTrimSpareCapacityAndGrow [
++
++	| heap |
++	heap := Heap new: 12.
++	heap trim.
++	self assert: heap array isEmpty.
++	heap addAll: #(5 3 7).
++	heap trim.
++	self assert: heap array size equals: 3.
++	heap add: 2.
++	self assert: ((1 to: 4) collect: [ :i | heap removeFirst ]) asArray equals: #(2 3 5 7)
++]
++
+ { #category : 'parameters' }

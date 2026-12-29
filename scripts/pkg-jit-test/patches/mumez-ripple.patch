@@ -1,0 +1,12 @@
+diff --git a/src/BaselineOfRipple/BaselineOfRipple.class.st b/src/BaselineOfRipple/BaselineOfRipple.class.st
+--- a/src/BaselineOfRipple/BaselineOfRipple.class.st
++++ b/src/BaselineOfRipple/BaselineOfRipple.class.st
+@@ -53,7 +53,7 @@
+ 		baseline: 'ZincHTTPComponents'
+ 		with: [
+ 			spec
+-				repository: 'github://svenvc/zinc:83bb2cf95016cdc75cde3797b446f97b68b4780d/repository'; "The commit when Pharo 1.4 CI added & passed"
++				repository: 'github://svenvc/zinc/repository';
+ 				loads: #('WebSocket') ];
+ 		import: 'ZincHTTPComponents'
+ ]

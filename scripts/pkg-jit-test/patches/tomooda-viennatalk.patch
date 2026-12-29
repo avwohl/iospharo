@@ -1,0 +1,12 @@
+diff --git a/repository/ViennaTalk-Launcher-Core/ViennaLauncher.class.st b/repository/ViennaTalk-Launcher-Core/ViennaLauncher.class.st
+--- a/repository/ViennaTalk-Launcher-Core/ViennaLauncher.class.st
++++ b/repository/ViennaTalk-Launcher-Core/ViennaLauncher.class.st
+@@ -309,7 +309,7 @@
+ { #category : 'class initialization' }
+ ViennaLauncher class >> startUp [
+ 	FreeTypeFontProvider current updateFromSystem.
+-	self loadSettings.
++	(Smalltalk globals includesKey: #SettingBrowser) ifTrue: [ self loadSettings ].
+ 	(Smalltalk isInteractiveGraphic and: [ self isDeployed not ])
+ 		ifTrue: [ self open ]
+ ]

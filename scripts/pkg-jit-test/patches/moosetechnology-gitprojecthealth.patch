@@ -1,0 +1,22 @@
+diff --git a/src/BaselineOfGitLabHealth/BaselineOfGitLabHealth.class.st b/src/BaselineOfGitLabHealth/BaselineOfGitLabHealth.class.st
+--- a/src/BaselineOfGitLabHealth/BaselineOfGitLabHealth.class.st
++++ b/src/BaselineOfGitLabHealth/BaselineOfGitLabHealth.class.st
+@@ -33,6 +33,9 @@
+ { #category : #baselines }
+ BaselineOfGitLabHealth >> defineDependencies: spec [
+ 
++	spec
++		baseline: 'NeoCSV'
++		with: [ spec repository: 'github://svenvc/NeoCSV/repository' ].
+ 	spec
+ 		baseline: 'NeoJSON'
+ 		with: [ spec repository: 'github://svenvc/NeoJSON/repository' ].
+@@ -208,7 +211,7 @@
+ 	"model extension"
+ 	spec
+ 		package: 'GitLabHealth-Model-Analysis'
+-		with: [ spec requires: #( 'Voyage' 'AWS' ) ];
++		with: [ spec requires: #( 'Voyage' 'AWS' 'NeoCSV' ) ];
+ 		package: 'GitLabHealth-Model-Analysis-Tests'
+ 		with: [ spec requires: #( 'GitLabHealth-Model-Analysis' ) ];
+ 		package: 'GitLabHealth-Visualization';

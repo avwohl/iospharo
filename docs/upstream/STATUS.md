@@ -3,19 +3,20 @@
 This list tracks our submissions for the December 2026 review. Each proposal counts once, even if it has a companion PR.
 The links show the current review and merge status on GitHub. Other contributors’ PRs do not count as our submissions.
 
-[How to update this list](../../scripts/pharo-bugs-site/README.md#numbered-proposals)
+[Soogle repositories](#soogle-repositories) · [How to update this list](../../scripts/pharo-bugs-site/README.md#numbered-proposals)
 
 | Area | PR submitted | Issue only | Unsubmitted | Total |
 |---|---:|---:|---:|---:|
-| VM | 2 | 1 | 6 | 9 |
-| Image | 1 | 0 | 46 | 47 |
-| Package | 0 | 0 | 23 | 23 |
-| Total | 3 | 1 | 75 | 79 |
+| VM | 3 | 1 | 6 | 10 |
+| Pharo image | 1 | 0 | 47 | 48 |
+| Soogle repositories | 0 | 0 | 23 | 23 |
+| Total | 4 | 1 | 76 | 81 |
 
-## PR submitted (3)
+## PR submitted (4)
 
 | Proposal | Repository and notes |
 |---|---|
+| [VM 2 · Report bind and listen failures in SocketPlugin](../../scripts/pharo-bugs-site/site/proposals/vm-2-socket-listen-bind-result.txt) | [Submitted · PR #1261](https://github.com/pharo-project/pharo-vm/pull/1261)<br>The PR checks both TCP listen paths. The archived draft checks only the path that also binds the socket. The PR description includes two SUnit tests for Pharo 15. With the fix, all 75 tests in Network-Tests passed on macOS ARM64. |
 | [VM 7 · Handle callbacks from another thread in the same-thread runner](../../scripts/pharo-bugs-site/site/proposals/vm-7-cog-same-thread-runner-callback-from-other-thread.txt) | [Submitted · PR #1246](https://github.com/pharo-project/pharo-vm/pull/1246) |
 | [VM 8 · Preserve socket option values in SocketPlugin](../../scripts/pharo-bugs-site/site/proposals/vm-8-cog-socket-option-values.txt) | [Submitted · PR #1247](https://github.com/pharo-project/pharo-vm/pull/1247)<br>[Companion · PR #20714](https://github.com/pharo-project/pharo/pull/20714)<br>The companion PR moves the two socket tests to TCPSocketTest in Pharo 15. Remove the expectedFailure pragmas once the VM includes the fix. |
 | [Image 1 · Preserve wakeups for waiting AtomicSharedQueue readers](../../scripts/pharo-bugs-site/site/proposals/image-1-atomic-shared-queue-wakeups.txt) | [Submitted · PR #20569](https://github.com/pharo-project/pharo/pull/20569) |
@@ -26,16 +27,25 @@ The links show the current review and merge status on GitHub. Other contributors
 |---|---|
 | [VM 3 · Find the local IPv4 address across network interfaces](../../scripts/pharo-bugs-site/site/proposals/vm-3-socket-local-address-any-interface.txt) | [Reported · Issue #1257](https://github.com/pharo-project/pharo-vm/issues/1257)<br>We reported the IPv4 lookup bug. The patch is experimental. It can select the wrong interface when several are active. |
 
-## Unsubmitted (75)
+## Unsubmitted (76)
+
+### VM
 
 | Proposal | Repository and notes |
 |---|---|
 | [VM 1 · Apply the store check when Cogit follows a literal](../../scripts/pharo-bugs-site/site/proposals/vm-1-cogit-indexforselector-store-check.txt) | pharo-project/pharo-vm |
-| [VM 2 · Report bind and listen failures in SocketPlugin](../../scripts/pharo-bugs-site/site/proposals/vm-2-socket-listen-bind-result.txt) | pharo-project/pharo-vm |
 | [VM 4 · Signal low space when Spur cannot grow old space](../../scripts/pharo-bugs-site/site/proposals/vm-4-spur-low-space-before-limit.txt) | [Related PR by another contributor](https://github.com/pharo-project/pharo-vm/pull/1175) |
 | [VM 5 · Prevent typed stores from writing to read-only objects](../../scripts/pharo-bugs-site/site/proposals/vm-5-typed-stores-write-barrier.txt) | pharo-project/pharo-vm |
 | [VM 6 · Return the correct error for a missing named primitive](../../scripts/pharo-bugs-site/site/proposals/vm-6-cog-named-primitive-not-found.txt) | pharo-project/pharo-vm |
 | [VM 9 · Check buffers and file handles in NewFilePlugin](../../scripts/pharo-bugs-site/site/proposals/vm-9-cog-newfile-plugin-buffer-and-handle-checks.txt) | pharo-project/pharo-vm |
+| [VM 10 · Allow PEM certificates in the macOS SSL plugin](../../scripts/pharo-bugs-site/site/proposals/vm-10-cog-macos-openssl.txt) | pharo-project/pharo-vm<br>Experimental compatibility option. With the OpenSSL plugin, all 79 Teapot tests passed. This check does not establish a VM regression.<br>[Soogle row 89 · zeroflag/Teapot](../results/soogle-repairs-2026-12-26.tsv) |
+
+### Pharo image
+
+[pharo-project/pharo](https://github.com/pharo-project/pharo) (36) · [pharo-spec/NewTools](https://github.com/pharo-spec/NewTools) (5) · [pharo-spec/Spec](https://github.com/pharo-spec/Spec) (5) · [pharo-contributions/Geometry](https://github.com/pharo-contributions/Geometry) (1)
+
+| Proposal | Repository and notes |
+|---|---|
 | [Image 2 · Round fractional milliseconds up in Duration>>asDelay](../../scripts/pharo-bugs-site/site/proposals/image-2-duration-asdelay-rounds-up.txt) | pharo-project/pharo |
 | [Image 3 · Preserve method timestamps when Monticello loads code](../../scripts/pharo-bugs-site/site/proposals/image-3-mc-load-method-stamp.txt) | pharo-project/pharo |
 | [Image 4 · Handle saved settings that refer to removed instance variables](../../scripts/pharo-bugs-site/site/proposals/image-4-settings-ston-stale-variable.txt) | pharo-project/pharo |
@@ -70,7 +80,7 @@ The links show the current review and merge status on GitHub. Other contributors
 | [Image 33 · Review the removal order for object-specific metalinks](../../scripts/pharo-bugs-site/site/proposals/image-33-metalink-uninstall-order.txt) | pharo-project/pharo |
 | [Image 34 · Compare process identities in TaskIt runner tests](../../scripts/pharo-bugs-site/site/proposals/image-34-taskit-newprocess-runner-tests.txt) | pharo-project/pharo |
 | [Image 35 · Limit the Zinc buffered stream test guard to Pharo 7](../../scripts/pharo-bugs-site/site/proposals/image-35-znbuffered-build-guard.txt) | pharo-project/pharo |
-| [Image 36 · Allow worker processes to terminate before SUnit cleanup](../../scripts/pharo-bugs-site/site/proposals/image-36-process-monitor-yield.txt) | pharo-project/pharo |
+| [Image 36 · Allow worker processes to terminate before SUnit cleanup](../../scripts/pharo-bugs-site/site/proposals/image-36-process-monitor-yield.txt) | pharo-project/pharo<br>FAST uses a cleanup hook that does not implement state. The local image fix checks for this method first. All 57 FAST tests passed on each VM with other fixes in place. The earlier patch covers only the extra yield.<br>[Local image fix](../../scripts/image-fixes/42-process-monitor-yield.st)<br>[Soogle row 138 · moosetechnology/FAST](../results/soogle-repairs-2026-12-26.tsv) |
 | [Image 37 · Check the size and position of replacement windows](../../scripts/pharo-bugs-site/site/proposals/image-37-cavwindowstrategytest.txt) | pharo-spec/NewTools |
 | [Image 38 · Revisit debugger description and inspector tests](../../scripts/pharo-bugs-site/site/proposals/image-38-stdebugger-skips.txt) | pharo-spec/NewTools |
 | [Image 39 · Test the transcript window size with the inspector enabled](../../scripts/pharo-bugs-site/site/proposals/image-39-stobjecttranscriptpresentertest.txt) | pharo-spec/NewTools |
@@ -82,26 +92,37 @@ The links show the current review and merge status on GitHub. Other contributors
 | [Image 45 · Test selection and clearing in both tree adapters](../../scripts/pharo-bugs-site/site/proposals/image-45-sptree-selection-skips.txt) | pharo-spec/Spec |
 | [Image 46 · Revisit the expected failure for code presenter width](../../scripts/pharo-bugs-site/site/proposals/image-46-spec-code-width.txt) | pharo-spec/Spec |
 | [Image 47 · Find intersections between ellipses and arcs](../../scripts/pharo-bugs-site/site/proposals/image-47-geometry-intersections.txt) | pharo-contributions/Geometry |
-| [Package · alkalinan/pharo-openapi-generator](../../scripts/pharo-bugs-site/site/proposals/package-alkalinan-pharo-openapi-generator.txt) | The visitor test sends visit: to a mock that never dispatches to visitOpenAPI:, so it cannot check real traversal. |
-| [Package · ba-st-dependencies/Teapot](../../scripts/pharo-bugs-site/site/proposals/package-ba-st-dependencies-teapot.txt) | The baseline’s Teapot-Tests rule for recent Pharo releases stops at Pharo 13. |
-| [Package · ba-st/Buoy](../../scripts/pharo-bugs-site/site/proposals/package-ba-st-buoy.txt) | Buoy adds a global Symbol>>argumentCount extension just to check how many arguments a selector takes. |
-| [Package · ba-st/Kepler](../../scripts/pharo-bugs-site/site/proposals/package-ba-st-kepler.txt) | Subscription sends argumentCount to a selector that may lack that extension. |
-| [Package · ba-st/Launchpad](../../scripts/pharo-bugs-site/site/proposals/package-ba-st-launchpad.txt) | Launchpad uses subcommand and option methods removed in Pharo 14. |
-| [Package · ba-st/Stardust](../../scripts/pharo-bugs-site/site/proposals/package-ba-st-stardust.txt) | Validating a creation selector depends on the optional argumentCount extension. |
-| [Package · bouraqadi/PharoMisc](../../scripts/pharo-bugs-site/site/proposals/package-bouraqadi-pharomisc.txt) | Three baseline references point to the root of the pharo12 branch, above its Pharo sources. |
-| [Package · chicoary/PharoWiki](../../scripts/pharo-bugs-site/site/proposals/package-chicoary-pharowiki.txt) | The repository advertises FileTree metadata for sources stored in Tonel format. |
-| [Package · JavierLarre/pharo-test-analysis](../../scripts/pharo-bugs-site/site/proposals/package-javierlarre-pharo-test-analysis.txt) | The baseline omits a debugger dependency and refers to the wrong test package. |
-| [Package · KendrickOrg/kendrick](../../scripts/pharo-bugs-site/site/proposals/package-kendrickorg-kendrick.txt) | Kendrick-Core does not declare all the packages it needs to load. |
-| [Package · moosetechnology/Famix-Fortran](../../scripts/pharo-bugs-site/site/proposals/package-moosetechnology-famix-fortran.txt) | The Fortran UDT packages can load before their Fortran77 entities and generator. |
-| [Package · NathanFrund/blenny](../../scripts/pharo-bugs-site/site/proposals/package-nathanfrund-blenny.txt) | The baseline closes the configuration block before the Tests and Datastar groups. |
-| [Package · NathanFrund/Conduit](../../scripts/pharo-bugs-site/site/proposals/package-nathanfrund-conduit.txt) | The baseline asks for ConduitCore-Tests, but the package is named Conduit-Tests. |
-| [Package · omarabedelkader/HeuristicCompletion-Benchmarks](../../scripts/pharo-bugs-site/site/proposals/package-omarabedelkader-heuristiccompletion-benchmarks.txt) | The baseline comments out the test dependency and omits the model package. |
-| [Package · OpenSmock/Iconography](../../scripts/pharo-bugs-site/site/proposals/package-opensmock-iconography.txt) | Icon test cleanup can try to remove methods before the first export has created them. |
-| [Package · pharo-cig/pharo-cig](../../scripts/pharo-bugs-site/site/proposals/package-pharo-cig-pharo-cig.txt) | The binding models libclang’s CXString as an external object, losing the flags that travel with its data pointer. |
-| [Package · pharo-contributions/mutalk](../../scripts/pharo-bugs-site/site/proposals/package-pharo-contributions-mutalk.txt) | A deliberately recursive mutant can exhaust the heap before the fixture’s normal timeout. |
-| [Package · pharo-graphics/Alexandrie](../../scripts/pharo-bugs-site/site/proposals/package-pharo-graphics-alexandrie.txt) | Fixture cleanup can free FreeType faces and their library while Cairo still refers to them. |
-| [Package · reugalabf/OpenWeatherAPI4Pharo](../../scripts/pharo-bugs-site/site/proposals/package-reugalabf-openweatherapi4pharo.txt) | OpenWeatherMap tests use DatasetUtilities without declaring it in the baseline. |
-| [Package · seandenigris/Pharo-Enhancements](../../scripts/pharo-bugs-site/site/proposals/package-seandenigris-pharo-enhancements.txt) | Lepiter detection looks up packages through the obsolete RPackageOrganizer class. |
-| [Package · SmalltalkWeb/MyPrecious](../../scripts/pharo-bugs-site/site/proposals/package-smalltalkweb-myprecious.txt) | A short read after the peer disconnects can leave the receiver looping on a closed socket. |
-| [Package · terryc321/Pharo-Advent-Of-Code](../../scripts/pharo-bugs-site/site/proposals/package-terryc321-pharo-advent-of-code.txt) | The baseline requests a single AdventOfCode package, but the repository splits the code by year. |
-| [Package · unicompute/GemStone-Pharo-Bridge](../../scripts/pharo-bugs-site/site/proposals/package-unicompute-gemstone-pharo-bridge.txt) | The mock session cannot answer capability queries for native storage and materialization traversal. |
+| [Image 48 · Trim and sort heaps without invalid indexed access](../../scripts/pharo-bugs-site/site/proposals/image-48-heap-storage.txt) | pharo-project/pharo<br>All four new tests reproduced the errors on each VM. After the change, all 152 HeapTest cases passed on each VM.<br>[Soogle row 176 · kasperosterbye/PharoAIActions](../results/soogle-repairs-2026-12-26.tsv) |
+
+### Soogle repositories
+
+The [Soogle index](../../scripts/pharo-bugs-site/site/soogle.html) lists 200 projects and two dependencies.
+The [26 December review](../soogle-repairs-2026-12-26.md) covers 80 projects.
+The [test results](../results/soogle-repairs-2026-12-26.tsv) include local changes and retries.
+See Image 48 for Heap, Image 36 for ProcessMonitor and VM 10 for macOS SSL.
+
+| Proposal | Repository and notes |
+|---|---|
+| [Soogle · alkalinan/pharo-openapi-generator](../../scripts/pharo-bugs-site/site/proposals/package-alkalinan-pharo-openapi-generator.txt) | The visitor test sends visit: to a mock that never dispatches to visitOpenAPI:, so it cannot check real traversal. |
+| [Soogle · ba-st-dependencies/Teapot](../../scripts/pharo-bugs-site/site/proposals/package-ba-st-dependencies-teapot.txt) | Dependency only. We checked the source.<br>The baseline’s Teapot-Tests rule for recent Pharo releases stops at Pharo 13. |
+| [Soogle · ba-st/Buoy](../../scripts/pharo-bugs-site/site/proposals/package-ba-st-buoy.txt) | Buoy adds a global Symbol>>argumentCount extension just to check how many arguments a selector takes. |
+| [Soogle · ba-st/Kepler](../../scripts/pharo-bugs-site/site/proposals/package-ba-st-kepler.txt) | Subscription sends argumentCount to a selector that may lack that extension. |
+| [Soogle · ba-st/Launchpad](../../scripts/pharo-bugs-site/site/proposals/package-ba-st-launchpad.txt) | Launchpad uses subcommand and option methods removed in Pharo 14. |
+| [Soogle · ba-st/Stardust](../../scripts/pharo-bugs-site/site/proposals/package-ba-st-stardust.txt) | Validating a creation selector depends on the optional argumentCount extension. |
+| [Soogle · bouraqadi/PharoMisc](../../scripts/pharo-bugs-site/site/proposals/package-bouraqadi-pharomisc.txt) | Three baseline references point to the root of the pharo12 branch, above its Pharo sources. |
+| [Soogle · chicoary/PharoWiki](../../scripts/pharo-bugs-site/site/proposals/package-chicoary-pharowiki.txt) | The repository advertises FileTree metadata for sources stored in Tonel format. |
+| [Soogle · JavierLarre/pharo-test-analysis](../../scripts/pharo-bugs-site/site/proposals/package-javierlarre-pharo-test-analysis.txt) | The baseline omits a debugger dependency and refers to the wrong test package. |
+| [Soogle · KendrickOrg/kendrick](../../scripts/pharo-bugs-site/site/proposals/package-kendrickorg-kendrick.txt) | Kendrick-Core does not declare all the packages it needs to load. |
+| [Soogle · moosetechnology/Famix-Fortran](../../scripts/pharo-bugs-site/site/proposals/package-moosetechnology-famix-fortran.txt) | Dependency only. We checked the source.<br>The Fortran UDT packages can load before their Fortran77 entities and generator. |
+| [Soogle · NathanFrund/blenny](../../scripts/pharo-bugs-site/site/proposals/package-nathanfrund-blenny.txt) | The baseline closes the configuration block before the Tests and Datastar groups. |
+| [Soogle · NathanFrund/Conduit](../../scripts/pharo-bugs-site/site/proposals/package-nathanfrund-conduit.txt) | The baseline asks for ConduitCore-Tests, but the package is named Conduit-Tests. |
+| [Soogle · omarabedelkader/HeuristicCompletion-Benchmarks](../../scripts/pharo-bugs-site/site/proposals/package-omarabedelkader-heuristiccompletion-benchmarks.txt) | The baseline comments out the test dependency and omits the model package. |
+| [Soogle · OpenSmock/Iconography](../../scripts/pharo-bugs-site/site/proposals/package-opensmock-iconography.txt) | Icon test cleanup can try to remove methods before the first export has created them. |
+| [Soogle · pharo-cig/pharo-cig](../../scripts/pharo-bugs-site/site/proposals/package-pharo-cig-pharo-cig.txt) | The binding models libclang’s CXString as an external object, losing the flags that travel with its data pointer. |
+| [Soogle · pharo-contributions/mutalk](../../scripts/pharo-bugs-site/site/proposals/package-pharo-contributions-mutalk.txt) | A deliberately recursive mutant can exhaust the heap before the fixture’s normal timeout. |
+| [Soogle · pharo-graphics/Alexandrie](../../scripts/pharo-bugs-site/site/proposals/package-pharo-graphics-alexandrie.txt) | Fixture cleanup can free FreeType faces and their library while Cairo still refers to them. |
+| [Soogle · reugalabf/OpenWeatherAPI4Pharo](../../scripts/pharo-bugs-site/site/proposals/package-reugalabf-openweatherapi4pharo.txt) | OpenWeatherMap tests use DatasetUtilities without declaring it in the baseline. |
+| [Soogle · seandenigris/Pharo-Enhancements](../../scripts/pharo-bugs-site/site/proposals/package-seandenigris-pharo-enhancements.txt) | Lepiter detection looks up packages through the obsolete RPackageOrganizer class. |
+| [Soogle · SmalltalkWeb/MyPrecious](../../scripts/pharo-bugs-site/site/proposals/package-smalltalkweb-myprecious.txt) | A short read after the peer disconnects can leave the receiver looping on a closed socket. |
+| [Soogle · terryc321/Pharo-Advent-Of-Code](../../scripts/pharo-bugs-site/site/proposals/package-terryc321-pharo-advent-of-code.txt) | The baseline requests a single AdventOfCode package, but the repository splits the code by year. |
+| [Soogle · unicompute/GemStone-Pharo-Bridge](../../scripts/pharo-bugs-site/site/proposals/package-unicompute-gemstone-pharo-bridge.txt) | The mock session cannot answer capability queries for native storage and materialization traversal. |

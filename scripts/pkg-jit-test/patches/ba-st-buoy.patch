@@ -24,3 +24,13 @@ index 5e9bbb1..e60779c 100644
  		to: aReceiver
  		withAll: anArgumentCollection asArray
  ]
+diff --git a/source/Buoy-Development-Tools/BuenosAiresSmalltalkFormatter.class.st b/source/Buoy-Development-Tools/BuenosAiresSmalltalkFormatter.class.st
+--- a/source/Buoy-Development-Tools/BuenosAiresSmalltalkFormatter.class.st
++++ b/source/Buoy-Development-Tools/BuenosAiresSmalltalkFormatter.class.st
+@@ -18,5 +18,5 @@
+   self initializeKeywordMessageSettings.
+   self initializeNewLineSettings.
+   self initializeCascadeSettings.
+-  RBProgramNode formatterClass: self
++  (Smalltalk globals at: #OCProgramNode ifAbsent: [ Smalltalk globals at: #RBProgramNode ]) formatterClass: self
+ ]

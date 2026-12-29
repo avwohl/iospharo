@@ -1,0 +1,17 @@
+diff --git a/BaselineOfJadeiteForPharo/BaselineOfJadeiteForPharo.class.st b/BaselineOfJadeiteForPharo/BaselineOfJadeiteForPharo.class.st
+--- a/BaselineOfJadeiteForPharo/BaselineOfJadeiteForPharo.class.st
++++ b/BaselineOfJadeiteForPharo/BaselineOfJadeiteForPharo.class.st
+@@ -116,13 +116,6 @@
+ 
+ { #category : 'actions' }
+ BaselineOfJadeiteForPharo >> postload: loader package: packageSpec [
+-	"assume JadeiteForPharo is loaded from a local directory"
+-
+-	| description path |
+-	description := packageSpec repositoriesSpec list first spec
+-		               description.
+-	path := description withoutPrefix: 'gitlocal://'.
+-
+ 	JadeiteRubEditingArea defaultFindReplaceServiceClass: SpRubFindReplaceService.
+ 
+ ]

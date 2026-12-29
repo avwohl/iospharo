@@ -28,3 +28,34 @@
 				copyReplaceAll: selection with: selection, '
 		(previewContainer notNil and: [ previous ~~ resultList selectedItem ])
 			ifTrue: [ self showPreview: resultList selectedItem ] ] value.') ] ].
+
+"NewTools now waits for the end of a search and has no updating variable.
+Only suppress the preview listener. Other selection listeners still run."
+(resolve value: #StSpotter) ifNotNil: [ :cls | | panel update listener replace normalized |
+	panel := cls compiledMethodAt: #addPreviewPanelTo: ifAbsent: [ nil ].
+	update := cls compiledMethodAt: #queuedUpdateResultList ifAbsent: [ nil ].
+	normalized := [ :text | text withLineEndings: String cr ].
+	listener := 'self showPreview: selection selectedItem'.
+	replace := normalized value: 'resultList presenters: presenters.
+	selectedPresenter ifNotNil: [ resultList selectItem: selectedPresenter ]'.
+	(panel notNil and: [ update notNil and: [
+		(panel sourceCode includesSubstring: listener) and: [
+		(panel sourceCode includesSubstring: '#updatingSpotterResults') not and: [
+		(update sourceCode includesSubstring: 'self model isSearchFinished') and: [
+		(normalized value: update sourceCode) includesSubstring: replace ] ] ] ] ]) ifTrue: [
+		fix value: #StSpotter value: #addPreviewPanelTo:
+			value: [ :source | source includesSubstring: listener ]
+			value: (panel sourceCode copyReplaceAll: listener with:
+				'(self propertyAt: #updatingSpotterResults ifAbsent: [ false ])
+			ifFalse: [ self showPreview: selection selectedItem ]').
+		fix value: #StSpotter value: #queuedUpdateResultList
+			value: [ :source | (normalized value: source) includesSubstring: replace ]
+			value: ((normalized value: update sourceCode) copyReplaceAll: replace with:
+				'[ | previous |
+	previous := resultList selectedItem.
+	self propertyAt: #updatingSpotterResults put: true.
+	[ resultList presenters: presenters.
+	  selectedPresenter ifNotNil: [ resultList selectItem: selectedPresenter ] ]
+		ensure: [ self removeProperty: #updatingSpotterResults ].
+	(previewContainer notNil and: [ previous ~~ resultList selectedItem ])
+		ifTrue: [ self showPreview: resultList selectedItem ] ] value') ] ].

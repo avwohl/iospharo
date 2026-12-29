@@ -1,0 +1,12 @@
+diff --git a/src/Illimani-FrameworkProfiler/IllAllocatorMethodsConstant.class.st b/src/Illimani-FrameworkProfiler/IllAllocatorMethodsConstant.class.st
+--- a/src/Illimani-FrameworkProfiler/IllAllocatorMethodsConstant.class.st
++++ b/src/Illimani-FrameworkProfiler/IllAllocatorMethodsConstant.class.st
+@@ -49,7 +49,7 @@
+ 	"Copy and clone primitives"
+ 	Copy := Object >> #shallowCopy.
+ 	Clone := Object >> #clone.
+-	CompiledCodeClone := CompiledCode >> #clone.
++	CompiledCodeClone := CompiledCode >> ((CompiledCode includesSelector: #clone) ifTrue: [ #clone ] ifFalse: [ #shallowCopy ]).
+ 	ExternalAddressClone := ExternalAddress >> #clone.
+ 	FixedBitWidthRegisterCopy := FixedBitWidthRegister >> #copy
+ ]

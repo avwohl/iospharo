@@ -1,0 +1,13 @@
+--- a/src/Futures/AsyncMutex.class.st
++++ b/src/Futures/AsyncMutex.class.st
+@@ -34,7 +34,9 @@
+ 	"Acquire the lock, initialize the value if nil, and evaluate mutuallyExcludedBlock.
+ 	Release the lock on an exception from either block."
+ 
+-	^ monitor criticalReleasingOnError: [
++	^ monitor perform: ((monitor respondsTo: #criticalReleasingOnError:)
++		ifTrue: [ #criticalReleasingOnError: ]
++		ifFalse: [ #critical: ]) with: [
+ 		value ifNil: [ value := ifNilBlock value ].
+ 		mutuallyExcludedBlock cull: value ]
+ ]

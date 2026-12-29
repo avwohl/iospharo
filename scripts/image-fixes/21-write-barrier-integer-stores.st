@@ -21,13 +21,14 @@ fix value: #ByteArray value: #integerAt:put:size:signed:
 	value:
 'integerAt: byteOffset put: value size: nBytes signed: aBoolean
 
+	| sizeIndex |
 	self isReadOnlyObject ifTrue: [
-		| selectors |
-		selectors := aBoolean
-			ifTrue: [ #( #signedByteAt:put: #signedShortAt:put: nil #signedLongAt:put: nil nil nil #signedLongLongAt:put: ) ]
-			ifFalse: [ #( #unsignedByteAt:put: #unsignedShortAt:put: nil #unsignedLongAt:put: nil nil nil #unsignedLongLongAt:put: ) ].
+		sizeIndex := #( 1 2 4 8 ) indexOf: nBytes.
+		sizeIndex = 0 ifTrue: [ ^ self primitiveFailed ].
 		^ self
-			  modificationForbiddenFor: (selectors at: nBytes)
+			  modificationForbiddenFor: ((aBoolean
+					   ifTrue: [ #( #signedByteAt:put: #signedShortAt:put: #signedLongAt:put: #signedLongLongAt:put: ) ]
+					   ifFalse: [ #( #unsignedByteAt:put: #unsignedShortAt:put: #unsignedLongAt:put: #unsignedLongLongAt:put: ) ]) at: sizeIndex)
 			  index: byteOffset
 			  value: value ].
 

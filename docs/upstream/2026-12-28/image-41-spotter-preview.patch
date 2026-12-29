@@ -1,0 +1,101 @@
+diff --git a/src/NewTools-Spotter-Tests/StSpotterPreviewRecorder.class.st b/src/NewTools-Spotter-Tests/StSpotterPreviewRecorder.class.st
+new file mode 100644
+index 0000000..c5329f1
+--- /dev/null
++++ b/src/NewTools-Spotter-Tests/StSpotterPreviewRecorder.class.st
+@@ -0,0 +1,30 @@
++"
++I record preview requests during a Spotter list update without opening a window.
++"
++Class {
++	#name : 'StSpotterPreviewRecorder',
++	#superclass : 'StSpotter',
++	#instVars : [
++		'requests'
++	],
++	#category : 'NewTools-Spotter-Tests',
++	#package : 'NewTools-Spotter-Tests'
++}
++
++{ #category : 'testing' }
++StSpotterPreviewRecorder >> isShowingPreview [
++
++	^ true
++]
++
++{ #category : 'accessing' }
++StSpotterPreviewRecorder >> requests [
++
++	^ requests ifNil: [ requests := OrderedCollection new ]
++]
++
++{ #category : 'private - actions' }
++StSpotterPreviewRecorder >> showPreview: aPresenter [
++
++	self requests add: aPresenter
++]
+diff --git a/src/NewTools-Spotter-Tests/StSpotterTest.class.st b/src/NewTools-Spotter-Tests/StSpotterTest.class.st
+index f80824b..d43ae91 100644
+--- a/src/NewTools-Spotter-Tests/StSpotterTest.class.st
++++ b/src/NewTools-Spotter-Tests/StSpotterTest.class.st
+@@ -114,2 +114,33 @@ StSpotterTest >> testToggleCategoryKeepsTheText [
+ 	self assert: spotter searchText text equals: 'printOn'
+ ]
++
++{ #category : 'tests' }
++StSpotterTest >> testPreviewAfterReplacingResults [
++
++	| source list first other |
++	spotter := StSpotterPreviewRecorder new.
++	list := spotter instVarNamed: #resultList.
++	source := StCompleshionSource new.
++	spotter updateResultList: (StSpotterCandidate entry: (StClassEntry on: Object) source: source).
++	spotter queuedUpdateResultList.
++	first := list selectedItem.
++	self assert: first isNotNil.
++	self assert: spotter requests asArray equals: { first }.
++
++	spotter requests removeAll.
++	other := StSpotterCandidate entry: (StClassEntry on: Array) source: source.
++	spotter updateResultList: other.
++	spotter queuedUpdateResultList.
++	self assert: list selectedItem identicalTo: first.
++	self assertEmpty: spotter requests.
++
++	list selectItem: list presenters last.
++	self deny: list selectedItem identicalTo: first.
++	self assert: spotter requests asArray equals: { list selectedItem }.
++
++	spotter requests removeAll.
++	spotter removeAll.
++	spotter updateResultList: other.
++	spotter queuedUpdateResultList.
++	self assert: spotter requests asArray equals: { list selectedItem }
++]
+diff --git a/src/NewTools-Spotter/StSpotter.class.st b/src/NewTools-Spotter/StSpotter.class.st
+index 329025b..b6a9d8a 100644
+--- a/src/NewTools-Spotter/StSpotter.class.st
++++ b/src/NewTools-Spotter/StSpotter.class.st
+@@ -334,5 +334,6 @@ StSpotter >> addPreviewPanelTo: contentsLayout [
+ 	contentsLayout 	add: (previewContainer := SpBoxLayout newTopToBottom).
+ 	resultList whenSelectionChangedDo: [ :selection | 
+-		self showPreview: selection selectedItem ]
++		(self propertyAt: #updatingSpotterResults ifAbsent: [ false ])
++			ifFalse: [ self showPreview: selection selectedItem ] ]
+ ]
+ 
+@@ -694,6 +695,12 @@ StSpotter >> queuedUpdateResultList [
+ 		                     oldPresenters: resultList presenters
+ 		                     newPresenters: presenters.
+-	resultList presenters: presenters.
+-	selectedPresenter ifNotNil: [ resultList selectItem: selectedPresenter ]
++	[ | previous |
++	previous := resultList selectedItem.
++	self propertyAt: #updatingSpotterResults put: true.
++	[ resultList presenters: presenters.
++	  selectedPresenter ifNotNil: [ resultList selectItem: selectedPresenter ] ]
++		ensure: [ self removeProperty: #updatingSpotterResults ].
++	(previewContainer notNil and: [ previous ~~ resultList selectedItem ])
++		ifTrue: [ self showPreview: resultList selectedItem ] ] value
+ ]
+ 

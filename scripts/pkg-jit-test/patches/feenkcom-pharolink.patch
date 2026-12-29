@@ -1,0 +1,32 @@
+diff --git a/src/BaselineOfPharoLink/BaselineOfPharoLink.class.st b/src/BaselineOfPharoLink/BaselineOfPharoLink.class.st
+--- a/src/BaselineOfPharoLink/BaselineOfPharoLink.class.st
++++ b/src/BaselineOfPharoLink/BaselineOfPharoLink.class.st
+@@ -10,6 +10,8 @@
+ 	<baseline>
+ 	spec for: #common do: [ 
+ 		spec
++			baseline: 'FuturesCore'
++			with: [ spec repository: 'github://feenkcom/pharo-futures:main/src' ];
+ 			baseline: 'GToolkitExternalProcess'
+ 			with: [ spec repository: 'github://feenkcom/gtoolkit-external-process:main/src' ].
+ 
+@@ -22,10 +24,14 @@
+-			baseline: 'Beacon'
++			baseline: 'BeaconCore'
+ 			with: [ 
+ 				spec repository: 'github://feenkcom/beacon-st:main/src' ].
+-		spec package: 'PharoLink' with: [ spec requires: #('GToolkitExternalProcess') ].
+-		self 
+-			forPharo13AndNewer: [] 
+-			forOlder: [
++		spec package: 'GToolkit-Utility-System-UI' with: [
++			spec repository: 'github://feenkcom/gtoolkit-utility:main/src' ].
++		spec package: 'GToolkit-Utility-Logging' with: [
++			spec repository: 'github://feenkcom/gtoolkit-utility:main/src';
++				requires: #('BeaconCore' 'GToolkit-Utility-System-UI') ].
++		spec package: 'PharoLink' with: [
++			spec requires: #('FuturesCore' 'GToolkitExternalProcess' 'GToolkit-Utility-Logging') ].
++		(SystemVersion current major < 13) ifTrue: [
+ 				spec package: 'PharoLink-Pharo12Extensions' with: [ 
+ 					spec requires: #('PharoLink') ] ] ]
+ ]

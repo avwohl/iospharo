@@ -1,0 +1,25 @@
+diff --git a/QuickWrap/QuickWrap.class.st b/QuickWrap/QuickWrap.class.st
+--- a/QuickWrap/QuickWrap.class.st
++++ b/QuickWrap/QuickWrap.class.st
+@@ -145,12 +145,15 @@
+ 
+ 	"Fixes a bug related to browsing implementors that filtered out proxified methods"
+  
+-	ClyOldMessageBrowserAdapter compile: 'messages: anObject
+-
+-	messages := anObject collect: [ :m | 
+-		            (m respondsTo: #unproxifiedMethod)
+-			            ifTrue: [ m unproxifiedMethod ]
+-			            ifFalse: [ m ] ]'
++	| slot |
++	slot := (ClyOldMessageBrowserAdapter includesSelector: #methods:)
++        ifTrue: [ 'methods' ]
++        ifFalse: [ 'messages' ].
++    ClyOldMessageBrowserAdapter compile: slot , ': anObject
++    ' , slot , ' := anObject collect: [ :m |
++        (m respondsTo: #unproxifiedMethod)
++            ifTrue: [ m unproxifiedMethod ]
++            ifFalse: [ m ] ]'
+ ]
+ 
+ { #category : #'as yet unclassified' }

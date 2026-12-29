@@ -96,3 +96,10 @@ fix value: #XMLExternalEntityTest value: #musicXMLDocument
 					requiresSchema: true;
 					parseDocument]
 		raise: self parserExceptions' ].
+
+"Read the same Zinc option that timeout: writes."
+((ZnClient >> #timeout:) sourceCode includesSubstring: '#socketStreamTimeout') ifTrue: [
+    fix value: #ZnClient value: #timeout
+        value: [ :source | source includesSubstring: 'optionAt: #timeout' ]
+        value: 'timeout
+    ^ self localOptions at: #socketStreamTimeout' ].

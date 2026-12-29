@@ -27,7 +27,21 @@
 
  The repairs: #loadWithLoader: sends #timeStamp, the accessor that computes the stamp;
  #basicLoad reads the stamps of the method definitions before it defers the flush, so
- the accessor answers the stamp that the definition cached."
+ the accessor answers the stamp that the definition cached. If an earlier read
+ returned an empty stamp, #timeStamp must try again after the flush."
+
+fix value: #MCMethodDefinition value: #timeStamp
+	value: [ :src | src includesSubstring: 'timeStamp := SourcesManager current timeStampAt: pointer' ]
+	value: 'timeStamp
+	"During a deferred flush, the sources manager can return an empty stamp.
+	Cache only a nonempty stamp so that the next read can try again."
+
+	^ timeStamp ifNil: [
+		  sourcePointer ifNotNil: [ :pointer |
+			  | stamp |
+			  stamp := SourcesManager current timeStampAt: pointer.
+			  stamp isNotEmpty ifTrue: [ timeStamp := stamp ].
+			  stamp ] ]'.
 
 fix value: #MCMethodDefinition value: #loadWithLoader:
 	value: [ :src | src includesSubstring: 'changeStamp: timeStamp;' ]

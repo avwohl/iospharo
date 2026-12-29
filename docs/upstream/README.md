@@ -1,8 +1,18 @@
 # Changes for upstream projects, for review by the owner
 
+The [28 December review](review-2026-12-28.md) compares the archived
+proposals with current upstream source and links to the updated patches.
+
 The [proposal status list](STATUS.md) shows which proposals have a PR,
 which have only an issue and which we have yet to submit. It uses the
 December proposal numbers. The numbers changed after November.
+
+The [Soogle section](STATUS.md#soogle-repositories) lists the proposals
+for add-on packages and their dependencies. The [repository index](../../scripts/pharo-bugs-site/site/soogle.html)
+links each package to its proposal, if available.
+The [26 December review](../soogle-repairs-2026-12-26.md) describes
+the test results. It also covers Image 48 for [Heap](pharo-heap-storage.patch)
+and VM 10 for the [experimental macOS SSL option](cog-macos-openssl.patch).
 
 For the [13 December Pharo 15 review](https://www.awohl.com/pharo_bugs1/)
 use the [project archives](https://www.awohl.com/pharo_bugs1/projects.html).

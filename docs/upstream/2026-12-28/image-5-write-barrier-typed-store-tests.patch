@@ -1,0 +1,161 @@
+diff --git a/src/FFI-Kernel/ByteArray.extension.st b/src/FFI-Kernel/ByteArray.extension.st
+index 85be8c9..24821f7 100644
+--- a/src/FFI-Kernel/ByteArray.extension.st
++++ b/src/FFI-Kernel/ByteArray.extension.st
+@@ -172,4 +172,17 @@ ByteArray >> int8AtOffset: zeroBasedOffset put: value [
+ ByteArray >> integerAt: byteOffset put: value size: nBytes signed: aBoolean [
+ 
++	| sizeIndex |
++	self isReadOnlyObject ifTrue: [
++		"The retry selector is the index-based accessor of the same size and sign.
++		Other sizes keep the old failure."
++		sizeIndex := #( 1 2 4 8 ) indexOf: nBytes.
++		sizeIndex = 0 ifTrue: [ ^ self primitiveFailed ].
++		^ self
++			  modificationForbiddenFor: ((aBoolean
++					   ifTrue: [ #( #signedByteAt:put: #signedShortAt:put: #signedLongAt:put: #signedLongLongAt:put: ) ]
++					   ifFalse: [ #( #unsignedByteAt:put: #unsignedShortAt:put: #unsignedLongAt:put: #unsignedLongLongAt:put: ) ]) at: sizeIndex)
++			  index: byteOffset
++			  value: value ].
++
+ 	^ FFIBackend current
+ 		  integerOfObject: self
+diff --git a/src/Kernel-Extended-Tests/WriteBarrierTest.class.st b/src/Kernel-Extended-Tests/WriteBarrierTest.class.st
+index e73a96d..b63403b 100644
+--- a/src/Kernel-Extended-Tests/WriteBarrierTest.class.st
++++ b/src/Kernel-Extended-Tests/WriteBarrierTest.class.st
+@@ -95,5 +95,4 @@ WriteBarrierTest >> testMutateByteArrayUsingByteAtPut [
+ WriteBarrierTest >> testMutateByteArrayUsingDoubleAtPut [
+ 	| guineaPig |
+-	<expectedFailure>
+ 	guineaPig := ByteArray new: 8.
+ 	guineaPig beReadOnlyObject.
+@@ -110,10 +109,30 @@ WriteBarrierTest >> testMutateByteArrayUsingDoubleAtPut [
+ 			modification retryModification ].
+ 
+-	self assert: guineaPig first equals: (2 raisedTo: 65) asFloat
++	self assert: (guineaPig doubleAt: 1) equals: (2 raisedTo: 65) asFloat
++]
++
++{ #category : 'tests - object' }
++WriteBarrierTest >> testMutateByteArrayUsingDoubleAtPutInteger [
++	| guineaPig |
++	guineaPig := ByteArray new: 8.
++	guineaPig beReadOnlyObject.
++
++	self
++		should: [ guineaPig doubleAt: 1 put: 2 ]
++		raise: ModificationForbidden.
++	self assert: guineaPig equals: (ByteArray new: 8).
++
++	[ guineaPig doubleAt: 1 put: 2 ]
++		on: ModificationForbidden
++		do: [:modification |
++			self assert: modification fieldIndex equals: 1.
++			modification object beWritableObject.
++			modification retryModification ].
++
++	self assert: (guineaPig doubleAt: 1) equals: 2.0
+ ]
+ 
+ { #category : 'tests - object' }
+ WriteBarrierTest >> testMutateByteArrayUsingFloatAtPut [
+-	<expectedFailure>
+ 	| guineaPig |
+ 	guineaPig := ByteArray new: 5.
+@@ -131,5 +150,68 @@ WriteBarrierTest >> testMutateByteArrayUsingFloatAtPut [
+ 			modification retryModification ].
+ 
+-	self assert: guineaPig first equals: 1.0
++	self assert: (guineaPig floatAt: 1) equals: 1.0
++]
++
++{ #category : 'tests - object' }
++WriteBarrierTest >> testMutateByteArrayUsingSignedShortAtPut [
++	| guineaPig |
++	guineaPig := ByteArray new: 8.
++	guineaPig beReadOnlyObject.
++
++	self
++		should: [ guineaPig signedShortAt: 3 put: -2 ]
++		raise: ModificationForbidden.
++	self assert: guineaPig equals: (ByteArray new: 8).
++
++	[ guineaPig signedShortAt: 3 put: -2 ]
++		on: ModificationForbidden
++		do: [:modification |
++			self assert: modification fieldIndex equals: 3.
++			modification object beWritableObject.
++			modification retryModification ].
++
++	self assert: (guineaPig signedShortAt: 3) equals: -2
++]
++
++{ #category : 'tests - object' }
++WriteBarrierTest >> testMutateByteArrayUsingUnsignedLongAtPut [
++	| guineaPig |
++	guineaPig := ByteArray new: 8.
++	guineaPig beReadOnlyObject.
++
++	self
++		should: [ guineaPig unsignedLongAt: 1 put: 16r01020304 ]
++		raise: ModificationForbidden.
++	self assert: guineaPig equals: (ByteArray new: 8).
++
++	[ guineaPig unsignedLongAt: 1 put: 16r01020304 ]
++		on: ModificationForbidden
++		do: [:modification |
++			self assert: modification fieldIndex equals: 1.
++			modification object beWritableObject.
++			modification retryModification ].
++
++	self assert: (guineaPig unsignedLongAt: 1) equals: 16r01020304
++]
++
++{ #category : 'tests - object' }
++WriteBarrierTest >> testMutateByteArrayUsingUnsignedLongLongAtPut [
++	| guineaPig |
++	guineaPig := ByteArray new: 8.
++	guineaPig beReadOnlyObject.
++
++	self
++		should: [ guineaPig unsignedLongLongAt: 1 put: 16r0102030405060708 ]
++		raise: ModificationForbidden.
++	self assert: guineaPig equals: (ByteArray new: 8).
++
++	[ guineaPig unsignedLongLongAt: 1 put: 16r0102030405060708 ]
++		on: ModificationForbidden
++		do: [:modification |
++			self assert: modification fieldIndex equals: 1.
++			modification object beWritableObject.
++			modification retryModification ].
++
++	self assert: (guineaPig unsignedLongLongAt: 1) equals: 16r0102030405060708
+ ]
+ 
+diff --git a/src/UnifiedFFI/TFFIBackend.class.st b/src/UnifiedFFI/TFFIBackend.class.st
+index bfc4f36..403a1bf 100644
+--- a/src/UnifiedFFI/TFFIBackend.class.st
++++ b/src/UnifiedFFI/TFFIBackend.class.st
+@@ -97,7 +97,7 @@ TFFIBackend >> on: anObject float32At: offset put: value [
+ 		^ anObject float32AtOffset: offset - 1 put: value asFloat ].
+ 
+-	self isReadOnlyObject ifTrue: [
+-		^ self
+-			  modificationForbiddenFor: #on:float32At:put:
++	anObject isReadOnlyObject ifTrue: [
++		^ anObject
++			  modificationForbiddenFor: #floatAt:put:
+ 			  index: offset
+ 			  value: value ].
+@@ -118,7 +118,7 @@ TFFIBackend >> on: anObject float64At: offset put: value [
+ 		^ anObject float64AtOffset: offset - 1 put: value asFloat ].
+ 
+-	self isReadOnlyObject ifTrue: [
+-		^ self
+-			  modificationForbiddenFor: #on:float64At:put:
++	anObject isReadOnlyObject ifTrue: [
++		^ anObject
++			  modificationForbiddenFor: #doubleAt:put:
+ 			  index: offset
+ 			  value: value ].

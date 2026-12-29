@@ -1,0 +1,1 @@
+RemoteServiceReplication gemtalk-rsr GemTalk RemoteServiceReplication main-v2 /src Core

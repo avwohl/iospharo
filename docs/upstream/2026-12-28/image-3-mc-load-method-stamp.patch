@@ -1,0 +1,126 @@
+diff --git a/src/Monticello-Model/MCMethodDefinition.class.st b/src/Monticello-Model/MCMethodDefinition.class.st
+index d645de1..2788d4a 100644
+--- a/src/Monticello-Model/MCMethodDefinition.class.st
++++ b/src/Monticello-Model/MCMethodDefinition.class.st
+@@ -235,5 +235,5 @@ MCMethodDefinition >> loadWithLoader: aLoader [
+ 	methodInstaller := (actualClass methodInstaller
+ 			   logged: true;
+-			   changeStamp: timeStamp;
++			   changeStamp: self timeStamp;
+ 			   protocol: category).
+ 	actualClass isExtension ifTrue: [ methodInstaller shouldRecompileDependencies: true ].
+@@ -344,5 +344,12 @@ MCMethodDefinition >> timeStamp [
+ 	"My computation is lazy because it takes time to compute and is not always necessary."
+ 
+-	^ timeStamp ifNil: [ sourcePointer ifNotNil: [ :pointer | timeStamp := SourcesManager current timeStampAt: pointer ] ]
++	"The sources manager can return an empty stamp during a deferred flush. Cache only a nonempty stamp."
++
++	^ timeStamp ifNil: [
++		  sourcePointer ifNotNil: [ :pointer |
++			  | stamp |
++			  stamp := SourcesManager current timeStampAt: pointer.
++			  stamp isEmpty ifFalse: [ timeStamp := stamp ].
++			  stamp ] ]
+ ]
+ 
+diff --git a/src/Monticello-Tests/MCMethodDefinitionTest.class.st b/src/Monticello-Tests/MCMethodDefinitionTest.class.st
+index 8e43bc6..f5a2081 100644
+--- a/src/Monticello-Tests/MCMethodDefinitionTest.class.st
++++ b/src/Monticello-Tests/MCMethodDefinitionTest.class.st
+@@ -16,4 +16,17 @@ MCMethodDefinitionTest >> extensionPackageName [
+ ]
+ 
++{ #category : 'running' }
++MCMethodDefinitionTest >> installMockMethodWithStamp: aStamp in: mockClass [
++	"Install the method #one in mockClass with a known change stamp"
++
++	| compiler |
++	compiler := mockClass compiler source: 'one ^ 1'.
++	mockClass methodInstaller
++		logged: true;
++		changeStamp: aStamp;
++		protocol: 'tests';
++		install: compiler compileOrFail into: mockClass compiler: compiler
++]
++
+ { #category : 'accessing' }
+ MCMethodDefinitionTest >> mockClass [
+@@ -244,4 +257,34 @@ MCMethodDefinitionTest >> testLoadInvalidCodeInLegacyMode [
+ ]
+ 
++{ #category : 'tests' }
++MCMethodDefinitionTest >> testLoadKeepsTimeStampOfMethodFromImage [
++
++	| mockClass definition stamp |
++	stamp := '1/2/2020 10:20'.
++	mockClass := self mockClass.
++	testingEnvironment at: mockClass name put: mockClass.
++	self installMockMethodWithStamp: stamp in: mockClass.
++	definition := (mockClass >> #one) asMCMethodDefinition.
++
++	definition loadWithLoader: loader.
++
++	self assert: (mockClass >> #one) timeStamp equals: stamp
++]
++
++{ #category : 'tests' }
++MCMethodDefinitionTest >> testLoadTimeStampIsNotCachedWhileFlushIsDeferred [
++
++	| mockClass definition stamp |
++	stamp := '1/2/2020 10:20'.
++	mockClass := self mockClass.
++	self installMockMethodWithStamp: stamp in: mockClass.
++	definition := (mockClass >> #one) asMCMethodDefinition.
++
++	"If the sources manager returns an empty stamp, the next call must try again."
++	SourcesManager current deferFlushDuring: [ definition timeStamp ].
++
++	self assert: definition timeStamp equals: stamp
++]
++
+ { #category : 'tests' }
+ MCMethodDefinitionTest >> testLoadUndeclaredInLegacyMode [
+@@ -264,4 +307,21 @@ MCMethodDefinitionTest >> testLoadUndeclaredInLegacyMode [
+ ]
+ 
++{ #category : 'tests' }
++MCMethodDefinitionTest >> testLoadWithPackageLoaderKeepsTimeStampOfMethodFromImage [
++
++	| mockClass definition stamp |
++	stamp := '1/2/2020 10:20'.
++	mockClass := self mockClass.
++	testingEnvironment at: mockClass name put: mockClass.
++	self installMockMethodWithStamp: stamp in: mockClass.
++	definition := (mockClass >> #one) asMCMethodDefinition.
++	loader addDefinition: definition.
++
++	"Use basicLoad to test installation without the dependency check."
++	loader basicLoad.
++
++	self assert: (mockClass >> #one) timeStamp equals: stamp
++]
++
+ { #category : 'tests' }
+ MCMethodDefinitionTest >> testMethodDefinitionWithEmptyProtocolIsClassifiedAsAsYetUnclassified [
+diff --git a/src/Monticello/MCPackageLoader.class.st b/src/Monticello/MCPackageLoader.class.st
+index b909457..08e48a6 100644
+--- a/src/Monticello/MCPackageLoader.class.st
++++ b/src/Monticello/MCPackageLoader.class.st
+@@ -78,4 +78,5 @@ MCPackageLoader >> analyze [
+ MCPackageLoader >> basicLoad [
+ 
++	self readMethodTimeStamps.
+ 	SourcesManager current deferFlushDuring: [ self basicLoadDefinitions ]
+ ]
+@@ -210,4 +211,11 @@ MCPackageLoader >> provisions [
+ ]
+ 
++{ #category : 'private' }
++MCPackageLoader >> readMethodTimeStamps [
++	"Read each time stamp before the loader delays the flush. During the delay, the sources manager can return an empty stamp."
++
++	(additions select: [ :each | each isMethodDefinition ]) do: [ :each | each timeStamp ]
++]
++
+ { #category : 'patch ops' }
+ MCPackageLoader >> removeDefinition: aDefinition [

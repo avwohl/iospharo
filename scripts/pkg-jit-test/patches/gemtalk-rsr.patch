@@ -1,0 +1,11 @@
+--- a/src/BaselineOfRemoteServiceReplication/BaselineOfRemoteServiceReplication.class.st
++++ b/src/BaselineOfRemoteServiceReplication/BaselineOfRemoteServiceReplication.class.st
+@@ -29,7 +29,7 @@
+ 					with: [ spec requires: #('TonelFixes' 'RemoteServiceReplication-Base') ];
+ 				package: 'RemoteServiceReplication'
+ 					with: [ spec requires: #('RemoteServiceReplication-Pharo-12') ] ];
+-		for: #'pharo13.x'
++		for: #( #'pharo13.x' #'pharo14.x' #'pharo15.x' )
+ 			do: [ spec
+ 				package: 'TonelFixes';
+ 				package: 'RemoteServiceReplication-Pharo-13'

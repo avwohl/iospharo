@@ -1,0 +1,21 @@
+Test	Cog	ARM64	Intel	Cog with image fixes	Cog with image fixes and VM 5	ARM64 with image fixes	Intel with image fixes	Interpreter with image fixes
+AtomicSharedQueueTest>>#testNextOrNilAnswersTheItemAndNilWhenEmpty	PASS	PASS	PASS	PASS	PASS	PASS	PASS	PASS
+AtomicSharedQueueTest>>#testQueueIsFreeAfterReaderIsTerminatedInARead	FAIL	FAIL	FAIL	PASS	PASS	PASS	PASS	PASS
+AtomicSharedQueueTest>>#testReaderGetsItemThatCameWhileItResetTheSignals	FAIL	FAIL	FAIL	PASS	PASS	PASS	PASS	PASS
+AtomicSharedQueueTest>>#testSecondReaderGetsItemWhenFirstReaderHadTheLock	FAIL	FAIL	FAIL	PASS	PASS	PASS	PASS	PASS
+DurationTest>>#testAsDelayDoesNotRoundDown	FAIL	FAIL	FAIL	PASS	PASS	PASS	PASS	PASS
+MCMethodDefinitionTest>>#testLoadKeepsTimeStampOfMethodFromImage	FAIL	FAIL	FAIL	PASS	PASS	PASS	PASS	PASS
+MCMethodDefinitionTest>>#testLoadTimeStampIsNotCachedWhileFlushIsDeferred	FAIL	FAIL	FAIL	PASS	PASS	PASS	PASS	PASS
+MCMethodDefinitionTest>>#testLoadWithPackageLoaderKeepsTimeStampOfMethodFromImage	FAIL	FAIL	FAIL	PASS	PASS	PASS	PASS	PASS
+SettingsStonReaderTest>>#testSecureLoadNonExistingStoredSettingVariable	ERROR	ERROR	ERROR	PASS	PASS	PASS	PASS	PASS
+WriteBarrierTest>>#testMutateByteArrayUsingDoubleAtPutInteger	FAIL	ERROR	ERROR	FAIL	PASS	PASS	PASS	PASS
+WriteBarrierTest>>#testMutateByteArrayUsingSignedShortAtPut	FAIL	ERROR	ERROR	FAIL	PASS	PASS	PASS	PASS
+WriteBarrierTest>>#testMutateByteArrayUsingUnsignedLongAtPut	FAIL	ERROR	ERROR	FAIL	PASS	PASS	PASS	PASS
+WriteBarrierTest>>#testMutateByteArrayUsingUnsignedLongLongAtPut	FAIL	ERROR	ERROR	FAIL	PASS	PASS	PASS	PASS
+ZnUrlTest>>#testEqualsWithQueryFieldsInAnotherOrder	FAIL	FAIL	FAIL	PASS	PASS	PASS	PASS	PASS
+ZnUrlTest>>#testEqualsWithRepeatedQueryField	FAIL	FAIL	FAIL	PASS	PASS	PASS	PASS	PASS
+TKTCommonQueueWorkerPoolTest>>#testShrinkPreservesTaskBetweenDequeueAndExecution	FAIL	FAIL	FAIL	PASS	PASS	PASS	PASS	PASS
+HeapTest>>#testMergeHeapRangesIntoArray	ERROR	ERROR	ERROR	PASS	PASS	PASS	PASS	PASS
+HeapTest>>#testSortPreservesHeapOrder	ERROR	ERROR	ERROR	PASS	PASS	PASS	PASS	PASS
+HeapTest>>#testSortedCopyDoesNotChangeIndexes	ERROR	ERROR	ERROR	PASS	PASS	PASS	PASS	PASS
+HeapTest>>#testTrimSpareCapacityAndGrow	ERROR	ERROR	ERROR	PASS	PASS	PASS	PASS	PASS

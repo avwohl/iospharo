@@ -1,0 +1,123 @@
+diff --git a/Seeker/SeekerWorldLiteCommands.class.st b/Seeker/SeekerWorldLiteCommands.class.st
+--- a/Seeker/SeekerWorldLiteCommands.class.st
++++ b/Seeker/SeekerWorldLiteCommands.class.st
+@@ -40,7 +40,7 @@
+ 		label: 'Open Seeker Package';
+ 		icon: (self iconNamed: 'smallDebug');
+ 		help: 'Opens a browser on Seeker package';
+-		action: [ (RPackageOrganizer default packageNamed: 'Seeker') browse ]
++		action: [ (Smalltalk organization packageNamed: 'Seeker') browse ]
+ ]
+ 
+ { #category : #'as yet unclassified' }
+diff --git a/Seeker/SkStepper.class.st b/Seeker/SkStepper.class.st
+--- a/Seeker/SkStepper.class.st
++++ b/Seeker/SkStepper.class.st
+@@ -94,7 +94,7 @@
+ 
+ 	| pkg methods |
+ 	methods := OrderedCollection new.
+-	pkg := RPackageOrganizer default packageNamed: aString.
++	pkg := Smalltalk organization packageNamed: aString.
+ 	"pkg definedClasses do: [ :cls | 
+ 		methods addAll: cls methodDictionary values ].
+ 	methods addAll: pkg extensionMethods."
+diff --git a/Seeker/QuerySolver.class.st b/Seeker/QuerySolver.class.st
+--- a/Seeker/QuerySolver.class.st
++++ b/Seeker/QuerySolver.class.st
+@@ -76,9 +76,9 @@
+ 	IncludeSystemClasses := true.
+ 	PotentiallyExcludedSeekerClasses := IdentitySet new.
+ 	PotentiallyExcludedSeekerClasses addAll:
+-		(RPackageOrganizer default packageNamed: #Seeker) definedClasses.
++		(Smalltalk organization packageNamed: #Seeker) definedClasses.
+ 	PotentiallyExcludedSeekerClasses addAll:
+-		(RPackageOrganizer default packageNamed: #QuickWrap) definedClasses.
++		(Smalltalk organization packageNamed: #QuickWrap) definedClasses.
+ 	"UnifiedFFI"
+ 
+ 	PotentiallyExcludedSystemClasses := IdentitySet new.
+diff --git a/Seeker/SeekerInstallHelpers.class.st b/Seeker/SeekerInstallHelpers.class.st
+--- a/Seeker/SeekerInstallHelpers.class.st
++++ b/Seeker/SeekerInstallHelpers.class.st
+@@ -29,9 +29,12 @@
+ SeekerInstallHelpers class >> install [
+ 
+ 	<script>
+-	| authorName |
+-	authorName := Author uniqueInstance fullNamePerSe.
+-	Author uniqueInstance fullName: 'SeekerInstaller'.
++	| author authorName |
++	author := (Smalltalk globals at: #Author ifAbsent: [ nil ]) ifNotNil: [ :cls | cls uniqueInstance ].
++	author ifNotNil: [
++		authorName := author fullNamePerSe.
++		author fullName: 'SeekerInstaller' ].
++	[
+ 	"self installDeprecationPatch."
+ 	self overrideStDebuggerActionModel.
+ 	self debuggerExtensionEnabled: true.
+@@ -42,7 +45,7 @@
+ 		self refreshAllWrappers ].
+ 	self installMoosePatch.
+ 	self executeApplicationBackendPatch.
+-	Author uniqueInstance fullName: authorName
++	] ensure: [ author ifNotNil: [ author fullName: authorName ] ]
+ ]
+ 
+ { #category : #actions }
+@@ -159,9 +162,12 @@
+ SeekerInstallHelpers class >> uninstall [
+ 
+ 	<script>
+-	| authorName |
+-	authorName := Author uniqueInstance fullNamePerSe.
+-	Author uniqueInstance fullName: 'SeekerInstaller'.
++	| author authorName |
++	author := (Smalltalk globals at: #Author ifAbsent: [ nil ]) ifNotNil: [ :cls | cls uniqueInstance ].
++	author ifNotNil: [
++		authorName := author fullNamePerSe.
++		author fullName: 'SeekerInstaller' ].
++	[
+ 	"The code changes remain, although they will become inactive"
+ 	"self overrideStDebuggerActionModel."
+ 	self debuggerExtensionEnabled: false.
+@@ -169,5 +175,5 @@
+ 	self instrumentMouseButtonEventSendTo."
+ 	QuickWrap uninstallQuickWrapSystem.
+ 	"	self installMoosePatch."
+-	Author uniqueInstance fullName: authorName
++	] ensure: [ author ifNotNil: [ author fullName: authorName ] ]
+ ]
+diff --git a/Seeker/SeekerStDebuggerDebuggerActionModel.class.st b/Seeker/SeekerStDebuggerDebuggerActionModel.class.st
+--- a/Seeker/SeekerStDebuggerDebuggerActionModel.class.st
++++ b/Seeker/SeekerStDebuggerDebuggerActionModel.class.st
+@@ -1,6 +1,6 @@
+ Class {
+ 	#name : #SeekerStDebuggerDebuggerActionModel,
+-	#superclass : #StDebuggerActionModel,
++	#superclass : #StDebuggerClientModel,
+ 	#instVars : [
+ 		'tracer',
+ 		'currentState'
+diff --git a/Seeker/SeekerInstallHelpers.class.st b/Seeker/SeekerInstallHelpers.class.st
+--- a/Seeker/SeekerInstallHelpers.class.st
++++ b/Seeker/SeekerInstallHelpers.class.st
+@@ -116,6 +116,17 @@
+ SeekerInstallHelpers class >> overrideStDebuggerActionModel [
+ 
+ 	| methodSource |
+-	self flag: 'Hacky. Should be changed in the future'.
++	(StDebugger canUnderstand: #debuggerClientModel) ifTrue: [
++        | setter |
++        setter := StDebugger >> #session:.
++        StDebugger compile: 'debuggerActionModel
++    ^ self debuggerClientModel' classified: setter protocolName.
++        ^ StDebugger compile: (setter sourceCode
++            copyReplaceAll: 'StDebuggerClientModel on: aSession'
++            with: '(SeekerInstallHelpers debuggerExtensionEnabled
++                ifTrue: [ SeekerStDebuggerDebuggerActionModel ]
++                ifFalse: [ StDebuggerClientModel ]) on: aSession')
++            classified: setter protocolName ].
++    self flag: 'Hacky. Should be changed in the future'.
+ 
+ 	methodSource := 'debuggerActionModel

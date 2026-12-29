@@ -1,0 +1,64 @@
+#!/usr/bin/env python3
+"""Run one CP-Node image on loopback. Record each reply from the client."""
+
+import asyncio
+import os
+from pathlib import Path
+import secrets
+import sys
+
+from websockets.asyncio.server import serve
+
+
+async def run(image, entry, packets, results):
+    route = "/" + secrets.token_hex(16)
+    completed = asyncio.get_running_loop().create_future()
+    connected = False
+
+    async def test(socket):
+        nonlocal connected
+        if connected or socket.request.path != route:
+            await socket.close()
+            return
+        connected = True
+        try:
+            await socket.recv()  # CpClientStarted
+            with packets.open("rb") as stream:
+                while prefix := stream.read(2):
+                    length = int.from_bytes(prefix, "big")
+                    packet = stream.read(length)
+                    if len(prefix) != 2 or len(packet) != length:
+                        raise ValueError("Incomplete CodeParadise message")
+                    await socket.send(packet)
+            replies = []
+            for index in range(1, 8):
+                reply = await socket.recv()
+                if reply != bytes([123, index]):
+                    raise ValueError(f"Unexpected reply for CodeParadise check {index}")
+                replies.append(str(index))
+            completed.set_result(replies)
+        except Exception as error:
+            if not completed.done():
+                completed.set_exception(error)
+
+    results.unlink(missing_ok=True)
+    async with serve(test, "127.0.0.1", 0) as server:
+        port = server.sockets[0].getsockname()[1]
+        env = dict(
+            PATH=os.environ["PATH"],
+            HOME=os.getcwd(),
+            APP="roundtrip",
+            SERVER_URL=f"ws://127.0.0.1:{port}{route}",
+        )
+        process = await asyncio.create_subprocess_exec("node", entry, image, env=env)
+        try:
+            replies = await asyncio.wait_for(completed, 20)
+            results.write_text("\n".join(replies) + "\n")
+        finally:
+            if process.returncode is None:
+                process.terminate()
+            await process.wait()
+
+
+if __name__ == "__main__":
+    asyncio.run(run(*map(Path, sys.argv[1:])))

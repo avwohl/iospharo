@@ -1,0 +1,10 @@
+diff --git a/repository/BaselineOfGrease.package/BaselineOfGrease.class/instance/baselinePharo..st b/repository/BaselineOfGrease.package/BaselineOfGrease.class/instance/baselinePharo..st
+--- a/repository/BaselineOfGrease.package/BaselineOfGrease.class/instance/baselinePharo..st
++++ b/repository/BaselineOfGrease.package/BaselineOfGrease.class/instance/baselinePharo..st
+@@ -53,5 +53,5 @@
+ 
+ 	spec
+-		for: #(#'pharo10.x' #'pharo11.x' #'pharo12.x' #'pharo13.x' #'pharo14.x')
++		for: #(#'pharo10.x' #'pharo11.x' #'pharo12.x' #'pharo13.x' #'pharo14.x' #'pharo15.x')
+ 		do: [
+ 			spec

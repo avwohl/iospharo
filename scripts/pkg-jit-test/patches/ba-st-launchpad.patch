@@ -7,7 +7,7 @@ index 09660c5..fd34bb3 100644
        self setUpPharo11Packages: spec.
        spec preLoadDoIt: #closeWelcomeWindow
 +    ].
-+  spec for: #'pharo14.x' do: [
++  spec for: #( #'pharo14.x' #'pharo15.x' ) do: [
 +      self
 +        setUpPharo11Packages: spec;
 +        setUpPharo14Packages: spec.

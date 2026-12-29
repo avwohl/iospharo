@@ -339,7 +339,97 @@ add value: #'MicUnreferencedFigureResult class' value: #errorType value: 'kinds'
 	^ ''UnreferencedFigure'''.
 
 add value: #MicUnreferencedFigureResult value: #stonFormatExplanation value: 'accessing' value:
-'stonFormatExplanation
+('stonFormatExplanation
 	"As the other results: a label and the file that holds the figure."
 
-	^ Association new key: anchorLabel value: source'.
+	^ Association new key: anchorLabel value: ' , ((MicUnreferencedFigureResult canUnderstand: #inFile)
+        ifTrue: [ 'self inFile' ] ifFalse: [ 'source' ])).
+
+"Pharo 15 has the checker and the results, but no separate report writer."
+(Smalltalk globals includesKey: #MicAnalysisReportWriter) ifFalse: [
+    add value: #MicReferenceChecker value: #reportSTONFormat value: 'reporting' value:
+    'reportSTONFormat
+    | groups |
+    groups := self results groupedBy: [ :each | each class ].
+    ^ String streamContents: [ :stream |
+        groups associations
+            do: [ :group |
+                | entries |
+                entries := group value collect: [ :result |
+                    | entry |
+                    entry := result stonFormatExplanation.
+                    (entry isKindOf: Association)
+                        ifTrue: [ entry key -> (entry value isString
+                            ifTrue: [ entry value ] ifFalse: [ entry value fullName ]) ]
+                        ifFalse: [ entry ] ].
+                STON put: { ''type'' -> group key errorType. entries asArray } onStream: stream ]
+            separatedBy: [ stream cr ] ]' ].
+
+{ #MicCSSFrameworkTest -> #(testWriteTo).
+  #MicTextualMicrodownExporterTest -> #(testOrderedListNestedWithUnordered
+     testOrderedListNestedWithUnordered2 testTwoNestedOrderedLists testUnorderedListNestedWithOrdered)
+} do: [ :pair |
+    | cls |
+    cls := resolve value: pair key.
+    pair value do: [ :sel |
+        (cls notNil and: [ cls includesSelector: sel ]) ifTrue: [
+            fix value: pair key value: sel
+                value: [ :source | source includesSubstring: 'self skip.' ]
+                value: ((cls >> sel) sourceCode copyReplaceAll: 'self skip.' with: '') ] ] ].
+
+"An ordered item can use two spaces or align its children with the first word."
+add value: #MicListItemBlock value: #indent value: 'accessing' value:
+'indent
+    ^ self propertyAt: #nestedIndent ifAbsent: [ parent indent ]'.
+
+fix value: #MicListItemBlock value: #canConsumeLine:
+    value: [ :source | source includesSubstring: 'repeat: parent indent' ]
+    value: 'canConsumeLine: line
+    | width |
+    (line beginsWith: ('' '' repeat: self indent)) ifTrue: [ ^ true ].
+    (parent isKindOf: MicOrderedListBlock) ifFalse: [ ^ false ].
+    width := parent parent indent + 2.
+    ((line beginsWith: ('' '' repeat: width)) and: [ self isAList: (line allButFirst: width) ])
+        ifFalse: [ ^ false ].
+    self propertyAt: #nestedIndent put: width.
+    ^ true'.
+
+fix value: #MicListItemBlock value: #addLineAndReturnNextNode:
+    value: [ :source | source includesSubstring: 'copyFrom: parent indent + 1' ]
+    value: ((MicListItemBlock >> #addLineAndReturnNextNode:) sourceCode
+        copyReplaceAll: 'copyFrom: parent indent + 1' with: 'copyFrom: self indent + 1').
+
+"Start each nested list on a new line. Keep the indentation of the parent item."
+add value: #MicMicrodownTextualBuilder value: #itemInList:during: value: 'element - list' value:
+'itemInList: list during: aBlock
+    | marker |
+    currentLevel > 0 ifTrue: [ self potentialNewLine ].
+    marker := (list isKindOf: MicOrderedListBlock)
+        ifTrue: [ self startOfOrderedListForLevel: 0 ]
+        ifFalse: [ self startOfUnorderedListForLevel: 0 ].
+    currentLevel > 0 ifTrue: [ self raw: ('' '' repeat: list parent indent) ].
+    self raw: marker.
+    aBlock value.
+    self potentialNewLine'.
+
+#(#(visitOrderedList:from: 'builder orderedItem: [' 'builder itemInList: anOrderedList during: [')
+  #(visitUnorderedList:from: 'builder item: [' 'builder itemInList: aUnorderedList during: ['))
+    do: [ :spec |
+        (MicTextualMicrodownExporter includesSelector: spec first) ifTrue: [
+            fix value: #MicTextualMicrodownExporter value: spec first
+                value: [ :source | source includesSubstring: spec second ]
+                value: ((MicTextualMicrodownExporter >> spec first) sourceCode
+                    copyReplaceAll: spec second with: spec third) ] ].
+
+add value: #MicAnnotatedParagraphBlockTest value: #testClosedParagraphIgnoresExtraLines
+    value: 'tests' value: 'testClosedParagraphIgnoresExtraLines
+    | paragraph initialBody |
+    paragraph := MicAnnotatedParagraphBlock new.
+    paragraph instVarNamed: #body put: ''A *short* paragraph''.
+    paragraph closeMe.
+    self assert: paragraph label equals: paragraph defaultLabel.
+    initialBody := paragraph body.
+    self deny: initialBody isString.
+    paragraph addLineAndReturnNextNode: ''> extra''.
+    paragraph closeMe.
+    self assert: paragraph body identicalTo: initialBody'.

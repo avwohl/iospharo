@@ -1,0 +1,7 @@
+# The three VMs in the macOS run on 2026-12-26 are 64-bit.
+# FFIExternalStructurePlatformTest>>is32bit checks Smalltalk vm is32bit.
+# The two tests for 64-bit sizes and offsets passed on each VM.
+FFIExternalStructurePlatformTest>>testStructureHasCorrectOffsets32bits
+FFIExternalStructurePlatformTest>>testStructureHasCorrectSize32bits
+# WinPlatformTest checks OSPlatform current isWindows before it reads TMP.
+WinPlatformTest>>testGetTempPathFromTMP

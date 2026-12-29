@@ -52,3 +52,9 @@ fix value: #OrderedDictionaryExtensionsTest value: #testEquals
 	self
 		assertDictionary: dictionaryOne
 		equals: dictionaryTwo'.
+
+"Pharo 15 implements deepCopy with postCopy. This collection also owns its elements."
+((Object >> #deepCopy) sourceCode includesSubstring: 'shallowCopy postCopy') ifTrue: [
+    add value: #OrderedSet value: #deepCopy value: 'copying' value:
+'deepCopy
+    ^ self collect: [ :each | each copy ]' ].

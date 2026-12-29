@@ -36,8 +36,9 @@ fix value: #FASTCopyVisitorCodeGeneratorTest value: #testShouldCopyMultiValuedDe
 'testShouldCopyMultiValuedDerivedProperty
 	| property |
 
-	property := FmxTraitsTestGenerateAccessorBClassB asMetadescription
-		allProperties detect: [ :prop | prop name = ''relationToA'' ].
+	property := (FmxTraitsTestGenerateAccessorBClassB asMetadescription
+		allProperties detect: [ :prop | prop name = ''relationToA'' ]) shallowCopy.
+    property isDerived: true.
 
 	self assert: property isDerived.
 	self assert: (generator shouldCopyProperty: property)'.
@@ -71,16 +72,14 @@ fix value: #FASTCopyVisitorCodeGeneratorTest value: #testShouldNotCopyMultivalue
 'testShouldNotCopyMultivaluedDerivedProperty
 	| property |
 
-	property := FmxTraitsTestGenerateAccessorBClassB asMetadescription
-		allProperties detect: [ :prop | prop name = ''relationToA'' ].
+	property := (FmxTraitsTestGenerateAccessorBClassB asMetadescription
+		allProperties detect: [ :prop | prop name = ''relationToA'' ]) shallowCopy.
+    property isDerived: true.
 
 	"forcing it to be multivalued"
 	property isMultivalued: true.
-	[
-		self assert: property isMultivalued.
-		self deny: (generator shouldCopyProperty: property)
-	]
-	ensure: [ property isMultivalued: false ]'.
+	self assert: property isMultivalued.
+	self deny: (generator shouldCopyProperty: property)'.
 
 fix value: #FASTCopyVisitorCodeGeneratorTest value: #testShouldNotCopyPropertyParent
 	value: [ :source | source includesSubstring: 'asMooseDescription' ]

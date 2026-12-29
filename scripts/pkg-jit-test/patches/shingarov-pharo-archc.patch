@@ -1,0 +1,262 @@
+diff --git a/src/ArchC-Core-Tests/AcInstrDecodeTest.class.st b/src/ArchC-Core-Tests/AcInstrDecodeTest.class.st
+index 8e49112..88904b2 100644
+--- a/src/ArchC-Core-Tests/AcInstrDecodeTest.class.st
++++ b/src/ArchC-Core-Tests/AcInstrDecodeTest.class.st
+@@ -138,5 +138,4 @@ AcInstrDecodeTest >> testSparcNop [
+ 	| instr |
+ 
+-	self skip: 'This test spuriously fail on Pharo. Rebuilding the image "fixes" it somehow.'.
+ 	instr := AcProcessorDescriptions sparcv8 decode: 16r01000000.
+ 	self assert: instr name equals: 'nop'.
+diff --git a/src/ArchC-Core/AcAsmFormatChunk.class.st b/src/ArchC-Core/AcAsmFormatChunk.class.st
+index f300b3a..2c6753b 100644
+--- a/src/ArchC-Core/AcAsmFormatChunk.class.st
++++ b/src/ArchC-Core/AcAsmFormatChunk.class.st
+@@ -44,5 +44,5 @@ AcAsmFormatChunk class >> map: aString [
+ AcAsmFormatChunk class >> mnemonic: aSequenceableCollection [
+ 	self assert: aSequenceableCollection isCollection.
+-	self assert: aSequenceableCollection notEmpty.
++	self assert: aSequenceableCollection isNotEmpty.
+ 	aSequenceableCollection size == 1 ifTrue: [ ^aSequenceableCollection first ].
+ 	^ AcAsmFormatMnemonicChunk new subchunks: aSequenceableCollection
+@@ -66,5 +66,5 @@ AcAsmFormatChunk class >> operands: anObject [
+ AcAsmFormatChunk class >> sequence: aSequenceableCollection [
+ 	self assert: aSequenceableCollection isCollection.
+-	self assert: aSequenceableCollection notEmpty.
++	self assert: aSequenceableCollection isNotEmpty.
+ 	aSequenceableCollection size == 1 ifTrue: [ ^aSequenceableCollection first ].
+ 	^ AcAsmFormatSequenceChunk new subchunks: aSequenceableCollection
+diff --git a/src/ArchC-Core/AcAsmFormatCompositeChunk.class.st b/src/ArchC-Core/AcAsmFormatCompositeChunk.class.st
+index ee6e2f8..95b1d8a 100644
+--- a/src/ArchC-Core/AcAsmFormatCompositeChunk.class.st
++++ b/src/ArchC-Core/AcAsmFormatCompositeChunk.class.st
+@@ -56,5 +56,5 @@ AcAsmFormatCompositeChunk >> modifier [
+ { #category : #testing }
+ AcAsmFormatCompositeChunk >> notEmpty [
+-	^ subchunks notEmpty
++	^ subchunks isNotEmpty
+ 
+ ]
+diff --git a/src/ArchC-Core/AcInstructionDecoder.class.st b/src/ArchC-Core/AcInstructionDecoder.class.st
+index 81828a2..7a45916 100644
+--- a/src/ArchC-Core/AcInstructionDecoder.class.st
++++ b/src/ArchC-Core/AcInstructionDecoder.class.st
+@@ -23,5 +23,7 @@ AcInstructionDecoder >> decodeBits: aBitVector [
+ 
+ 	candidates := self preDecodeBits: aBitVector.
+-	candidates := candidates collect: [:instr | instr decodeBits: aBitVector ].
++	"A Bag groups equal encodings before the decoder can compare their operands.
++	 Keep each candidate until the decoder selects the most specific instruction."
++	candidates := candidates asArray collect: [:instr | instr decodeBits: aBitVector ].
+ 	candidates := candidates reject: [:instr | instr isNil ].
+ 	candidates isEmpty ifTrue: [
+diff --git a/src/ArchC-Core/AcProcessorDescription.class.st b/src/ArchC-Core/AcProcessorDescription.class.st
+index f29d4e8..0159099 100644
+--- a/src/ArchC-Core/AcProcessorDescription.class.st
++++ b/src/ArchC-Core/AcProcessorDescription.class.st
+@@ -142,5 +142,7 @@ AcProcessorDescription >> decodeBits: aBitVector [
+ 
+ 	candidates := opcodeDecoder preDecodeBits: aBitVector.
+-	candidates := candidates collect: [:instr | instr decodeBits: aBitVector ].
++	"A Bag groups equal encodings before the decoder can compare their operands.
++	 Keep each candidate until the decoder selects the most specific instruction."
++	candidates := candidates asArray collect: [:instr | instr decodeBits: aBitVector ].
+ 	candidates := candidates reject: [:instr | instr isNil ].
+ 	candidates isEmpty ifTrue: [ ^ IllegalInstruction signalWith: aBitVector ].
+diff --git a/src/ArchC-Core/AcProcessorDescriptions.class.st b/src/ArchC-Core/AcProcessorDescriptions.class.st
+index 3a0e14c..1f69d2a 100644
+--- a/src/ArchC-Core/AcProcessorDescriptions.class.st
++++ b/src/ArchC-Core/AcProcessorDescriptions.class.st
+@@ -48,5 +48,5 @@ AcProcessorDescriptions class >> baseDirectory [
+ 		slash := #Filename asClass separator
+ 	] ifFalse: [ 
+-		slash := #DiskStore asClass activeClass delimiter.
++		slash := FileSystem disk delimiter.
+ 	].
+ 	(base notNil and:[base last ~~ slash]) ifTrue:[
+@@ -68,5 +68,5 @@ AcProcessorDescriptions class >> baseDirectory: aString [
+ 		#OperatingSystem asClass setEnvironment: 'ARCHC_PDL_DIR' to: aString
+ 	] ifFalse: [
+-		#OSEnvironment asClass current at: 'ARCHC_PDL_DIR' put: aString
++		OSPlatform current environment at: 'ARCHC_PDL_DIR' put: aString
+ 	].
+ 
+@@ -101,7 +101,7 @@ AcProcessorDescriptions class >> baseDirectoryGuess [
+ 		| slash package repo |
+ 
+-		slash := #DiskStore asClass activeClass delimiter.
++		slash := FileSystem disk delimiter.
+ 		package := self package name.
+-		repo := #IceRepository asClass registry
++		repo := IceRepository registry
+ 						detect:[ :each | each loadedPackages contains: [:icep | icep name = package ] ]
+ 						ifNone:[ ^nil ].
+diff --git a/src/ArchC-Core/String.extension.st b/src/ArchC-Core/String.extension.st
+index 6263b35..5afb5a3 100644
+--- a/src/ArchC-Core/String.extension.st
++++ b/src/ArchC-Core/String.extension.st
+@@ -10,4 +10,4 @@ String >> getOSEnvironment [
+ 	^((Smalltalk respondsTo: #isSmalltalkX) and: [ Smalltalk isSmalltalkX ])
+ 		ifTrue: [#OperatingSystem asClass getEnvironment: self]
+-		ifFalse: [#OSEnvironment asClass current at: self ifAbsent: [ nil ]	]
++		ifFalse: [OSPlatform current environment at: self ifAbsent: [ nil ]	]
+ ]
+diff --git a/src/ArchC-DSL/AcDSLAssemblerGenerator.class.st b/src/ArchC-DSL/AcDSLAssemblerGenerator.class.st
+index c18a0ec..87b5c8c 100644
+--- a/src/ArchC-DSL/AcDSLAssemblerGenerator.class.st
++++ b/src/ArchC-DSL/AcDSLAssemblerGenerator.class.st
+@@ -28,5 +28,5 @@ AcDSLAssemblerGenerator >> generate [
+ 	] ifFalse: [
+ 	Smalltalk isPharo ifTrue:[
+-		#EpMonitor asClass disableDuring: generate.
++		EpMonitor disableDuring: generate.
+ 	] ifFalse:[
+ 		generate value.
+@@ -71,5 +71,5 @@ AcDSLAssemblerGenerator >> generateForInstruction: aProcessorInstructionDeclarat
+ 				source := sourceTemplate0args expandMacrosWith: selector with: mnemonic.
+ 			].
+-			assemblerClass compile: source classified: '* generated *'.
++			assemblerClass compile: source classified: 'generated'.
+ 		].
+ 	].
+diff --git a/src/ArchC-Extras-Pharo-Tests/ArchCOpalTest.class.st b/src/ArchC-Extras-Pharo-Tests/ArchCOpalTest.class.st
+index 318e8c4..78e9e58 100644
+--- a/src/ArchC-Extras-Pharo-Tests/ArchCOpalTest.class.st
++++ b/src/ArchC-Extras-Pharo-Tests/ArchCOpalTest.class.st
+@@ -24,5 +24,5 @@ ArchCOpalTest class >> initZ3Context [
+ 	ArchCOpalTest initZ3Context
+ 	"
+-	Z3Context createGlobalContext.
++	Z3Context current.
+ 	self recompile 
+ ]
+@@ -95,5 +95,5 @@ ArchCOpalTest >> mov3synth: x [
+ { #category : #'z3 context' }
+ ArchCOpalTest >> setUp [
+-	Z3Context createGlobalContext.
++	Z3Context current.
+ 	AcProcessorDescriptions reset.
+ 	self class recompile
+diff --git a/src/ArchC-Extras-Pharo-Tests/RtlOperandConcretizationTest.class.st b/src/ArchC-Extras-Pharo-Tests/RtlOperandConcretizationTest.class.st
+index 2cc41c5..c91032f 100644
+--- a/src/ArchC-Extras-Pharo-Tests/RtlOperandConcretizationTest.class.st
++++ b/src/ArchC-Extras-Pharo-Tests/RtlOperandConcretizationTest.class.st
+@@ -34,5 +34,5 @@ RtlOperandConcretizationTest >> getOperand: j [
+ { #category : #'z3 context' }
+ RtlOperandConcretizationTest >> setUp [
+-	Z3Context createGlobalContext.
++	Z3Context current.
+ 	AcProcessorDescriptions reset.
+ 	self class recompile
+diff --git a/src/ArchC-Extras-Pharo/OCASTSemanticAnalyzer.extension.st b/src/ArchC-Extras-Pharo/OCASTSemanticAnalyzer.extension.st
+index 463be41..38f15e9 100644
+--- a/src/ArchC-Extras-Pharo/OCASTSemanticAnalyzer.extension.st
++++ b/src/ArchC-Extras-Pharo/OCASTSemanticAnalyzer.extension.st
+@@ -3,4 +3,4 @@ Extension { #name : #OCASTSemanticAnalyzer }
+ { #category : #'*ArchC-Extras-Pharo' }
+ OCASTSemanticAnalyzer >> undeclaredVariableXXXX: variableNode [
+-	variableNode replaceWith: (RBLiteralNode value: (SpecialVariable name: variableNode name))
++	variableNode replaceWith: (OCLiteralNode value: (SpecialVariable name: variableNode name))
+ ]
+diff --git a/src/ArchC-Extras-Pharo/RBMethodNode.extension.st b/src/ArchC-Extras-Pharo/OCMethodNode.extension.st
+similarity index 63%
+rename from src/ArchC-Extras-Pharo/RBMethodNode.extension.st
+rename to src/ArchC-Extras-Pharo/OCMethodNode.extension.st
+index 5db0ba7..0f5286f 100644
+--- a/src/ArchC-Extras-Pharo/RBMethodNode.extension.st
++++ b/src/ArchC-Extras-Pharo/OCMethodNode.extension.st
+@@ -1,6 +1,6 @@
+-Extension { #name : #RBMethodNode }
++Extension { #name : #OCMethodNode }
+ 
+ { #category : #'*ArchC-Extras-Pharo' }
+-RBMethodNode >> assemblyISA [
++OCMethodNode >> assemblyISA [
+ 	self pragmas do: [ :p | p assemblyISA ifNotNil: [ :isa | ^isa ] ].
+ 	^nil
+diff --git a/src/ArchC-Extras-Pharo/RBPragmaNode.extension.st b/src/ArchC-Extras-Pharo/OCPragmaNode.extension.st
+similarity index 74%
+rename from src/ArchC-Extras-Pharo/RBPragmaNode.extension.st
+rename to src/ArchC-Extras-Pharo/OCPragmaNode.extension.st
+index 2a539ba..de97c00 100644
+--- a/src/ArchC-Extras-Pharo/RBPragmaNode.extension.st
++++ b/src/ArchC-Extras-Pharo/OCPragmaNode.extension.st
+@@ -1,6 +1,6 @@
+-Extension { #name : #RBPragmaNode }
++Extension { #name : #OCPragmaNode }
+ 
+ { #category : #'*ArchC-Extras-Pharo' }
+-RBPragmaNode >> assemblyISA [
++OCPragmaNode >> assemblyISA [
+ 	| unarySel |
+ 	unarySel := self selector allButLast asSymbol.
+@@ -10,5 +10,5 @@ RBPragmaNode >> assemblyISA [
+ 
+ { #category : #'*ArchC-Extras-Pharo' }
+-RBPragmaNode >> firstLiteralArgument [
++OCPragmaNode >> firstLiteralArgument [
+ 	^self arguments first value
+ ]
+diff --git a/src/ArchC-Extras-Pharo/PDLOpalPlugin.class.st b/src/ArchC-Extras-Pharo/PDLOpalPlugin.class.st
+index 7ca36f9..e615c39 100644
+--- a/src/ArchC-Extras-Pharo/PDLOpalPlugin.class.st
++++ b/src/ArchC-Extras-Pharo/PDLOpalPlugin.class.st
+@@ -1,5 +1,5 @@
+ Class {
+ 	#name : #PDLOpalPlugin,
+-	#superclass : #OCCompilerASTPlugin,
++	#superclass : #OCStaticASTCompilerPlugin,
+ 	#instVars : [
+ 		'pdl'
+@@ -41,5 +41,5 @@ PDLOpalPlugin >> transformBinaryEncoding: bvs [
+ 	| exprImms |
+ 	ast body replaceWith: (ast methodClass template) ast copy body.
+-	(RBParseTreeRewriter replaceLiteral: #theInstruction with: bvs) executeTree: ast.
++	(OCParseTreeRewriter replaceLiteral: #theInstruction with: bvs) executeTree: ast.
+ 	
+ 	"any Smalltalk expressions passed as immediate operands"
+@@ -49,8 +49,8 @@ PDLOpalPlugin >> transformBinaryEncoding: bvs [
+ 		s := ast source asString lines first,
+ 			' theEnvironment at: ''', expr, ''' put: (', expr, ')'.
+-		ret := RBParser parseMethod: s.
++		ret := OCParser parseMethod: s.
+ 		ret := ret body statements first.
+-		rule := RBParseTreeRewriter 	new
+-			replaceTree: (RBLiteralNode value: i)
++		rule := OCParseTreeRewriter 	new
++			replaceTree: (OCLiteralNode value: i)
+ 			withTree: ret.
+ 		rule executeTree: ast.
+@@ -68,9 +68,9 @@ PDLOpalPlugin >> transformOperandAccess [
+ 	operandNames doWithIndex: [ :operandName :operandIndex |
+ 		| rrrrr |
+-		rrrrr := RBParseTreeRewriter 	new
+-			replaceTree: (RBVariableNode named: operandName)
+-			withTree: (RBMessageNode receiver: (RBSelfNode new)
+-				selector: #getOperand:
+-				arguments: (OrderedCollection with: 	(RBLiteralNode value: operandIndex))).
++		rrrrr := OCParseTreeRewriter 	new
++			replaceTree: (OCVariableNode named: operandName)
++			withTree: (OCMessageNode receiver: (OCVariableNode selfNode)
++				selector: (OCSelectorNode value: #getOperand:)
++				arguments: (OrderedCollection with: 	(OCLiteralNode value: operandIndex))).
+ 		rrrrr executeTree: ast ]
+ ]
+diff --git a/src/BaselineOfArchC/BaselineOfArchC.class.st b/src/BaselineOfArchC/BaselineOfArchC.class.st
+index 0c2e56c..8d4ddb3 100644
+--- a/src/BaselineOfArchC/BaselineOfArchC.class.st
++++ b/src/BaselineOfArchC/BaselineOfArchC.class.st
+@@ -28,4 +28,5 @@ BaselineOfArchC >> baseline: spec [
+ 		
+ 			spec baseline: 'MachineArithmetic' with: [
++				spec loads: 'ArchC'.
+ 				spec repository: 'github://shingarov/MachineArithmetic:pure-z3'
+ 			].
+@@ -36,5 +37,6 @@ BaselineOfArchC >> baseline: spec [
+ 				package: #'ArchC-RISCV';
+ 				package: #'ArchC-RISCV-Tests';
+-				package: #'ArchC-Extras-Pharo-Tests';
++				package: #'ArchC-Extras-Pharo' with: [ spec requires: 'ArchC-Core' ];
++				package: #'ArchC-Extras-Pharo-Tests' with: [ spec requires: 'ArchC-Extras-Pharo' ];
+ 				package: #'ArchC-DSL' with: [spec requires: 'ArchC-RISCV'];
+ 				package: #'ArchC-DSL-Tests' with: [spec requires: 'ArchC-DSL'].

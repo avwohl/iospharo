@@ -8,7 +8,8 @@ F3. formatStatementCommentsFor: prints all comments of the statement subtree, so
 F4. formatBlock:, formatArray:, formatCommentsFor: print the own comments of a block or a brace array after the opening bracket, sorted by position.
 F5. privateFormatMethodPatternMonoLineFor: prints the comments of each pattern argument.
 F6. OCCodeSnippet>>simpleFormattedCode and OCCodeSnippet class>>simpleFormattedCodes: the expected text of the simple formatter, formattedCode where the two formatters agree.
-F7. The test reads simpleFormattedCode. The skip of the group goes."
+F7. The test reads simpleFormattedCode. Remove the skip for the group.
+F8. In Pharo 15, Enlumineur changed the position of some comments. Keep the previous text for the simple formatter. Run the eight cases that Pharo now skips in badExpressions and badScanner."
 
 fix value: #OCSimpleFormatter value: #basicFormatCommentFor:
 	value: [ :source | source includesSubstring: 'nextPutAll: aComment contents;' ]
@@ -111,11 +112,21 @@ fix value: #OCSimpleFormatter value: #privateFormatMethodPatternMonoLineFor:
 		separatedBy: [ self space ]'.
 
 "The expected text of the simple formatter. The key is the snippet source without separators."
-add value: #'OCCodeSnippet class' value: #simpleFormattedCodes value: 'accessing' value:
+[ | expected |
+expected :=
 'simpleFormattedCodes
 
-	"Expected output of OCSimpleFormatter where it differs from formattedCode (the output of the Enlumineur formatter, which drops or moves comments). The key is the snippet source without separators. The simple formatter prints each comment one time, after the statement that holds it; a block and a brace array print their comments after the opening bracket."
+	"The expected text for OCSimpleFormatter can differ from the text for Enlumineur. The key omits separators."
 	^ Dictionary new
+		at: ''"a"1"b"."c"2"d"'' put: ''1. "a" "b" "c" 2 "d"'';
+		at: ''"a"["b"1"c"."d"2"e"]"f"'' put: ''[ "a" "b" "f" 1. "c" "d" 2 "e" ]'';
+		at: ''"a"["b":"c"x"d":"e"y"f"|"g"]"h"'' put: ''[ :x "a" "b" "c" "d" :y "e" "f" | "g" "h" ]'';
+		at: ''"a"["b"|"c"x"d"y"e"|"f"]"g"'' put: ''[ "a" "b" "g" | x "c" "d" y "e" | "f" ]'';
+		at: ''"a"|"b"x"c"|"d"x"e":="f"5"g"'' put: ''| x "a" "b" "c" | "d" x := 5 "e" "f" "g"'';
+		at: ''foo"a"<"b"bar"c">"d"<"e"baz"f">"g"'' put: ''foo "a" "b" "c" "d" "e" "f" "g" <bar> <baz>'';
+		at: ''foo"a"<"b"bar:"c"1"d"z:"e"2"f">"g"'' put: ''foo "a" "b" "c" "d" "e" "f" "g" <bar: 1 z: 2>'';
+		at: ''[(#("a"("b"###("c"###["d"]#["e"]["f"]))))]'' put: ''[ #( #( #( #[ ] #[ ] #''''['''' #'''']'''' ) ) ) "a" "b" "c" "d" "e" "f" ]'';
+		at: ''+1.-a.-1.-"A"1'' put: ''+ 1. - a. - 1. - 1 "A"'';
 		at: ''"com"1"ment"'' put: ''1 "com" "ment"'';
 		at: ''"a"1"b"max:"c"2"d"+"e"3"f"abs"g"'' put: ''1 max: 2 + 3 abs "a" "b" "c" "d" "e" "f" "g"'';
 		at: ''"a"("b"("c"1"d")"e")"f"'' put: ''1 "a" "b" "c" "d" "e" "f"'';
@@ -132,11 +143,15 @@ add value: #'OCCodeSnippet class' value: #simpleFormattedCodes value: 'accessing
 		at: ''#(#"A"##"B")'' put: ''#(# ##) "A" "B"'';
 		at: ''#(:="A"aa:="B":=="C"cc:=="D")'' put: ''#(#'''':='''' aa: #= #'''':='''' #= cc: #''''=='''') "A" "B" "C" "D"'';
 		yourself'.
+add value: #'OCCodeSnippet class' value: #simpleFormattedCodes value: 'accessing' value: expected.
+fix value: #'OCCodeSnippet class' value: #simpleFormattedCodes
+	value: [ :source | source includesSubstring: 'Expected output of OCSimpleFormatter where it differs from formattedCode' ]
+	value: expected ] value.
 
 add value: #OCCodeSnippet value: #simpleFormattedCode value: 'accessing' value:
 'simpleFormattedCode
 
-	"The expected output of OCSimpleFormatter: formattedCode, unless the two formatters differ."
+	"Use the common text where the two formatters agree."
 	^ self class simpleFormattedCodes
 		at: ((source ifNil: [ '''' ]) reject: #isSeparator)
 		ifAbsent: [ self formattedCode ]'.
@@ -153,3 +168,10 @@ fix value: #'OCCodeSnippet class' value: #badComments
 		copyReplaceAll: 'skip: #testSimpleFormattedCode;' with: '')
 		copyReplaceAll: '"The simple one is too much broken"' with: '').
 
+
+#(badExpressions badScanner) do: [ :selector |
+	(OCCodeSnippet class includesSelector: selector) ifTrue: [
+		fix value: #'OCCodeSnippet class' value: selector
+			value: [ :source | source includesSubstring: 'skip: #testSimpleFormattedCode;' ]
+			value: ((OCCodeSnippet class >> selector) sourceCode
+				copyReplaceAll: 'skip: #testSimpleFormattedCode;' with: '') ] ].

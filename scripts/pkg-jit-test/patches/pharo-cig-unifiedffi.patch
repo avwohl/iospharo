@@ -1,0 +1,26 @@
+diff --git a/src/BaselineOfStandaloneFFITests/package.st b/src/BaselineOfStandaloneFFITests/package.st
+new file mode 100644
+--- /dev/null
++++ b/src/BaselineOfStandaloneFFITests/package.st
+@@ -0,0 +1 @@
++Package { #name : 'BaselineOfStandaloneFFITests' }
+diff --git a/src/BaselineOfStandaloneFFITests/BaselineOfStandaloneFFITests.class.st b/src/BaselineOfStandaloneFFITests/BaselineOfStandaloneFFITests.class.st
+new file mode 100644
+--- /dev/null
++++ b/src/BaselineOfStandaloneFFITests/BaselineOfStandaloneFFITests.class.st
+@@ -0,0 +1,15 @@
++Class {
++	#name : 'BaselineOfStandaloneFFITests',
++	#superclass : 'BaselineOf',
++	#category : 'BaselineOfStandaloneFFITests'
++}
++
++{ #category : 'baseline' }
++BaselineOfStandaloneFFITests >> baseline: spec [
++	<baseline>
++	spec for: #common do: [
++		spec
++			package: 'UnifiedFFI-Tests';
++			package: 'System-OSEnvironments-Tests';
++			group: 'core' with: #('UnifiedFFI-Tests' 'System-OSEnvironments-Tests') ]
++]

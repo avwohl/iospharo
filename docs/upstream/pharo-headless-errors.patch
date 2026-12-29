@@ -1,0 +1,28 @@
+diff --git a/run_sunit.st b/run_sunit.st
+--- a/run_sunit.st
++++ b/run_sunit.st
+@@ -181,9 +191,22 @@ batchClasses do: [ :klass |
+ 			result addPass: test ]
+ 			on: TestFailure , TestSkipped , Warning , Error , Halt
+ 			do: [ :ex |
+-				text := ex class name , ': ' , (ex messageText ifNil: [ '' ]).
++				| cause |
++				"Keep the SUnit result. Report the error from the worker when possible."
++				cause := ex.
++				ex class name = #TestFailedByForkedProcess ifTrue: [
++					[ ex executionEnvironment processMonitor testBackgroundFailures values
++						ifNotEmpty: [ :errors |
++							cause := errors first.
++							cause class name = #UnhandledError ifTrue: [ cause := cause exception ] ] ]
++						on: Error do: [ :ignored | cause := ex ] ].
++				text := ex class name , ': '.
++				cause == ex ifFalse: [ text := text , cause class name , ': ' ].
++				"An incomplete object can raise a second error in printOn:."
++				text := text , ([ cause messageText ifNil: [ '' ] ]
++					on: Error do: [ :secondary | 'Cannot print the error (' , secondary class name , ')' ]).
+ 				trace := [ | ctx n lines |
+-					ctx := ex signalerContext. n := 0. lines := OrderedCollection new.
++					ctx := cause signalerContext. n := 0. lines := OrderedCollection new.
+ 					[ ctx notNil and: [ n < 25 ] ] whileTrue: [
+ 						lines add: ctx printString. ctx := ctx sender. n := n + 1 ].
+ 					lines ] on: Error do: [ :e2 | #() ].

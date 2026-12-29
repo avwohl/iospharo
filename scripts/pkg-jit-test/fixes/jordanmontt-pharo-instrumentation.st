@@ -97,3 +97,31 @@ add value: #'GraphCallerTest class' value: #defaultTimeLimit value: 'accessing' 
 	"A test runs whole test packages twice, with a method proxy on each method of a package."
 
 	^ 10 minutes'.
+
+"MethodProxies disables instrumentation during installation. Enable it after the last proxy."
+(MpMethodProxy respondsTo: #enableInstrumentation) ifTrue: [
+    fix value: #MpAbstractInstrumentator value: #instrument
+        value: [ :source | (source includesSubstring: 'methodProxies valuesDo: #install')
+            and: [ (source includesSubstring: 'enableInstrumentation') not ] ]
+        value: 'instrument
+    methodProxies valuesDo: #install.
+    MpMethodProxy enableInstrumentation' ].
+
+"Start both profilers after the same packages have initialized their caches.
+Build a new suite for each pass. Use the same class order, test order
+and initial HTTP cache state for both profilers."
+fix value: #GraphCallerTest value: #setProfilingBlockForTests:
+    value: [ :source | source includesSubstring: 'testSuites := testClasses collect: #suite' ]
+    value: 'setProfilingBlockForTests: testPackages
+    | testClasses |
+    testClasses := ((testPackages flatCollect: #definedClasses)
+        select: #isTestCase) sorted: [ :a :b | a name < b name ].
+    profilingBlock := [
+        (testPackages anySatisfy: [ :package | package name = #''Microdown-Tests'' ])
+            ifTrue: [ MicHTTPResourceReference resetResourcesCache ].
+        testClasses do: [ :each |
+            | suite |
+            suite := each suite.
+            (suite respondsTo: #shuffleSeed:) ifTrue: [ suite shuffleSeed: 1 ].
+            suite run ] ].
+    profilingBlock value'.

@@ -28,13 +28,9 @@
    real service.  They now use a client for the double with the key
    sk-invalid, and the double answers 401 for any key but its test key.
 
-4. PharoKeyringIntegrationTest>>setUp skips on macOS: it asks
-   OSPlatform current isUnix, which is false for MacOSPlatform (the class
-   inherits from AbstractUnixPlatform and only UnixPlatform answers true), while
-   the skip text and PharoKeyring>>detectBackend both name macOS.  NOT repaired
-   here: with the right guard the test stores a secret in the login keychain
-   of the user (security add-generic-password) and removes it in tearDown.
-   The owner of the machine must permit that first.  The test stays a skip.
+4. On macOS the integration test runs only with a separate pass store.
+   The runner must supply the test store on PATH and set PKG_TEST_PASS.
+   The test checks the backend before it writes a temporary secret.
 
 5. LinuxSecretToolBackendTest>>testIsAvailable and
    PassToolBackendTest>>testIsAvailable skipped when the tool is absent and
@@ -950,19 +946,19 @@ fix value: #'ClaudeSDKExampleSupport class' value: #resolveClient
 		do: [ :error |
 			TestFailure signal: ''The local double of the Anthropic API did not start: '', error messageText asString ]'.
 
-fix value: #ClaudeClient value: #openStreamingSocket:
-	value: [ :source | (source includesSubstring: 'ClaudeAnthropicDouble') not ]
-	value:
-'openStreamingSocket: aClaudeMessageRequest
-	"Open a streaming connection. Uses a real TLS socket for HTTPS (incremental SSE), a plain
-	 socket for the base URL of the local double, or a buffered ZnClient for any other HTTP
-	 URL (test/mock servers). All return objects compatible with ClaudeSSEDecoder (atEnd/nextLine)."
-	aClaudeMessageRequest stream: true.
-	(baseUrl beginsWith: ''https://'')
-		ifTrue: [ ^ self openTLSStreamingSocket: aClaudeMessageRequest ].
-	(ClaudeAnthropicDouble isDoubleUrl: baseUrl)
-		ifTrue: [ ^ self openPlainStreamingSocket: aClaudeMessageRequest ].
-	^ self openBufferedStreamingSocket: aClaudeMessageRequest'.
+"Keep the request observation when the SDK passes it to the streaming method."
+[ | selector |
+selector := (ClaudeClient includesSelector: #openStreamingSocket:for:)
+    ifTrue: [ #openStreamingSocket:for: ]
+    ifFalse: [ #openStreamingSocket: ].
+fix value: #ClaudeClient value: selector
+    value: [ :source | (source includesSubstring: 'ClaudeAnthropicDouble') not
+        and: [ source includesSubstring: '^ self openBufferedStreamingSocket:' ] ]
+    value: ((ClaudeClient >> selector) sourceCode
+        copyReplaceAll: '^ self openBufferedStreamingSocket:'
+        with: '(ClaudeAnthropicDouble isDoubleUrl: baseUrl)
+        ifTrue: [ ^ self openPlainStreamingSocket: aClaudeMessageRequest ].
+    ^ self openBufferedStreamingSocket:') ] value.
 
 fix value: #ClaudeIntegrationTest value: #testRealStreamingClose
 	value: [ :source | source includesSubstring: 'ClaudeStreamingSocket host:' ]
@@ -1134,3 +1130,31 @@ fix value: #PassToolBackendTest value: #testIsAvailable
 	"isAvailable answers true exactly when the tool pass is a file in a PATH directory.
 	 The test never skips: on a machine without the tool, it checks the answer false."
 	self assert: backend isAvailable equals: (self isToolOnPath: ''pass'')'.
+
+(MemoryLogger canUnderstand: #entries) ifTrue: [
+    add value: #MemoryLogger value: #recordings value: 'accessing' value:
+'recordings
+    ^ self entries' ].
+
+"Read the same Zinc option that timeout: writes."
+((ZnClient >> #timeout:) sourceCode includesSubstring: '#socketStreamTimeout') ifTrue: [
+    fix value: #ZnClient value: #timeout
+        value: [ :source | source includesSubstring: 'optionAt: #timeout' ]
+        value: 'timeout
+    ^ self localOptions at: #socketStreamTimeout' ].
+
+"The SQLite baseline loads this extension only up to Pharo 13."
+add value: #SQLite3Library value: #stringFrom:at: value: 'fetching' value:
+'stringFrom: aStatement at: aColumn
+    ^ self apiColumnText: aStatement atColumn: aColumn'.
+
+((OSEnvironment current at: 'PKG_TEST_PASS' ifAbsent: [ '' ]) = '1'
+    and: [ OSPlatform current isMacOS ]) ifTrue: [
+    fix value: #PharoKeyringIntegrationTest value: #setUp
+        value: [ :source | source includesSubstring: 'OSPlatform current isUnix ifFalse:' ]
+        value: (((PharoKeyringIntegrationTest >> #setUp) sourceCode
+            copyReplaceAll: 'OSPlatform current isUnix ifFalse:'
+            with: '(OSPlatform current isUnix or: [ OSPlatform current isMacOS ]) ifFalse:')
+            copyReplaceAll: 'keyring := PharoKeyring default.'
+            with: 'keyring := PharoKeyring default.
+    self assert: keyring backend name equals: ''pass''.') ].

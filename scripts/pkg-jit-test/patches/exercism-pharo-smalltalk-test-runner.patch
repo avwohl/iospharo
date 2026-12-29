@@ -1,0 +1,169 @@
+diff --git a/src/ExercismTestRunner/ClapExercismTestRunner.class.st b/src/ExercismTestRunner/ClapExercismTestRunner.class.st
+--- a/src/ExercismTestRunner/ClapExercismTestRunner.class.st
++++ b/src/ExercismTestRunner/ClapExercismTestRunner.class.st
+@@ -17,34 +17,19 @@
+ { #category : 'command line' }
+ ClapExercismTestRunner class >> testRunnerCommand [
+ 	<commandline>
+-	^ (ClapCommand id: #testExercise)
+-		description: 'Runs Exercism test runner for given exercise.';
+-		add: ClapFlag forHelp;
+-		add: ((ClapPositional id: #slug)
+-			description: 'Slug name of given exercise (e.g. "hello-world").';
+-			meaning: [ :pos | pos word asSymbol ];
+-			implicitMeaning: [ :arg :app | ExDomainError signal: 'Missing slug name argument.' ]);
+-		add: ((ClapPositional id: #input)
+-			description: 'Input directory, where solution with source code is located.';
+-			meaning: [ :pos | pos word asSymbol ];
+-			implicitMeaning: [ :arg :app | ExDomainError signal: 'Missing input directory argument.' ]);
+-		add: ((ClapPositional id: #output)
+-			description: 'Output directory, where results.json is located.';
+-			meaning: [ :pos | pos word asSymbol ];
+-			implicitMeaning: [ :arg :app | ExDomainError signal: 'Missing output directory parameter.' ]);
+-		meaning: [ :args |
+-			args at: #helpFlag ifPresent: [ :help |
+-				help value; exitSuccess ].
+-			args validateAll.
+-			
+-			(self with: args) execute 
+-		];
++	^ (ClapCommandSpec id: #testExercise)
++		commandClass: self;
++		description: 'Run the tests for an Exercism exercise.';
++		addHelp;
++		addPositional: #slug description: 'Exercise name, for example hello-world.';
++		addPositional: #input description: 'Directory with the solution files.';
++		addPositional: #output description: 'Directory for results.json.';
+ 		yourself
+ ]
+ 
+ { #category : 'accessing' }
+ ClapExercismTestRunner >> errStream [
+-	^ errStream ifNil: [ errStream := VTermOutputDriver on: arguments context stderr]
++	^ errStream ifNil: [ errStream := VTermOutputDriver on: context stderr]
+ ]
+ 
+ { #category : 'execution' }
+@@ -75,17 +60,17 @@
+ 
+ { #category : 'accessing' }
+ ClapExercismTestRunner >> inputDir [
+-	^ (arguments at: #input) value: self
++	^ self positional: #input ifAbsent: [ ExDomainError signal: 'Missing input directory argument.' ]
+ ]
+ 
+ { #category : 'accessing' }
+ ClapExercismTestRunner >> outStream [
+-	^ outStream ifNil: [ outStream := VTermOutputDriver on: arguments context stdout ]
++	^ outStream ifNil: [ outStream := VTermOutputDriver on: context stdout ]
+ ]
+ 
+ { #category : 'accessing' }
+ ClapExercismTestRunner >> outputDir [
+-	^ (arguments at: #output) value: self
++	^ self positional: #output ifAbsent: [ ExDomainError signal: 'Missing output directory argument.' ]
+ ]
+ 
+ { #category : 'private' }
+@@ -98,5 +83,5 @@
+ 
+ { #category : 'accessing' }
+ ClapExercismTestRunner >> slugName [
+-^ (arguments at: #slug) value: self
++^ self positional: #slug ifAbsent: [ ExDomainError signal: 'Missing slug name argument.' ]
+ ]
+diff --git a/src/ExercismTestRunnerTests/ExercismTestTest.class.st b/src/ExercismTestRunnerTests/ExercismTestTest.class.st
+--- a/src/ExercismTestRunnerTests/ExercismTestTest.class.st
++++ b/src/ExercismTestRunnerTests/ExercismTestTest.class.st
+@@ -26,7 +26,7 @@
+ 
+ 	|aPackage|
+ 	mockTestClass := nil.
+-	aPackage := RPackageOrganizer default packageNamed: 'Exercise@MockRunner' ifAbsent: [nil].
++	aPackage := self class packageOrganizer packageNamed: 'Exercise@MockRunner' ifAbsent: [nil].
+ 	aPackage ifNotNil: [ aPackage removeFromSystem].
+ 	super tearDown
+ ]
+diff --git a/src/ExercismTestRunnerTests/ExercismTestRunnerTest.class.st b/src/ExercismTestRunnerTests/ExercismTestRunnerTest.class.st
+--- a/src/ExercismTestRunnerTests/ExercismTestRunnerTest.class.st
++++ b/src/ExercismTestRunnerTests/ExercismTestRunnerTest.class.st
+@@ -16,9 +16,8 @@
+ ^ 'MCSnapshot {
+ 	#definitions : OrderedCollection [
+ 		MCOrganizationDefinition {
+-			#categories : [
+-				#''Exercise@MockRunner''
+-			]
++			#packageName : #''Exercise@MockRunner'',
++			#tagNames : [ ]
+ 		},
+ 		MCMethodDefinition {
+ 			#classIsMeta : false,
+@@ -45,7 +44,7 @@
+ 			#name : #MockRunner,
+ 			#superclassName : #Object,
+ 			#variables : OrderedCollection [ ],
+-			#category : #''Exercise@MockRunner'',
++			#packageName : #''Exercise@MockRunner'',
+ 			#type : #normal,
+ 			#comment : '''',
+ 			#commentStamp : '''',
+@@ -65,9 +64,8 @@
+ ^ 'MCSnapshot {
+ 	#definitions : OrderedCollection [
+ 		MCOrganizationDefinition {
+-			#categories : [
+-				#''Exercise@MockRunner''
+-			]
++			#packageName : #''Exercise@MockRunner'',
++			#tagNames : [ ]
+ 		},
+ 		MCMethodDefinition {
+ 			#classIsMeta : true,
+@@ -102,7 +100,7 @@
+ 			#name : #MockRunnerTest,
+ 			#superclassName : #ExercismTest,
+ 			#variables : OrderedCollection [ ],
+-			#category : #''Exercise@MockRunner'',
++			#packageName : #''Exercise@MockRunner'',
+ 			#type : #normal,
+ 			#comment : '''',
+ 			#commentStamp : '''',
+@@ -136,7 +134,7 @@
+ 		difficulty: 1;
+ 		topics: #(''introduction'');
+ 		yourself'.
+-	aPackage := RPackageOrganizer default packageNamed: 'Exercise@MockRunner'.
++	aPackage := PackageOrganizer default packageNamed: 'Exercise@MockRunner'.
+ 	^ TonelWriter new toSTON: aPackage snapshot.
+ ]
+ 
+@@ -182,8 +180,8 @@
+ 	Integer compile: 'mockMethodInteger
+ 	^ false'.
+ 	
+-	package := RPackageOrganizer default packageNamed: 'Exercise@MockRunner' 
+-		ifAbsent: [RPackageOrganizer default createPackageNamed: 'Exercise@MockRunner'].
++	package := PackageOrganizer default packageNamed: 'Exercise@MockRunner' 
++		ifAbsent: [PackageOrganizer default ensurePackage: 'Exercise@MockRunner'].
+ 	package addMethod: Array>>#mockMethodArray.
+ 	package addMethod: Integer>>#mockMethodInteger.
+ ]
+@@ -217,7 +215,7 @@
+ { #category : 'running' }
+ ExercismTestRunnerTest >> tearDown [ 
+ 	|aPackage|
+-	aPackage := RPackageOrganizer default packageNamed: 'Exercise@MockRunner' ifAbsent: [nil].
++	aPackage := PackageOrganizer default packageNamed: 'Exercise@MockRunner' ifAbsent: [nil].
+ 	aPackage ifNotNil: [ 
+ 		aPackage removeFromSystem.
+ 		
+@@ -265,7 +263,7 @@
+ 	self prepareMockSolutionFileIn: memRef.
+ 	ExercismTestRunner default importSourceFilesfrom: memRef.
+ 	"package with solution should exists"
+-	self assert: (RPackageOrganizer default
++	self assert: (PackageOrganizer default
+ 			 packageNamed: 'Exercise@MockRunner'
+ 			 ifAbsent: [ nil ]) isNotNil.
+ 	"MockRunner>>mockMethodA returns true"

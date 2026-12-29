@@ -1,0 +1,15 @@
+diff --git a/src/ParametrizedTests/ParametrizedTestCase.class.st b/src/ParametrizedTests/ParametrizedTestCase.class.st
+--- a/src/ParametrizedTests/ParametrizedTestCase.class.st
++++ b/src/ParametrizedTests/ParametrizedTestCase.class.st
+@@ -36,7 +36,10 @@
+ 	#name : #ParametrizedTestCase,
+ 	#superclass : #TestCase,
+ 	#instVars : [
+-		'parametersToUse'
++		'parametersToUse',
++		'caseIndex',
++		'numberOfCases'
+ 	],
++	#classInstVars : [ 'caseStatuses' ],
+ 	#category : #'ParametrizedTests-Core'
+ }

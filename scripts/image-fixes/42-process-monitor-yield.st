@@ -17,7 +17,7 @@ fix value: #ProcessMonitorTestService value: #allowRunningProcessesToFinish
 		Processor yield.
 		remaining := running reject: [ :each | each isTerminated ].
 		remaining size = running size ifTrue: [
-			(remaining anySatisfy: [ :each | each state = #ready ])
+			(remaining anySatisfy: [ :each | (each respondsTo: #state) and: [ each state = #ready ] ])
 				ifFalse: [ ^ self ].
 			Processor yield.
 			remaining := remaining reject: [ :each | each isTerminated ].

@@ -14,6 +14,11 @@ does not support them.
 
 ## Status
 
+- Of the 438 open package cases from December 26, 433 now pass on each
+  VM. The [December 28 report](docs/soogle-repairs-2026-12-28.md)
+  covers the five live OpenAI tests, two errors and three platform skips.
+- The [28 December 2026 review](docs/upstream/review-2026-12-28.md)
+  covers Pharo 15, the latest upstream changes and the local fixes.
 - [Linux and Windows desktop previews](docs/desktop-clients.md) run Pharo
   14 and 15 on x86-64 and ARM64. The results below predate the desktop ports.
 - The full Pharo 14 SUnit suite (2154 classes, 28412 tests): 28198 pass
@@ -59,9 +64,9 @@ The full build (xcframeworks, third-party libraries, the app) is in
 this builds a command-line VM for the Mac:
 
 ```
-cmake -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build
-./build/test_load_image /path/to/Pharo.image
+cmake -B build/rel -DCMAKE_BUILD_TYPE=Release
+cmake --build build/rel
+./build/rel/test_load_image /path/to/Pharo.image
 ```
 
 ## Documentation

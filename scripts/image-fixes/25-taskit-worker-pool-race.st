@@ -84,15 +84,20 @@ add value: #TKTWorker value: #suspendIfWaitingForTask value: 'starting'
 	^ process ifNil: [ false ] ifNotNil: [ process suspendIfWaitingForTask ]'.
 
 fix value: #TKTCommonQueueWorkerPool value: #privateRemoveIdleWorkerIfNeeded
-	value: [ :source | (source includesSubstring: 'suspendIfWaitingForTask') not ]
+	value: [ :source |
+		(source includesSubstring: 'free size < taskQueue size') or: [
+			source includesSubstring: 'each process process isWaiting' ] ]
 	value:
 'privateRemoveIdleWorkerIfNeeded
-	"Stop one worker that waits for a task.  A free worker can hold a task that it did not record yet, and can start a task after the list of the free workers is made: the stop of such a worker loses the task.  suspendIfWaitingForTask takes a worker out of the task queue only when the worker waits there, and such a worker holds no task."
+	"Keep one free worker for each queued task. A worker can wait on a different
+	semaphore while it owns a task. Stop a worker only if it still waits on the task queue."
 
 	| removing free |
 	free := self privateFreeWorkers.
-	free size < taskQueue size
+	free size <= taskQueue size
 		ifTrue: [ ^ self ].
-	removing := workers detect: [ :each | each suspendIfWaitingForTask ] ifNone: [ ^ self ].
+	removing := free
+		detect: [ :each | each suspendIfWaitingForTask ]
+		ifNone: [ ^ self ].
 	workers remove: removing.
 	removing stop'.

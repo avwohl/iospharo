@@ -284,3 +284,8 @@ fix value: #PRIntegrationTest value: #testBookEpub
 	self assert: archive members first fileName equals: ''mimetype''.
 	self assert: (archive memberNamed: ''contents.opf'') isNotNil.
 	self assert: (archive memberNamed: ''contents.xhtml'') isNotNil'.
+
+fix value: #'ClapPillarCommandErrorTest' value: #testUnknownFormatListsTheFormats
+    value: [ :source | source includesSubstring: 'Unknown format foo: use html, pdf or site.' ]
+    value: (((resolve value: #'ClapPillarCommandErrorTest') >> #testUnknownFormatListsTheFormats) sourceCode
+        copyReplaceAll: 'Unknown format foo: use html, pdf or site.' with: 'Unknown format foo: use epub, html, pdf or site.').

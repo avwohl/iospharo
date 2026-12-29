@@ -1,4 +1,4 @@
-# WIP — 2026-12-23
+# WIP — 2026-12-28
 
 Current state only. This file was 4882 lines of stacked session entries going
 back to 2026-05-27; on 2026-08-23 it was pruned the same way `docs/deferred.md`
@@ -14,6 +14,13 @@ file:line. If you are looking for something that is not here, read the archive
 before concluding it was never known.
 
 Routing to the durable docs is in the header of `docs/deferred.md`.
+
+## Build layout and Pharo 15 review (2026-12-28)
+
+The [build guide](building.md#build-directories) lists the new paths.
+The [upstream review](upstream/review-2026-12-28.md) covers the snapshot
+format, the Pharo 15 tests and the current patches. The older entries
+below describe earlier runs.
 
 ## Pharo submissions (2026-12-23)
 
@@ -135,9 +142,9 @@ and each workflow, and it clears `/tmp`.  The work directory
    its run at the reboot.  The clones of the packages are gone; the load of
    a row makes its clone again.
 4. The work trees: `git worktree prune`, then for each branch below
-   `git worktree add /tmp/pharo-work/wt/<name> <branch>`, the symbolic links
-   (`Frameworks`, `third_party/asmjit`, `scripts/pharo-headless-test` into
-   the main tree), `cmake -S . -B build-rel -G Ninja
+   `git worktree add /tmp/pharo-work/wt/<name> <branch>`, `mkdir -p build` in the new tree,
+   the symbolic links (`build/Frameworks`, `third_party/asmjit`, `scripts/pharo-headless-test` into
+   the main tree), `cmake -S . -B build/rel -G Ninja
    -DCMAKE_BUILD_TYPE=Release`, and `git apply` of the saved diff.
 5. The patched Cog needs no build for a run: `cogp-app` is in the copy.  A
    new Cog build needs `/tmp/pharo-work/cogbuild-all` again.  That is a
@@ -637,7 +644,7 @@ cp scripts/pharo-headless-test/test_classes.txt /tmp/sunit_test_classes.txt
 PHARO_CODE_ZONE_MB=192 PHARO_MAX_STEPS=4000000000000 \
 PHARO_MAX_OLD_SPACE_MB=12288 SUNIT_TIMEOUT_MULT=1 \
 TOTAL=2159 STEP=50 PER_BATCH_TIMEOUT=7200 RETRY_DAMAGED=1 RETRY_STEP=5 \
-  caffeinate -i scripts/sunit-sweep.sh build-nojit/test_load_image <image> <outdir>
+  caffeinate -i scripts/sunit-sweep.sh build/nojit/test_load_image <image> <outdir>
 ```
 
 These are the settings of all sweeps of 2026-11-13 to 2026-11-15.  With

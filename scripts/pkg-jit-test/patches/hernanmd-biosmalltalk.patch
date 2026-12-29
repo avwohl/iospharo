@@ -1,0 +1,33 @@
+diff --git a/repository/BaselineOfBioSmalltalk/BaselineOfBioSmalltalk.class.st b/repository/BaselineOfBioSmalltalk/BaselineOfBioSmalltalk.class.st
+--- a/repository/BaselineOfBioSmalltalk/BaselineOfBioSmalltalk.class.st
++++ b/repository/BaselineOfBioSmalltalk/BaselineOfBioSmalltalk.class.st
+@@ -214,7 +214,7 @@
+ 				self projectSpecForXMLPharo8: spec.
+ 				self commonPackagesForPharo7onWards: spec ].
+ 
+-	spec for: #( #'pharo12.x' #'pharo13.x' #'pharo14.x' ) do: [
++	spec for: #( #'pharo12.x' #'pharo13.x' #'pharo14.x' #'pharo15.x' ) do: [
+ 			self baselineOSDeps: spec.
+ 			self projectSpecForXMLPharo12: spec.
+ 			self commonPackagesForPharo7onWards: spec ]
+diff --git a/repository/BioPharo7/ZipArchiveMember.extension.st b/repository/BioPharo7/ZipArchiveMember.extension.st
+deleted file mode 100644
+index 1b7fba9..0000000
+--- a/repository/BioPharo7/ZipArchiveMember.extension.st
++++ /dev/null
+@@ -1,15 +0,0 @@
+-Extension { #name : 'ZipArchiveMember' }
+-
+-{ #category : '*BioPharo7' }
+-ZipArchiveMember >> extractInDirectory: aDirectory overwrite: overwriteAll [
+-	"Extract this entry into the given directory. Answer #okay, #failed, #abort, or #retryWithOverwrite."
+-	| path fileDir file  localName |
+-	path := fileName findTokens: '/'.
+-	localName := path last.
+-	fileDir := path allButLast inject: aDirectory into: [ :base :part | base / part ].
+-	fileDir ensureCreateDirectory.
+-	file := fileDir / localName.
+-	file exists ifTrue: [ ^ self class fileExistsBehavior ].
+-	file writeStreamDo: [ : str | self extractTo: str ].
+-	^ #okay
+-]

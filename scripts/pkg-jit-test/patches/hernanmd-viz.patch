@@ -1,0 +1,7 @@
+--- a/src/BaselineOfAIViz/BaselineOfAIViz.class.st
++++ b/src/BaselineOfAIViz/BaselineOfAIViz.class.st
+@@ -54,3 +54,3 @@
+ 
+-	spec for: #( #'pharo9.x' #'pharo10.x' #'pharo11.x' #'pharo12.x' #'pharo13.x' #'pharo14.x' ) do: [
++	spec for: #( #'pharo9.x' #'pharo10.x' #'pharo11.x' #'pharo12.x' #'pharo13.x' #'pharo14.x' #'pharo15.x' ) do: [
+ 			spec

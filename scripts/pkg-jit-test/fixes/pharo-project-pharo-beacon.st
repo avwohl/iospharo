@@ -15,3 +15,8 @@ fix value: #MethodStackSignal value: #currentStack
 	value:
 'currentStack
 	^ self relevantStackWithoutSelf collect: [ :each | each homeMethod asRingDefinition ]'.
+
+(MemoryLogger canUnderstand: #entries) ifTrue: [
+    add value: #MemoryLogger value: #recordings value: 'accessing' value:
+'recordings
+    ^ self entries' ].

@@ -1,0 +1,10 @@
+diff --git a/src/BaselineOfPharoAIActions/BaselineOfPharoAIActions.class.st b/src/BaselineOfPharoAIActions/BaselineOfPharoAIActions.class.st
+--- a/src/BaselineOfPharoAIActions/BaselineOfPharoAIActions.class.st
++++ b/src/BaselineOfPharoAIActions/BaselineOfPharoAIActions.class.st
+@@ -35,5 +35,6 @@
+     "Called after packages are loaded"
+ 	Transcript << '*** Baseline postLoad called' << String cr.
+ 	KMRepository reset.
++	Smalltalk isInteractiveGraphic ifFalse: [ ^ self ].
+ 	(Smalltalk at: #AIAProvidersPresenter ifAbsent: [ nil ]) 
+ 		ifNotNil: [ :aiList | aiList open ].

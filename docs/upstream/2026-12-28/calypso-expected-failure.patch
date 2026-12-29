@@ -1,0 +1,63 @@
+diff --git a/src/Calypso-SystemPlugins-SUnit-Queries-Tests/ClyExpectedFailedTestMethodsQueryTest.class.st b/src/Calypso-SystemPlugins-SUnit-Queries-Tests/ClyExpectedFailedTestMethodsQueryTest.class.st
+index eb68352..2e095e1 100644
+--- a/src/Calypso-SystemPlugins-SUnit-Queries-Tests/ClyExpectedFailedTestMethodsQueryTest.class.st
++++ b/src/Calypso-SystemPlugins-SUnit-Queries-Tests/ClyExpectedFailedTestMethodsQueryTest.class.st
+@@ -13,7 +13,7 @@ ClyExpectedFailedTestMethodsQueryTest >> createQuery [
+ { #category : 'tests' }
+ ClyExpectedFailedTestMethodsQueryTest >> testCheckIfEmpty [
+ 	query scope: (ClyMethodScope
+-		of: ClyTestedClassMockTest >> #testExpectedFailure in: environment).
++		of: ClyTestedClassMockTest >> #expectedFailureExample in: environment).
+ 	self deny: query checkEmptyResult.
+ 
+ 	query scope: (ClyMethodScope
+@@ -25,10 +25,10 @@ ClyExpectedFailedTestMethodsQueryTest >> testCheckIfEmpty [
+ ClyExpectedFailedTestMethodsQueryTest >> testFromTwoMethods [
+ 
+ 	self queryFromScope: ClyMethodScope ofAll: {
+-		ClyTestedClassMockTest >> #testExpectedFailure.
++		ClyTestedClassMockTest >> #expectedFailureExample.
+ 		ClyTestedClassMockTest >> #testOne}.
+ 
+-	self assert: foundSelectors sorted asArray equals: #(testExpectedFailure)
++	self assert: foundSelectors sorted asArray equals: #(expectedFailureExample)
+ ]
+ 
+ { #category : 'tests' }
+@@ -40,5 +40,5 @@ ClyExpectedFailedTestMethodsQueryTest >> testNotSelectsMethodWithoutExpectedFail
+ { #category : 'tests' }
+ ClyExpectedFailedTestMethodsQueryTest >> testSelectsTestMethodWithExpectedFailurePragma [
+ 
+-	self assert: (query selectsMethod: ClyTestedClassMockTest >> #testExpectedFailure)
++	self assert: (query selectsMethod: ClyTestedClassMockTest >> #expectedFailureExample)
+ ]
+diff --git a/src/Calypso-SystemPlugins-SUnit-Queries-Tests/ClyTestedClassMockTest.class.st b/src/Calypso-SystemPlugins-SUnit-Queries-Tests/ClyTestedClassMockTest.class.st
+index 8ad56e1..47bad4f 100644
+--- a/src/Calypso-SystemPlugins-SUnit-Queries-Tests/ClyTestedClassMockTest.class.st
++++ b/src/Calypso-SystemPlugins-SUnit-Queries-Tests/ClyTestedClassMockTest.class.st
+@@ -15,10 +15,23 @@ ClyTestedClassMockTest >> newTestedObject [
+ 	^self classUnderTest new
+ ]
+ 
++{ #category : 'private' }
++ClyTestedClassMockTest >> expectedFailureExample [
++	<expectedFailure>
++	self fail: 'Calypso example failure'
++]
++
+ { #category : 'tests' }
+ ClyTestedClassMockTest >> testExpectedFailure [
+-	<expectedFailure>
+-	self assert: false description: 'it is example test with expected failure'
++
++	| example |
++	example := self class selector: #expectedFailureExample.
++	self deny: example shouldPass.
++	self
++		should: [ example performTest ]
++		raise: TestFailure
++		withExceptionDo: [ :failure |
++			self assert: failure messageText equals: 'Calypso example failure' ]
+ ]
+ 
+ { #category : 'tests' }
