@@ -47,10 +47,15 @@ def refresh_archive(path, changes, notes):
 def main():
     gen.load_material()
     notes = gen.load("discussion")
+    for edition, group in gen.archive_sets.items():
+        refresh_set(gen.S / "archives" / edition, group, notes)
+
+
+def refresh_set(folder, group, notes):
     updates = {}
-    for key, changes in gen.sources.items():
+    for changes in group.values():
         if changes:
-            path = gen.S / gen.archives[key]["path"]
+            path = gen.S / next(iter(changes.values()))["archive"]["path"]
             content = refresh_archive(path, changes, notes)
             if content:
                 updates[path.name] = content
@@ -58,7 +63,6 @@ def main():
         print("Proposal introductions are current")
         return
 
-    folder = gen.S / "archives"
     manifest = folder / "manifest.tsv"
     with manifest.open(encoding="utf-8") as stream:
         rows = list(csv.DictReader(stream, delimiter="\t"))

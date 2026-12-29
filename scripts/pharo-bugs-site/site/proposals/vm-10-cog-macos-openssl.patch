@@ -1,0 +1,18 @@
+diff --git a/cmake/plugins.cmake b/cmake/plugins.cmake
+--- a/cmake/plugins.cmake
++++ b/cmake/plugins.cmake
+@@ -63,6 +63,14 @@
+ if(FEATURE_PLUGIN_SSL)
+     add_vm_plugin(SqueakSSL FALSE FALSE)
+     if(OSX)
++        option(SQUEAKSSL_MACOS_OPENSSL "Use OpenSSL on macOS for servers with PEM files" OFF)
++    endif()
++    if(OSX AND SQUEAKSSL_MACOS_OPENSSL)
++        find_package(OpenSSL REQUIRED)
++        set_source_files_properties(plugins/SqueakSSL/src/osx/sqMacSSL.c PROPERTIES HEADER_FILE_ONLY TRUE)
++        target_sources(SqueakSSL PRIVATE plugins/SqueakSSL/src/unix/sqUnixSSL.c)
++        target_link_libraries(SqueakSSL PRIVATE OpenSSL::SSL OpenSSL::Crypto)
++    elseif(OSX)
+         target_link_libraries(SqueakSSL PRIVATE "-framework CoreFoundation")
+         target_link_libraries(SqueakSSL PRIVATE "-framework Security")
+     elseif(WIN)

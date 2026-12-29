@@ -153,7 +153,7 @@ e2ba14ac8216b73e58c3a98eea581c3f88fd473018a77c2d165762a7466983e7  pharo-graphics
 c4aad052672232277b51d4bb40f282c05fe87cd5e048123376c5583b3aab6724  pharo-nosql--mongotalk.tar.gz
 c1f3429071f55913e7a9a1470950dcb4c56c4adeafda54f919a79acd7de37eba  pharo-project--pharo.tar.gz
 b0bb139dff35eee2827539b2866f65ec47a59289657fdd4319bd84f268c426d0  pharo-project--pharo-beacon.tar.gz
-4247b2a524a2b4b7a73a243733b12ef2fa45232c5fe9ce6ad874929be98dfad0  pharo-project--pharo-vm.tar.gz
+8bd10173b645e3a8659f8a28815f473e3c588d6403ccd6c5f0d04201f1f60c2d  pharo-project--pharo-vm.tar.gz
 4aff97777bd98b231fe2dab4e6399203e3125699726e786076a148faa46cc7be  pharo-rdbms--glorp.tar.gz
 abf506985b8a2ab5cf1291f3970d64a2a8a51bfe6efe358eac6d4e154a24d7a8  pharo-rdbms--pharo-sqlite3.tar.gz
 adb0bd4152a4ea1c61b04fe732597d3e9758ec135fd94123db5e6db67c067e3a  pharo-spec--gtk-bindings.tar.gz

@@ -75,3 +75,7 @@ Each line lists the check, before and after. A dash means no result was recorded
 Test conditions and limitations are at https://www.awohl.com/pharo_bugs1/methods.html
 
 AI-assisted review material. No upstream submission or acceptance is implied. Review each change independently and run the project’s own checks in a disposable checkout. Original review on 13 December 2026. Regression tests added on 14 December 2026.
+
+## 26 December update
+
+FAST uses a cleanup hook that does not implement state. The local image fix checks for this method first. All 57 FAST tests passed on each VM with other fixes in place. The earlier patch covers only the extra yield.

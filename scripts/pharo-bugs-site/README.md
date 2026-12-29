@@ -13,11 +13,25 @@ Use **All changes** to select Git patches, local drafts only or observations
 without a patch. A report with both kinds of change appears under Git
 patches. The report title opens the results and source revision.
 
-All 79 Git patches have individual downloads. The 23 package patches
-include two dependencies without their own package run, Teapot from
-ba-st-dependencies and Famix-Fortran. These have source checks only.
+All 81 Git patches have individual downloads. Of the 23 package patches,
+two cover dependencies without a separate test run. We checked only
+the source for Teapot from ba-st-dependencies and Famix-Fortran.
 Keep [the report mappings](review/related.json) in sync with the archives.
 The generator requires each patch to appear in exactly one report.
+
+The [Soogle index](site/soogle.html) lists 200 projects and two dependencies.
+The [26 December review](../../docs/soogle-repairs-2026-12-26.md) covers
+80 of those projects. Its results include local fixes and retries.
+Use the package proposal filter to find the patches for those repositories.
+
+The result filter uses the latest check for each project. The date
+appears below the result. The two dependencies have no test result.
+
+- **Pass** means every test passed on all three VMs.
+- **Fail** means at least one test failed, raised an error or timed out.
+  A failure takes priority over a skip.
+- **Unfinished** means the comparison lacks a complete run on all three
+  VMs, or the tests include skips or expected failures.
 
 The 50 local drafts are Smalltalk file-ins for a prepared image. Their
 [descriptions](review/adaptations.json) identify an example in each
@@ -51,6 +65,12 @@ you add a PR. For a companion PR, set `companionPR` to the repository key
 and PR number, as in VM 8. Use `submissionNote` for context or follow-up
 work. Keep other contributors’ PRs in the separate `upstream` field in
 the report metadata.
+
+For a later patch, put the archive, manifest and checksums in a dated
+directory under `site/archives/`. Set `edition` to the directory name
+and `commit` to the full source revision. Use `soogleProject` to link
+an image or VM proposal to the project that exposed the problem.
+Use `followupNote` for later results that the original patch does not cover.
 
 Run `refresh_proposals.py` and then `gen.py` to update the archives, list
 and pages. Run `gen.py --check` to check the result.
@@ -117,6 +137,46 @@ are distinct from the runtime snapshots.
   diff was checked individually with both `git apply --check` and
   `git apply --cached --check` at the recorded revision. Those checks
   establish applicability, not runtime correctness.
+- The [26 December archives](site/archives/2026-12-26/manifest.tsv)
+  add Image 48 for Heap and VM 10 for the experimental macOS SSL option.
+  Image 36 retains the original ProcessMonitor patch. Its update describes
+  the separate [local change for FAST](../image-fixes/42-process-monitor-yield.st).
+
+## Publish after a PR
+
+1. Confirm the PR number and target repository on GitHub.
+2. Update [the proposal record](review/proposals.json) as described under
+   [Numbered proposals](#numbered-proposals). Keep the original evidence.
+   Describe any differences between the submitted fix and the archived draft.
+3. From the repository root, run these commands. Stop if a check fails.
+
+   ```sh
+   cd scripts/pharo-bugs-site
+   python3 refresh_proposals.py
+   python3 gen.py
+   python3 gen.py --check
+   python3 test_site.py
+   ```
+
+4. Preview the changes from the same directory. The local Git configuration
+   stores the SSH port and destination for this checkout.
+
+   ```sh
+   port=$(git config --local --get pharoBugs.sshPort)
+   destination=$(git config --local --get pharoBugs.destination)
+   rsync -rcni -e "ssh -p ${port:?}" site/ "${destination:?}"
+   ```
+
+5. Check the destination and the file list. Preserve any independent edits
+   on the server. Publish only the reviewed site files.
+
+   ```sh
+   rsync -rci -e "ssh -p ${port:?}" site/ "${destination:?}"
+   ```
+
+6. Open the [public index](https://www.awohl.com/pharo_bugs1/) and the
+   updated report. Check the PR link and the proposal download.
+   Repeat the preview to confirm that the server has the same files.
 
 ## Rendering and verification
 
@@ -132,7 +192,8 @@ python3 scripts/pharo-bugs-site/gen.py
 ```
 
 The renderer uses the standard library. It reads the reviewed metadata in
-`review/` and the dated artifacts in `site/archives/`. It validates
+`review/`, the dated artifacts in `site/archives/` and the Soogle
+results in [docs/results](../../docs/results/). It validates
 the archive manifest, outer and inner checksums, regular file paths, patch
 membership and local links. It reads the focused and regression tables
 directly from the archives. It does not run tests, generate new patches,

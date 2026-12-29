@@ -1,0 +1,42 @@
+﻿# Image 48 · Trim and sort heaps without invalid indexed access
+
+## Problem
+
+PharoAIActions exposed two problems in Heap. When a heap shrinks, it can copy unused slots past the end of the new array. The sort and order checks can call at:, which Heap rejects.
+
+## Proposed fix
+
+Copy only the entries in use. Check the order and merge ranges in the internal array. Keep the sort order for later insertions. Update positions after a sort. A sort on a copy must preserve the positions in the original heap.
+
+### Changed lines · `src/Collections-Sequenceable/Heap.class.st` (excerpt)
+
+```diff
+-	newArray replaceFrom: 1 to: array size with: array startingAt: 1.
++	newArray replaceFrom: 1 to: tally with: array startingAt: 1.
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/image-48-heap-storage.patch
+
+Report · https://www.awohl.com/pharo_bugs1/image.html#image-48
+
+---
+
+## Source
+
+https://github.com/pharo-project/pharo/tree/62d432c7705c41cf9fa0681a9a0285fc71d1f6c8
+
+The patch applies to the source revision above. Apply image-48-heap-storage.patch to a clean checkout.
+
+## Tests on 26 December 2026
+
+All four new tests reproduced the errors on each VM. After the change, all 152 HeapTest cases passed on each VM.
+
+The tests ran on Pharo 15 build 355 on macOS with stock Cog, iospharo ARM64 and iospharo x86-64. Each run loaded the four tests before the local image fix and ran HeapTest after the fix. The checks used the image file-in. They did not rebuild the image from source.
+
+Check	Before	After
+HeapTest>>testTrimSpareCapacityAndGrow	SubscriptOutOfBounds	Passed
+HeapTest>>testSortPreservesHeapOrder	ShouldNotImplement	Passed
+HeapTest>>testSortedCopyDoesNotChangeIndexes	ShouldNotImplement	Passed
+HeapTest>>testMergeHeapRangesIntoArray	ShouldNotImplement	Passed
+
+AI-assisted draft for human review.

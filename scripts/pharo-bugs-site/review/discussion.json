@@ -528,5 +528,19 @@
     "excerpt": "+package: 'Advent-Of-Code-2015'",
     "lines": 4,
     "change": "Declare the 2015, 2016, 2020 and 2025 packages separately and keep the PetitParser2 dependency on 2015."
+  },
+  "43-heap-storage": {
+    "problem": "PharoAIActions exposed two problems in Heap. When a heap shrinks, it can copy unused slots past the end of the new array. The sort and order checks can call at:, which Heap rejects.",
+    "change": "Copy only the entries in use. Check the order and merge ranges in the internal array. Keep the sort order for later insertions. Update positions after a sort. A sort on a copy must preserve the positions in the original heap.",
+    "review": "All four new tests reproduced the errors on each VM. After the change, all 152 HeapTest cases passed on each VM.",
+    "excerpt": "+newArray replaceFrom: 1 to: tally",
+    "lines": 1
+  },
+  "cog-macos-openssl": {
+    "problem": "The Teapot HTTPS test timed out on stock Cog for macOS. The server used a temporary PEM file. The default macOS plugin uses Keychain.",
+    "change": "Add the SQUEAKSSL_MACOS_OPENSSL build option. Enable it to use the Unix OpenSSL implementation on macOS. Keep Keychain as the default.",
+    "review": "Experimental compatibility option. With the OpenSSL plugin, all 79 Teapot tests passed. This check does not establish a VM regression.",
+    "excerpt": "+option(SQUEAKSSL_MACOS_OPENSSL",
+    "lines": 1
   }
 }

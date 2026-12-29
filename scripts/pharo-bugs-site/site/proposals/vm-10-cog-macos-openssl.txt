@@ -1,0 +1,39 @@
+﻿# VM 10 · Allow PEM certificates in the macOS SSL plugin
+
+## Problem
+
+The Teapot HTTPS test timed out on stock Cog for macOS. The server used a temporary PEM file. The default macOS plugin uses Keychain.
+
+## Proposed fix
+
+Add the SQUEAKSSL_MACOS_OPENSSL build option. Enable it to use the Unix OpenSSL implementation on macOS. Keep Keychain as the default.
+
+### Changed lines · `cmake/plugins.cmake` (excerpt)
+
+```diff
++        option(SQUEAKSSL_MACOS_OPENSSL "Use OpenSSL on macOS for servers with PEM files" OFF)
+```
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/vm-10-cog-macos-openssl.patch
+
+Report · https://www.awohl.com/pharo_bugs1/vm.html#vm-10
+
+---
+
+## Source
+
+https://github.com/pharo-project/pharo-vm/tree/bba6d0ed7873651cb4e911626de82dc11e96e71a
+
+The patch applies to the source revision above. Apply vm-10-cog-macos-openssl.patch to a clean checkout.
+
+## Tests on 26 December 2026
+
+Experimental compatibility option. With the OpenSSL plugin, all 79 Teapot tests passed. This check does not establish a VM regression.
+
+The check used Pharo 15 build 355 and Cog 12.0.8 on macOS. We built the SqueakSSL target separately with the option off and with -DSQUEAKSSL_MACOS_OPENSSL=ON. We installed the OpenSSL plugin in a copy of Cog. The full macOS VM bundle still needs a build and test.
+
+Check	Before	After
+TeapotSslTest>>testHttpsGet	Timeout	Passed
+Teapot suite	78 of 79 passed	79 of 79 passed
+
+AI-assisted draft for human review.

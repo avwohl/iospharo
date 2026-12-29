@@ -1,5 +1,14 @@
 {
   "pharo": {
+    "43-heap-storage": {
+      "soogleProject": "kasperosterbye-pharoaiactions",
+      "edition": "2026-12-26",
+      "commit": "62d432c7705c41cf9fa0681a9a0285fc71d1f6c8",
+      "note": "All four new tests reproduced the errors on each VM. After the change, all 152 HeapTest cases passed on each VM.",
+      "grade": "Paired tests",
+      "scope": "The tests ran on Pharo 15 build 355 on macOS with stock Cog, iospharo ARM64 and iospharo x86-64. Each run loaded the four tests before the local image fix and ran HeapTest after the fix. The checks used the image file-in. They did not rebuild the image from source.",
+      "added": []
+    },
     "atomic-shared-queue-wakeups": {
       "submittedPR": 20569,
       "note": "Two reader tests returned nil where the fixture expected 2. A third check failed after terminating a reader during a read. Each failed in three runs with the new tests alone. The draft changes how waiting readers are signalled.",
@@ -218,6 +227,8 @@
       "added": []
     },
     "42-process-monitor-yield": {
+      "soogleProject": "moosetechnology-fast",
+      "followupNote": "FAST uses a cleanup hook that does not implement state. The local image fix checks for this method first. All 57 FAST tests passed on each VM with other fixes in place. The earlier patch covers only the extra yield.",
       "note": "A ready process yields once before finishing. The original cleanup returned while the process was still pending. With the change the process terminated before cleanup returned. This checks one same-priority schedule. A second yield cannot guarantee that every worker finishes.",
       "grade": "Paired tests",
       "scope": "Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Focused checks ran after loading. The full runs use a different combination of changes. ",
@@ -225,6 +236,15 @@
     }
   },
   "pharo-vm": {
+    "cog-macos-openssl": {
+      "soogleProject": "zeroflag-teapot",
+      "edition": "2026-12-26",
+      "commit": "bba6d0ed7873651cb4e911626de82dc11e96e71a",
+      "note": "Experimental compatibility option. With the OpenSSL plugin, all 79 Teapot tests passed. This check does not establish a VM regression.",
+      "grade": "Mixed evidence",
+      "scope": "The check used Pharo 15 build 355 and Cog 12.0.8 on macOS. We built the SqueakSSL target separately with the option off and with -DSQUEAKSSL_MACOS_OPENSSL=ON. We installed the OpenSSL plugin in a copy of Cog. The full macOS VM bundle still needs a build and test.",
+      "added": []
+    },
     "cogit-indexforselector-store-check": {
       "note": "The aarch64 simulation failed the remembered-set assertion after Cogit followed a young literal in an old method. The draft uses the store check on this path. No particular crash is attributed to this result.",
       "grade": "Combined build",
@@ -234,6 +254,8 @@
       ]
     },
     "socket-listen-bind-result": {
+      "submittedPR": 1261,
+      "submissionNote": "The PR checks both TCP listen paths. The archived draft checks only the path that also binds the socket. The PR description includes two SUnit tests for Pharo 15. With the fix, all 75 tests in Network-Tests passed on macOS ARM64.",
       "note": "The original plugin let a second UDP bind return without reporting that the port was occupied. The test keeps the first socket open and expects SocketError. A separate C test makes bind succeed and listen fail. The original code still registered an accept handler. The patch records the error and returns before registration.",
       "grade": "Paired tests",
       "scope": "The comparison is between a clean ARM64 build and a combined build of nine VM changes. It does not isolate the effect of one patch.",

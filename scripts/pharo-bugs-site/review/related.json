@@ -472,5 +472,17 @@
       "moosetechnology-famix-fortran",
       "source-moosetechnology-famix-fortran"
     ]
+  ],
+  "image-heap-storage": [
+    [
+      "pharo",
+      "43-heap-storage"
+    ]
+  ],
+  "cog-macos-openssl": [
+    [
+      "pharo-vm",
+      "cog-macos-openssl"
+    ]
   ]
 }

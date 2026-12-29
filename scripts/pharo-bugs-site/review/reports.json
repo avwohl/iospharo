@@ -3026,5 +3026,30 @@
     "note": "This dependency was checked against its source revision. It has no separate row in the 200-package run.",
     "fix": "source-moosetechnology-famix-fortran",
     "tests": []
+  },
+  "image-heap-storage": {
+    "slug": "image-heap-storage",
+    "section": "Image",
+    "title": "Trim and sort heaps without invalid indexed access",
+    "keys": [
+      "pharo"
+    ],
+    "tag": "Paired tests",
+    "note": "All four new tests reproduced the errors on each VM. After the change, all 152 HeapTest cases passed on each VM.",
+    "fix": "43-heap-storage",
+    "tests": [],
+    "group": "43-heap-storage"
+  },
+  "cog-macos-openssl": {
+    "slug": "cog-macos-openssl",
+    "section": "VM",
+    "title": "Allow PEM certificates in the macOS SSL plugin",
+    "keys": [
+      "pharo-vm"
+    ],
+    "tag": "Mixed evidence",
+    "note": "Experimental compatibility option. With the OpenSSL plugin, all 79 Teapot tests passed. This check does not establish a VM regression.",
+    "fix": "cog-macos-openssl",
+    "tests": []
   }
 }

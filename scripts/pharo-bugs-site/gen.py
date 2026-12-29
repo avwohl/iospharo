@@ -108,12 +108,12 @@ def repo(k):
     return refs[k]["repo"]
 
 
-def url(k):
-    item = ref(k)
+def url(k, revision=None):
+    revision = revision or ref(k)["commit"]
     return (
         "https://github.com/"
         + repo(k)
-        + ("/tree/" + item["commit"] if item["commit"] else "")
+        + ("/tree/" + revision if revision else "")
     )
 
 
@@ -171,15 +171,25 @@ adaptations = {}
 mapped = {}
 
 
-def load_material():
-    folder = S / "archives"
+# Keep the source revisions and evidence of each review separate.
+archive_sets = {"": {k: {} for k in projects}}
+for key, changes in sources.items():
+    for name, proposal in changes.items():
+        edition = proposal.get("edition", "")
+        if edition and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", edition):
+            raise ValueError(f"Invalid archive date {edition}")
+        archive_sets.setdefault(edition, {}).setdefault(key, {})[name] = proposal
+
+
+def load_archive_set(edition, projects_in_set):
+    folder = S / "archives" / edition
     manifest = list(
         csv.DictReader(
             io.StringIO((folder / "manifest.tsv").read_text(encoding="utf-8")),
             delimiter="\t",
         )
     )
-    byrepo = {repo(k): k for k in projects}
+    byrepo = {repo(k): k for k in projects_in_set}
     if len(manifest) != len(byrepo) or {r["Repository"] for r in manifest} != set(
         byrepo
     ):
@@ -187,26 +197,34 @@ def load_material():
     hashes = {}
     for row in manifest:
         k = byrepo[row["Repository"]]
+        changes = projects_in_set[k]
+        revision = linkref(k)
+        if edition:
+            (revision,) = {change["commit"] for change in changes.values()}
+            if not re.fullmatch("[0-9a-f]{40}", revision):
+                raise ValueError(f"Invalid revision for {k}")
         name = row["Archive"]
         if not re.fullmatch("[a-z0-9._-]+[.]tar[.]gz", name):
             raise ValueError(f"Unexpected download name {name}")
         path = folder / name
         hashes[name] = sha256(path.read_bytes()).hexdigest()
         if (
-            row["Source reference"] != linkref(k)
+            row["Source reference"] != revision
             or row["SHA256"] != hashes[name]
             or int(row["Bytes"]) != path.stat().st_size
         ):
             raise ValueError(f"Archive metadata mismatch for {k}")
-        archives[k] = {
-            "path": "archives/" + name,
+        archive = {
+            "path": path.relative_to(S).as_posix(),
             "sha": hashes[name],
             "bytes": path.stat().st_size,
         }
+        if not edition:
+            archives[k] = archive
         entries = read_archive(path)
         for slug in links[k]:
             report = catalog[slug]
-            if "upstream" not in report:
+            if "upstream" not in report or report["fix"] not in changes:
                 continue
             pr, issue = upstream_urls(report)
             for doc in (
@@ -219,6 +237,8 @@ def load_material():
                     raise ValueError(
                         f"Missing upstream reference for {slug} in {name}/{doc}"
                     )
+        if edition and entries.keys() & {"review/guarded.st", "guards.tsv", "observations.tsv"}:
+            raise ValueError(f"Later proposals cannot replace the original package results for {k}")
         if "review/guarded.st" in entries:
             adaptations[k] = entries["review/guarded.st"].decode()
         if "guards.tsv" in entries:
@@ -232,9 +252,9 @@ def load_material():
             for n in entries
             if n.startswith("changes/") and n.endswith("/change.patch")
         }
-        if diffs != set(sources[k]) or int(row["Diffs"]) != len(diffs):
+        if diffs != set(changes) or int(row["Diffs"]) != len(diffs):
             raise ValueError(f"Patch count or proposal mismatch for {k}")
-        for change, info in sources[k].items():
+        for change, info in changes.items():
             prefix = "changes/" + change + "/"
             delta = entries[prefix + "change.patch"].decode()
             test_patch = entries.get(prefix + "regression-tests.patch", b"").decode()
@@ -253,6 +273,8 @@ def load_material():
                 raise ValueError(f"Inconsistent regression tests for {change}")
             info.update(
                 id=change,
+                revision=revision,
+                archive=archive,
                 repo=k,
                 patch=delta,
                 test_patch=test_patch,
@@ -268,6 +290,11 @@ def load_material():
     if set(hashes) != {p.name for p in folder.glob("*.tar.gz")}:
         raise ValueError("Unexpected archive list")
     validate_hashes((folder / "SHA256SUMS").read_text(), hashes)
+
+
+def load_material():
+    for edition, group in archive_sets.items():
+        load_archive_set(edition, group)
     for slug, relations in load("related").items():
         ((k, name),) = relations
         mapped[slug] = sources[k][name]
@@ -344,7 +371,7 @@ def striptail(name):
 def archive_label(k):
     project = {"pharo": "Pharo image", "pharo-vm": "Pharo VM"}.get(k, repo(k))
     contents = []
-    count = len(sources[k])
+    count = len(archive_sets[""][k])
     if count:
         contents.append("1 patch" if count == 1 else f"{count} patches")
     if recipe(k):
@@ -463,9 +490,8 @@ def asset(name):
     return name + "?v=" + sha256((S / name).read_bytes()).hexdigest()[:12]
 
 
-def page(f, title, body, *, followup=False):
+def page(f, title, body, *, dates="13 December 2026"):
     pre = "../" if "/" in f else ""
-    dates = "13–14 December 2026" if followup else "13 December 2026"
     nav = "".join(
         anchor(pre + dest, label)
         for label, dest in [
@@ -707,6 +733,7 @@ def proposal_discussion(d, note):
         explanation("Problem", note["problem"])
         + (explanation("Submission", d["submissionNote"]) if "submissionNote" in d else "")
         + explanation("Proposed fix", note["change"])
+        + (explanation("26 December update", d["followupNote"]) if "followupNote" in d else "")
         + code_review(
             path.rsplit("/", 1)[-1],
             show_diff(sample),
@@ -827,6 +854,8 @@ def render_proposals():
             body = body.replace("regression-tests.patch", name + "-tests.diff")
         if number:
             heading = heading.replace("# ", f"# {proposal_label(number)} · ", 1)
+        if "followupNote" in d:
+            body += "\n## 26 December update\n\n" + d["followupNote"] + "\n"
         body = re.sub(r"[ \t]+$", "", body, flags=re.MULTILINE)
         text = (
             heading + "\n\n" + intro
@@ -884,7 +913,7 @@ def render_proposals():
         )
         if area == "vm":
             body += para(
-                "The original ARM64 comparison used all nine changes together. The 14 December tests below checked individual VM proposals separately on macOS ARM64.",
+                "The original ARM64 comparison used VM 1 through VM 9 together. The 14 December tests checked individual proposals on macOS ARM64. VM 10 covers a separate plugin experiment on 26 December.",
                 "muted",
             )
         if len(groups) > 1:
@@ -902,7 +931,7 @@ def render_proposals():
                 )
                 + "</ol>"
             )
-        page(area + ".html", page_title, body, followup=True)
+        page(area + ".html", page_title, body, dates="13–26 December 2026")
     return by_slug
 
 
@@ -910,12 +939,14 @@ def render_tracker(proposals):
     """Count each proposal once, including those with a companion PR."""
     groups = {state: [] for state in SUBMISSION_STATES}
     areas = ("VM", "Image", "Package")
+    headings = {"VM": "VM", "Image": "Pharo image", "Package": "Soogle repositories"}
     totals = Counter()
+    image_repos = Counter()
     for slug, entry in proposals.items():
         change = mapped[slug]
         number = entry["number"]
         area = entry["report"]["section"]
-        name = proposal_label(number) if number else area
+        name = proposal_label(number) if number else "Soogle"
         title = entry.get("title", repo(change["repo"]))
         proposal = f"[{name} · {title}](../../scripts/pharo-bugs-site/site/{entry['base']}.txt)"
         links = [f"[{label}]({url})" for label, url in submission_links(change)]
@@ -925,11 +956,25 @@ def render_tracker(proposals):
         if "submissionNote" in change:
             links.append(change["submissionNote"])
         if not number:
+            if change["repo"] not in pkg:
+                links.append("Dependency only. We checked the source.")
             links.append(entry["problem"])
         elif not links:
             links.append(repo(change["repo"]))
+        if "edition" in change:
+            links.append(change["note"])
+        if "followupNote" in change:
+            links.append(change["followupNote"])
+            local = ROOT.parent / "image-fixes" / (change["id"] + ".st")
+            if local.is_file():
+                links.append(f"[Local image fix](../../scripts/image-fixes/{local.name})")
+        if "soogleProject" in change:
+            k = change["soogleProject"]
+            links.append(f"[Soogle row {pkg[k]['row']} · {repo(k)}](../results/soogle-repairs-2026-12-26.tsv)")
         order = (areas.index(area), int(number.split("-")[1]) if number else 0, title.lower())
         state = submission_status(change)
+        if state == "Unsubmitted" and area == "Image":
+            image_repos[repo(change["repo"])] += 1
         groups[state].append((order, proposal, "<br>".join(links)))
         totals[area, state] += 1
         totals["Total", state] += 1
@@ -938,17 +983,41 @@ def render_tracker(proposals):
         "# Pharo 15 proposal status", "",
         "This list tracks our submissions for the December 2026 review. Each proposal counts once, even if it has a companion PR.",
         "The links show the current review and merge status on GitHub. Other contributors’ PRs do not count as our submissions.", "",
-        "[How to update this list](../../scripts/pharo-bugs-site/README.md#numbered-proposals)", "",
+        "[Soogle repositories](#soogle-repositories) · [How to update this list](../../scripts/pharo-bugs-site/README.md#numbered-proposals)", "",
         "| Area | " + " | ".join(SUBMISSION_STATES) + " | Total |",
         "|---|---:|---:|---:|---:|",
     ]
     for area in (*areas, "Total"):
         counts = [totals[area, state] for state in SUBMISSION_STATES]
-        lines.append("| " + " | ".join(map(str, [area, *counts, sum(counts)])) + " |")
+        lines.append("| " + " | ".join(map(str, [headings.get(area, area), *counts, sum(counts)])) + " |")
+    table_header = ["", "| Proposal | Repository and notes |", "|---|---|"]
     for state, rows in groups.items():
-        lines.extend(["", f"## {state} ({len(rows)})", "", "| Proposal | Repository and notes |", "|---|---|"])
-        for _, proposal, notes in sorted(rows):
-            lines.append(f"| {proposal} | {notes} |")
+        lines.extend(["", f"## {state} ({len(rows)})"])
+        if state != "Unsubmitted":
+            lines.extend(table_header)
+        rows.sort()
+        for i, area in enumerate(areas):
+            subset = [row for row in rows if row[0][0] == i]
+            if not subset:
+                continue
+            if state == "Unsubmitted":
+                lines.extend(["", "### " + headings[area]])
+                if area == "Image":
+                    lines.extend(["", " · ".join(
+                        f"[{name}](https://github.com/{name}) ({count})"
+                        for name, count in image_repos.most_common()
+                    )])
+                if area == "Package":
+                    lines.extend([
+                        "",
+                        "The [Soogle index](../../scripts/pharo-bugs-site/site/soogle.html) lists 200 projects and two dependencies.",
+                        "The [26 December review](../soogle-repairs-2026-12-26.md) covers 80 projects.",
+                        "The [test results](../results/soogle-repairs-2026-12-26.tsv) include local changes and retries.",
+                        "See Image 48 for Heap, Image 36 for ProcessMonitor and VM 10 for macOS SSL.",
+                    ])
+                lines.extend(table_header)
+            for _, proposal, notes in subset:
+                lines.append(f"| {proposal} | {notes} |")
     write(TRACKER, "\n".join(lines) + "\n")
 
 
@@ -1022,15 +1091,134 @@ def report_summary(r, entry, drafts, *, on_report=False):
     return '<div class="proposal">' + body + "</div>"
 
 
+SOOGLE_RESULTS = ("Pass", "Fail", "Unfinished")
+
+
+def soogle_result(key, row):
+    """Use the latest three-VM comparison and keep the reason for an unfinished check."""
+    if row:
+        date = "26 Dec"
+        notes = row["Notes"]
+        if not row["Cases"]:
+            return "Unfinished", date, notes
+        tests = [
+            {label: int(row[vm + "_" + label]) for label in ("PASS", "FAIL", "ERROR", "TIMEOUT", "SKIP", "XFAIL")}
+            for vm in ("cog", "ours", "x86")
+        ]
+    else:
+        date = "13 Dec" if key in selected else "12–13 Dec"
+        notes = ""
+        if not pkg[key]["done"]:
+            return "Unfinished", date, rowstatus(key)
+        tests = pkg[key]["tests"]
+
+    if any(t.get(label) for t in tests for label in ("FAIL", "ERROR", "TIMEOUT")):
+        result = "Fail"
+    elif len(tests) == 3 and all(t.get("PASS") and not t.get("SKIP") and not t.get("XFAIL") for t in tests):
+        result = "Pass"
+    else:
+        result = "Unfinished"
+
+    for label, description in (("SKIP", "skipped"), ("XFAIL", "expected failures")):
+        counts = [t.get(label, 0) for t in tests]
+        if any(counts):
+            amount = str(counts[0]) if len(set(counts)) == 1 else f"{min(counts)}–{max(counts)}"
+            notes = f"{amount} {description} per VM. " + notes
+    return result, date, notes.strip()
+
+
+def render_soogle(proposals):
+    """Show the package reviews and the later results without changing the original runs."""
+    results = TRACKER.parents[1] / "results"
+    repairs = "soogle-repairs-2026-12-26.tsv"
+    outstanding = "soogle-open-2026-12-26.tsv"
+    data = (results / repairs).read_text(encoding="utf-8")
+    write(S / repairs, data)
+    write(S / outstanding, (results / outstanding).read_text(encoding="utf-8"))
+    latest = {}
+    for row in csv.DictReader(io.StringIO(data), delimiter="\t"):
+        key = row["Project"]
+        if key in latest or key not in pkg or int(row["Row"]) != int(pkg[key]["row"]):
+            raise ValueError(f"Duplicate or mismatched Soogle row for {key}")
+        latest[key] = row
+
+    patches = {}
+    related = defaultdict(list)
+    for slug, entry in proposals.items():
+        if key := mapped[slug].get("soogleProject"):
+            if key not in latest or not entry["number"]:
+                raise ValueError(f"Missing Soogle result or proposal number for {slug}")
+            related[key].append(entry["number"])
+        if entry["report"]["section"] == "Package":
+            key = entry["repo"]
+            if key in patches:
+                raise ValueError(f"Duplicate package proposal for {key}")
+            patches[key] = slug
+    rows, fields = [], []
+    states = set()
+    counts = Counter()
+    dependencies = sorted(patches.keys() - pkg.keys())
+    for k in [*pkg, *dependencies]:
+        if k in pkg:
+            result, date, detail = soogle_result(k, latest.get(k))
+            counts[result] += 1
+            display = f"<strong>{result}</strong><small>{date}</small>"
+            notes = E(detail)
+        else:
+            result, display, notes = "", "—", "Dependency only. We checked the source."
+        for number in related[k]:
+            notes += '<small class="report-meta">Related · ' + anchor(proposal_link(number), proposal_label(number)) + "</small>"
+        state = "No package patch"
+        proposal = state
+        if k in patches:
+            slug = patches[k]
+            state = submission_status(mapped[slug])
+            states.add(state)
+            proposal = anchor("bugs/" + slug + ".html", state) + "<small>" + E(proposals[slug]["problem"]) + "</small>"
+        rows.append([
+            pkg[k]["row"] if k in pkg else "—",
+            anchor("https://github.com/" + repo(k), repo(k)),
+            display, proposal, notes,
+        ])
+        fields.append(attrs(k, submission=state, result=result))
+    body = title(
+        "Soogle repositories", "Pharo 15 · 26 December 2026",
+        "Each project shows its latest result on three VMs. The two dependencies have no test run of their own.",
+    )
+    body += stats(
+        (len(pkg), "Projects"), *((counts[result], result) for result in SOOGLE_RESULTS),
+    )
+    body += para(
+        "Pass means every test passed on all three VMs. Fail means at least one test failed, raised an error or timed out. Unfinished covers incomplete runs, skips and expected failures.",
+        "muted",
+    )
+    body += para(
+        "The 12–13 December runs used Pharo 15 build 257. The 26 December runs used build 355. Results include local fixes.",
+        "muted",
+    )
+    body += '<div class="actions">' + anchor("packages.html", "Original package results") + anchor(
+        repairs, "26 December results (.tsv)"
+    ) + anchor(outstanding, "Open test cases (.tsv)") + "</div>"
+    body += filters(
+        "Find a repository or change",
+        result=("All results", SOOGLE_RESULTS),
+        submission=("Package proposal", [s for s in SUBMISSION_STATES if s in states] + ["No package patch"]),
+    )
+    body += table(["Row", "Repository", "Result", "Package proposal", "Notes"], rows, True, fields)
+    page("soogle.html", "Soogle repositories", body, dates="26 December 2026")
+
+
 def render():
     proposals = render_proposals()
     render_tracker(proposals)
+    render_soogle(proposals)
     drafts = load("adaptations")
     if drafts.keys() != adaptations.keys():
         raise ValueError(f"Local draft descriptions disagree with archives: {drafts.keys() ^ adaptations.keys()}")
     proposal_links = (
         anchor("vm.html", "VM proposals", True)
         + anchor("image.html", "Pharo image proposals", True)
+        + anchor("soogle.html", "Soogle repositories", True)
     )
     R = list(catalog.values())
     idx = []
@@ -1090,7 +1278,7 @@ def render():
     repoct = sum(bool(sources[k]) for k in projects)
     index = title(
         "Pharo 15 test reports",
-        "13–14 December 2026 · Independent review",
+        "13–26 December 2026 · Independent review",
         f"{patchcount} Git patches · {len(drafts)} local image drafts · {len(pkg)} packages checked",
     )
     index += '<div class="actions">' + proposal_links + "</div>"
@@ -1123,7 +1311,7 @@ def render():
         )
         + '<section class="reports" aria-label="Report index">' + "".join(idx) + "</section>"
     )
-    page("index.html", "Pharo 15 test reports", index, followup=True)
+    page("index.html", "Pharo 15 test reports", index, dates="13–26 December 2026")
     proj = title(
         "Project archives",
         "Downloads · SHA-256",
@@ -1144,9 +1332,32 @@ def render():
         + "</div>"
     )
     proj += para(
-        "Apply each proposal separately to its recorded commit. Eleven proposals include a test-only patch for the control. The complete patch includes the same tests. Image drafts are guarded Smalltalk changes for disposable images. The archives contain AI-assisted drafts for human review.",
+        "Apply each proposal separately to its recorded commit. Eleven proposals include a test-only patch for the control. The complete patch includes the same tests. Use the Smalltalk drafts in disposable images. The archives contain AI-assisted drafts for human review.",
         "muted",
     )
+    for edition, group in archive_sets.items():
+        if not edition:
+            continue
+        folder = f"archives/{edition}/"
+        proj += "<h2>Additional archives · " + E(edition) + "</h2>"
+        proj += anchor(folder + "manifest.tsv", "Archive manifest") + " · " + anchor(
+            folder + "SHA256SUMS", "Archive checksums (SHA-256)"
+        )
+        rows = []
+        for key, changes in group.items():
+            first = next(iter(changes.values()))
+            reports = "".join(
+                "<small>" + anchor("bugs/" + slug + ".html", catalog[slug]["title"])
+                + " " + submission_badge(slug) + "</small>"
+                for slug in links[key] if mapped.get(slug, {}).get("edition") == edition
+            )
+            rows.append([
+                anchor(url(key, first["revision"]), repo(key)) + reports,
+                code(first["revision"][:12]),
+                anchor(first["archive"]["path"], "Download " + repo(key) + " (.tar.gz)"),
+            ])
+        proj += table(["Repository", "Source revision", "Download"], rows, True)
+    proj += "<h2>Original archives · 13–14 December</h2>"
     idx = []
     fields = []
     for k in sorted(
@@ -1163,14 +1374,14 @@ def render():
         ),
     ):
         name = repo(k)
-        labels = [striptail(n) for n in sources[k]]
+        labels = [striptail(n) for n in archive_sets[""][k]]
         reports = "".join(
             "<small>"
             + anchor("bugs/" + slug + ".html", catalog[slug]["title"])
             + " " + submission_badge(slug)
             + "</small>"
             + upstream_notice(catalog[slug], brief=True)
-            for slug in links[k]
+            for slug in links[k] if "edition" not in mapped.get(slug, {})
         )
         idx.append(
             [
@@ -1186,12 +1397,13 @@ def render():
     ) + table(
         ["Project and reports", "Source revision", "Download"], idx, True, fields
     )
-    page("projects.html", "Project archives", proj, followup=True)
+    page("projects.html", "Project archives", proj, dates="13–26 December 2026")
     packpage = title(
         "Add-on package results",
         "12–13 December 2026 · macOS",
         "The same package manifest was run with stock ARM64 Cog and the ARM64 and x86-64 builds of iospharo. Six follow-up runs replace earlier results.",
     )
+    packpage += anchor("soogle.html", "Soogle repositories and 26 December results", True)
     packpage += stats(
         (sum(p["done"] for p in pkg.values()), "Completed on all three"),
         (
@@ -1408,7 +1620,7 @@ def render():
             content += "<details><summary>Files at the checked revision</summary><ul>"
             for path in d["files"]:
                 pathlink = (
-                    url(d["repo"]).replace("/tree/", "/blob/") + "/" + quote(path)
+                    url(d["repo"], d["revision"]).replace("/tree/", "/blob/") + "/" + quote(path)
                 )
                 content += (
                     "<li>"
@@ -1478,16 +1690,22 @@ def render():
             )
         content += "<h2>Source and downloads</h2>"
         for k in keys:
-            codeid = ref(k)["branch"] + " · " + linkref(k)
+            change = mapped.get(slug, {})
+            if change.get("repo") != k:
+                change = {}
+            revision = change.get("revision", linkref(k))
+            archive = change.get("archive", archives[k])
+            codeid = ref(k)["branch"] + " · " + revision
             content += (
                 "<h3>"
-                + anchor(url(k), repo(k))
+                + anchor(url(k, revision if change else None), repo(k))
                 + "</h3>"
                 + para(codeid, "muted")
                 + '<div class="actions">'
-                + download(k, on_report=True, button=True)
+                + (anchor("../" + archive["path"], "Download archive · " + change["edition"], True)
+                   if "edition" in change else download(k, on_report=True, button=True))
                 + "</div>"
-                + para("SHA-256  " + archives[k]["sha"], "sum")
+                + para("SHA-256  " + archive["sha"], "sum")
             )
         content += (
             "<p>"
@@ -1496,10 +1714,12 @@ def render():
             + anchor("../projects.html", "All project archives")
             + "</p>"
         )
-        page(
-            "bugs/" + slug + ".html", r["title"], content,
-            followup=bool(entry and entry["has_tests"]),
-        )
+        dates = "13–14 December 2026" if entry and entry["has_tests"] else "13 December 2026"
+        if entry and "edition" in mapped[slug]:
+            dates = "26 December 2026"
+        elif entry and "followupNote" in mapped[slug]:
+            dates = "13–26 December 2026"
+        page("bugs/" + slug + ".html", r["title"], content, dates=dates)
     runlabels = [
         "Stock Cog · original image",
         "Stock Cog · prepared image",
@@ -1524,9 +1744,12 @@ def render():
     )
     t = title(
         "Test environment and limits",
-        "13–14 December 2026 · Review notes",
+        "13–26 December 2026 · Review notes",
         "The downloadable patches are separate proposals. The full sweeps test combinations. Use a report’s focused comparison to decide which change to reproduce.",
     )
+    t += "<h2>Separate checks · 26 December</h2>" + para(
+        "The later checks used Pharo 15 build 355 on macOS. The Heap tests ran on three VMs. The Teapot HTTPS comparison used a separate OpenSSL plugin in a copy of Cog. The tables below retain the original results."
+    ) + anchor("soogle.html", "Soogle repositories and follow-up results")
     t += "<h2>Full image runs</h2>" + table(labels, summary)
     t += (
         anchor("suite-results.tsv", "Full suite totals (.tsv)")
@@ -1629,7 +1852,7 @@ def render():
     t += para(
         "Archives are plain tar.gz files. Verify the external SHA-256, then inspect the internal checksum list, README, PROPOSAL.md and change.patch where supplied. The site distributes suggested changes for review. No approval from any project is implied."
     )
-    page("methods.html", "Methods and limits", t, followup=True)
+    page("methods.html", "Methods and limits", t, dates="13–26 December 2026")
 
 
 def main():
@@ -1661,8 +1884,9 @@ def main():
     for path in stale:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(generated[path])
+    archive_count = sum(map(len, archive_sets.values()))
     print(
-        f"{len(catalog)} reports, {len(archives)} archives, {sum(map(len, sources.values()))} patches, {len(stale)} files updated"
+        f"{len(catalog)} reports, {archive_count} archives, {sum(map(len, sources.values()))} patches, {len(stale)} files updated"
     )
 
 
