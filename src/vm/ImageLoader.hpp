@@ -68,6 +68,11 @@ inline uint8_t spurNumSlots(uint64_t header) {
     return static_cast<uint8_t>((header >> 56) & 0xFF);
 }
 
+// Spur64BitMemoryManager creates a short bridge with zero slots, the
+// mark and pin bits set, word format 9 and the reserved class index 3.
+// The second word gives the size of the next segment. Zero ends the file.
+inline constexpr uint64_t spurFinalBridge[] = {0x0080000049000003ULL, 0};
+
 /// Image format versions we support
 enum class ImageFormat : uint32_t {
     Spur64 = 68021,       // Basic Spur 64-bit

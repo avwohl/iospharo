@@ -1078,7 +1078,7 @@ int main(int argc, char* argv[]) {
         startupStPath = "startup.st";
         {
             std::ofstream f(startupStPath);
-            f << "| result sema done |\n"
+            f << "| result evalSession |\n"
               << "Stdio stderr nextPutAll: '[STARTUP-ST-FIRED]'; lf; flush.\n"
               // Delete ourselves the moment we start running.  The C++
               // side removes this file on the way out too, but that path
@@ -1138,7 +1138,11 @@ int main(int argc, char* argv[]) {
               ;
             f
               << "[\n"
+              << "  evalSession := Smalltalk session.\n"
               << "  result := OpalCompiler new evaluate: '" << escaped << "'.\n"
+              // A saved image can resume this script on another VM. End
+              // only the old command so the new session can run its own.
+              << "  Smalltalk session == evalSession ifFalse: [ Processor activeProcess terminate ].\n"
               << "  Stdio stdout nextPutAll: result printString utf8Encoded asString; lf; flush.\n"
               // UTF-8, as Cog's eval prints: nextPutAll: of a WideString
               // wrote each character as one byte.

@@ -5,13 +5,13 @@ so only one VM runs on the machine.  The script checks the free memory
 before each start and stops a VM that uses too much memory.  No VM is left
 when a run ends.  The header of the script has all options.
 
-`<vm>` is `ours` (the tree `build-rel`), `nojit`, `x86`, `dbg`, `cog` (stock
+`<vm>` is `ours` (the tree `build/rel`), `nojit`, `x86`, `dbg`, `cog` (stock
 Cog for Pharo 14), `cog13`, or `cogp` (stock Cog with the changes of
 `docs/upstream/`).
 
     scripts/vmrun.sh status
     scripts/vmrun.sh stop
-    scripts/vmrun.sh build build-rel
+    scripts/vmrun.sh build build/rel
 
 ## One class or one test
 
@@ -30,6 +30,17 @@ interactive session.  `--image <path>` uses another image.
 
 The file is one Smalltalk expression sequence.  The printed result is the
 answer of its last statement.  The image is not saved.
+
+## Exchange snapshots with Cog
+
+Use the path to a Pharo image and the absolute path to the Cog executable.
+The [test script](../scripts/test-snapshot.sh) works on temporary copies.
+
+    scripts/test-snapshot.sh /path/to/Pharo.image /path/to/Pharo.app/Contents/MacOS/Pharo ours
+
+To test another build, replace `ours` with `x86`, `nojit` or `dbg`.
+The test saves the value 41 in iospharo. Cog loads the image, changes the
+value to 42 and saves the image. Then iospharo checks the new value.
 
 ## The image for the test runs
 
@@ -114,6 +125,12 @@ Each architecture completed 42,259 cases across 2,442 classes with no
 unexpected failures, errors or timeouts. ARM64 passed 42,146 and skipped
 112. Intel passed 42,150 and skipped 108. The one expected failure on
 each was the intentional `ClyTestedClassMockTest>>testExpectedFailure`.
+
+On December 28, [fix 44](image_issues.md#pharo-15-build-360-2026-12-28)
+made that test check the deliberate failure. On Pharo 15 build 360,
+the same 62 cases in the Calypso SUnit query package ran before and
+after the change. The result went from 61 passes and one expected
+failure to 62 passes. The totals above describe the December 13 run.
 
 The full sweeps preceded the final AppKit menu change. After that change
 each build passed all seven native executables, 537 VM regression cases,

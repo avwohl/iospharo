@@ -72,6 +72,9 @@ bool ImageWriter::writeHeapData(std::ofstream& file, ObjectMemory& memory) {
     // so we know which words need tag conversion when writing.
     size_t wordCount = heapBytes / 8;
     std::vector<bool> isPointerSlot(wordCount, false);
+    size_t cogRootsStart = wordCount;
+    constexpr size_t classTablePages = 4096;
+    constexpr size_t cogRootCount = 6;
 
     ObjectScanner scanner(heapStart, heapEnd);
     ObjectHeader* obj;
@@ -107,6 +110,14 @@ bool ImageWriter::writeHeapData(std::ofstream& file, ObjectMemory& memory) {
         const bool isHiddenRoots =
             memory.hiddenRootsObj().isObject()
             && memory.hiddenRootsObj().asObjectPtr() == obj;
+        // The first six roots after the class table belong to Cog. They
+        // hold two GC stacks, the mourn queue and three remembered sets.
+        // Their pages can contain addresses from a previous session.
+        // Write nil so Cog allocates its own storage on the next load.
+        // The live heap and the two reserved slots stay unchanged.
+        if (isHiddenRoots && slotCount >= classTablePages + cogRootCount) {
+            cogRootsStart = firstSlotWord + classTablePages;
+        }
         if (fmtVal <= 5 || (fmtVal == 9 && isHiddenRoots)) {
             // Pointer objects (formats 0-5), plus hiddenRootsObj.
             // All slots contain Oops
@@ -150,7 +161,9 @@ bool ImageWriter::writeHeapData(std::ofstream& file, ObjectMemory& memory) {
 
     for (size_t i = 0; i < wordCount; i++) {
         uint64_t word = heapWords[i];
-        if (isPointerSlot[i]) {
+        if (i >= cogRootsStart && i < cogRootsStart + cogRootCount) {
+            word = memory.nil().rawBits();
+        } else if (isPointerSlot[i]) {
             word = iosToSpurTag(word);
         }
         writeBuf[bufIdx++] = word;
@@ -195,7 +208,7 @@ SaveResult ImageWriter::save(const std::string& path, ObjectMemory& memory,
 
     header.imageFormat = originalHeader.imageFormat;
     header.headerSize = 128;  // Standard padded size
-    header.imageBytes = heapBytes;
+    header.imageBytes = heapBytes + sizeof(spurFinalBridge);
     header.startOfMemory = reinterpret_cast<uint64_t>(heapStart);
     // specialObjectsOop: the raw pointer bits (no tag conversion needed —
     // it's an object pointer with tag 000)
@@ -209,7 +222,7 @@ SaveResult ImageWriter::save(const std::string& path, ObjectMemory& memory,
     header.edenBytes = originalHeader.edenBytes;
     header.maxExtSemTabSize = originalHeader.maxExtSemTabSize;
     header.imageVersion = originalHeader.imageVersion;  // preserve across snapshots (vmParameterAt: 79)
-    header.firstSegmentBytes = heapBytes;  // Single segment
+    header.firstSegmentBytes = header.imageBytes;  // Single segment
     header.freeOldSpaceInImage = 0;
 
     // Write to temporary file
@@ -234,7 +247,8 @@ SaveResult ImageWriter::save(const std::string& path, ObjectMemory& memory,
         return result;
     }
 
-    if (!writeHeapData(file, memory)) {
+    if (!writeHeapData(file, memory) ||
+        !file.write(reinterpret_cast<const char*>(spurFinalBridge), sizeof(spurFinalBridge))) {
         result.error = "Failed to write heap data";
         file.close();
         discard();

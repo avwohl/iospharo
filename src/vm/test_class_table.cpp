@@ -397,6 +397,23 @@ static void testSaveReloadPreservesClassTable(ObjectMemory& memory,
         return;
     }
 
+    // Cog reads the last word of every segment as the next segment size.
+    // A round trip through our own loader also accepts older files without it.
+    const auto payloadBytes = memory.oldSpaceFree() - memory.oldSpaceStart();
+    {
+        std::ifstream file(tmpPath, std::ios::binary);
+        SpurImageHeader saved{};
+        file.read(reinterpret_cast<char*>(&saved), sizeof(saved));
+        const uint64_t segmentBytes = payloadBytes + 16;
+        CHECK(file && saved.imageBytes == segmentBytes && saved.firstSegmentBytes == segmentBytes,
+              "Both sizes include the 16-byte bridge");
+        file.seekg(saved.headerSize + payloadBytes);
+        uint64_t bridge[2]{};
+        file.read(reinterpret_cast<char*>(bridge), sizeof(bridge));
+        CHECK(file && bridge[0] == 0x0080000049000003ULL && bridge[1] == 0 && file.peek() == EOF,
+              "The image ends with a short Spur bridge and a zero next size");
+    }
+
     // Load into a fresh ObjectMemory
     ObjectMemory memory2;
     MemoryConfig config;
@@ -412,6 +429,17 @@ static void testSaveReloadPreservesClassTable(ObjectMemory& memory,
         std::cerr << "  Load error: " << loadResult.error << std::endl;
         unlink(tmpPath.c_str());
         return;
+    }
+
+    CHECK(memory2.oldSpaceFree() - memory2.oldSpaceStart() == payloadBytes,
+          "The loaded heap excludes the bridge");
+
+    auto* hidden = memory2.hiddenRootsObj().asObjectPtr();
+    if (hidden->slotCount() >= 4102) {
+        for (size_t index = 4096; index < 4102; ++index) {
+            CHECK(hidden->slotAt(index) == memory2.nil(),
+                  "Cog can initialize GC root " + std::to_string(index));
+        }
     }
 
     // Verify class entries survived

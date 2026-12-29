@@ -136,35 +136,11 @@ bool ImageLoader::loadHeapData(std::ifstream& file, ObjectMemory& memory,
                                LoadResult& result) {
     loadedSize_ = header_.imageBytes;
 
-    // MULTI-SEGMENT IMAGES ARE NOT SUPPORTED — say so at load, not by
-    // crashing in the GC 90 MB later (docs/vm-compat-bugs.md #4).
-    //
-    // Spur writes the heap as one or more SEGMENTS inside the image data,
-    // each (but the last) terminated by a bridge — a double-word free chunk
-    // whose slot count spans the gap to the next segment.  The header's
-    // firstSegmentBytes gives the first one's extent; when it is smaller
-    // than imageBytes there are more.  This loader walks the whole data
-    // block as one contiguous object sequence and relocates every pointer by
-    // a single (newBase - oldBase) delta, so on a multi-segment image it
-    // mis-parses at a bridge, stops (see [IMGLOAD-WALK-TRUNC]) and leaves
-    // everything past that point holding SAVED-IMAGE addresses.  The GC then
-    // dereferences one.  A fresh `Metacello ... baseline: 'Ume'` image is
-    // 142 MB with a 75.8 MB first segment and does exactly that.
-    //
-    // NOTE for whoever implements it: the earlier "multi-segment" root cause
-    // was retracted on the evidence that the file is exactly
-    // headerSize + imageBytes with nothing past it.  That test does not
-    // disprove segments — segments live INSIDE imageBytes.  firstSegmentBytes
-    // is the field that answers it.  Real support needs the bridge walk AND a
-    // PER-SEGMENT relocation delta, since each segment carries its own saved
-    // start address.
-
     // Get the destination in old space
     loadedData_ = memory.oldSpaceStart();
-    uint8_t* loadEnd = loadedData_ + loadedSize_;
 
     // Verify we have enough space
-    if (loadEnd > memory.oldSpaceEnd()) {
+    if (loadedSize_ > static_cast<size_t>(memory.oldSpaceEnd() - loadedData_)) {
         result.error = "Image too large for allocated memory";
         return false;
     }
@@ -172,7 +148,7 @@ bool ImageLoader::loadHeapData(std::ifstream& file, ObjectMemory& memory,
     // Read the heap data directly into old space
     file.read(reinterpret_cast<char*>(loadedData_), loadedSize_);
 
-    if (!file.good() && !file.eof()) {
+    if (!file) {
         result.error = "Failed to read heap data";
         return false;
     }
@@ -184,7 +160,6 @@ bool ImageLoader::loadHeapData(std::ifstream& file, ObjectMemory& memory,
     // Multi-segment images: walk the bridge chain, pack, record per-segment
     // swizzles.  Single-segment images get one entry and behave as before.
     if (!readSegments(result)) return false;
-    (void)loadEnd;
 
     // Update the free pointer
     memory.setOldSpaceFreePointer(loadedData_ + loadedSize_);
@@ -192,21 +167,9 @@ bool ImageLoader::loadHeapData(std::ifstream& file, ObjectMemory& memory,
     return true;
 }
 
-// Spur writes the heap as one or more SEGMENTS inside imageBytes, each but the
-// last ending in a 16-byte BRIDGE.  Reference: cointerp-cpp.c:14984
-// (SIR_readSegmentsFromImageFile).  Two things matter, and both were missing:
-//
-//   1. the bridges are DROPPED — the reference advances its write pointer by
-//      `segSize - 2*BaseHeaderSize`, so the next segment overwrites the bridge
-//      and the heap ends up a clean contiguous object sequence.  We read the
-//      file in one shot, so we pack afterwards with memmove.
-//   2. each segment carries its OWN saved base, so relocation needs a
-//      PER-SEGMENT delta.  One `newBase - oldBase` is correct only for the
-//      first segment.
-//
-// Missing (1) is what made forEachObject mis-parse at a bridge and silently
-// abandon 38% of the heap; missing (2) would relocate later segments' pointers
-// by the wrong amount (docs/vm-compat-bugs.md #4).
+// A segment ends with a 16-byte bridge. Pack adjacent payloads over the
+// bridges and record a separate relocation offset for each saved base.
+// See SIR_readSegmentsFromImageFile in cointerp-cpp.c and docs/vm-compat-bugs.md #4.
 bool ImageLoader::readSegments(LoadResult& result) {
     segments_.clear();
     constexpr uint64_t kBaseHeaderSize = 8;
@@ -214,6 +177,8 @@ bool ImageLoader::readSegments(LoadResult& result) {
 
     const uint64_t firstSegSize = header_.firstSegmentBytes;
     if (firstSegSize == 0 || firstSegSize >= loadedSize_) {
+        // Older iospharo snapshots have no bridge. Check the final object
+        // boundary during relocation before we remove a single bridge.
         segments_.push_back({oldBase_, oldBase_ + loadedSize_,
                              static_cast<int64_t>(newBase_ - oldBase_)});
         return true;
@@ -314,8 +279,16 @@ bool ImageLoader::relocatePointers(ObjectMemory& memory, LoadResult& result) {
     // object in the image, and treating every format-9 object as pointers
     // CORRUPTS 64-bit word-array data (docs/vm-compat-bugs.md #16).
     uint64_t* hiddenRootsHeader = findHiddenRootsHeader();
-    forEachObject([this, hiddenRootsHeader](uint64_t* headerPtr, size_t size) {
-        // The header itself doesn't contain pointers (it has class index, not oop)
+    bool hasFinalBridge = false;
+    forEachObject([this, hiddenRootsHeader, &hasFinalBridge](uint64_t* headerPtr, size_t size) {
+        // A word array can end with the same bytes as a bridge.
+        // Only a header at the final object boundary can be a bridge.
+        if (*headerPtr == spurFinalBridge[0] && segments_.size() == 1 &&
+            reinterpret_cast<uint8_t*>(headerPtr) + sizeof(spurFinalBridge) == loadedData_ + loadedSize_ &&
+            headerPtr[1] == 0) {
+            hasFinalBridge = true;
+            return;
+        }
 
         // Get object format from header
         uint64_t header = *headerPtr;
@@ -415,6 +388,12 @@ bool ImageLoader::relocatePointers(ObjectMemory& memory, LoadResult& result) {
         }
         // Byte/word objects don't have pointers to relocate
     });
+
+    if (hasFinalBridge) {
+        loadedSize_ -= sizeof(spurFinalBridge);
+        segments_.front().oldEnd -= sizeof(spurFinalBridge);
+        memory.setOldSpaceFreePointer(loadedData_ + loadedSize_);
+    }
 
     {
         // Report ONLY when a genuine pointer format is implicated.  Format 9
