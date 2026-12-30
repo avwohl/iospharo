@@ -1,5 +1,15 @@
 {
   "pharo": {
+    "taskit-timeout": {
+      "submittedPR": 20798,
+      "edition": "2026-12-30",
+      "commit": "c52b098f98ba5c9c3a20304cdd4d50955532ea1f",
+      "submissionNote": "The download includes the complete PR through dcaa1cf693. That commit corrects the early mutex release in c75a9dcc92.",
+      "note": "The mutex test failed in all 12 runs on the first PR revision. It passed in all 60 runs after the correction.",
+      "grade": "Paired tests",
+      "scope": "The comparison used Pharo 15 builds 355 and 387 on macOS ARM64 with Cog and iospharo. We loaded the new test into both revisions. It checks that the worker handles the timeout and runs its next task while another process still holds the mutex. All 112 TaskIt tests passed on both VMs on each build. On build 387, the runner requested a full garbage collection during TKTWorkerTest.",
+      "added": []
+    },
     "43-heap-storage": {
       "soogleProject": "kasperosterbye-pharoaiactions",
       "edition": "2026-12-26",

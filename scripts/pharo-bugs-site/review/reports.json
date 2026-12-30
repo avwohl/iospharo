@@ -3027,6 +3027,19 @@
     "fix": "source-moosetechnology-famix-fortran",
     "tests": []
   },
+  "image-taskit-timeout": {
+    "slug": "image-taskit-timeout",
+    "section": "Image",
+    "title": "Limit each TaskIt timeout to its own task",
+    "keys": [
+      "pharo"
+    ],
+    "tag": "Paired tests",
+    "note": "The mutex test failed in all 12 runs on the first PR revision. It passed in all 60 runs after the correction.",
+    "fix": "taskit-timeout",
+    "tests": [],
+    "group": "taskit-timeout"
+  },
   "image-heap-storage": {
     "slug": "image-heap-storage",
     "section": "Image",

@@ -8,11 +8,11 @@ The links show the current review and merge status on GitHub. Other contributors
 | Area | PR submitted | Issue only | Unsubmitted | Total |
 |---|---:|---:|---:|---:|
 | VM | 3 | 1 | 6 | 10 |
-| Pharo image | 1 | 0 | 47 | 48 |
+| Pharo image | 2 | 0 | 47 | 49 |
 | Soogle repositories | 0 | 0 | 23 | 23 |
-| Total | 4 | 1 | 76 | 81 |
+| Total | 5 | 1 | 76 | 82 |
 
-## PR submitted (4)
+## PR submitted (5)
 
 | Proposal | Repository and notes |
 |---|---|
@@ -20,6 +20,7 @@ The links show the current review and merge status on GitHub. Other contributors
 | [VM 7 · Handle callbacks from another thread in the same-thread runner](../../scripts/pharo-bugs-site/site/proposals/vm-7-cog-same-thread-runner-callback-from-other-thread.txt) | [Submitted · PR #1246](https://github.com/pharo-project/pharo-vm/pull/1246) |
 | [VM 8 · Preserve socket option values in SocketPlugin](../../scripts/pharo-bugs-site/site/proposals/vm-8-cog-socket-option-values.txt) | [Submitted · PR #1247](https://github.com/pharo-project/pharo-vm/pull/1247)<br>[Companion · PR #20714](https://github.com/pharo-project/pharo/pull/20714)<br>The companion PR moves the two socket tests to TCPSocketTest in Pharo 15. Remove the expectedFailure pragmas once the VM includes the fix. |
 | [Image 1 · Preserve wakeups for waiting AtomicSharedQueue readers](../../scripts/pharo-bugs-site/site/proposals/image-1-atomic-shared-queue-wakeups.txt) | [Submitted · PR #20569](https://github.com/pharo-project/pharo/pull/20569) |
+| [Image 49 · Limit each TaskIt timeout to its own task](../../scripts/pharo-bugs-site/site/proposals/image-49-taskit-timeout.txt) | [Submitted · PR #20798](https://github.com/pharo-project/pharo/pull/20798)<br>The download includes the complete PR through dcaa1cf693. That commit corrects the early mutex release in c75a9dcc92.<br>The mutex test failed in all 12 runs on the first PR revision. It passed in all 60 runs after the correction. |
 
 ## Issue only (1)
 

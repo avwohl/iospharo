@@ -57,7 +57,8 @@
     "image-45": ["20-SpTree-selection-skips", "Test selection and clearing in both tree adapters"],
     "image-46": ["41-spec-code-width", "Revisit the expected failure for code presenter width"],
     "image-47": ["20-Geometry-intersections", "Find intersections between ellipses and arcs"],
-    "image-48": ["43-heap-storage", "Trim and sort heaps without invalid indexed access"]
+    "image-48": ["43-heap-storage", "Trim and sort heaps without invalid indexed access"],
+    "image-49": ["taskit-timeout", "Limit each TaskIt timeout to its own task"]
   },
   "companions": [
     ["vm-5", "image-5", "Review both changes together. The image tests need the VM write barrier."],

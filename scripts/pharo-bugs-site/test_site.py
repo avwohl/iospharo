@@ -4,6 +4,7 @@ import csv
 import re
 import unittest
 from collections import Counter
+from datetime import date
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -154,6 +155,15 @@ class ReportTests(unittest.TestCase):
         original = gen.mapped["image-process-monitor-yield"]
         self.assertEqual(original["archive"], gen.archives["pharo"])
         self.assertEqual(gen.TRACKER.read_text().count(original["followupNote"]), 1)
+
+    def test_dated_reports_show_the_archive_date(self):
+        for slug, change in gen.mapped.items():
+            if "edition" not in change:
+                continue
+            with self.subTest(slug=slug):
+                report = (gen.S / "bugs" / (slug + ".html")).read_text()
+                day = date.fromisoformat(change["edition"])
+                self.assertIn(day.strftime("%d %B %Y"), report.split("<footer>")[1])
 
     def test_soogle_index_separates_retests_from_patch_status(self):
         html = (gen.S / "soogle.html").read_text()

@@ -12,6 +12,7 @@ import json
 import re
 import tarfile
 from collections import Counter, defaultdict
+from datetime import date
 from functools import cache
 from hashlib import sha256
 from html import escape as E
@@ -805,6 +806,12 @@ def proposal_row(number, entry, entries, numbering):
     )
 
 
+def review_period(editions):
+    end = date.fromisoformat(max(filter(None, editions), default="2026-12-14"))
+    start = "13" if (end.year, end.month) == (2026, 12) else "13 December 2026"
+    return start + "–" + end.strftime("%d %B %Y")
+
+
 def render_proposals():
     """Keep public numbers independent of sort order, test results and GitHub PRs."""
     numbering = load("numbering")
@@ -931,7 +938,11 @@ def render_proposals():
                 )
                 + "</ol>"
             )
-        page(area + ".html", page_title, body, dates="13–26 December 2026")
+        editions = (
+            mapped[entries[n]["report"]["slug"]].get("edition")
+            for nums in groups.values() for n in nums
+        )
+        page(area + ".html", page_title, body, dates=review_period(editions))
     return by_slug
 
 
@@ -1209,6 +1220,7 @@ def render_soogle(proposals):
 
 
 def render():
+    review_dates = review_period(archive_sets)
     proposals = render_proposals()
     render_tracker(proposals)
     render_soogle(proposals)
@@ -1278,7 +1290,7 @@ def render():
     repoct = sum(bool(sources[k]) for k in projects)
     index = title(
         "Pharo 15 test reports",
-        "13–26 December 2026 · Independent review",
+        review_dates + " · Independent review",
         f"{patchcount} Git patches · {len(drafts)} local image drafts · {len(pkg)} packages checked",
     )
     index += '<div class="actions">' + proposal_links + "</div>"
@@ -1311,7 +1323,7 @@ def render():
         )
         + '<section class="reports" aria-label="Report index">' + "".join(idx) + "</section>"
     )
-    page("index.html", "Pharo 15 test reports", index, dates="13–26 December 2026")
+    page("index.html", "Pharo 15 test reports", index, dates=review_dates)
     proj = title(
         "Project archives",
         "Downloads · SHA-256",
@@ -1397,7 +1409,7 @@ def render():
     ) + table(
         ["Project and reports", "Source revision", "Download"], idx, True, fields
     )
-    page("projects.html", "Project archives", proj, dates="13–26 December 2026")
+    page("projects.html", "Project archives", proj, dates=review_dates)
     packpage = title(
         "Add-on package results",
         "12–13 December 2026 · macOS",
@@ -1716,7 +1728,7 @@ def render():
         )
         dates = "13–14 December 2026" if entry and entry["has_tests"] else "13 December 2026"
         if entry and "edition" in mapped[slug]:
-            dates = "26 December 2026"
+            dates = date.fromisoformat(mapped[slug]["edition"]).strftime("%d %B %Y")
         elif entry and "followupNote" in mapped[slug]:
             dates = "13–26 December 2026"
         page("bugs/" + slug + ".html", r["title"], content, dates=dates)
@@ -1744,9 +1756,13 @@ def render():
     )
     t = title(
         "Test environment and limits",
-        "13–26 December 2026 · Review notes",
+        review_dates + " · Review notes",
         "The downloadable patches are separate proposals. The full sweeps test combinations. Use a report’s focused comparison to decide which change to reproduce.",
     )
+    t += "<h2>TaskIt timeouts · 30 December</h2>" + para(
+        "The mutex test compares the first version of PR #20798 with the correction after review. "
+        "We used the same test on Cog and iospharo for both versions. The patch contains the complete PR."
+    ) + anchor("bugs/image-taskit-timeout.html", "Image 49 · TaskIt timeout results")
     t += "<h2>Separate checks · 26 December</h2>" + para(
         "The later checks used Pharo 15 build 355 on macOS. The Heap tests ran on three VMs. The Teapot HTTPS comparison used a separate OpenSSL plugin in a copy of Cog. The tables below retain the original results."
     ) + anchor("soogle.html", "Soogle repositories and follow-up results")
@@ -1852,7 +1868,7 @@ def render():
     t += para(
         "Archives are plain tar.gz files. Verify the external SHA-256, then inspect the internal checksum list, README, PROPOSAL.md and change.patch where supplied. The site distributes suggested changes for review. No approval from any project is implied."
     )
-    page("methods.html", "Methods and limits", t, dates="13–26 December 2026")
+    page("methods.html", "Methods and limits", t, dates=review_dates)
 
 
 def main():

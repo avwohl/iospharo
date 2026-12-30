@@ -1,0 +1,180 @@
+diff --git a/src/TaskIt-Tests/TKTTaskTimeoutTest.class.st b/src/TaskIt-Tests/TKTTaskTimeoutTest.class.st
+index 746eab217b..8686d85568 100644
+--- a/src/TaskIt-Tests/TKTTaskTimeoutTest.class.st
++++ b/src/TaskIt-Tests/TKTTaskTimeoutTest.class.st
+@@ -6,6 +6,22 @@ Class {
+ 	#tag : 'Kernel'
+ }
+ 
++{ #category : 'tests' }
++TKTTaskTimeoutTest >> testAnErrorEndsATaskBeforeReuse [
++
++	| execution runner handler |
++
++	runner := TKTLocalProcessTaskRunner new.
++	handler := TKTTestExceptionHandler new.
++	runner exceptionHandler: handler.
++	execution := [ Error signal ] asTask scheduleTaskExecutionFor: runner.
++	runner scheduleTaskExecution: execution.
++	self assert: handler error class equals: Error.
++	self assert: runner isFree.
++	self deny: execution isRunning.
++	self assert: execution isFinished
++]
++
+ { #category : 'tests' }
+ TKTTaskTimeoutTest >> testTaskDoesNotTimeoutIfTaskExecutionIsShorter [
+ 
+@@ -29,3 +45,40 @@ TKTTaskTimeoutTest >> testTaskTimeoutIfTaskExecutionIsLonger [
+ 	runner schedule: [ 50 milliSeconds wait ] asTask timeout: 10 milliSeconds.
+ 	self assert: (runner exceptionHandler error isKindOf: TKTCancelledTaskException)
+ ]
++
++{ #category : 'tests' }
++TKTTaskTimeoutTest >> testTimeoutDoesNotReleaseAMutexHeldByAnotherProcess [
++
++	| mutex worker handler next |
++
++	mutex := Mutex new.
++	worker := TKTWorker new.
++	handler := TKTTestExceptionHandler new.
++	worker exceptionHandler: handler.
++	worker start.
++	[
++		mutex critical: [
++			worker schedule: [ mutex critical: [ ] ] asTask timeout: 50 milliSeconds.
++			next := worker future: [ handler error class ].
++			self assert: (next synchronizeTimeout: 2 seconds) equals: TKTCancelledTaskException.
++			self deny: mutex semaphore isSignaled ]
++	] ensure: [ worker stop ]
++]
++
++{ #category : 'tests' }
++TKTTaskTimeoutTest >> testTimeoutReleasesAWorkerThatWaitsOnASemaphore [
++
++	| worker gate next handler |
++
++	worker := TKTWorker new.
++	handler := TKTTestExceptionHandler new.
++	gate := Semaphore new.
++	worker exceptionHandler: handler.
++	worker start.
++	[
++		worker schedule: [ gate wait ] asTask timeout: 50 milliSeconds.
++		next := worker future: [ 42 ].
++		self assert: (next synchronizeTimeout: 2 seconds) equals: 42.
++		self assert: handler error class equals: TKTCancelledTaskException
++	] ensure: [ gate signal. worker stop ]
++]
+diff --git a/src/TaskIt/TKTReadyTaskState.class.st b/src/TaskIt/TKTReadyTaskState.class.st
+index 6bcd5f0c92..376a7cc3a7 100644
+--- a/src/TaskIt/TKTReadyTaskState.class.st
++++ b/src/TaskIt/TKTReadyTaskState.class.st
+@@ -15,9 +15,11 @@ TKTReadyTaskState >> cancelTaskExecution: aTaskExecution reason: aReason [
+ 	aTaskExecution setCancelStateWithReason: aReason
+ ]
+ 
+-{ #category : 'cancelling' }
++{ #category : 'executing' }
+ TKTReadyTaskState >> performTaskExecution: aTaskExecution [
++
+ 	aTaskExecution setRunningState.
+-	aTaskExecution doExecuteTask.
+-	aTaskExecution setFinishedState
++	[ aTaskExecution doExecuteTask ] ensure: [
++		"A timer must not cancel the next task on this worker."
++		aTaskExecution isRunning ifTrue: [ aTaskExecution setFinishedState ] ]
+ ]
+diff --git a/src/TaskIt/TKTRunningTaskState.class.st b/src/TaskIt/TKTRunningTaskState.class.st
+index e9a90b1a5b..72f892f750 100644
+--- a/src/TaskIt/TKTRunningTaskState.class.st
++++ b/src/TaskIt/TKTRunningTaskState.class.st
+@@ -12,15 +12,22 @@ Class {
+ { #category : 'cancelling' }
+ TKTRunningTaskState >> cancelTaskExecution: aTaskExecution reason: aReason [
+ 
+-	| cancelState activeContext timeoutContext |
+-
+-	cancelState := TKTCancelledTaskState reason: aReason.
+-
+-	activeContext := aTaskExecution executionProcess suspendedContext.
+-	timeoutContext := [ cancelState signalCancelledException ] asContext.
+-	timeoutContext privSender: activeContext.
+-	aTaskExecution executionProcess suspendedContext: timeoutContext.
+-	aTaskExecution setCancelStateWithReason: aReason
++	| process exception waitList |
++
++	aTaskExecution setCancelStateWithReason: aReason.
++	process := aTaskExecution executionProcess.
++	exception := TKTCancelledTaskException new
++		             messageText: aReason;
++		             yourself.
++	process isWaiting ifFalse: [ ^ process signalException: exception ].
++
++	"As in Process>>terminate, skip the release in Semaphore>>critical:
++	if the process never acquired the lock."
++	waitList := process suspend.
++	process suspendedContext:
++		(waitList handleProcessTerminationOfWaitingContext: process suspendedContext).
++	process signalException: exception.
++	waitList ifNotNil: [ process resume ]
+ ]
+ 
+ { #category : 'testing' }
+diff --git a/src/TaskIt/TKTTaskExecution.class.st b/src/TaskIt/TKTTaskExecution.class.st
+index a442d7229c..cf5bb45766 100644
+--- a/src/TaskIt/TKTTaskExecution.class.st
++++ b/src/TaskIt/TKTTaskExecution.class.st
+@@ -75,7 +75,7 @@ TKTTaskExecution >> runner: aRunner [
+ { #category : 'states' }
+ TKTTaskExecution >> setCancelStateWithReason: aReason [
+ 
+-	state := TKTCancelledTaskState new
++	state := TKTCancelledTaskState reason: aReason
+ ]
+ 
+ { #category : 'states' }
+diff --git a/src/TaskIt/TTaskExecutor.trait.st b/src/TaskIt/TTaskExecutor.trait.st
+index 7e460cd7cd..767e31a013 100644
+--- a/src/TaskIt/TTaskExecutor.trait.st
++++ b/src/TaskIt/TTaskExecutor.trait.st
+@@ -21,12 +21,13 @@ TTaskExecutor >> exceptionHandler [
+ 
+ { #category : 'executing' }
+ TTaskExecutor >> executeTask: aTaskExecution [
+-	[ self noteBusy.
+-	aTaskExecution noteRunningOn: self.
+-	aTaskExecution value.
+-	self noteFree ]
++
++	self noteBusy.
++	[ [ aTaskExecution noteRunningOn: self.
++	    aTaskExecution value ]
+ 		on: Error
+-		do: [ :error | self exceptionHandler handleException: error ]
++		do: [ :error | self exceptionHandler handleException: error ] ]
++		ensure: [ self noteFree ]
+ ]
+ 
+ { #category : 'testing' }
+diff --git a/src/TaskIt/TTaskScheduler.trait.st b/src/TaskIt/TTaskScheduler.trait.st
+index 6920a3774a..d456f1841c 100644
+--- a/src/TaskIt/TTaskScheduler.trait.st
++++ b/src/TaskIt/TTaskScheduler.trait.st
+@@ -55,9 +55,14 @@ TTaskScheduler >> privateSchedule: aTask [
+ 
+ { #category : 'scheduling' }
+ TTaskScheduler >> privateTimeout: timeout on: aTaskExecution [
++
++	| reason |
++
+ 	timeout wait.
+-	aTaskExecution isFinished
+-		ifFalse: [ aTaskExecution cancelWithReason: 'Timeout after: ' , timeout asString ]
++	aTaskExecution isRunning ifFalse: [ ^ self ].
++	reason := 'Timeout after: ' , timeout asString.
++	[ aTaskExecution isRunning ifTrue: [
++		aTaskExecution cancelWithReason: reason ] ] valueUnpreemptively
+ ]
+ 
+ { #category : 'scheduling' }

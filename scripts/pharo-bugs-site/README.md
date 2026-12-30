@@ -13,7 +13,7 @@ Use **All changes** to select Git patches, local drafts only or observations
 without a patch. A report with both kinds of change appears under Git
 patches. The report title opens the results and source revision.
 
-All 81 Git patches have individual downloads. Of the 23 package patches,
+Each Git patch has an individual download. Of the 23 package patches,
 two cover dependencies without a separate test run. We checked only
 the source for Teapot from ba-st-dependencies and Famix-Fortran.
 Keep [the report mappings](review/related.json) in sync with the archives.
@@ -141,6 +141,10 @@ are distinct from the runtime snapshots.
   add Image 48 for Heap and VM 10 for the experimental macOS SSL option.
   Image 36 retains the original ProcessMonitor patch. Its update describes
   the separate [local change for FAST](../image-fixes/42-process-monitor-yield.st).
+- The [30 December archive](site/archives/2026-12-30/manifest.tsv)
+  adds [Image 49](site/bugs/image-taskit-timeout.html) for TaskIt timeouts.
+  The patch includes the full PR. The mutex test compares the first PR
+  revision with the correction from the review.
 
 ## Publish after a PR
 

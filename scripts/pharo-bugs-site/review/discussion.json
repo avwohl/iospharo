@@ -529,6 +529,13 @@
     "lines": 4,
     "change": "Declare the 2015, 2016, 2020 and 2025 packages separately and keep the PetitParser2 dependency on 2015."
   },
+  "taskit-timeout": {
+    "problem": "After an error, a timer can cancel the next task on the same worker. The first PR revision could also release a mutex that another process held.",
+    "change": "End the execution even after an error. Check that the task still runs before cancellation. If the worker waits for a mutex, skip the release of the lock it never acquired.",
+    "review": "The mutex test failed in all 12 runs on the first PR revision. It passed in all 60 runs after the correction.",
+    "excerpt": "+waitList := process suspend.",
+    "lines": 5
+  },
   "43-heap-storage": {
     "problem": "PharoAIActions exposed two problems in Heap. When a heap shrinks, it can copy unused slots past the end of the new array. The sort and order checks can call at:, which Heap rejects.",
     "change": "Copy only the entries in use. Check the order and merge ranges in the internal array. Keep the sort order for later insertions. Update positions after a sort. A sort on a copy must preserve the positions in the original heap.",

@@ -473,6 +473,12 @@
       "source-moosetechnology-famix-fortran"
     ]
   ],
+  "image-taskit-timeout": [
+    [
+      "pharo",
+      "taskit-timeout"
+    ]
+  ],
   "image-heap-storage": [
     [
       "pharo",
