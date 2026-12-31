@@ -319,7 +319,7 @@
     "cog-socket-option-values": {
       "submittedPR": 1247,
       "companionPR": {"repo": "pharo", "number": 20714},
-      "submissionNote": "The companion PR moves the two socket tests to TCPSocketTest in Pharo 15. Remove the expectedFailure pragmas once the VM includes the fix.",
+      "submissionNote": "The companion PR moves both tests to TCPSocketTest in Pharo 15. As of 31 December, SUnit expects testLingerOption to pass on Windows and fail on other platforms. SUnit expects the buffer test to fail on all platforms. When the VM includes the fix, remove the expectedFailures override and the buffer test pragma.",
       "note": "The original TCP socket returned zero after setting linger to five. It also gave different receive-buffer sizes for 0x800 and 2048. Separate tests check that linger can be enabled and disabled and that equal numeric requests give equal sizes, allowing for kernel adjustments.",
       "grade": "Paired tests",
       "scope": "The comparison is between a clean ARM64 build and a combined build of nine VM changes. It does not isolate the effect of one patch. Values in the table are the subsequent get results. Kernel buffer policies vary by platform.",

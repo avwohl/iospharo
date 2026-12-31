@@ -19,7 +19,7 @@ Submitted · PR #1247 · https://github.com/pharo-project/pharo-vm/pull/1247
 
 Companion · PR #20714 · https://github.com/pharo-project/pharo/pull/20714
 
-The companion PR moves the two socket tests to TCPSocketTest in Pharo 15. Remove the expectedFailure pragmas once the VM includes the fix.
+The companion PR moves both tests to TCPSocketTest in Pharo 15. As of 31 December, SUnit expects testLingerOption to pass on Windows and fail on other platforms. SUnit expects the buffer test to fail on all platforms. When the VM includes the fix, remove the expectedFailures override and the buffer test pragma.
 
 Full diff · https://www.awohl.com/pharo_bugs1/proposals/vm-8-cog-socket-option-values.patch
 

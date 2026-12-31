@@ -31,8 +31,10 @@ address on a host with several interfaces remains open.
 
 VM 8 has two PRs. [VM #1247](https://github.com/pharo-project/pharo-vm/pull/1247)
 changes SocketPlugin. [Image #20714](https://github.com/pharo-project/pharo/pull/20714)
-adds the regression tests. Once the VM includes the fix, remove the two
-`<expectedFailure>` pragmas from `TCPSocketTest`.
+adds the regression tests. On 31 December, we changed the expectation for
+`testLingerOption` on Windows. The test must pass there.
+When the VM includes the fix, remove `TCPSocketTest>>expectedFailures`
+and the `<expectedFailure>` pragma from the buffer test.
 
 ## Pull requests for the Pharo group (2026-11-23)
 
