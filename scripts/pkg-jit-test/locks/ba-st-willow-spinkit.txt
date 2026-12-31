@@ -1,3 +1,1 @@
-# Buoy replaces Symbol>>argumentCount of Pharo 14, and the load stops (docs/upstream/package-repairs.md).
-Buoy ba-st-buoy
 Grease seasidest-grease SeasideSt Grease v1.19.x /repository Core
