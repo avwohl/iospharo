@@ -1108,6 +1108,10 @@ add := [ :clsName :sel :protocol :src | | cls |
 					cls compile: src classified: protocol.
 					Stdio stdout nextPutAll: 'ADDED ', clsName, '>>', sel; lf; flush ] ] ].
 
+"Keep the legacy codec out of images with the Fuel name encoder from Pharo PR #20821."
+((resolve value: #FLGlobalCluster) ifNil: [ false ] ifNotNil: [ :cluster |
+    (cluster includesSelector: #serializeGlobalClass:on:) and: [
+        (cluster >> #serializeGlobalClass:on:) sourceCode includesSubstring: 'anEncoder encodeString: aClass name' ] ]) ifTrue: [
 "Fuel-widestring-globals.  Fuel wrote the name of a global (a class name, a
  global key) with encodeString:, which stores one byte per character.  A name
  with a character above 255 (WideString, WideSymbol) lost its high bytes, so
@@ -1189,6 +1193,7 @@ fix value: #FLSerializationTest value: #expectedFailures
 	value:
 'expectedFailures
 	^ #()'.
+].
 !
 
 "=== 20-Geometry-intersections.st ==="
@@ -1487,6 +1492,10 @@ add := [ :clsName :sel :protocol :src | | cls |
 					cls compile: src classified: protocol.
 					Stdio stdout nextPutAll: 'ADDED ', clsName, '>>', sel; lf; flush ] ] ].
 
+"Pharo PR #20603 removed the query browser and its two-argument protocol."
+((Smalltalk globals includesKey: #ClyQueryBrowserMorph) and: [
+    (resolve value: #ClyBrowserMorph) notNil and: [
+        (resolve value: #ClyBrowserMorph) includesSelector: #spawnQueryBrowserOn:withState: ] ]) ifTrue: [
 fix value: #ClyBrowserMorph value: #browseImplementorsOf:inNameResolver: value: [ :s | (s includesSubstring: 'spawned') not and: [ s includesSubstring: '^ #NormalImplementorBrowse' ] ] value: 'browseImplementorsOf: aSymbol inNameResolver: aNameResolver
 	| classBinding classToBrowse spawned |
 	aSymbol first isUppercase ifTrue: [
@@ -1540,6 +1549,7 @@ fix value: #NavigationInteractionTest value: #testBrowseMethodViaImplementorActu
 	self assert: res first isNotNil ] ensure: [
 		res ifNotNil: [ res first ifNotNil: [ :spawned | spawned close ] ].
 		browser close ]'.
+].
 !
 
 "=== 20-OCArrayLiteralTest.st ==="
@@ -4813,6 +4823,8 @@ of the operations with process steps and semaphores.
 
 These changes also update images that contain the November repair."
 
+"Keep the queue protocol from Pharo PR #20906. Run the same tests on both versions."
+(AtomicSharedQueue includesSelector: #signalMayHaveItems) ifFalse: [
 fix value: #WaitfreeQueue value: #nextIfNone:
 	value: [ :source | source includesSubstring: '[ (result := item object) == dummy' ]
 	value:
@@ -5005,6 +5017,7 @@ fix value: #AtomicSharedQueue value: #next
 		keepWaiting ] whileTrue: [ self isEmpty ifTrue: [ self waitForNewItems ] ].
 
 	^ result'.
+].
 
 (Smalltalk globals includesKey: #AtomicSharedQueueTest) ifFalse: [
 	(TestCase << #AtomicSharedQueueTest) package: 'Collections-Atomic-Tests'; install.
@@ -5119,7 +5132,7 @@ add value: #AtomicSharedQueueTest value: #testPeekDoesNotClearSignalForNewItem v
 	((Smalltalk globals at: #AtomicSharedQueueTest) includesSelector: #testQueueIsFreeAfterReaderIsTerminatedInARead)
 		ifTrue: [
 			fix value: #AtomicSharedQueueTest value: #testQueueIsFreeAfterReaderIsTerminatedInARead
-				value: [ :old | old includesSubstring: 'steps := 0' ]
+				value: [ :old | (old includesSubstring: 'steps := 0') or: [ old includesSubstring: 'self assert: queue dummy isCircular' ] ]
 				value: source ]
 		ifFalse: [ add value: #AtomicSharedQueueTest value: #testQueueIsFreeAfterReaderIsTerminatedInARead value: 'tests' value: source ]
 ] value:
@@ -5131,8 +5144,7 @@ add value: #AtomicSharedQueueTest value: #testPeekDoesNotClearSignalForNewItem v
 	queue := self queueWithRemovedItem.
 	reader := [ queue next ] newProcess.
 	[
-		self step: reader untilEntering: #signalNoMoreItems.
-		self assert: queue dummy isCircular ]
+		self step: reader untilEntering: #signalNoMoreItems ]
 		ensure: [ reader terminate ].
 	self deny: queue dummy isCircular.
 	queue nextPut: 2.
@@ -6518,7 +6530,7 @@ processes. With the change, both tests passed all five runs on each
 architecture and on stock Cog."
 
 fix value: #TKTNewProcessTaskRunnerTest value: #testNewProcessTaskRunnerRunsInNewProcessEveryTime
-	value: [ :source | (source includesSubstring: 'hashes') ]
+	value: [ :source | (source includesSubstring: 'onSuccessDo:') and: [ source includesSubstring: 'hashes nextPut:' ] ]
 	value:
 'testNewProcessTaskRunnerRunsInNewProcessEveryTime
 	"Each task runs in a new process: 10 tasks give 10 different processes.  The value of a future is the process of its task; the test does not use the callbacks of the futures (they run later, in processes of their own) and not the identity hash (22 bits)."
@@ -6531,7 +6543,7 @@ fix value: #TKTNewProcessTaskRunnerTest value: #testNewProcessTaskRunnerRunsInNe
 	self assert: processes size equals: 10'.
 
 fix value: #TKTNewProcessTaskRunnerTest value: #testNewProcessTaskRunnerRunsNeverInLocalProcess
-	value: [ :source | (source includesSubstring: 'hashes') ]
+	value: [ :source | (source includesSubstring: 'onSuccessDo:') and: [ source includesSubstring: 'hashes nextPut:' ] ]
 	value:
 'testNewProcessTaskRunnerRunsNeverInLocalProcess
 	"No task runs in the process of the test.  The test reads the 10 values; the old form read a queue that the callbacks fill later, and passed with an empty queue."

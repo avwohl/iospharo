@@ -1,3 +1,7 @@
+"Pharo PR #20603 removed the query browser and its two-argument protocol."
+((Smalltalk globals includesKey: #ClyQueryBrowserMorph) and: [
+    (resolve value: #ClyBrowserMorph) notNil and: [
+        (resolve value: #ClyBrowserMorph) includesSelector: #spawnQueryBrowserOn:withState: ] ]) ifTrue: [
 fix value: #ClyBrowserMorph value: #browseImplementorsOf:inNameResolver: value: [ :s | (s includesSubstring: 'spawned') not and: [ s includesSubstring: '^ #NormalImplementorBrowse' ] ] value: 'browseImplementorsOf: aSymbol inNameResolver: aNameResolver
 	| classBinding classToBrowse spawned |
 	aSymbol first isUppercase ifTrue: [
@@ -51,3 +55,4 @@ fix value: #NavigationInteractionTest value: #testBrowseMethodViaImplementorActu
 	self assert: res first isNotNil ] ensure: [
 		res ifNotNil: [ res first ifNotNil: [ :spawned | spawned close ] ].
 		browser close ]'.
+].

@@ -1,3 +1,7 @@
+"Keep the legacy codec out of images with the Fuel name encoder from Pharo PR #20821."
+((resolve value: #FLGlobalCluster) ifNil: [ false ] ifNotNil: [ :cluster |
+    (cluster includesSelector: #serializeGlobalClass:on:) and: [
+        (cluster >> #serializeGlobalClass:on:) sourceCode includesSubstring: 'anEncoder encodeString: aClass name' ] ]) ifTrue: [
 "Fuel-widestring-globals.  Fuel wrote the name of a global (a class name, a
  global key) with encodeString:, which stores one byte per character.  A name
  with a character above 255 (WideString, WideSymbol) lost its high bytes, so
@@ -79,3 +83,4 @@ fix value: #FLSerializationTest value: #expectedFailures
 	value:
 'expectedFailures
 	^ #()'.
+].

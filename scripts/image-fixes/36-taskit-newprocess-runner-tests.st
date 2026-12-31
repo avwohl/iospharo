@@ -33,7 +33,7 @@ processes. With the change, both tests passed all five runs on each
 architecture and on stock Cog."
 
 fix value: #TKTNewProcessTaskRunnerTest value: #testNewProcessTaskRunnerRunsInNewProcessEveryTime
-	value: [ :source | (source includesSubstring: 'hashes') ]
+	value: [ :source | (source includesSubstring: 'onSuccessDo:') and: [ source includesSubstring: 'hashes nextPut:' ] ]
 	value:
 'testNewProcessTaskRunnerRunsInNewProcessEveryTime
 	"Each task runs in a new process: 10 tasks give 10 different processes.  The value of a future is the process of its task; the test does not use the callbacks of the futures (they run later, in processes of their own) and not the identity hash (22 bits)."
@@ -46,7 +46,7 @@ fix value: #TKTNewProcessTaskRunnerTest value: #testNewProcessTaskRunnerRunsInNe
 	self assert: processes size equals: 10'.
 
 fix value: #TKTNewProcessTaskRunnerTest value: #testNewProcessTaskRunnerRunsNeverInLocalProcess
-	value: [ :source | (source includesSubstring: 'hashes') ]
+	value: [ :source | (source includesSubstring: 'onSuccessDo:') and: [ source includesSubstring: 'hashes nextPut:' ] ]
 	value:
 'testNewProcessTaskRunnerRunsNeverInLocalProcess
 	"No task runs in the process of the test.  The test reads the 10 values; the old form read a queue that the callbacks fill later, and passed with an empty queue."
