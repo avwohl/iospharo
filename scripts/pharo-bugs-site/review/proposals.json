@@ -1,6 +1,7 @@
 {
   "pharo": {
     "taskit-timeout": {
+      "localReview": "Hold. A timeout on entry to a Monitor lets a third process enter while the first still holds it.",
       "submittedPR": 20798,
       "edition": "2026-12-30",
       "commit": "c52b098f98ba5c9c3a20304cdd4d50955532ea1f",
@@ -11,6 +12,7 @@
       "added": []
     },
     "43-heap-storage": {
+      "localReview": "Separate heap trimming from sorting. Check copies and the next insertion.",
       "soogleProject": "kasperosterbye-pharoaiactions",
       "edition": "2026-12-26",
       "commit": "62d432c7705c41cf9fa0681a9a0285fc71d1f6c8",
@@ -20,6 +22,7 @@
       "added": []
     },
     "atomic-shared-queue-wakeups": {
+      "localReview": "Hold. If [#20906](https://github.com/pharo-project/pharo/pull/20906) lands, keep the [two flush cases](review-2026-12-31.md#queue-flush).",
       "submittedPR": 20569,
       "note": "Two reader tests returned nil where the fixture expected 2. A third check failed after terminating a reader during a read. Each failed in three runs with the new tests alone. The draft changes how waiting readers are signalled.",
       "grade": "Paired tests",
@@ -29,6 +32,7 @@
       ]
     },
     "duration-asdelay-rounds-up": {
+      "localReview": "Next review. Include exact, zero, negative and fractional milliseconds.",
       "note": "Converting 99,980,000 nanoseconds with Duration>>asDelay produced a 99 ms delay. The proposed conversion rounds positive fractional milliseconds up to 100 ms in this example. The tests also cover zero, an exact millisecond boundary and a value just above it.",
       "grade": "Paired tests",
       "scope": "On stock Cog the first run loaded only the test changes into a copy of build 257. The second run loaded the whole diff into a separate copy. Each focused test ran three times. Regression classes ran once per variant.",
@@ -47,6 +51,7 @@
       "added": []
     },
     "write-barrier-typed-store-tests": {
+      "localReview": "Keep the companion draft. [All six tests passed](review-2026-12-31.md#typed-stores) with both Image 5 and VM #1258.",
       "note": "Check which object the float store tests for immutability. Run the companion typed-store VM change before accepting the new expectations.",
       "grade": "Paired tests",
       "scope": "The first run used the new tests on stock Cog. The image diff alone on stock Cog also failed all six tests three times. The second column uses the full image diff with the combined VM build. Apply the VM typed-stores-write-barrier change as well.",
@@ -107,12 +112,14 @@
       "added": []
     },
     "20-Fuel-widestring-globals": {
+      "localReview": "Retired. All five original cases passed after [#20821](https://github.com/pharo-project/pharo/pull/20821).",
       "note": "Five concrete serialization tests raised FLGlobalNotFound when reading a global with a wide-character name. The draft changes how Fuel encodes and decodes global names. Previously saved streams need a separate compatibility check.",
       "grade": "Paired tests",
       "scope": "Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Before uses the test-side changes alone. After includes the rest of the diff. The test class is abstract. Results here use concrete subclasses.",
       "added": []
     },
     "20-NavigationInteractionTest": {
+      "localReview": "Withdrawn. [#20603](https://github.com/pharo-project/pharo/pull/20603) removed the query browser. The original test still skips.",
       "note": "Browsing an implementor sent on:systemScope: to the class StMethodBrowser, which did not understand the message. The draft adjusts browser navigation and the corresponding test.",
       "grade": "Paired tests",
       "scope": "Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Before uses the test-side changes alone. After includes the rest of the diff. ",
@@ -131,6 +138,7 @@
       "added": []
     },
     "20-OCProgramNodeTest": {
+      "localReview": "Retired. The original case passed after [#20945](https://github.com/pharo-project/pharo/pull/20945).",
       "note": "A selection near the assignment operator failed the expected node assertion. The draft returns the assignment node for an interval starting before the value. Review the treatment of whitespace and boundary positions.",
       "grade": "Paired tests",
       "scope": "Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Before uses the test-side changes alone. After includes the rest of the diff. ",
@@ -191,6 +199,7 @@
       "added": []
     },
     "25-taskit-worker-pool-race": {
+      "localReview": "Hold. Test shutdown and resize with the TaskIt worker and timeout changes.",
       "note": "A queue pauses a worker just after it claims a task. The original pool removed that worker while shrinking. With the change, the worker stays in the pool and the future returns 42. This covers one controlled scheduling window. Image 1 also changes AtomicSharedQueue.",
       "grade": "Paired tests",
       "scope": "Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. ",
@@ -225,6 +234,7 @@
       ]
     },
     "36-taskit-newprocess-runner-tests": {
+      "localReview": "Use the [one-test draft](2026-12-31/image-34-taskit-newprocess-runner-tests.patch) after [#20763](https://github.com/pharo-project/pharo/pull/20763).",
       "note": "Read the actual process from each future and compare process identities directly in the runner tests.",
       "grade": "Tested draft",
       "scope": "Changed Tonel definitions loaded in a separate copy of build 257. The loader checked the installed method sources. Focused checks ran after loading. The full runs use a different combination of changes. ",
@@ -264,6 +274,7 @@
       ]
     },
     "socket-listen-bind-result": {
+      "localReview": "Gabriel approved the fix. Linux permits UDP port reuse on both revisions.",
       "submittedPR": 1261,
       "submissionNote": "The PR checks both TCP listen paths. The archived draft checks only the path that also binds the socket. The PR description includes two SUnit tests for Pharo 15. With the fix, all 75 tests in Network-Tests passed on macOS ARM64.",
       "note": "The original plugin let a second UDP bind return without reporting that the port was occupied. The test keeps the first socket open and expects SocketError. A separate C test makes bind succeed and listen fail. The original code still registered an accept handler. The patch records the error and returns before registration.",
@@ -287,18 +298,21 @@
       ]
     },
     "spur-low-space-before-limit": {
+      "localReview": "Compare the trigger for low space with VM PR #1175 first.",
       "note": "The control failed the simulator assertion about repeated requests for old-space growth in four configurations. The draft adjusts when low space is signalled. This check does not reproduce an operating-system memory exhaustion event.",
       "grade": "Combined build",
       "scope": "The comparison is between a clean ARM64 build and a combined build of nine VM changes. It does not isolate the effect of one patch. VMMaker ran with the new regression tests on both variants. Its host image is Pharo 14.",
       "added": []
     },
     "typed-stores-write-barrier": {
+      "localReview": "Use [#1258](https://github.com/pharo-project/pharo-vm/pull/1258) with [Image 5](review-2026-12-31.md#typed-stores). Hold our VM draft.",
       "note": "Four typed store operations changed a read-only receiver in the control build. The combined build rejected all four and preserved the bytes. The companion image tests exercise the higher-level accessors.",
       "grade": "Combined build",
       "scope": "The comparison is between a clean ARM64 build and a combined build of nine VM changes. It does not isolate the effect of one patch. VMMaker ran with the new regression tests on both variants. Its host image is Pharo 14. The JIT simulations use only the aarch64 case with Unicorn 2.1.4. An initial run could not locate the library. The rerun supplied its path and selected ARM64 in the test matrix. Other simulated ISAs remain unverified. Some initial interpreter simulations errored in host methods. The direct stores and the image-side tests provide separate evidence.",
       "added": []
     },
     "cog-named-primitive-not-found": {
+      "localReview": "Next review. Compare direct calls with simulation for success and two different errors.",
       "note": "The direct call reported a missing primitive, while the simulation returned nil for the error code. The test invokes the fixture directly so a skip cannot count as a pass. With this VM change alone, simulation returns the failure token and the same error code as the direct call.",
       "grade": "Paired tests",
       "scope": "The comparison is between a clean ARM64 build and a combined build of nine VM changes. It does not isolate the effect of one patch. This check used the prepared Pharo 15 image with the original skip removed.",
@@ -307,6 +321,7 @@
       ]
     },
     "cog-same-thread-runner-callback-from-other-thread": {
+      "localReview": "Hold. The original join still hangs. The [binding example](review-2026-12-31.md#proposal-for-1246) requires advance knowledge of the join.",
       "submittedPR": 1246,
       "note": "The C test lets a callback finish before its caller begins waiting. The original runner called both interpreter hooks. The patched runner wakes the caller without invoking either hook. The hooks are stand-ins. Nested callbacks, real interpreter state and shutdown still need separate coverage.",
       "grade": "Paired tests",
@@ -317,6 +332,7 @@
       ]
     },
     "cog-socket-option-values": {
+      "localReview": "The tests moved to Pharo #20714. Gabriel approved the Windows correction. VM review is pending.",
       "submittedPR": 1247,
       "companionPR": {"repo": "pharo", "number": 20714},
       "submissionNote": "The companion PR moves both tests to TCPSocketTest in Pharo 15. As of 31 December, SUnit expects testLingerOption to pass on Windows and fail on other platforms. SUnit expects the buffer test to fail on all platforms. When the VM includes the fix, remove the expectedFailures override and the buffer test pragma.",
@@ -329,6 +345,7 @@
       ]
     },
     "cog-newfile-plugin-buffer-and-handle-checks": {
+      "localReview": "Separate mapping reuse from file handle and buffer checks.",
       "note": "The original Unix implementation accepted a writable mapping request while a read-only mapping was active. The test expects rejection, then requests a writable mapping after releasing the reader. It uses a private temporary file. Other handle and buffer checks and the Windows implementation remain untested here.",
       "grade": "Paired tests",
       "scope": "The comparison is between a clean ARM64 build and a combined build of nine VM changes. It does not isolate the effect of one patch.",
@@ -471,6 +488,7 @@
   },
   "ba-st-buoy": {
     "source-ba-st-buoy": {
+      "localReview": "Withdrawn for current sources. The archived patch no longer applies. See the [package review](review-2026-12-31.md#package-loads).",
       "note": "Avoid defining Symbol>>argumentCount in the extension. Send numArgs at the call site.",
       "grade": "Source check",
       "scope": "The patch applies to the pinned source. Changed Tonel class and extension files were parsed in Pharo. Dependency resolution and a clean load of this specific checkout were not established.",
@@ -479,6 +497,7 @@
   },
   "ba-st-dependencies-teapot": {
     "source-ba-st-dependencies-teapot": {
+      "localReview": "Withdrawn for current sources. The archived patch no longer applies. See the [package review](review-2026-12-31.md#package-loads).",
       "note": "Add Pharo 14 to the baseline condition. The condition does not include Pharo 15.",
       "grade": "Source check",
       "scope": "The patch applies to the pinned source. Changed Tonel class and extension files were parsed in Pharo. Dependency resolution and a clean load of this specific checkout were not established.",
@@ -487,6 +506,7 @@
   },
   "ba-st-kepler": {
     "source-ba-st-kepler": {
+      "localReview": "Withdrawn for current sources. The archived patch no longer applies. See the [package review](review-2026-12-31.md#package-loads).",
       "note": "Use numArgs for message arity in Subscription.",
       "grade": "Source check",
       "scope": "The patch applies to the pinned source. Changed Tonel class and extension files were parsed in Pharo. Dependency resolution and a clean load of this specific checkout were not established.",
@@ -495,6 +515,7 @@
   },
   "ba-st-launchpad": {
     "source-ba-st-launchpad": {
+      "localReview": "Withdrawn for current sources. The archived patch no longer applies. See the [package review](review-2026-12-31.md#package-loads).",
       "note": "Provide CommandLineArguments>>copySubcommand for a Pharo 14 load. This branch does not select Pharo 15.",
       "grade": "Source check",
       "scope": "The patch applies to the pinned source. Changed Tonel class and extension files were parsed in Pharo. Dependency resolution and a clean load of this specific checkout were not established.",
@@ -507,6 +528,7 @@
   },
   "ba-st-stardust": {
     "source-ba-st-stardust": {
+      "localReview": "Withdrawn for current sources. The archived patch no longer applies. See the [package review](review-2026-12-31.md#package-loads).",
       "note": "Use numArgs to check the number of creators for an instance creation selector.",
       "grade": "Source check",
       "scope": "The patch applies to the pinned source. Changed Tonel class and extension files were parsed in Pharo. Dependency resolution and a clean load of this specific checkout were not established.",
@@ -597,6 +619,7 @@
   },
   "seandenigris-pharo-enhancements": {
     "source-seandenigris-pharo-enhancements": {
+      "localReview": "Retired on 28 December. The runner uses the upstream source.",
       "note": "Review Lepiter package detection via PackageOrganizer.",
       "grade": "Source check",
       "scope": "The patch applies to the pinned source. Changed Tonel class and extension files were parsed in Pharo. Dependency resolution and a clean load of this specific checkout were not established.",

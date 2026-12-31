@@ -1,5 +1,8 @@
 # Changes for upstream projects, for review by the owner
 
+Start with the [open PRs and next checks](review-2026-12-31.md).
+Use the [review procedure](review-checklist.md) before a submission or revision.
+
 The [28 December review](review-2026-12-28.md) compares the archived
 proposals with current upstream source and links to the updated patches.
 

@@ -5,3 +5,4 @@ pharo-headless-*.patch whitespace=-space-before-tab
 # The last context line in these two diffs is an empty source line.
 2026-12-28/image-10-cly-misc-queries.patch whitespace=-blank-at-eol,-space-before-tab,-blank-at-eof
 2026-12-28/image-41-spotter-preview.patch whitespace=-blank-at-eol,-space-before-tab,-blank-at-eof
+2026-12-31/*.patch whitespace=-blank-at-eol,-space-before-tab

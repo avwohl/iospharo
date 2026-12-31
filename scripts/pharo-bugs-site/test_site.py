@@ -122,6 +122,20 @@ class ReportTests(unittest.TestCase):
             self.assertIn(f"<option>{state}</option>", index)
             self.assertIn(f"## {state} ({counts[state]})", tracker)
 
+    def test_local_review_notes_stay_out_of_downloads(self):
+        tracker = gen.TRACKER.read_text()
+        notes = [d["localReview"] for d in gen.mapped.values() if "localReview" in d]
+        self.assertTrue(notes)
+        self.assertEqual(tracker.count("**Local review** "), len(notes))
+        for note, count in Counter(notes).items():
+            self.assertEqual(tracker.count("**Local review** " + note), count)
+        for change in gen.mapped.values():
+            if "localReview" in change:
+                self.assertNotIn(change["localReview"], change["proposal"])
+        for target in re.findall(r"\]\(([^)]+)\)", tracker):
+            if not target.startswith(("https://", "#")):
+                self.assertTrue((gen.TRACKER.parent / target.split("#")[0]).exists(), target)
+
     def test_issue_then_pr_preserves_both_links(self):
         change = {"repo": "pharo-vm"}
         self.assertEqual(gen.submission_status(change), "Unsubmitted")

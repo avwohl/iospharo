@@ -1,0 +1,171 @@
+diff --git a/src/Collections-Atomic-Tests/AtomicSharedQueueTest.class.st b/src/Collections-Atomic-Tests/AtomicSharedQueueTest.class.st
+new file mode 100644
+--- /dev/null
++++ b/src/Collections-Atomic-Tests/AtomicSharedQueueTest.class.st
+@@ -0,0 +1,76 @@
++"
++I check that the next reader can proceed after a process stops during a flush.
++"
++Class {
++	#name : 'AtomicSharedQueueTest',
++	#superclass : 'TestCase',
++	#category : 'Collections-Atomic-Tests-Base',
++	#package : 'Collections-Atomic-Tests',
++	#tag : 'Base'
++}
++
++{ #category : 'helper methods' }
++AtomicSharedQueueTest >> assertReaderGets: expected from: queue after: aBlock [
++	"Run the reader until it waits. Only then let the other process release the queue."
++
++	| done waiting result |
++
++	result := nil.
++	done := Semaphore new.
++	waiting := [ result := queue next. done signal ] forkAt: Processor activePriority + 1.
++	[
++		self assert: waiting isWaiting.
++		aBlock value.
++		self deny: (done waitTimeoutMilliseconds: 2000).
++		self assert: result equals: expected ]
++		ensure: [ waiting terminate ]
++]
++
++{ #category : 'helper methods' }
++AtomicSharedQueueTest >> step: aProcess until: aBlock [
++
++	5000 timesRepeat: [
++		aBlock value ifTrue: [ ^ self ].
++		"At this point, terminateRealActive would stop the test runner."
++		aProcess suspendedContext selector == #terminateRealActive ifTrue: [
++			self fail: 'The process finished before it reached the expected state' ].
++		aProcess step ].
++	self fail: 'The process did not reach the expected state'
++]
++
++{ #category : 'helper methods' }
++AtomicSharedQueueTest >> step: aProcess untilEntering: aSelector [
++
++	self step: aProcess until: [ aProcess suspendedContext selector == aSelector ]
++]
++
++{ #category : 'tests' }
++AtomicSharedQueueTest >> testWaitingReaderGetsItemWhenSelectiveFlushStopsAfterPredicate [
++
++	| queue flush |
++
++	queue := AtomicSharedQueue new.
++	queue nextPut: 1.
++	flush := [ queue flushAllSuchThat: [ :each | false ] ] newProcess.
++	[
++		self step: flush untilEntering: #isCircular.
++		self assert: queue dummy isCircular.
++		self assertReaderGets: 1 from: queue after: [ flush terminate ] ]
++		ensure: [ flush terminate ]
++]
++
++{ #category : 'tests' }
++AtomicSharedQueueTest >> testWaitingReaderGetsNextItemWhenFlushIsTerminated [
++	"The flush block received the first item. Only the second item must remain."
++
++	| queue gate flush |
++
++	queue := AtomicSharedQueue new.
++	queue nextPut: 1; nextPut: 2.
++	gate := Semaphore new.
++	flush := [ queue flush: [ :each | gate wait ] ] forkAt: Processor activePriority + 1.
++	[
++		self assert: queue dummy isCircular.
++		self assertReaderGets: 2 from: queue after: [ flush terminate ] ]
++		ensure: [ flush terminate ]
++]
+diff --git a/src/Collections-Atomic/WaitfreeQueue.class.st b/src/Collections-Atomic/WaitfreeQueue.class.st
+--- a/src/Collections-Atomic/WaitfreeQueue.class.st
++++ b/src/Collections-Atomic/WaitfreeQueue.class.st
+@@ -87,61 +87,43 @@
+ 
+ { #category : 'accessing' }
+ WaitfreeQueue >> flush: aFlushBlock [
+-	"Process all currently available items, passing each item to a flush block.
+-	If there is another process, which currently fetching items from queue, or queue is empty,
+-	return immediately"
++	"Remove each item that the block receives, even if the block exits early."
+ 
+ 	| item |
+ 
+-	item := dummy makeCircular.
+-	item == dummy ifTrue: [ ^ self  ].
+-
+-	[ | object |
+-		object := item object.
+-		object == dummy ifFalse: [
+-			[ aFlushBlock value: object ] ifCurtailed: [
+-				item object: dummy.
+-				dummy next: item next ].
+-		].
+-		item object: dummy.
+-
+-		item isCircular ifTrue: [
+-			"this was the last one"
++	(item := dummy makeCircular) == dummy ifTrue: [ ^ self ].
++	[
++		[ | object |
++			object := item object.
++			object == dummy ifFalse: [
++				[ aFlushBlock value: object ] ensure: [ item object: dummy ] ].
++			item isCircular ifTrue: [
++				self signalNoMoreItems.
++				^ self ].
++			item := item next ] repeat ]
++		ensure: [
+ 			dummy next: item.
+-			self signalNoMoreItems.
+-			^ self
+-			].
+-		item := item next.
+-	] repeat
++			self signalMayHaveItems ]
+ ]
+ 
+ { #category : 'accessing' }
+ WaitfreeQueue >> flushAllSuchThat: aBlock [
+-	"Remove from the queue all objects that satisfy aBlock.
+-	Note, the operation is no-op, if queue is currently in the middle of extraction by other process"
++	"Remove all items that satisfy aBlock. Keep the other items in their original order."
+ 
+ 	| item first |
+ 
+-	(item := dummy makeCircular) == dummy ifTrue: [ ^ self ].
+-	first := item.
+-
+-	[ | object |
+-		object := item object.
+-		object == dummy ifFalse: [
+-			( [ aBlock value: object ] ifCurtailed: [
+-				dummy next: first.
+-				self signalMayHaveItems ] ) ifTrue: [
+-				item object: dummy.
+-			] ].
+-
+-		item isCircular ifTrue: [
+-			"this was the last one"
++	(first := dummy makeCircular) == dummy ifTrue: [ ^ self ].
++	item := first.
++	[
++		[ | object |
++			object := item object.
++			(object ~~ dummy and: [ aBlock value: object ]) ifTrue: [
++				item object: dummy ].
++			item isCircular ifTrue: [ ^ self ].
++			item := item next ] repeat ]
++		ensure: [
+ 			dummy next: first.
+-			self signalMayHaveItems.
+-			^ self
+-			].
+-		item := item next.
+-	] repeat
++			self signalMayHaveItems ]
+ ]
+ 
+ { #category : 'initialization' }

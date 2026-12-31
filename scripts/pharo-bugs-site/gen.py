@@ -982,6 +982,8 @@ def render_tracker(proposals):
         if "soogleProject" in change:
             k = change["soogleProject"]
             links.append(f"[Soogle row {pkg[k]['row']} · {repo(k)}](../results/soogle-repairs-2026-12-26.tsv)")
+        if "localReview" in change:
+            links.insert(0, "**Local review** " + change["localReview"])
         order = (areas.index(area), int(number.split("-")[1]) if number else 0, title.lower())
         state = submission_status(change)
         if state == "Unsubmitted" and area == "Image":
@@ -994,7 +996,8 @@ def render_tracker(proposals):
         "# Pharo 15 proposal status", "",
         "This list tracks our submissions for the December 2026 review. Each proposal counts once, even if it has a companion PR.",
         "The links show the current review and merge status on GitHub. Other contributors’ PRs do not count as our submissions.", "",
-        "[Soogle repositories](#soogle-repositories) · [How to update this list](../../scripts/pharo-bugs-site/README.md#numbered-proposals)", "",
+        "[Open PRs and next checks](review-2026-12-31.md) · [Review procedure](review-checklist.md) · [Soogle repositories](#soogle-repositories) · [How to update this list](../../scripts/pharo-bugs-site/README.md#numbered-proposals)", "",
+        "Submission counts include archived drafts. A retired or withdrawn draft stays in the archive under its original number.", "",
         "| Area | " + " | ".join(SUBMISSION_STATES) + " | Total |",
         "|---|---:|---:|---:|---:|",
     ]

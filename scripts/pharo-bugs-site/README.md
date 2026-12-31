@@ -66,6 +66,11 @@ and PR number, as in VM 8. Use `submissionNote` for context or follow-up
 work. Keep other contributors’ PRs in the separate `upstream` field in
 the report metadata.
 
+Use `localReview` for a decision that applies to the local work list.
+It appears only in `docs/upstream/STATUS.md`. Keep the original ID and
+submission history when you retire a draft. Regenerate the list with
+`python3 gen.py`. Archive checksums stay the same for these updates.
+
 For a later patch, put the archive, manifest and checksums in a dated
 directory under `site/archives/`. Set `edition` to the directory name
 and `commit` to the full source revision. Use `soogleProject` to link
