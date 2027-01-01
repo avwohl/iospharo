@@ -1,0 +1,11 @@
+diff --git a/src/ffi/worker/worker.c b/src/ffi/worker/worker.c
+--- a/src/ffi/worker/worker.c
++++ b/src/ffi/worker/worker.c
+@@ -64,2 +64,7 @@
+ void worker_callback_return(Runner* worker, CallbackInvocation *invocation){
++    Semaphore *returned = invocation->payload;
++    if (returned) {
++        returned->signal(returned);
++        return;
++    }
+     WorkerTask *task = worker_task_new_callback(invocation);

@@ -2,7 +2,9 @@
 
 [Smalltalk prototype](binding.st) · [Original join](join.c) · [Run the tests](REPRODUCE.md) · [Review of Pharo VM #1246](https://github.com/pharo-project/pharo-vm/pull/1246#discussion_r5107777043)
 
-**Proposal for review.** If a native function can wait for a child thread that calls Pharo, declare that dependency in the Smalltalk method. Run the native call on a `TFWorker`. Register the callback with `TFSameThreadRunner`. Check both runners before the native call.
+See the [worker return experiment and Mac verification](worker-return/README.md) for an alternative that uses one worker and no binding declaration.
+
+**Earlier binding proposal.** If a native function can wait for a child thread that calls Pharo, declare that dependency in the Smalltalk method. Run the native call on a `TFWorker`. Register the callback with `TFSameThreadRunner`. Check both runners before the native call.
 
 The [example method](binding.st#L8-L15) implements this check for one function, `callAndJoin`. The choice of method expresses the dependency. The prototype uses the existing TFFI test classes and the VM from [PR #1246](https://github.com/pharo-project/pharo-vm/commit/d4d0ada119ed6d251b8af8087993aa74fda4d3f3). It adds no general TFFI declaration or VM change.
 
