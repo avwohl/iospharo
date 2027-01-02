@@ -10,6 +10,7 @@
     "vm-8": ["cog-socket-option-values", "Preserve socket option values in SocketPlugin"],
     "vm-9": ["cog-newfile-plugin-buffer-and-handle-checks", "Check buffers and file handles in NewFilePlugin"],
     "vm-10": ["cog-macos-openssl", "Allow PEM certificates in the macOS SSL plugin"],
+    "vm-11": ["cog-worker-callback-return", "Return foreign callbacks directly when a worker waits for its child"],
     "image-1": ["atomic-shared-queue-wakeups", "Preserve wakeups for waiting AtomicSharedQueue readers"],
     "image-2": ["duration-asdelay-rounds-up", "Round fractional milliseconds up in Duration>>asDelay"],
     "image-3": ["mc-load-method-stamp", "Preserve method timestamps when Monticello loads code"],
@@ -58,7 +59,8 @@
     "image-46": ["41-spec-code-width", "Revisit the expected failure for code presenter width"],
     "image-47": ["20-Geometry-intersections", "Find intersections between ellipses and arcs"],
     "image-48": ["43-heap-storage", "Trim and sort heaps without invalid indexed access"],
-    "image-49": ["taskit-timeout", "Limit each TaskIt timeout to its own task"]
+    "image-49": ["taskit-timeout", "Limit each TaskIt timeout to its own task"],
+    "image-50": ["taskit-worker-return", "Restart a stopped TaskIt worker before reuse"]
   },
   "companions": [
     ["vm-5", "image-5", "Review both changes together. The image tests need the VM write barrier."],

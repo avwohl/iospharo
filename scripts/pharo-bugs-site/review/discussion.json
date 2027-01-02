@@ -549,5 +549,19 @@
     "review": "Experimental compatibility option. With the OpenSSL plugin, all 79 Teapot tests passed. This check does not establish a VM regression.",
     "excerpt": "+option(SQUEAKSSL_MACOS_OPENSSL",
     "lines": 1
+  },
+  "cog-worker-callback-return": {
+    "problem": "A worker joins a child thread that calls Pharo. The callback return can wait in the worker queue behind the join. Concurrent callbacks can also change the stack before the VM removes the top entry.",
+    "change": "Signal the foreign caller directly. Keep inline returns on the worker queue. Lock the stack until the invocation reaches the queue. Use the same lock to check and remove the top entry.",
+    "review": "The base timed out on the first join. The revision passed 20 joined calls and 40 calls with a stored callback. With direct returns alone, all 13 concurrent runs timed out. With the lock, all 13 passed.",
+    "excerpt": "+Semaphore *returned = invocation->payload;",
+    "lines": 5
+  },
+  "taskit-worker-return": {
+    "problem": "After a task error, the pool can lose a worker. A pool of one then stalls. The first fix returned workers even when their processes had stopped.",
+    "change": "Return the worker on exit. Before the pool assigns another task, call ensureIsWorking to restart a stopped worker.",
+    "review": "The base failed the test for a handled error. The first PR revision failed the process termination test. Both passed with the correction. All 112 TaskIt tests passed.",
+    "excerpt": "+worker ensureIsWorking.",
+    "lines": 1
   }
 }

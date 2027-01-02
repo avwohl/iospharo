@@ -1,0 +1,56 @@
+﻿# Image 50 · Restart a stopped TaskIt worker before reuse
+
+## Problem
+
+After a task error, the pool can lose a worker. A pool of one then stalls. The first fix returned workers even when their processes had stopped.
+
+## Proposed fix
+
+Return the worker on exit. Before the pool assigns another task, call ensureIsWorking to restart a stopped worker.
+
+### Changed lines · `src/TaskIt/TKTWorkerPool.class.st` (excerpt)
+
+```diff
++	worker ensureIsWorking.
+```
+
+Submitted · PR #20797 · https://github.com/pharo-project/pharo/pull/20797
+
+The full patch includes the process termination test and the correction in ebc4e76e28. This PR concerns TKTWorkerPool. Image 29 covers a separate problem in the common queue pool.
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/image-50-taskit-worker-return.patch
+
+Report · https://www.awohl.com/pharo_bugs1/image.html#image-50
+
+---
+
+## Source
+
+https://github.com/pharo-project/pharo/tree/c52b098f98ba5c9c3a20304cdd4d50955532ea1f
+
+Apply image-50-taskit-worker-return.patch to a clean checkout of the source revision.
+
+Run both tests in TKTWorkerPoolTest.
+
+- testReturnWorkerAfterAHandledError
+- testReturnWorkerAfterProcessTermination
+
+For the control, load only the test methods on the base.
+Repeat with the production methods from 3b0460c39c to see the process termination failure.
+Then run both tests with the full patch.
+
+## Results on 1 January 2027
+
+We loaded the methods and tests in Pharo 15 build 418 on Cog for macOS arm64. After a worker terminated itself, the next future returned 42 in three base trials. All three trials timed out on 3b0460c39c. All three returned 42 on ebc4e76e28.
+
+The base failed the test for a handled error. The first PR revision failed the process termination test. Both passed with the correction. All 112 TaskIt tests passed.
+
+Check	Before	After
+Handled error in a pool of one	Timeout	Pass
+Termination by another process	Pass	Pass
+Next future after self-termination	42 in 3/3	42 in 3/3
+Pool growth, shutdown and restart	10/10	10/10
+
+[Submitted revision](https://github.com/pharo-project/pharo/commit/ebc4e76e28f6f5e5d0c5f7bf9069bce8ddaeb212)
+
+AI-assisted change for human review.

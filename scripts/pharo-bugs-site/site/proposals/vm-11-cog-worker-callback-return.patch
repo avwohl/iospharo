@@ -1,0 +1,113 @@
+diff --git a/include/pharovm/ffi/callbacks.h b/include/pharovm/ffi/callbacks.h
+index 2b9da6b64..a12fdf195 100644
+--- a/include/pharovm/ffi/callbacks.h
++++ b/include/pharovm/ffi/callbacks.h
+@@ -49,4 +49,6 @@ CallbackInvocation *queue_next_pending_callback();
+ 
+ void initilizeCallbacks(int pharo_semaphore_index);
+ 
++int callback_try_pop(Runner *runner, CallbackInvocation *invocation);
++
+ #endif
+diff --git a/src/ffi/callbacks/callbackPrimitives.c b/src/ffi/callbacks/callbackPrimitives.c
+index 08f703ff3..6d981b9f1 100644
+--- a/src/ffi/callbacks/callbackPrimitives.c
++++ b/src/ffi/callbacks/callbackPrimitives.c
+@@ -207,18 +207,15 @@ PrimitiveWithDepth(primitiveCallbackReturn, 2) {
+         return;
+     }
+ 
+-    // If the returning callback is not the last callback that entered, we cannot return
+-    // Otherwise this would produce a stack corruption (returning to an older callback erasing/overriding the stack of newer ones)
+-    if (callbackInvocation != runner->callbackStack){
+-    	primitiveEndReturn(falseObject());
++    // Retry after all newer callbacks return.
++    if (!callback_try_pop(runner, callbackInvocation)){
++        primitiveEndReturn(falseObject());
+         return;
+     }
+ 
+     //We have to do this here. Because the callbackExitFunction may not return
+     //If we are in the samethread runner it does not return, as it uses a sig_longjmp to return to the caller of the callback!
+     primitiveEndReturn(trueObject());
+-    
+-    // If the callback was the last one, we need to pop it from the callback stack
+-    runner->callbackStack = runner->callbackStack->previous;
++
+     runner->callbackExitFunction(runner, callbackInvocation);
+ }
+diff --git a/src/ffi/callbacks/callbacks.c b/src/ffi/callbacks/callbacks.c
+index d86667e58..fb801bb1e 100644
+--- a/src/ffi/callbacks/callbacks.c
++++ b/src/ffi/callbacks/callbacks.c
+@@ -1,13 +1,29 @@
+ #include "callbacks.h"
+ #include "worker.h"
++#include "pharovm/semaphores/platformSemaphore.h"
+ 
+ TSQueue* callbackQueue = NULL;
+ 
++/* Keep the callback stack in the same order as the queue.
++ * Release the lock before a callback waits or returns. */
++static Semaphore *callbackStackLock = NULL;
++
++int callback_try_pop(Runner *runner, CallbackInvocation *invocation) {
++    callbackStackLock->wait(callbackStackLock);
++    int isTop = runner->callbackStack == invocation;
++    if (isTop)
++        runner->callbackStack = invocation->previous;
++    callbackStackLock->signal(callbackStackLock);
++    return isTop;
++}
++
+ void queue_add_pending_callback(CallbackInvocation *callback) {
+ 	threadsafe_queue_put(callbackQueue, callback);
+ }
+ 
+ void initilizeCallbacks(int pharo_semaphore_index){
++    if(callbackStackLock == NULL)
++        callbackStackLock = platform_semaphore_new(1);
+     callbackQueue = threadsafe_queue_new(pharo_semaphore_new(pharo_semaphore_index));
+ }
+ 
+@@ -21,12 +37,14 @@ static void callbackFrontend(ffi_cif *cif, void *ret, void* args[], void* cbPtr)
+     
+     // Push callback invocation into a callback stack
+     // This callback stack is used to validate that callbacks return in order
++    callbackStackLock->wait(callbackStackLock);
+     invocation.previous = callback->runner->callbackStack;
+     callback->runner->callbackStack = &invocation;
+     
+     callback->runner->callbackPrepareInvocation(callback->runner, &invocation);
+ 
+     queue_add_pending_callback(&invocation);
++    callbackStackLock->signal(callbackStackLock);
+ 	
+ 	// Manage callouts while waiting this callback to return
+ 	callback->runner->callbackEnterFunction(callback->runner, &invocation);
+diff --git a/src/ffi/worker/worker.c b/src/ffi/worker/worker.c
+index 74860d6c7..e940b05ed 100644
+--- a/src/ffi/worker/worker.c
++++ b/src/ffi/worker/worker.c
+@@ -62,13 +62,19 @@ void worker_enter_callback(Runner* runner, CallbackInvocation* invocation){
+ }
+ 
+ void worker_callback_return(Runner* worker, CallbackInvocation *invocation){
++    // The worker can be in a join that waits for this thread.
++    Semaphore *returned = invocation->payload;
++    if (returned) {
++        returned->signal(returned);
++        return;
++    }
+     WorkerTask *task = worker_task_new_callback(invocation);
+     worker_add_call((Worker*)worker, task);
+ }
+ 
+ void worker_callback_prepare(Runner* worker, CallbackInvocation *invocation){
+-	// If we are in the same thread that the runner, I will just put NULL, this is a mark to the process to handle callbacks from other threads.
+-	// If the thread is other, I will put a platform semaphore, so the callback invocator can wait on it, and the runner loop signals it.
++	// Inline callbacks use the nested worker loop.
++	// A foreign caller waits for the VM to signal its own semaphore.
+ 
+   // threads should be compared using pthread_equal(), since binary comparison == is not portable
+ 	if(pthread_equal(((Worker*)worker)->selfThread, pthread_self())){

@@ -19,7 +19,7 @@ Submitted · PR #1247 · https://github.com/pharo-project/pharo-vm/pull/1247
 
 Companion · PR #20714 · https://github.com/pharo-project/pharo/pull/20714
 
-The companion PR moves both tests to TCPSocketTest in Pharo 15. As of 31 December, SUnit expects testLingerOption to pass on Windows and fail on other platforms. SUnit expects the buffer test to fail on all platforms. When the VM includes the fix, remove the expectedFailures override and the buffer test pragma.
+The archived draft uses native SO_LINGER. Revision 285d6c455 uses SO_LINGER_SEC where available. On macOS, a native read confirmed 500 ticks for five seconds. Pharo #20714 now checks decimal 65536, hexadecimal 0x800 and both linger setter results. The Windows test can pass even with a zero timeout. With the revised plugin and temporary expectations removed, 79 network tests passed on macOS arm64. One resolver test skipped.
 
 Full diff · https://www.awohl.com/pharo_bugs1/proposals/vm-8-cog-socket-option-values.patch
 

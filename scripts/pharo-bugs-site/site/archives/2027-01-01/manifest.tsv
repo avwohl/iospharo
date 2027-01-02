@@ -1,0 +1,3 @@
+Repository	Source reference	Archive	Bytes	SHA256	Diffs	Guarded file-in
+pharo-project/pharo	c52b098f98ba5c9c3a20304cdd4d50955532ea1f	pharo-project--pharo.tar.gz	2190	b3f95ca0b78e58ba270311157f5cef5e8210dd3937373d8517e8eec7af54d080	1	no
+pharo-project/pharo-vm	bba6d0ed7873651cb4e911626de82dc11e96e71a	pharo-project--pharo-vm.tar.gz	5562	30e972c6b953d981bf3a3bfb04c3fe5fce6ce32700755f15943f3074df31feeb	1	no

@@ -490,5 +490,17 @@
       "pharo-vm",
       "cog-macos-openssl"
     ]
+  ],
+  "cog-worker-callback-return": [
+    [
+      "pharo-vm",
+      "cog-worker-callback-return"
+    ]
+  ],
+  "image-taskit-worker-return": [
+    [
+      "pharo",
+      "taskit-worker-return"
+    ]
   ]
 }

@@ -1,0 +1,45 @@
+diff --git a/src/TaskIt-Tests/TKTWorkerPoolTest.class.st b/src/TaskIt-Tests/TKTWorkerPoolTest.class.st
+index 46c61951f8..f32be13d86 100644
+--- a/src/TaskIt-Tests/TKTWorkerPoolTest.class.st
++++ b/src/TaskIt-Tests/TKTWorkerPoolTest.class.st
+@@ -63,8 +63,26 @@ TKTWorkerPoolTest >> testReturnWorkerAfterAHandledError [
+ 		self assert: handler error class equals: Error
+ 	] ensure: [ pool stop ]
+ ]
+ 
++{ #category : 'tests' }
++TKTWorkerPoolTest >> testReturnWorkerAfterProcessTermination [
++
++	| pool started process |
++	pool := TKTWorkerPool new.
++	pool poolMaxSize: 4.
++	started := Semaphore new.
++	pool start.
++	[
++		pool schedule: [ started signal. Semaphore new wait ].
++		self deny: (started waitTimeoutSeconds: 2).
++		process := pool workers anyOne process process.
++		process terminate.
++		self assert: process isTerminated.
++		self assert: ((pool future: [ 42 ]) synchronizeTimeout: 2 seconds) equals: 42
++	] ensure: [ pool stop ]
++]
++
+ { #category : 'tests' }
+ TKTWorkerPoolTest >> testWorkerPoolCretesWorkersWhenExecutingATask [
+ 	| pool |
+ 	pool := TKTWorkerPool new.
+diff --git a/src/TaskIt/TKTWorkerPool.class.st b/src/TaskIt/TKTWorkerPool.class.st
+index 7f0caf7e9d..98d8c5e558 100644
+--- a/src/TaskIt/TKTWorkerPool.class.st
++++ b/src/TaskIt/TKTWorkerPool.class.st
+@@ -49,8 +49,9 @@ TKTWorkerPool >> getAvailableWorker [
+ 	worker := freeWorkers nextIfNone: [
+ 			self size < poolMaxSize
+ 				ifTrue: [ self newWorker ]
+ 				ifFalse: [ freeWorkers next ] ].
++	worker ensureIsWorking.
+ 	^ worker
+ ]
+ 
+ { #category : 'initialization' }

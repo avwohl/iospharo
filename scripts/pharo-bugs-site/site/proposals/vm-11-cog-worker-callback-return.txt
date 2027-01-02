@@ -1,0 +1,64 @@
+﻿# VM 11 · Return foreign callbacks directly when a worker waits for its child
+
+## Problem
+
+A worker joins a child thread that calls Pharo. The callback return can wait in the worker queue behind the join. Concurrent callbacks can also change the stack before the VM removes the top entry.
+
+## Proposed fix
+
+Signal the foreign caller directly. Keep inline returns on the worker queue. Lock the stack until the invocation reaches the queue. Use the same lock to check and remove the top entry.
+
+### Changed lines · `src/ffi/worker/worker.c` (excerpt)
+
+```diff
++    Semaphore *returned = invocation->payload;
++    if (returned) {
++        returned->signal(returned);
++        return;
++    }
+```
+
+Submitted · PR #1300 · https://github.com/pharo-project/pharo-vm/pull/1300
+
+The patch matches PR #1300 at 4e431f355. It leaves the same-thread join in #1246 open. The worker must stay alive until the callbacks return. A joined child still cannot call its blocked worker synchronously.
+
+Full diff · https://www.awohl.com/pharo_bugs1/proposals/vm-11-cog-worker-callback-return.patch
+
+Report · https://www.awohl.com/pharo_bugs1/vm.html#vm-11
+
+---
+
+## Source
+
+https://github.com/pharo-project/pharo-vm/tree/bba6d0ed7873651cb4e911626de82dc11e96e71a
+
+Apply vm-11-cog-worker-callback-return.patch to a clean checkout of the source revision.
+
+Use the worker tests in the iospharo checkout at 30342d77.
+https://github.com/avwohl/iospharo/tree/30342d77/scripts/upstream-pr/probes/foreign-callback/worker-return
+
+The dated VM archive also contains the concurrent check for macOS.
+Copy its checks directory to docs/upstream/2027-01-01/checks in the iospharo checkout.
+From the iospharo root, run the following commands with absolute paths to the VM and image.
+
+```sh
+scripts/upstream-pr/probes/foreign-callback/worker-return/run.sh "$VM" "$IMAGE"
+VMRUN_TIMEOUT=6 bash docs/upstream/2027-01-01/checks/run.sh concurrent "$VM" "$IMAGE"
+```
+
+## Results on 1 January 2027
+
+We used full Cog builds on macOS arm64 with Pharo 15 build 418. Each concurrent run checked 50 batches of eight callbacks and 50 subsequent worker calls. On both VMs, 123 tests passed and five skipped across six FFI test classes.
+
+The base timed out on the first join. The revision passed 20 joined calls and 40 calls with a stored callback. With direct returns alone, all 13 concurrent runs timed out. With the lock, all 13 passed.
+
+Check	Before	After
+Joined child	Timeout at callback 1	20/20
+Stored callback	Timeout at callback 2	40/40
+Nested call	20/20	20/20
+Eight children at once	First run timed out	13/13 runs passed
+Child calls the blocked worker	Timeout	Timeout
+
+[Submitted revision](https://github.com/pharo-project/pharo-vm/commit/4e431f355b3c9f505427119ed55bea33bec71248)
+
+AI-assisted change for human review.

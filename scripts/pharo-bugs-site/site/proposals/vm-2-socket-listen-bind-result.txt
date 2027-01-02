@@ -24,7 +24,7 @@ Check the results of bind() and listen(). Save the system error, fail the primit
 
 Submitted · PR #1261 · https://github.com/pharo-project/pharo-vm/pull/1261
 
-The PR checks both TCP listen paths. The archived draft checks only the path that also binds the socket. The PR description includes two SUnit tests for Pharo 15. With the fix, all 75 tests in Network-Tests passed on macOS ARM64.
+The PR checks both TCP listen paths. The archived draft checks only the path that also binds the socket. The PR description includes two SUnit tests for Pharo 15. With the fix, all 75 tests in Network-Tests passed on macOS ARM64. Linux can accept both UDP binds with SO_REUSEADDR. The PR reports errors from the OS and keeps the reuse policy unchanged.
 
 Full diff · https://www.awohl.com/pharo_bugs1/proposals/vm-2-socket-listen-bind-result.patch
 

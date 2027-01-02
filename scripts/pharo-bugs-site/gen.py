@@ -994,9 +994,9 @@ def render_tracker(proposals):
 
     lines = [
         "# Pharo 15 proposal status", "",
-        "This list tracks our submissions for the December 2026 review. Each proposal counts once, even if it has a companion PR.",
+        "This list tracks our Pharo submissions since December 2026. Each proposal counts once, even if it has a companion PR.",
         "The links show the current review and merge status on GitHub. Other contributors’ PRs do not count as our submissions.", "",
-        "[Open PRs and next checks](review-2026-12-31.md) · [Review procedure](review-checklist.md) · [Soogle repositories](#soogle-repositories) · [How to update this list](../../scripts/pharo-bugs-site/README.md#numbered-proposals)", "",
+        "[1 January review](2027-01-01/README.md) · [31 December review](review-2026-12-31.md) · [Review procedure](review-checklist.md) · [Soogle repositories](#soogle-repositories) · [How to update this list](../../scripts/pharo-bugs-site/README.md#numbered-proposals)", "",
         "Submission counts include archived drafts. A retired or withdrawn draft stays in the archive under its original number.", "",
         "| Area | " + " | ".join(SUBMISSION_STATES) + " | Total |",
         "|---|---:|---:|---:|---:|",

@@ -1,0 +1,41 @@
+diff --git a/src/TaskIt-Tests/TKTTaskTimeoutTest.class.st b/src/TaskIt-Tests/TKTTaskTimeoutTest.class.st
+index 8686d85568..87bc2e27c4 100644
+--- a/src/TaskIt-Tests/TKTTaskTimeoutTest.class.st
++++ b/src/TaskIt-Tests/TKTTaskTimeoutTest.class.st
+@@ -45,8 +45,36 @@ TKTTaskTimeoutTest >> testTaskTimeoutIfTaskExecutionIsLonger [
+ 	runner schedule: [ 50 milliSeconds wait ] asTask timeout: 10 milliSeconds.
+ 	self assert: (runner exceptionHandler error isKindOf: TKTCancelledTaskException)
+ ]
+ 
++{ #category : 'tests' }
++TKTTaskTimeoutTest >> testTimeoutDoesNotReleaseAMonitorHeldByAnotherProcess [
++
++	| monitor worker handler started observer entered |
++	monitor := Monitor new.
++	started := Semaphore new.
++	entered := Semaphore new.
++	observer := [ monitor critical: [ entered signal ] ] newProcess.
++	observer priority: Processor activePriority + 1.
++	handler := TKTTestExceptionHandler new.
++	worker := TKTWorker new.
++	worker exceptionHandler: handler; start.
++	[
++		monitor critical: [
++			| next |
++			worker schedule: [ started signal. monitor critical: [ ] ] asTask timeout: 100 milliSeconds.
++			self deny: (started waitTimeoutSeconds: 2).
++			next := worker future: [ handler error class ].
++			self assert: (next synchronizeTimeout: 2 seconds) equals: TKTCancelledTaskException.
++			observer resume.
++			self deny: entered isSignaled.
++			self assert: monitor isOwnerProcess ].
++		self deny: (entered waitTimeoutSeconds: 2)
++	] ensure: [
++		observer terminate.
++		worker stop ]
++]
++
+ { #category : 'tests' }
+ TKTTaskTimeoutTest >> testTimeoutDoesNotReleaseAMutexHeldByAnotherProcess [
+ 
+ 	| mutex worker handler next |

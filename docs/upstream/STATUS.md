@@ -1,28 +1,30 @@
 # Pharo 15 proposal status
 
-This list tracks our submissions for the December 2026 review. Each proposal counts once, even if it has a companion PR.
+This list tracks our Pharo submissions since December 2026. Each proposal counts once, even if it has a companion PR.
 The links show the current review and merge status on GitHub. Other contributors’ PRs do not count as our submissions.
 
-[Open PRs and next checks](review-2026-12-31.md) · [Review procedure](review-checklist.md) · [Soogle repositories](#soogle-repositories) · [How to update this list](../../scripts/pharo-bugs-site/README.md#numbered-proposals)
+[1 January review](2027-01-01/README.md) · [31 December review](review-2026-12-31.md) · [Review procedure](review-checklist.md) · [Soogle repositories](#soogle-repositories) · [How to update this list](../../scripts/pharo-bugs-site/README.md#numbered-proposals)
 
 Submission counts include archived drafts. A retired or withdrawn draft stays in the archive under its original number.
 
 | Area | PR submitted | Issue only | Unsubmitted | Total |
 |---|---:|---:|---:|---:|
-| VM | 3 | 1 | 6 | 10 |
-| Pharo image | 2 | 0 | 47 | 49 |
+| VM | 4 | 1 | 6 | 11 |
+| Pharo image | 3 | 0 | 47 | 50 |
 | Soogle repositories | 0 | 0 | 23 | 23 |
-| Total | 5 | 1 | 76 | 82 |
+| Total | 7 | 1 | 76 | 84 |
 
-## PR submitted (5)
+## PR submitted (7)
 
 | Proposal | Repository and notes |
 |---|---|
-| [VM 2 · Report bind and listen failures in SocketPlugin](../../scripts/pharo-bugs-site/site/proposals/vm-2-socket-listen-bind-result.txt) | **Local review** Gabriel approved the fix. Linux permits UDP port reuse on both revisions.<br>[Submitted · PR #1261](https://github.com/pharo-project/pharo-vm/pull/1261)<br>The PR checks both TCP listen paths. The archived draft checks only the path that also binds the socket. The PR description includes two SUnit tests for Pharo 15. With the fix, all 75 tests in Network-Tests passed on macOS ARM64. |
-| [VM 7 · Handle callbacks from another thread in the same-thread runner](../../scripts/pharo-bugs-site/site/proposals/vm-7-cog-same-thread-runner-callback-from-other-thread.txt) | **Local review** Hold. The original join still hangs. The [binding example](review-2026-12-31.md#proposal-for-1246) requires advance knowledge of the join.<br>[Submitted · PR #1246](https://github.com/pharo-project/pharo-vm/pull/1246) |
-| [VM 8 · Preserve socket option values in SocketPlugin](../../scripts/pharo-bugs-site/site/proposals/vm-8-cog-socket-option-values.txt) | **Local review** The tests moved to Pharo #20714. Gabriel approved the Windows correction. VM review is pending.<br>[Submitted · PR #1247](https://github.com/pharo-project/pharo-vm/pull/1247)<br>[Companion · PR #20714](https://github.com/pharo-project/pharo/pull/20714)<br>The companion PR moves both tests to TCPSocketTest in Pharo 15. As of 31 December, SUnit expects testLingerOption to pass on Windows and fail on other platforms. SUnit expects the buffer test to fail on all platforms. When the VM includes the fix, remove the expectedFailures override and the buffer test pragma. |
+| [VM 2 · Report bind and listen failures in SocketPlugin](../../scripts/pharo-bugs-site/site/proposals/vm-2-socket-listen-bind-result.txt) | **Local review** Gabriel approved the fix. Linux permits UDP port reuse on both revisions.<br>[Submitted · PR #1261](https://github.com/pharo-project/pharo-vm/pull/1261)<br>The PR checks both TCP listen paths. The archived draft checks only the path that also binds the socket. The PR description includes two SUnit tests for Pharo 15. With the fix, all 75 tests in Network-Tests passed on macOS ARM64. Linux can accept both UDP binds with SO_REUSEADDR. The PR reports errors from the OS and keeps the reuse policy unchanged. |
+| [VM 7 · Handle callbacks from another thread in the same-thread runner](../../scripts/pharo-bugs-site/site/proposals/vm-7-cog-same-thread-runner-callback-from-other-thread.txt) | **Local review** Hold. The same-thread join still hangs. [VM #1300](https://github.com/pharo-project/pharo-vm/pull/1300) covers the worker case.<br>[Submitted · PR #1246](https://github.com/pharo-project/pharo-vm/pull/1246)<br>On hold. A same-thread call can hang if C joins a child that calls Pharo. VM 11 covers the separate worker case. |
+| [VM 8 · Preserve socket option values in SocketPlugin](../../scripts/pharo-bugs-site/site/proposals/vm-8-cog-socket-option-values.txt) | **Local review** Check the three tests on Windows and Linux. Remove the temporary expectations when CI uses the fixed VM.<br>[Submitted · PR #1247](https://github.com/pharo-project/pharo-vm/pull/1247)<br>[Companion · PR #20714](https://github.com/pharo-project/pharo/pull/20714)<br>The archived draft uses native SO_LINGER. Revision 285d6c455 uses SO_LINGER_SEC where available. On macOS, a native read confirmed 500 ticks for five seconds. Pharo #20714 now checks decimal 65536, hexadecimal 0x800 and both linger setter results. The Windows test can pass even with a zero timeout. With the revised plugin and temporary expectations removed, 79 network tests passed on macOS arm64. One resolver test skipped. |
+| [VM 11 · Return foreign callbacks directly when a worker waits for its child](../../scripts/pharo-bugs-site/site/proposals/vm-11-cog-worker-callback-return.txt) | [Submitted · PR #1300](https://github.com/pharo-project/pharo-vm/pull/1300)<br>The patch matches PR #1300 at 4e431f355. It leaves the same-thread join in #1246 open. The worker must stay alive until the callbacks return. A joined child still cannot call its blocked worker synchronously.<br>The base timed out on the first join. The revision passed 20 joined calls and 40 calls with a stored callback. With direct returns alone, all 13 concurrent runs timed out. With the lock, all 13 passed. |
 | [Image 1 · Preserve wakeups for waiting AtomicSharedQueue readers](../../scripts/pharo-bugs-site/site/proposals/image-1-atomic-shared-queue-wakeups.txt) | **Local review** Hold. If [#20906](https://github.com/pharo-project/pharo/pull/20906) lands, keep the [two flush cases](review-2026-12-31.md#queue-flush).<br>[Submitted · PR #20569](https://github.com/pharo-project/pharo/pull/20569) |
-| [Image 49 · Limit each TaskIt timeout to its own task](../../scripts/pharo-bugs-site/site/proposals/image-49-taskit-timeout.txt) | **Local review** Hold. A timeout on entry to a Monitor lets a third process enter while the first still holds it.<br>[Submitted · PR #20798](https://github.com/pharo-project/pharo/pull/20798)<br>The download includes the complete PR through dcaa1cf693. That commit corrects the early mutex release in c75a9dcc92.<br>The mutex test failed in all 12 runs on the first PR revision. It passed in all 60 runs after the correction. |
+| [Image 49 · Limit each TaskIt timeout to its own task](../../scripts/pharo-bugs-site/site/proposals/image-49-taskit-timeout.txt) | **Local review** Hold for the Monitor fix. The local test passed with the Monitor methods from [#18105](https://github.com/pharo-project/pharo/pull/18105).<br>[Submitted · PR #20798](https://github.com/pharo-project/pharo/pull/20798)<br>The download includes the complete PR through dcaa1cf693. That commit corrects the early mutex release in c75a9dcc92. The PR remains on hold. A timeout before Monitor entry still allows a third process to enter early. The local test passed with the Monitor changes from Pharo #18105.<br>The mutex test failed in all 12 runs on the first PR revision. It passed in all 60 runs after the correction. |
+| [Image 50 · Restart a stopped TaskIt worker before reuse](../../scripts/pharo-bugs-site/site/proposals/image-50-taskit-worker-return.txt) | [Submitted · PR #20797](https://github.com/pharo-project/pharo/pull/20797)<br>The full patch includes the process termination test and the correction in ebc4e76e28. This PR concerns TKTWorkerPool. Image 29 covers a separate problem in the common queue pool.<br>The base failed the test for a handled error. The first PR revision failed the process termination test. Both passed with the correction. All 112 TaskIt tests passed. |
 
 ## Issue only (1)
 

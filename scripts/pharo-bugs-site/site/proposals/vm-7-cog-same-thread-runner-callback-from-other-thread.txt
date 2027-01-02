@@ -25,6 +25,8 @@ Queue the callback for the VM thread, let the foreign caller wait on a semaphore
 
 Submitted · PR #1246 · https://github.com/pharo-project/pharo-vm/pull/1246
 
+On hold. A same-thread call can hang if C joins a child that calls Pharo. VM 11 covers the separate worker case.
+
 Full diff · https://www.awohl.com/pharo_bugs1/proposals/vm-7-cog-same-thread-runner-callback-from-other-thread.patch
 
 Report · https://www.awohl.com/pharo_bugs1/vm.html#vm-7

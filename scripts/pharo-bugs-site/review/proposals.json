@@ -1,11 +1,21 @@
 {
   "pharo": {
+    "taskit-worker-return": {
+      "submittedPR": 20797,
+      "edition": "2027-01-01",
+      "commit": "c52b098f98ba5c9c3a20304cdd4d50955532ea1f",
+      "submissionNote": "The full patch includes the process termination test and the correction in ebc4e76e28. This PR concerns TKTWorkerPool. Image 29 covers a separate problem in the common queue pool.",
+      "note": "The base failed the test for a handled error. The first PR revision failed the process termination test. Both passed with the correction. All 112 TaskIt tests passed.",
+      "grade": "Paired tests",
+      "scope": "We loaded the methods and tests in Pharo 15 build 418 on Cog for macOS arm64. After a worker terminated itself, the next future returned 42 in three base trials. All three trials timed out on 3b0460c39c. All three returned 42 on ebc4e76e28.",
+      "added": []
+    },
     "taskit-timeout": {
-      "localReview": "Hold. A timeout on entry to a Monitor lets a third process enter while the first still holds it.",
+      "localReview": "Hold for the Monitor fix. The local test passed with the Monitor methods from [#18105](https://github.com/pharo-project/pharo/pull/18105).",
       "submittedPR": 20798,
       "edition": "2026-12-30",
       "commit": "c52b098f98ba5c9c3a20304cdd4d50955532ea1f",
-      "submissionNote": "The download includes the complete PR through dcaa1cf693. That commit corrects the early mutex release in c75a9dcc92.",
+      "submissionNote": "The download includes the complete PR through dcaa1cf693. That commit corrects the early mutex release in c75a9dcc92. The PR remains on hold. A timeout before Monitor entry still allows a third process to enter early. The local test passed with the Monitor changes from Pharo #18105.",
       "note": "The mutex test failed in all 12 runs on the first PR revision. It passed in all 60 runs after the correction.",
       "grade": "Paired tests",
       "scope": "The comparison used Pharo 15 builds 355 and 387 on macOS ARM64 with Cog and iospharo. We loaded the new test into both revisions. It checks that the worker handles the timeout and runs its next task while another process still holds the mutex. All 112 TaskIt tests passed on both VMs on each build. On build 387, the runner requested a full garbage collection during TKTWorkerTest.",
@@ -256,6 +266,16 @@
     }
   },
   "pharo-vm": {
+    "cog-worker-callback-return": {
+      "submittedPR": 1300,
+      "edition": "2027-01-01",
+      "commit": "bba6d0ed7873651cb4e911626de82dc11e96e71a",
+      "submissionNote": "The patch matches PR #1300 at 4e431f355. It leaves the same-thread join in #1246 open. The worker must stay alive until the callbacks return. A joined child still cannot call its blocked worker synchronously.",
+      "note": "The base timed out on the first join. The revision passed 20 joined calls and 40 calls with a stored callback. With direct returns alone, all 13 concurrent runs timed out. With the lock, all 13 passed.",
+      "grade": "Paired tests",
+      "scope": "We used full Cog builds on macOS arm64 with Pharo 15 build 418. Each concurrent run checked 50 batches of eight callbacks and 50 subsequent worker calls. On both VMs, 123 tests passed and five skipped across six FFI test classes.",
+      "added": []
+    },
     "cog-macos-openssl": {
       "soogleProject": "zeroflag-teapot",
       "edition": "2026-12-26",
@@ -276,7 +296,7 @@
     "socket-listen-bind-result": {
       "localReview": "Gabriel approved the fix. Linux permits UDP port reuse on both revisions.",
       "submittedPR": 1261,
-      "submissionNote": "The PR checks both TCP listen paths. The archived draft checks only the path that also binds the socket. The PR description includes two SUnit tests for Pharo 15. With the fix, all 75 tests in Network-Tests passed on macOS ARM64.",
+      "submissionNote": "The PR checks both TCP listen paths. The archived draft checks only the path that also binds the socket. The PR description includes two SUnit tests for Pharo 15. With the fix, all 75 tests in Network-Tests passed on macOS ARM64. Linux can accept both UDP binds with SO_REUSEADDR. The PR reports errors from the OS and keeps the reuse policy unchanged.",
       "note": "The original plugin let a second UDP bind return without reporting that the port was occupied. The test keeps the first socket open and expects SocketError. A separate C test makes bind succeed and listen fail. The original code still registered an accept handler. The patch records the error and returns before registration.",
       "grade": "Paired tests",
       "scope": "The comparison is between a clean ARM64 build and a combined build of nine VM changes. It does not isolate the effect of one patch.",
@@ -321,8 +341,9 @@
       ]
     },
     "cog-same-thread-runner-callback-from-other-thread": {
-      "localReview": "Hold. The original join still hangs. The [binding example](review-2026-12-31.md#proposal-for-1246) requires advance knowledge of the join.",
+      "localReview": "Hold. The same-thread join still hangs. [VM #1300](https://github.com/pharo-project/pharo-vm/pull/1300) covers the worker case.",
       "submittedPR": 1246,
+      "submissionNote": "On hold. A same-thread call can hang if C joins a child that calls Pharo. VM 11 covers the separate worker case.",
       "note": "The C test lets a callback finish before its caller begins waiting. The original runner called both interpreter hooks. The patched runner wakes the caller without invoking either hook. The hooks are stand-ins. Nested callbacks, real interpreter state and shutdown still need separate coverage.",
       "grade": "Paired tests",
       "scope": "The stock binary skipped the same-thread case. The prepared image on the combined build opted in with PHARO_FFI_CALLBACK_FROM_OTHER_THREAD=1. There is no paired failure for that case.",
@@ -332,10 +353,10 @@
       ]
     },
     "cog-socket-option-values": {
-      "localReview": "The tests moved to Pharo #20714. Gabriel approved the Windows correction. VM review is pending.",
+      "localReview": "Check the three tests on Windows and Linux. Remove the temporary expectations when CI uses the fixed VM.",
       "submittedPR": 1247,
       "companionPR": {"repo": "pharo", "number": 20714},
-      "submissionNote": "The companion PR moves both tests to TCPSocketTest in Pharo 15. As of 31 December, SUnit expects testLingerOption to pass on Windows and fail on other platforms. SUnit expects the buffer test to fail on all platforms. When the VM includes the fix, remove the expectedFailures override and the buffer test pragma.",
+      "submissionNote": "The archived draft uses native SO_LINGER. Revision 285d6c455 uses SO_LINGER_SEC where available. On macOS, a native read confirmed 500 ticks for five seconds. Pharo #20714 now checks decimal 65536, hexadecimal 0x800 and both linger setter results. The Windows test can pass even with a zero timeout. With the revised plugin and temporary expectations removed, 79 network tests passed on macOS arm64. One resolver test skipped.",
       "note": "The original TCP socket returned zero after setting linger to five. It also gave different receive-buffer sizes for 0x800 and 2048. Separate tests check that linger can be enabled and disabled and that equal numeric requests give equal sizes, allowing for kernel adjustments.",
       "grade": "Paired tests",
       "scope": "The comparison is between a clean ARM64 build and a combined build of nine VM changes. It does not isolate the effect of one patch. Values in the table are the subsequent get results. Kernel buffer policies vary by platform.",

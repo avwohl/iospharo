@@ -20,7 +20,7 @@ End the execution even after an error. Check that the task still runs before can
 
 Submitted · PR #20798 · https://github.com/pharo-project/pharo/pull/20798
 
-The download includes the complete PR through dcaa1cf693. That commit corrects the early mutex release in c75a9dcc92.
+The download includes the complete PR through dcaa1cf693. That commit corrects the early mutex release in c75a9dcc92. The PR remains on hold. A timeout before Monitor entry still allows a third process to enter early. The local test passed with the Monitor changes from Pharo #18105.
 
 Full diff · https://www.awohl.com/pharo_bugs1/proposals/image-49-taskit-timeout.patch
 

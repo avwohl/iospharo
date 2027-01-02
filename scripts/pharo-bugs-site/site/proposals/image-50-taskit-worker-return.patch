@@ -1,0 +1,69 @@
+diff --git a/src/TaskIt-Tests/TKTWorkerPoolTest.class.st b/src/TaskIt-Tests/TKTWorkerPoolTest.class.st
+index d41484039d..f32be13d86 100644
+--- a/src/TaskIt-Tests/TKTWorkerPoolTest.class.st
++++ b/src/TaskIt-Tests/TKTWorkerPoolTest.class.st
+@@ -46,6 +46,42 @@ TKTWorkerPoolTest >> testPrioritySetBeforeStart [
+ 		self assert: workerProcess priority equals: initialPriority ]
+ ]
+ 
++{ #category : 'tests' }
++TKTWorkerPoolTest >> testReturnWorkerAfterAHandledError [
++
++	| pool handler |
++
++	pool := TKTWorkerPool new.
++	pool poolMaxSize: 1.
++	handler := TKTTestExceptionHandler new.
++	pool start.
++	[
++		(pool future: [ 41 ]) waitForCompletion: 2 seconds.
++		pool workers anyOne exceptionHandler: handler.
++		pool schedule: [ Error signal ].
++		self assert: ((pool future: [ 42 ]) synchronizeTimeout: 2 seconds) equals: 42.
++		self assert: handler error class equals: Error
++	] ensure: [ pool stop ]
++]
++
++{ #category : 'tests' }
++TKTWorkerPoolTest >> testReturnWorkerAfterProcessTermination [
++
++	| pool started process |
++	pool := TKTWorkerPool new.
++	pool poolMaxSize: 4.
++	started := Semaphore new.
++	pool start.
++	[
++		pool schedule: [ started signal. Semaphore new wait ].
++		self deny: (started waitTimeoutSeconds: 2).
++		process := pool workers anyOne process process.
++		process terminate.
++		self assert: process isTerminated.
++		self assert: ((pool future: [ 42 ]) synchronizeTimeout: 2 seconds) equals: 42
++	] ensure: [ pool stop ]
++]
++
+ { #category : 'tests' }
+ TKTWorkerPoolTest >> testWorkerPoolCretesWorkersWhenExecutingATask [
+ 	| pool |
+diff --git a/src/TaskIt/TKTWorkerPool.class.st b/src/TaskIt/TKTWorkerPool.class.st
+index 73e82116d1..98d8c5e558 100644
+--- a/src/TaskIt/TKTWorkerPool.class.st
++++ b/src/TaskIt/TKTWorkerPool.class.st
+@@ -50,6 +50,7 @@ TKTWorkerPool >> getAvailableWorker [
+ 			self size < poolMaxSize
+ 				ifTrue: [ self newWorker ]
+ 				ifFalse: [ freeWorkers next ] ].
++	worker ensureIsWorking.
+ 	^ worker
+ ]
+ 
+@@ -143,8 +144,7 @@ TKTWorkerPool >> scheduleTaskExecution: aTaskExecution [
+ 	poolWorker schedule: [ | worker |
+ 		worker := self getAvailableWorker.
+ 		worker schedule: [
+-			aTaskExecution value.
+-			self returnWorker: worker ] ]
++			[ aTaskExecution value ] ensure: [ self returnWorker: worker ] ] ]
+ ]
+ 
+ { #category : 'accessing' }
