@@ -1042,7 +1042,7 @@ fix value: #SeekerExecutorLegacy value: #addExecution:
         with: 'aSeekerDebugger tracer systemCallsHandler waitInOneWorker.
     executionsAndLocksDictionary at: aSeekerDebugger put:').
 
-"The original demonstration needs a class extension from the author's image.
+"ClassNameAnalyser supplies the class extension for the Famix example.
 Keep it available for manual debugging. The regression test must finish the
 same lookup without recursion."
 (GeneralSeekerTests includesSelector: #testFamixJavaclass) ifTrue: [
@@ -1060,7 +1060,8 @@ fix value: #GeneralSeekerTests value: #testFamixJavaclass
         self error: ''This example needs the original FamixJavaClass and its rootAccordingTo: extension'' ].
     (target respondsTo: #rootAccordingTo:) ifFalse: [
         self error: ''The original rootAccordingTo: extension is missing'' ].
-    self shouldnt: [ target rootAccordingTo: Object ] raise: Error'.
+    self assert: (target rootAccordingTo: Object)
+        identicalTo: (target withAllSuperclasses detect: [ :each | each superclass == Object ])'.
 
 "An AST cache can replace a scope between two steps. Read a local
 variable with the scope of its own assignment node. A scope from

@@ -104,3 +104,40 @@ separate from the full run.
 The other 63 skips include 29 tests for Windows, 32-bit systems or
 other platforms. The other 34 are fixtures. They include deliberate
 failures, timeouts and tests that must run in a specific order.
+
+## Soogle packages
+
+The [December review](soogle-repairs-2026-12-28.md) covered 438 cases
+that had failed, given errors or skipped. I verified its totals against
+the saved test logs for ARM64, Intel and stock Cog. Each VM had 433
+passes, two errors and three skips.
+
+I repeated [45 of those cases](results/soogle-recheck-2027-01-02.tsv)
+on each VM. These included all five cases that did not pass in the
+December review. Of these 45 cases, 42 passed and three skipped.
+The other 393 passes come from the December logs. The combined
+result per VM is 435 passes and three skips.
+
+- All 131 SeekerDebugger tests passed on each VM. They included
+  41 of the 45 cases. I loaded the package from source on build 418.
+  The runner now loads Famix and the `Class` extension from
+  [ClassNameAnalyser](https://github.com/moosetechnology/ClassNameAnalyser/blob/ddb956c0683628fa1f6a250fc53cf7e303170533/src/CNBModels/Class.extension.st).
+  The test compares `rootAccordingTo:` with a separate search
+  of the superclass chain. Both found `MooseObject`.
+- QuickWrap checks for a browser adapter that Pharo 15 removed.
+  The Seeker extensions now load on `OCProgramNode` and
+  `StInspectorPresenter`. ClassNameAnalyser could not load two methods
+  because the image lacks `FamixJavaParameterizedType`.
+  The Seeker example uses neither method.
+- In the saved PharoAIActions image, the members-only episode and
+  three response tests passed. A local server returned HTTP 403 for
+  the expected video request. The test used the original episode
+  method and Gemini response parser. It did not contact Gemini or
+  use credentials. The runner also passed all 25 Python tests.
+- The three UnifiedFFI tests still skipped. Two require a 32-bit VM.
+  The third checks the Windows `TMP` directory.
+
+I did not repeat the five paid OpenAI tests or the full set of 200
+projects. See the [December project list](results/soogle-repairs-2026-12-26.tsv)
+for other gaps in Ume, Jadeite, PharoLink, four TSF
+repositories and the Windows package.

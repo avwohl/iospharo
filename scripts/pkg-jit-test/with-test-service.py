@@ -2,6 +2,8 @@
 
 import argparse
 from http.server import BaseHTTPRequestHandler
+import json
+import re
 from socketserver import ThreadingTCPServer
 from threading import Thread
 import os
@@ -74,7 +76,33 @@ def run_database(args):
 
 
 class ExamplePage(BaseHTTPRequestHandler):
-    """Serve two small HTML pages for the raw HTML and Lynx tests."""
+    """Serve the web reader pages and the Gemini permission error."""
+
+    def do_POST(self):
+        if not re.fullmatch(r"/gemini/[\w.-]+:generateContent", self.path):
+            self.send_error(404)
+            return
+        if "x-goog-api-key" in self.headers or "Authorization" in self.headers:
+            self.send_error(400)
+            return
+        try:
+            size = int(self.headers.get("Content-Length", "0"))
+            if not 0 < size <= 16384 or self.headers.get_content_type() != "application/json":
+                raise ValueError
+            request = json.loads(self.rfile.read(size))
+            parts = request["contents"][0]["parts"]
+            url = parts[0]["file_data"]["file_uri"]
+            if url != "https://www.youtube.com/watch?v=5-7HnvLM9S4" or not parts[1]["text"]:
+                raise ValueError
+        except (KeyError, IndexError, TypeError, ValueError):
+            self.send_error(400)
+            return
+        body = b'{"error":{"code":403,"status":"PERMISSION_DENIED"}}'
+        self.send_response(403)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
 
     def do_GET(self):
         pages = {"/example": "Example domain", "/reference": "Reference"}

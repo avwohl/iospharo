@@ -297,6 +297,8 @@ patched_clone() {
     git clone -q --branch "$4" "https://github.com/$2/$3.git" "$5" >> "$OUT/log/$label.patch.log" 2>&1 \
         && { git -C "$5" symbolic-ref -q HEAD >/dev/null || git -C "$5" checkout -q -b soogle-compat; } \
         && git -C "$5" apply "$HERE/patches/$1.patch" >> "$OUT/log/$label.patch.log" 2>&1 \
+        && { [ "$1" != maxwills-seekerdebugger ] || [ "${major:-0}" -lt 15 ] ||
+             python3 "$HERE/patches/$1.py" "$5" >> "$OUT/log/$label.patch.log" 2>&1; } \
         && self_references "$2" "$3" "$4" "$5" \
         && git -C "$5" add -A >> "$OUT/log/$label.patch.log" 2>&1 \
         && git -C "$5" commit -q -m "Apply the local compatibility patch for $1" -m "Co-authored-by: Codex <267193182+codex@users.noreply.github.com>" >> "$OUT/log/$label.patch.log" 2>&1
@@ -309,9 +311,12 @@ reuse_load() {
     local patch="$HERE/patches/$label.patch" locks="$HERE/locks/$label.txt"
     local clones="$OUT/patched/$label" baseline dependency user repository rest
     [ "${PKG_REUSE_LOAD:-0}" = 1 ] && [ -f "$loaded" ] && [ -f "${loaded%.image}.changes" ] || return 1
-    # Older PharoAIActions images have the wrong diagram library.
-    if [ "$label" = kasperosterbye-pharoaiactions ]; then
+    # Previous images can lack the diagram library or the Famix example.
+    if [[ "$label" = kasperosterbye-pharoaiactions || "$label" = maxwills-seekerdebugger ]]; then
         [ -f "$loaded.load" ] && [ "$(cat "$loaded.load")" = "$load_expr" ] || return 1
+    fi
+    if [ "$label" = maxwills-seekerdebugger ]; then
+        [ "$loaded" -nt "$HERE/patches/$label.py" ] || return 1
     fi
     if [ -f "$patch" ]; then
         [ "$loaded" -nt "$patch" ] && [ -d "$clones/$repo/.git" ] || return 1
@@ -466,7 +471,7 @@ if [ "$load_state" != ok ]; then
     exit 0
 fi
 cp -f "$img" "$loaded" && cp -f "${img%.image}.changes" "${loaded%.image}.changes"
-if [ "$label" = kasperosterbye-pharoaiactions ]; then
+if [[ "$label" = kasperosterbye-pharoaiactions || "$label" = maxwills-seekerdebugger ]]; then
     printf '%s\n' "$manifest_load" > "$loaded.load" || fail_setup "save load expression"
 fi
 fi

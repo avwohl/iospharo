@@ -1,7 +1,7 @@
 diff --git a/QuickWrap/QuickWrap.class.st b/QuickWrap/QuickWrap.class.st
 --- a/QuickWrap/QuickWrap.class.st
 +++ b/QuickWrap/QuickWrap.class.st
-@@ -145,12 +145,15 @@
+@@ -145,12 +145,16 @@
  
  	"Fixes a bug related to browsing implementors that filtered out proxified methods"
   
@@ -11,11 +11,12 @@ diff --git a/QuickWrap/QuickWrap.class.st b/QuickWrap/QuickWrap.class.st
 -		            (m respondsTo: #unproxifiedMethod)
 -			            ifTrue: [ m unproxifiedMethod ]
 -			            ifFalse: [ m ] ]'
-+	| slot |
-+	slot := (ClyOldMessageBrowserAdapter includesSelector: #methods:)
++	| adapter slot |
++	adapter := Smalltalk globals at: #ClyOldMessageBrowserAdapter ifAbsent: [ ^ self ].
++	slot := (adapter includesSelector: #methods:)
 +        ifTrue: [ 'methods' ]
 +        ifFalse: [ 'messages' ].
-+    ClyOldMessageBrowserAdapter compile: slot , ': anObject
++    adapter compile: slot , ': anObject
 +    ' , slot , ' := anObject collect: [ :m |
 +        (m respondsTo: #unproxifiedMethod)
 +            ifTrue: [ m unproxifiedMethod ]

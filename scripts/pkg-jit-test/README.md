@@ -148,15 +148,23 @@ python3 scripts/pkg-jit-test/recheck.py docs/results/soogle-open-2026-12-26.tsv 
   and PreSmalltalks packages. The full dependency also replaces the
   Smalltalk parser.
 * For PharoAIActions on macOS, put `lynx` and `yt-dlp` on `PATH`.
-  The runner starts a local HTTP server for the web reader. It saves
-  public captions before it starts the tests. Set `PKG_CAPTIONS_DIR`
+  The local HTTP server supplies web pages and a Gemini permission error.
+  It returns HTTP 403 only for the expected video request without credentials.
+  The test checks the episode and the response parser offline. It does
+  not check access to the video on Gemini. The runner saves public captions before
+  it starts the tests. Set `PKG_CAPTIONS_DIR`
   to reuse a directory with `jrP7buPo2yA.en-orig.vtt`.
   To test the local model, start Ollama with cloud access off and
   load `llama3.2`. Set `PKG_OLLAMA_PORT` to its local port. The original
   experiments use this model. If you omit the port, these tests report
-  errors. The network sandbox permits only the web reader and the
+  errors. The network sandbox permits only the local HTTP server and the
   specified local model server. The runner blocks credential requests.
   Tests that require an external account still report errors.
+* SeekerDebugger loads the Java and Smalltalk entities from Famix.
+  The example uses the class extension from ClassNameAnalyser in
+  `CNBModels`. For Pharo 15, the runner updates the class names in
+  the local Seeker copy. It checks the load command and the patches
+  before it reuses a saved image.
 * GitProjectHealth uses `fixtures/gitlab-churn.json` for the public
   [test project](https://gitlab.com/evref-bl/test-code-churn). The fixture
   contains project data, commit history, file changes and a merge request.
