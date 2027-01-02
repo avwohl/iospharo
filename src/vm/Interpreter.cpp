@@ -1239,8 +1239,10 @@ bool Interpreter::initialize() {
         std::string rcvrClassName = memory_.classNameOf(receiver);
         std::string methodSelector = memory_.selectorOf(method);
 
-        fprintf(stderr, "[RESUME] ctx[%d]: %s>>%s\n", depth,
-                rcvrClassName.c_str(), methodSelector.c_str());
+        if (g_debug.traceVM) {
+            fprintf(stderr, "[RESUME] ctx[%d]: %s>>%s\n", depth,
+                    rcvrClassName.c_str(), methodSelector.c_str());
+        }
 
         // Check if we're in snapshot-related code
         if (rcvrClassName == "SnapshotOperation" || rcvrClassName == "SessionManager" ||
@@ -1268,9 +1270,8 @@ bool Interpreter::initialize() {
     //   non-nil = resuming from save -> run startup handlers
     // We need to modify the context to indicate "resuming" by ensuring the
     // snapshot primitive returns a non-nil value (true).
-    fprintf(stderr, "[RESUME] inSnapshotCode=%d chainDepth=%d\n", inSnapshotCode, depth);
-    // Log the PC and first bytecodes of the resume context
-    {
+    if (g_debug.traceVM) {
+        fprintf(stderr, "[RESUME] inSnapshotCode=%d chainDepth=%d\n", inSnapshotCode, depth);
         Oop pcOop = memory_.fetchPointer(1, context);
         Oop methodOop = memory_.fetchPointer(3, context);
         std::string sel = methodOop.isObject() && !methodOop.isNil() ? memory_.selectorOf(methodOop) : "?";
@@ -1327,8 +1328,10 @@ bool Interpreter::initialize() {
                     if (cls == "SnapshotOperation") {
                         Oop slot0 = memory_.fetchPointer(0, rcv);
                         bool isTrue = slot0.rawBits() == trueObj.rawBits();
-                        fprintf(stderr, "[RESUME] Found SnapshotOperation 0x%llx at ctx depth %d, isImageStarting=%s\n",
-                                (unsigned long long)rcv.rawBits(), d, isTrue ? "true" : "false");
+                        if (g_debug.traceVM) {
+                            fprintf(stderr, "[RESUME] Found SnapshotOperation 0x%llx at ctx depth %d, isImageStarting=%s\n",
+                                    (unsigned long long)rcv.rawBits(), d, isTrue ? "true" : "false");
+                        }
                         if (!isTrue) {
                             memory_.storePointer(0, rcv, trueObj);
                             patchCount++;
@@ -1337,11 +1340,11 @@ bool Interpreter::initialize() {
                 }
                 walkCtx = memory_.fetchPointer(0, walkCtx);  // sender
             }
-            if (patchCount > 0) {
+            if (g_debug.traceVM && patchCount > 0) {
                 fprintf(stderr, "[RESUME] Patched isImageStarting on %d SnapshotOperation(s)\n", patchCount);
             }
         }
-    } else {
+    } else if (g_debug.traceVM) {
         fprintf(stderr, "[RESUME] Not in snapshot code — resuming as-is\n");
     }
 
@@ -1859,6 +1862,7 @@ void Interpreter::ensureDisplayForm(int width, int height, int depth) {
 
     // Bind to 'Display' global so Morphic can find it
     bool bound = memory_.setGlobal("Display", formObj);
+    if (!g_debug.traceVM) return;
     fprintf(stderr, "[ensureDisplayForm] Created %dx%dx%d Form, setGlobal=%s\n",
             width, height, depth, bound ? "true" : "false");
 
@@ -1915,7 +1919,7 @@ void Interpreter::syncDisplayToSurface() {
     // don't overwrite it with stale Display Form data.
     if (ffi_isSDLRenderingActive()) {
         static int sdlLogCount = 0;
-        if (sdlLogCount < 3) {
+        if (g_debug.traceVM && sdlLogCount < 3) {
             fprintf(stderr, "[syncDisplay] SDL rendering active — skipping Display Form copy\n");
             sdlLogCount++;
         }
@@ -1926,7 +1930,7 @@ void Interpreter::syncDisplayToSurface() {
     // Before that, the Display Form bits are uninitialized heap memory (garbage pixels).
     if (!displayFormReady_) {
         static int logCount = 0;
-        if (logCount < 5 || (logCount % 1000 == 0 && logCount < 10000)) {
+        if (g_debug.traceVM && (logCount < 5 || (logCount % 1000 == 0 && logCount < 10000))) {
             fprintf(stderr, "[syncDisplay] displayFormReady_=false (call %d), displayForm_ isNil=%d\n",
                     logCount, displayForm_.isNil() ? 1 : 0);
         }
@@ -1982,7 +1986,7 @@ void Interpreter::syncDisplayToSurface() {
 
         // Debug: log pixel sample
         static int copyLogCount = 0;
-        if (copyLogCount < 5 || (copyLogCount == 100)) {
+        if (g_debug.traceVM && (copyLogCount < 5 || copyLogCount == 100)) {
             uint32_t p0 = srcPixels[0];
             uint32_t pMid = srcPixels[copyWidth * copyHeight / 2];
             fprintf(stderr, "[syncDisplay] Copied %dx%d pixels. p[0]=0x%08x p[mid]=0x%08x\n",
@@ -5921,8 +5925,7 @@ void Interpreter::handleForceYield() {
         static auto lastDiagTime = std::chrono::steady_clock::now();
         auto now = std::chrono::steady_clock::now();
         auto elapsed = std::chrono::duration_cast<std::chrono::seconds>(now - lastDiagTime).count();
-        if (elapsed >= diagInterval) {
-            lastDiagTime = now;
+        if (elapsed >= diagInterval && g_debug.traceVM) {
             Oop proc = getActiveProcess();
             Oop prioOop = memory_.fetchPointer(ProcessPriorityIndex, proc);
             int prio = prioOop.isSmallInteger() ? static_cast<int>(prioOop.asSmallInteger()) : -1;
@@ -6067,7 +6070,9 @@ void Interpreter::handleForceYield() {
             } catch (...) {
                 fprintf(stderr, "[DIAG-QUEUE] (enumeration failed)\n");
             }
-
+        }
+        if (elapsed >= diagInterval) {
+            lastDiagTime = now;
             // Every DIAG cycle (10s), unblock any process stuck in
             // SessionManager>>snapshot:andQuit: on a dead Semaphore.  This is
             // the safety-net for the headless-eval deadlock — see
@@ -6621,7 +6626,7 @@ void Interpreter::unblockStuckSnapshotCallers() {
             // the function re-runs every DIAG cycle so repeated prints
             // would spam.
             static bool capLogged = false;
-            if (!capLogged) {
+            if (g_debug.traceVM && !capLogged) {
                 capLogged = true;
                 fprintf(stderr, "[UNBLOCK-SNAPSHOT] heap scan capped at "
                         "10000 objects — stuck callers beyond the cap "
@@ -6664,7 +6669,7 @@ void Interpreter::synchronousSignal(Oop semaphore) {
         if (GET_DEBUG_BOOL(PHARO_SEM_SIGNAL_TRACE)) signalLogCap = 3000000;
     }
     static int signalLog = 0;
-    if (signalLog < signalLogCap) {
+    if ((g_debug.traceVM || GET_DEBUG_BOOL(PHARO_SEM_SIGNAL_TRACE)) && signalLog < signalLogCap) {
         signalLog++;
         Oop activeProcess = getActiveProcess();
         int activePri = safeProcessPriority(activeProcess);
@@ -14336,7 +14341,7 @@ void Interpreter::cacheMethod(Oop selector, Oop classOop, Oop method) {
     }
 
     // Debug: log caching of specific selectors
-    {
+    if (g_debug.traceVM) {
         static int cacheLogCount = 0;
         if (selector.isObject() && selector.rawBits() > 0x10000) {
             std::string selName = memory_.oopToString(selector);
@@ -23376,7 +23381,7 @@ void Interpreter::transferTo(Oop newProcess) {
     static int xferLog = 0;
     xferLog++;
     // PHARO_XFER_TRACE=1 — log every process switch, for debugging bug 14
-    if (xferLog < 50 || GET_DEBUG_BOOL(PHARO_XFER_TRACE)) {
+    if ((g_debug.traceVM && xferLog < 50) || GET_DEBUG_BOOL(PHARO_XFER_TRACE)) {
         int oldPri = safeProcessPriority(oldProcess);
         int newPri = safeProcessPriority(newProcess);
         Dl_info xdi{};
@@ -27267,7 +27272,7 @@ void Interpreter::drainMournQueueNatively() {
         memory_.clearPendingFinalizationSignals();
     }
 
-    if (drainLog++ < 5 || (g_debug.gcEphDebug && wkaProcessed > 0)) {
+    if ((g_debug.traceVM && drainLog++ < 5) || (g_debug.gcEphDebug && wkaProcessed > 0)) {
         std::string curSel = "?";
         if (method_.isObject() && method_.rawBits() > 0x10000)
             curSel = memory_.selectorOf(method_);
@@ -31040,7 +31045,7 @@ void Interpreter::patchJITICAfterSendSlow(Oop resolvedMethod, Oop receiver, Oop 
             }
             // Debug: log J2J patches for high-frequency methods
             static int logCount = 0;
-            if ((extra & (1ULL << 60)) && logCount < 30) {
+            if (g_debug.traceVM && (extra & (1ULL << 60)) && logCount < 30) {
                 logCount++;
                 std::string sel = memory_.selectorOf(resolvedMethod);
                 fprintf(stderr, "[IC-PATCH] #%s J2J=1 key=0x%llx extra=0x%llx\n",

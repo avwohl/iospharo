@@ -688,6 +688,7 @@ DEBUG_BOOL_RT(PHARO_BECOME_FULL_SCAN)   // opt-out: becomeForward of young objec
 DEBUG_BOOL_RT(PHARO_BECOME_YOUNG_VERIFY) // after a young-only become, rescan the whole heap; prints [BECOME-YOUNG-MISS] for refs it missed (and fixes them)
 DEBUG_BOOL(PHARO_BARRIER_WHO)          // with PHARO_SCAV_BIT_AUDIT: backtrace the raw slotAtPut that made each un-remembered old->young pointer
 DEBUG_BOOL(PHARO_SDL_TRACE)
+DEBUG_BOOL_RT(PHARO_TRACE_VM)              // include startup and scheduler traces in the Linux desktop clients
 DEBUG_BOOL(PHARO_SEM_SIGNAL_TRACE)
 DEBUG_BOOL(PHARO_SENDER_TRIPWIRE)
 DEBUG_BOOL(PHARO_SISTA_AFTER_T1)

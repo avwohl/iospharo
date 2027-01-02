@@ -1,0 +1,98 @@
+name: Linux packages
+
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/linux-release.yml', 'packaging/linux/**']
+    tags: ['linux-v*-preview*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-26.04-arm
+            arch: arm64
+          - runner: ubuntu-latest
+            arch: amd64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    container: debian:trixie-slim
+    steps:
+      - name: Install Debian 13 build tools
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git ca-certificates curl python3 openssl \
+            build-essential cmake ninja-build pkg-config libffi-dev libsdl2-dev libssl-dev \
+            libgtk-4-dev libcurl4-openssl-dev libminizip-dev dpkg-dev desktop-file-utils
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - name: Build and test the native JIT and packaged VM
+        shell: bash
+        env:
+          CMAKE_BUILD_PARALLEL_LEVEL: 3
+          ARCH: ${{ matrix.arch }}
+        run: |
+          test "$(dpkg --print-architecture)" = "$ARCH"
+          version="0~ci$GITHUB_RUN_NUMBER"
+          if [[ $GITHUB_REF_TYPE == tag ]]; then
+            [[ $GITHUB_REF_NAME =~ ^linux-v([0-9]+\.[0-9]+\.[0-9]+)-preview([0-9]+)$ ]]
+            version="${BASH_REMATCH[1]}~preview${BASH_REMATCH[2]}"
+          fi
+          packaging/linux/release.sh "$version"
+          apt-get install -y --no-install-recommends ./build/dist/*.deb
+          test "$(dpkg-query -W -f='${Version}' iospharo)" = "$version"
+          test -x /usr/bin/iospharo
+          test -x /usr/bin/iospharo-cli
+          test ! -e /usr/lib/iospharo/libTestLibrary.so
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: debian-${{ matrix.arch }}
+          path: build/dist/*.deb*
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: package
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: debian-*
+          merge-multiple: true
+          path: packages
+      - name: Verify both packages and publish the preview
+        working-directory: packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=${GITHUB_REF_NAME#linux-v}
+          deb_version=${version/-preview/~preview}
+          files=()
+          for arch in arm64 amd64; do
+            package="iospharo_${deb_version}_${arch}.deb"
+            sha256sum --check "$package.sha256"
+            test "$(dpkg-deb -f "$package" Architecture)" = "$arch"
+            test "$(dpkg-deb -f "$package" Version)" = "$deb_version"
+            file="iospharo_${version}_${arch}.deb"
+            mv "$package" "$file"
+            files+=("$file")
+          done
+          sha256sum "${files[@]}" > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --prerelease --title "iospharo for Linux $version" \
+            --notes-file ../packaging/linux/RELEASE.md "${files[@]}" SHA256SUMS

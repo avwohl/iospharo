@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Package an existing native PHARO_DESKTOP build. Run inside the target distribution.
 set -euo pipefail
+umask 022
 build=${1:?usage: build-deb.sh BUILD VERSION [OUT]}
 version=${2:?missing package version}
 out=${3:-build/dist}

@@ -57,6 +57,13 @@ There may be a newer pre-release version available via TestFlight:
 TestFlight builds expire after 90 days but auto-update when new builds
 are published.
 
+## Install on Linux
+
+The [Linux preview](https://github.com/avwohl/iospharo/releases/tag/linux-v0.2.0-preview1)
+includes the GTK desktop, the command-line VM and the native JIT. Choose
+`arm64` for 64-bit Raspberry Pi OS or `amd64` for an Intel or AMD PC.
+See [Linux installation and testing](docs/desktop-clients.md#linux) for details.
+
 ## Build
 
 The full build (xcframeworks, third-party libraries, the app) is in

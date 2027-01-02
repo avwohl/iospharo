@@ -70,7 +70,7 @@ void noteLitVarStore(uint64_t assocBits, ObjectMemory& memory) {
     g_resolverClassVarSet = true;
     g_resolverSetAtStep = g_stepNum;
     static int n = 0;
-    if (n++ < 3) {
+    if (g_debug.traceVM && n++ < 3) {
         fprintf(stderr,
             "[INIT-RESOLVER] #%d Resolver class var set non-nil at "
             "step %llu (value=0x%llx) — defer will lift after buffer\n",
@@ -3024,9 +3024,11 @@ bool JITRuntime::initialize(ObjectMemory& memory, Interpreter& interp) {
     fullBlockClosureClassIndex_ = 0;
 
     initialized_ = true;
-    fprintf(stderr, "[JIT] Initialized: %zu MB code zone at %p\n",
-            codeZone_.totalBytes() / (1024 * 1024),
-            (void*)codeZone_.rawStart());
+    if (g_debug.traceVM) {
+        fprintf(stderr, "[JIT] Initialized: %zu MB code zone at %p\n",
+                codeZone_.totalBytes() / (1024 * 1024),
+                (void*)codeZone_.rawStart());
+    }
 
     return true;
 }

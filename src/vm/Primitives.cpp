@@ -15903,8 +15903,8 @@ PrimitiveResult Interpreter::primitiveFileWrite(int argCount) {
     std::vector<uint8_t> tempBuffer(bufHdr->bytes() + byteStart,
                                     bufHdr->bytes() + byteStart + byteCount);
 
-    // For stdout/stderr, buffer line output with [IMAGE] prefix
-    if (fileId == 1 || fileId == 2) {
+    // Only the diagnostic copy gets the [IMAGE] prefix. Always write the real stream below.
+    if (g_debug.traceVM && (fileId == 1 || fileId == 2)) {
         for (size_t i = 0; i < byteCount; i++) {
             char c = static_cast<char>(tempBuffer[i]);
             if (c == '\n' || c == '\r') {

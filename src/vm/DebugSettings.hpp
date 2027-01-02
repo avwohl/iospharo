@@ -461,6 +461,9 @@ struct DebugSettings {
     // the perf-vs-headroom table.
     int  gcHeadroomMB = 0;
 
+    // Launchers can turn off routine traces without redirecting image or VM errors.
+    bool traceVM = true;
+
     // The constructor reads every env var listed above.  C++ guarantees
     // static-storage-duration objects are initialized before main(), and
     // by that time the process environment is fully populated, so this

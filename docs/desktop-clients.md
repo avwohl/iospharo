@@ -26,24 +26,52 @@ available for development.
 
 ## Linux
 
+Download the package for your CPU and `SHA256SUMS` from the
+[Linux preview](https://github.com/avwohl/iospharo/releases/tag/linux-v0.2.0-preview1).
+The packages target Debian 13, including 64-bit Raspberry Pi OS based on
+Debian 13. Run these commands in the download directory.
+
+```sh
+package="iospharo_0.2.0-preview1_$(dpkg --print-architecture).deb"
+grep -F "  $package" SHA256SUMS | sha256sum --check - && sudo apt install "./$package"
+iospharo
+```
+
+Open an existing image or choose **Download Pharo 14** or **Download Pharo 15**.
+The package leaves your images in your own folders. To enable VM startup and
+scheduler diagnostics, set `PHARO_TRACE_VM=1` when starting either executable.
+
+### Build and test a Linux package
+
 Build from a recursive clone on Debian or Ubuntu. Use an amd64 host for
 the x86-64 package and an arm64 host for ARM64, including 64-bit Raspberry
 Pi OS. Both enable the native JIT. GTK 4 uses Wayland or X11.
 
 ```sh
 git submodule update --init --recursive
-sudo apt-get install build-essential cmake pkg-config libffi-dev libsdl2-dev \
-    libssl-dev libgtk-4-dev libcurl4-openssl-dev libminizip-dev dpkg-dev
-PHARO_DESKTOP=ON ./scripts/build-linux.sh
-./build/rel/iospharo
-./packaging/linux/build-deb.sh build/rel '0.2.0~preview1'
+sudo apt-get install build-essential cmake ninja-build pkg-config libffi-dev libsdl2-dev \
+    libssl-dev libgtk-4-dev libcurl4-openssl-dev libminizip-dev dpkg-dev \
+    desktop-file-utils python3 openssl curl ca-certificates
+./packaging/linux/release.sh '0.2.0~preview1'
 sudo apt install "./build/dist/iospharo_0.2.0~preview1_$(dpkg --print-architecture).deb"
 ```
+
+The script runs native code generation, Sista IR and TLS tests. It extracts
+the new package, checks JIT startup, CLI streams and image persistence,
+then runs the desktop suites plus STON, BitBlt, object reference and directory
+tests. For an offline run, pass the Pharo 14 and 15 image ZIPs as the second
+and third arguments. The package and its checksum go in `build/dist`.
+
+The [Linux packages workflow](../.github/workflows/linux-release.yml) runs
+on native GitHub runners in Debian 13 containers. A manual run builds and
+tests both packages. Pushing a tag of the form `linux-v0.2.0-preview1`
+also publishes a GitHub prerelease after both packages pass. Debian uses
+`~preview1` for the version so a later stable release sorts higher.
 
 The package installs the two executables, a desktop entry and an optional
 handler for `.image` files. Rebuild on the oldest distribution you plan to
 support, since the package records library requirements from the build
-system. Omit `PHARO_DESKTOP` to build the headless targets without GTK.
+system. For a headless build without GTK, run `./scripts/build-linux.sh`.
 
 ## Windows
 

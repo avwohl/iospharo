@@ -1,4 +1,6 @@
 #include "Session.hpp"
+#include "DebugSettings.hpp"
+#include "DebugVars.hpp"
 #include "DisplaySurface.hpp"
 #include "EventQueue.hpp"
 #include "ImageLoader.hpp"
@@ -126,6 +128,7 @@ int run(const fs::path& image, const Args& args, DisplaySurface* surface) {
     ImageLock lock(path);
 #ifndef _WIN32
     std::signal(SIGPIPE, SIG_IGN);
+    g_debug.traceVM = GET_DEBUG_BOOL(PHARO_TRACE_VM);
 #endif
     platform::platformInit();
     if (surface) fs::current_path(path.parent_path());
