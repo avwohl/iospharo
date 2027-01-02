@@ -6,6 +6,35 @@ that we need to patch locally for our VM to work the same way as
 stock Cog.  See also `docs/vm-compat-bugs.md` for open VM-side defects, and
 `docs/deferred.md` for intentional platform gaps.
 
+## Pharo 15 build 418 (2027-01-02)
+
+**Iceberg prompts (45).** Four methods cover six cases. Five cases
+merge a change while the working copy has local changes. The sixth
+checks that a checkout restores the old package name. In a headless
+session, the warnings stopped the tests before their assertions.
+
+The tests now answer only the warning for the operation under test.
+The checkout handler verifies the package name before it loads the
+old version. The tests still check the commit and package state.
+See the [local Iceberg patch](upstream/2027-01-02/iceberg-test-prompts.patch).
+
+**Spec UI process (46).** Two tests require the Morphic UI process
+in `setUp`. The headless runner starts the tests in a worker process.
+The fix runs the complete test case on the UI process and sends
+exceptions back to the worker.
+
+In the local test image, the fix also pauses the extra display loop.
+Only the UI process can then run or cancel the deferred action. The
+[local Spec patch](upstream/2027-01-02/spec-test-process.patch) needs
+only the change for the UI process.
+
+**Calypso implementors (47).** The test for a method name skipped
+before it opened a browser. The new protocol returns a status symbol.
+The [local Calypso patch](upstream/2027-01-02/calypso-implementors.patch)
+opens a browser on `Object`, asks for the implementors of `#add:`,
+checks the symbol and checks that a window opened. The test closes
+the windows it opened. The guard keeps the old fix for earlier images.
+
 ## Pharo 15 build 360 (2026-12-28)
 
 **Calypso expected failure (44).** The full suite ran a deliberate

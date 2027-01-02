@@ -20497,7 +20497,7 @@ void Interpreter::createFullBlockWithLiteral(int litIndex, int numCopied, bool r
         // Re-read compiledBlock again (MFS may have triggered another GC)
         compiledBlock = literal(litIndex);
     } else {
-        outerContextForBlock = activeContext_;
+        outerContextForBlock = ignoreOuterContext ? Oop::nil() : activeContext_;
     }
     // A young block (the usual case: just allocated in eden) needs no
     // generational barrier; storePointer's checks were 3% of lexicon.
@@ -20523,21 +20523,11 @@ void Interpreter::createFullBlockWithLiteral(int litIndex, int numCopied, bool r
     }
     putSlot(2, Oop::fromSmallInteger(numArgs));
 
-    // Store receiver at slot 3
-    // If receiverOnStack, pop it from stack; otherwise use current receiver_
-    Oop blockReceiver;
-    if (receiverOnStack) {
-        blockReceiver = pop();
-    } else {
-        blockReceiver = receiver_;
-    }
-    putSlot(3, blockReceiver);
-
-    // Copy values from stack - these go into slot 4+ (after the 4 fixed slots)
+    // The sender pushes the optional receiver before the copied values.
     for (int i = numCopied - 1; i >= 0; --i) {
-        Oop copiedValue = pop();
-        putSlot(4 + i, copiedValue);
+        putSlot(4 + i, pop());
     }
+    putSlot(3, receiverOnStack ? pop() : receiver_);
 
     // B5 diagnostic: when creating a block in decodeBytes:, check that
     // the copied byteStream is not a SmallInt.  If it is, print the

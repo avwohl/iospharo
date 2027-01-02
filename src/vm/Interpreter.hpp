@@ -1053,8 +1053,11 @@ private:
     // friends. Those headers are not on this target's include path today, but a
     // member named after one would break every translation unit that ever does
     // see both, so the whole family carries the underscore.
+    static constexpr int PrimErrBadReceiver_    = 2;
     static constexpr int PrimErrBadArgument_    = 3;  // Argument is not what the primitive needs
+    static constexpr int PrimErrBadIndex_       = 4;
     static constexpr int PrimErrBadNumArgs_     = 5;  // Wrong number of arguments
+    static constexpr int PrimErrInappropriate_  = 6;
     static constexpr int PrimErrNotFound_      = 11; // Named primitive or its module not found
     static constexpr int PrimErrNoModification_ = 8;  // Attempt to modify immutable object
     static constexpr int PrimErrNoMemory_       = 9;  // Insufficient object memory

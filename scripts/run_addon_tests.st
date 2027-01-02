@@ -11,10 +11,10 @@ Object subclass: #AddonTestRunner
 !AddonTestRunner class methodsFor: 'running'!
 runAllAddons
   "Run all add-on test packages and write results."
-  | stream detail packages totalP totalF totalE totalS timeoutScale watchdogTimeout |
+  | stream detail packages totalP totalF totalE totalS totalMissing timeoutScale watchdogTimeout |
   stream := '/tmp/addon_test_results.txt' asFileReference writeStream.
   detail := '/tmp/addon_test_detail.txt' asFileReference writeStream.
-  totalP := totalF := totalE := totalS := 0.
+  totalP := totalF := totalE := totalS := totalMissing := 0.
   timeoutScale := 10.  "Interpreter VM is ~10x slower than JIT"
   watchdogTimeout := 100 * timeoutScale. "100s default per test"
 
@@ -25,20 +25,20 @@ runAllAddons
 
     packages := self addonPackages.
     packages do: [:entry |
-      | pkgName classes pass fail err skip |
+      | pkgName classes pass fail err skip missing |
       pkgName := entry key.
       classes := entry value.
       stream nextPutAll: '--- Package: '; nextPutAll: pkgName; nextPutAll: ' (';
         nextPutAll: classes size printString; nextPutAll: ' classes) ---'; cr.
       stream flush.
       detail nextPutAll: '=== '; nextPutAll: pkgName; nextPutAll: ' ==='; cr.
-      pass := fail := err := skip := 0.
+      pass := fail := err := skip := missing := 0.
       classes do: [:clsName |
         | cls suite result startTime elapsed |
         cls := Smalltalk globals at: clsName ifAbsent: [nil].
         cls ifNil: [
           detail nextPutAll: '  MISSING: '; nextPutAll: clsName; cr.
-          skip := skip + 1]
+          missing := missing + 1]
         ifNotNil: [
           detail nextPutAll: '  '; nextPutAll: clsName; nextPutAll: ': '.
           startTime := DateAndTime now.
@@ -73,10 +73,12 @@ runAllAddons
           detail flush]].
       totalP := totalP + pass. totalF := totalF + fail.
       totalE := totalE + err. totalS := totalS + skip.
+      totalMissing := totalMissing + missing.
       stream nextPutAll: '  Pass: '; nextPutAll: pass printString;
         nextPutAll: '  Fail: '; nextPutAll: fail printString;
         nextPutAll: '  Error: '; nextPutAll: err printString;
-        nextPutAll: '  Skip: '; nextPutAll: skip printString; cr; cr.
+        nextPutAll: '  Skip: '; nextPutAll: skip printString;
+        nextPutAll: '  Missing classes: '; nextPutAll: missing printString; cr; cr.
       stream flush].
 
     stream cr; nextPutAll: '=== TOTALS ==='; cr.
@@ -84,6 +86,7 @@ runAllAddons
     stream nextPutAll: 'Fail:  '; nextPutAll: totalF printString; cr.
     stream nextPutAll: 'Error: '; nextPutAll: totalE printString; cr.
     stream nextPutAll: 'Skip:  '; nextPutAll: totalS printString; cr.
+    stream nextPutAll: 'Missing classes: '; nextPutAll: totalMissing printString; cr.
     stream nextPutAll: 'Total: '; nextPutAll: (totalP + totalF + totalE + totalS) printString; cr.
   ] ensure: [stream close. detail close].
 

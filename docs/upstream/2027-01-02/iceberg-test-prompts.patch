@@ -1,0 +1,55 @@
+diff --git a/Iceberg-Tests/IceGitRepositoryWithSingleRemoteTest.class.st b/Iceberg-Tests/IceGitRepositoryWithSingleRemoteTest.class.st
+index 4cf7f6a..2a913bb 100644
+--- a/Iceberg-Tests/IceGitRepositoryWithSingleRemoteTest.class.st
++++ b/Iceberg-Tests/IceGitRepositoryWithSingleRemoteTest.class.st
+@@ -31,3 +31,8 @@ IceGitRepositoryWithSingleRemoteTest >> testPullKeepsAnAddedPackage [
+
+-	self repository pullFrom: self remote.
++	[ self repository pullFrom: self remote ]
++		on: IceExperimentalFeature
++		do: [ :warning |
++			(warning messageText includesSubstring: 'merge when there is a dirty working copy')
++				ifFalse: [ warning pass ].
++			warning resume ].
+
+diff --git a/Iceberg-Tests/IceMergeTest.class.st b/Iceberg-Tests/IceMergeTest.class.st
+index 0a0c564..44f4403 100644
+--- a/Iceberg-Tests/IceMergeTest.class.st
++++ b/Iceberg-Tests/IceMergeTest.class.st
+@@ -617,3 +617,8 @@ IceMergeTest >> testMergeKeepsAnAddedPackage [
+
+-	self workingCopy mergeCommit: mergeCommit.
++	[ self workingCopy mergeCommit: mergeCommit ]
++		on: IceExperimentalFeature
++		do: [ :warning |
++			(warning messageText includesSubstring: 'merge when there is a dirty working copy')
++				ifFalse: [ warning pass ].
++			warning resume ].
+
+diff --git a/Iceberg-Tests/IcePackageRenameTest.class.st b/Iceberg-Tests/IcePackageRenameTest.class.st
+index ac7e5a4..3c54338 100644
+--- a/Iceberg-Tests/IcePackageRenameTest.class.st
++++ b/Iceberg-Tests/IcePackageRenameTest.class.st
+@@ -122,3 +122,9 @@ IcePackageRenameTest >> testCheckoutAllPackagesUndoesTheRename [
+
+-	repository checkoutAllPackages.
++	[ repository checkoutAllPackages ]
++		on: MCMergeOrLoadWarning
++		do: [ :warning |
++			(warning versions size = 1 and: [
++				warning versions first package name asSymbol = self oldName asSymbol ])
++				ifFalse: [ warning pass ].
++			warning load ].
+
+@@ -304,3 +310,8 @@ IcePackageRenameTest >> testMergeAfterARenameListsTheOldPackage [
+
+-	(repository branchNamed: 'other') merge.
++	[ (repository branchNamed: 'other') merge ]
++		on: IceExperimentalFeature
++		do: [ :warning |
++			(warning messageText includesSubstring: 'merge when there is a dirty working copy')
++				ifFalse: [ warning pass ].
++			warning resume ].
+
+
+base-commit: 93428f4e1855b38c84ecca12f6b731788161f219

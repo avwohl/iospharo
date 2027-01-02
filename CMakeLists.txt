@@ -863,10 +863,8 @@ if(NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
     # TFFI unit-test fixture library: the image's TFUFFI*/TF* suites call out
     # into a `TestLibrary` shared library (src/vm/plugins/TestLibrary.c, the
     # canonical fixture — same semantics the image expects, e.g.
-    # singleCallToCallback = cb(value+1) pass-through).  Staged next to the
-    # exe because the platform library finder probes `Smalltalk vm directory`:
-    # TestLibrary.dll on Windows (FFIWindowsLibraryFinder), libTestLibrary.dylib
-    # on macOS (TFTestLibrary*>>macLibraryName).  The in-binary testlib/ copies
+    # singleCallToCallback = cb(value+1) pass-through). Keep the library
+    # beside the executable for bare names. The in-binary testlib/ copies
     # only cover the callback subset (see the -Wl,-u list below); callout /
     # struct / registerCallback fixtures exist ONLY via this library.
     add_library(TestLibrary SHARED src/vm/plugins/TestLibrary.c)
@@ -887,6 +885,19 @@ if(NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
         set_target_properties(tty PROPERTIES
             RUNTIME_OUTPUT_DIRECTORY $<TARGET_FILE_DIR:test_load_image>
             LIBRARY_OUTPUT_DIRECTORY $<TARGET_FILE_DIR:test_load_image>)
+    endif()
+
+    # Pharo 15 also looks up both libraries with FFIMacLibraryFinder.
+    # It checks Plugins, so link the same files there for each Mac build.
+    if(APPLE AND NOT IOS)
+        foreach(fixture IN ITEMS TestLibrary tty)
+            add_custom_command(TARGET test_load_image POST_BUILD
+                COMMAND ${CMAKE_COMMAND} -E make_directory
+                    "$<TARGET_FILE_DIR:test_load_image>/Plugins"
+                COMMAND ${CMAKE_COMMAND} -E create_symlink "../$<TARGET_FILE_NAME:${fixture}>"
+                    "$<TARGET_FILE_DIR:test_load_image>/Plugins/$<TARGET_FILE_NAME:${fixture}>"
+                VERBATIM)
+        endforeach()
     endif()
 
     # SDL3 shared library for the image package pharo-graphics-pharosdl3.

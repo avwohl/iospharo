@@ -9924,7 +9924,17 @@ static void emitMcfBlockCreateStub(asmjit::a64::Assembler& a) {
     a.and_(x10, x10, asmjit::Imm(0xF));             // numArgs
     a.lsl(x10, x10, asmjit::Imm(3));
     a.orr(x10, x10, asmjit::Imm(1));
-    // Receiver: popped when on the stack (it is on top), else this frame's.
+    // Copied values, popped last first into slots 4 + i.
+    a.add(x12, x7, x5, lsl(3));
+    a.add(x12, x12, asmjit::Imm(8 + 32));           // past the last copied slot
+    a.bind(cfill);
+    a.cbz(x5, cdone);
+    a.ldr(x11, ptr_pre(x25, -8));
+    a.str(x11, ptr_pre(x12, -8));
+    a.sub(x5, x5, asmjit::Imm(1));
+    a.b(cfill);
+    a.bind(cdone);
+    // The optional receiver sits below the copied values on the stack.
     {
         asmjit::Label rcvDone = a.new_label();
         a.mov(x11, x21);
@@ -9933,16 +9943,6 @@ static void emitMcfBlockCreateStub(asmjit::a64::Assembler& a) {
         a.bind(rcvDone);
     }
     a.stp(x10, x11, ptr(x7, 8 + 16));               // numArgs, receiver
-    // Copied values, popped last first into slots 4 + i.
-    a.add(x10, x7, x5, lsl(3));
-    a.add(x10, x10, asmjit::Imm(8 + 32));           // past the last copied slot
-    a.bind(cfill);
-    a.cbz(x5, cdone);
-    a.ldr(x11, ptr_pre(x25, -8));
-    a.str(x11, ptr_pre(x10, -8));
-    a.sub(x5, x5, asmjit::Imm(1));
-    a.b(cfill);
-    a.bind(cdone);
     a.str(x7, ptr_post(x25, 8));                    // push
     a.mov(x26, x7);
     a.ret(x30);

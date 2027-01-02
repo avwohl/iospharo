@@ -172,3 +172,57 @@ testSuperAndLongSends
   self assert: (self repeat: [ self three: 1 with: 2 and: 3 ]) equals: 6.
   self assert: (self repeat: [ (WriteStream on: String new) nextPutAll: 'ab'; nextPutAll: 'cd'; contents ])
     equals: 'abcd'! !
+
+!JITSemanticsTest methodsFor: 'tests'!
+testFullBlockWithReceiverAndCopiedValues
+  "The receiver is below both copied values. Keep their order after compilation."
+  | literal method block |
+  (OCIRBuilder canUnderstand: #pushFullClosureCompiledBlock:copiedValues:outerContextNeeded:receiverOnStack:)
+    ifFalse: [ ^ self skip: 'This compiler cannot put the receiver on the stack' ].
+  literal := (Object compiler
+    source: 'probe | a b | a := 7. b := 9. ^ [ { self. a. b } ]';
+    compile) literals detect: [ :each | each isCompiledBlock ].
+  method := (OCIRBuilder new
+    addTemps: #(a b);
+    pushLiteral: 7; storeTemp: #a; popTop;
+    pushLiteral: 9; storeTemp: #b; popTop;
+    pushLiteral: 42;
+    pushFullClosureCompiledBlock: literal copiedValues: #(a b)
+      outerContextNeeded: true receiverOnStack: true;
+    returnTop; ir) compiledMethod.
+  block := self repeat: [ method valueWithReceiver: 3 ].
+  self assert: block outerContext isNotNil.
+  self assert: block receiver equals: 42.
+  self assert: block value equals: #(42 7 9)! !
+
+!JITSemanticsTest methodsFor: 'tests'!
+testFullBlockWithoutOuterContext
+  | literal method block |
+  (OCIRBuilder canUnderstand: #pushFullClosureCompiledBlock:copiedValues:outerContextNeeded:receiverOnStack:)
+    ifFalse: [ ^ self skip: 'This compiler cannot put the receiver on the stack' ].
+  literal := (Object compiler source: 'probe ^ [ self ]'; compile)
+    literals detect: [ :each | each isCompiledBlock ].
+  method := (OCIRBuilder new
+    pushLiteral: 42;
+    pushFullClosureCompiledBlock: literal copiedValues: #()
+      outerContextNeeded: false receiverOnStack: true;
+    returnTop; ir) compiledMethod.
+  block := self repeat: [ method valueWithReceiver: 3 ].
+  self assert: block outerContext isNil.
+  self assert: block value equals: 42! !
+
+!JITSemanticsTest methodsFor: 'tests'!
+testIndexedReadErrorCodes
+  | method read |
+  method := Object compiler source: 'readIndex: index <primitive: 60 error: code> ^ code'; compile.
+  read := [ :object :index | method valueWithReceiver: object arguments: { index } ].
+  self assert: (read value: Object new value: 1) equals: #'bad receiver'.
+  self assert: (read value: 1 @ 2 value: 0) equals: #'bad receiver'.
+  self assert: (read value: 42 value: 1) equals: #'inappropriate operation'.
+  self assert: (read value: 1.5 value: 1) equals: #'inappropriate operation'.
+  self assert: (1.5 basicAt: 1) equals: 1073217536.
+  self assert: (1.5 basicAt: 2) equals: 0.
+  self assert: (read value: #(5) value: #invalid) equals: #'bad argument'.
+  self assert: (read value: #(5) value: 0) equals: #'bad index'.
+  self assert: (read value: #[1] value: 2) equals: #'bad index'.
+  self assert: (read value: #(5) value: 1) equals: 5! !

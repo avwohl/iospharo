@@ -1,0 +1,21 @@
+diff --git a/src/Spec2-Adapters-Morphic-Tests/SpMorphicBackendTest.class.st b/src/Spec2-Adapters-Morphic-Tests/SpMorphicBackendTest.class.st
+index 8661f25..c2dd3a0 100644
+--- a/src/Spec2-Adapters-Morphic-Tests/SpMorphicBackendTest.class.st
++++ b/src/Spec2-Adapters-Morphic-Tests/SpMorphicBackendTest.class.st
+@@ -15,2 +15,14 @@ Class {
+
++{ #category : 'running' }
++SpMorphicBackendTest >> runCase [
++
++	| failure |
++	(MorphicUIManager uiProcess isNil or: [ MorphicUIManager uiProcess == Processor activeProcess ])
++		ifTrue: [ ^ super runCase ].
++	SpMorphicBackend new runInUIProcess: [
++		[ super runCase ] on: Error, TestFailure, TestSkipped, Warning, Halt
++			do: [ :exception | failure := exception ] ] startingWithin: 3 seconds.
++	failure ifNotNil: [ failure signal ]
++]
++
+ { #category : 'running' }
+
+base-commit: 7ef188743ceb1dcd2505e30db00d997c9c10c733

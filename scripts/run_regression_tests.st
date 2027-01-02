@@ -8,7 +8,7 @@ Object subclass: #RegressionRunner
 
 !RegressionRunner class methodsFor: 'running'!
 runAllTests
-  | stream classes testCount passCount failCount errorCount skipCount |
+  | stream classes testCount passCount failCount errorCount skipCount expectedCount missingCount |
   stream := '/tmp/regression_test_results.txt' asFileReference writeStream.
   stream truncate.
 
@@ -40,13 +40,15 @@ runAllTests
   failCount := 0.
   errorCount := 0.
   skipCount := 0.
+  expectedCount := 0.
+  missingCount := 0.
 
   classes do: [ :className |
     | cls suite |
     cls := Smalltalk globals at: className ifAbsent: [ nil ].
     cls ifNil: [
-      skipCount := skipCount + 1.
-      stream nextPutAll: 'SKIP: '; nextPutAll: className asString;
+      missingCount := missingCount + 1.
+      stream nextPutAll: 'MISSING: '; nextPutAll: className asString;
         nextPutAll: ' (class not found)'; cr.
     ] ifNotNil: [
       stream nextPutAll: '=== '; nextPutAll: className asString;
@@ -56,19 +58,19 @@ runAllTests
         | testResult |
         testCount := testCount + 1.
         [ testResult := test run.
-          testResult hasPassed
-            ifTrue: [ passCount := passCount + 1 ]
-            ifFalse: [
-              testResult failures do: [ :f |
-                failCount := failCount + 1.
-                stream nextPutAll: '  FAIL: '; nextPutAll: test printString; cr.
-              ].
-              testResult errors do: [ :e |
-                errorCount := errorCount + 1.
-                stream nextPutAll: '  ERROR: '; nextPutAll: test printString;
-                  nextPutAll: ' - '; nextPutAll: e description; cr.
-              ].
-            ].
+          passCount := passCount + testResult expectedPassCount.
+          testResult skipped do: [ :each |
+            skipCount := skipCount + 1.
+            stream nextPutAll: '  SKIP: '; nextPutAll: each printString; cr ].
+          testResult expectedDefects do: [ :each |
+            expectedCount := expectedCount + 1.
+            stream nextPutAll: '  XFAIL: '; nextPutAll: each printString; cr ].
+          testResult failures do: [ :each |
+            failCount := failCount + 1.
+            stream nextPutAll: '  FAIL: '; nextPutAll: each printString; cr ].
+          testResult errors do: [ :each |
+            errorCount := errorCount + 1.
+            stream nextPutAll: '  ERROR: '; nextPutAll: each printString; cr ].
         ] on: Error do: [ :ex |
           errorCount := errorCount + 1.
           stream nextPutAll: '  ERROR: '; nextPutAll: test printString;
@@ -85,7 +87,9 @@ runAllTests
   stream nextPutAll: 'Pass: '; nextPutAll: passCount printString; cr.
   stream nextPutAll: 'Fail: '; nextPutAll: failCount printString; cr.
   stream nextPutAll: 'Error: '; nextPutAll: errorCount printString; cr.
-  stream nextPutAll: 'Skip classes: '; nextPutAll: skipCount printString; cr.
+  stream nextPutAll: 'Skip: '; nextPutAll: skipCount printString; cr.
+  stream nextPutAll: 'XFail: '; nextPutAll: expectedCount printString; cr.
+  stream nextPutAll: 'Missing classes: '; nextPutAll: missingCount printString; cr.
   stream close.
 
   Smalltalk exit: 0.! !

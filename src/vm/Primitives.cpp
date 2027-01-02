@@ -2181,28 +2181,10 @@ PrimitiveResult Interpreter::primitiveAt(int argCount) {
                 (int)rcvr.isObject());
     }
 
-    // Handle SmallFloat64 immediates: basicAt: returns 32-bit word halves
-    if (rcvr.isSmallFloat() && index.isSmallInteger()) {
-        int64_t idx = index.asSmallInteger();
-        if (idx < 1 || idx > 2) {
-            return PrimitiveResult::Failure;
-        }
-        double dval = rcvr.asSmallFloat();
-        uint64_t bits;
-        std::memcpy(&bits, &dval, sizeof(double));
-        uint32_t word;
-        if (idx == 1) {
-            word = static_cast<uint32_t>(bits >> 32);  // high word
-        } else {
-            word = static_cast<uint32_t>(bits & 0xFFFFFFFF);  // low word
-        }
-        primitiveSuccess(Oop::fromSmallInteger(static_cast<int64_t>(word)));
-        return PrimitiveResult::Success;
-    }
-
-    // Official VM behavior: fail if index is not SmallInteger (PrimErrBadArgument_)
-    // or if receiver is not an object (PrimErrInappropriate)
+    // Primitive 60 needs a heap object. Float>>basicAt: reads the two
+    // words of a SmallFloat with primitive 38 (primitiveFloatAt).
     if (!index.isSmallInteger() || !rcvr.isObject()) {
+        primFailCode_ = rcvr.isObject() ? PrimErrBadArgument_ : PrimErrInappropriate_;
         static int badIdxLog = 0;
         if (!index.isSmallInteger() && ++badIdxLog <= 20) {
             std::string icls = "?";
@@ -2308,10 +2290,6 @@ PrimitiveResult Interpreter::primitiveAt(int argCount) {
         }
     };
 
-    if (idx < 1) {
-        logPrimAt("idx<1", -1);
-        return PrimitiveResult::Failure;  // 1-based indexing
-    }
     // Validate receiver pointer is within heap bounds (old, new, or perm space)
     {
         uint8_t* ptr = reinterpret_cast<uint8_t*>(rcvr.rawBits());
@@ -2322,6 +2300,12 @@ PrimitiveResult Interpreter::primitiveAt(int argCount) {
     }
 
     ObjectHeader* header = rcvr.asObjectPtr();
+    // A fixed object has no indexed part, even when the index is zero.
+    if (header->format() == ObjectFormat::ZeroSized || header->format() == ObjectFormat::FixedSize) {
+        logPrimAt("OOB-fixed", (int64_t)header->slotCount());
+        primFailCode_ = PrimErrBadReceiver_;
+        return PrimitiveResult::Failure;
+    }
     size_t arrayIndex = static_cast<size_t>(idx - 1);
 
     // Sanity check header before accessing object data
@@ -2333,6 +2317,7 @@ PrimitiveResult Interpreter::primitiveAt(int argCount) {
         size_t numElements = header->slotCount();
         if (arrayIndex >= numElements) {
             logPrimAt("OOB-i64", (int64_t)numElements);
+            primFailCode_ = PrimErrBadIndex_;
             return PrimitiveResult::Failure;
         }
         uint64_t bits = memory_.fetchWord64(arrayIndex, rcvr);
@@ -2364,6 +2349,7 @@ PrimitiveResult Interpreter::primitiveAt(int argCount) {
         Oop objClass = memory_.classOf(rcvr);
         if (objClass.rawBits() == floatClass.rawBits()) {
             if (arrayIndex >= 2) {
+                primFailCode_ = PrimErrBadIndex_;
                 return PrimitiveResult::Failure;
             }
             uint64_t bits;
@@ -2384,6 +2370,7 @@ PrimitiveResult Interpreter::primitiveAt(int argCount) {
         size_t numElements = header->slotCount() * 2 - (fmtVal - 10);
         if (arrayIndex >= numElements) {
             logPrimAt("OOB-w32", (int64_t)numElements);
+            primFailCode_ = PrimErrBadIndex_;
             return PrimitiveResult::Failure;
         }
         uint32_t word;
@@ -2397,6 +2384,7 @@ PrimitiveResult Interpreter::primitiveAt(int argCount) {
         size_t numElements = header->slotCount() * 4 - (fmtVal - 12);
         if (arrayIndex >= numElements) {
             logPrimAt("OOB-w16", (int64_t)numElements);
+            primFailCode_ = PrimErrBadIndex_;
             return PrimitiveResult::Failure;
         }
         uint16_t word;
@@ -2408,6 +2396,7 @@ PrimitiveResult Interpreter::primitiveAt(int argCount) {
     if (header->isBytesObject()) {
         if (arrayIndex >= header->byteSize()) {
             logPrimAt("OOB-byte", (int64_t)header->byteSize());
+            primFailCode_ = PrimErrBadIndex_;
             return PrimitiveResult::Failure;
         }
         uint8_t byte = header->byteAt(arrayIndex);
@@ -2420,12 +2409,6 @@ PrimitiveResult Interpreter::primitiveAt(int argCount) {
         // For format 2 (Indexable): no fixed fields, access directly
         // For format 3 (IndexableWithFixed): add fixedFields to index
         ObjectFormat fmt = header->format();
-        // Per official VM: format 0 (ZeroSized) and 1 (FixedSize) are NOT indexable.
-        // primitive at:/at:put: must fail for these - use instVarAt: instead.
-        if (fmt == ObjectFormat::ZeroSized || fmt == ObjectFormat::FixedSize) {
-            logPrimAt("OOB-fixed", (int64_t)header->slotCount());
-            return PrimitiveResult::Failure;
-        }
         size_t fixedFields = 0;
         if (fmt == ObjectFormat::IndexableWithFixed ||
             fmt == ObjectFormat::Weak ||
@@ -2440,6 +2423,7 @@ PrimitiveResult Interpreter::primitiveAt(int argCount) {
         size_t indexableSize = slotCount - fixedFields;
         if (arrayIndex >= indexableSize) {
             logPrimAt("OOB-ptr", (int64_t)indexableSize);
+            primFailCode_ = PrimErrBadIndex_;
             return PrimitiveResult::Failure;
         }
         size_t actualSlot = fixedFields + arrayIndex;
@@ -2456,6 +2440,7 @@ PrimitiveResult Interpreter::primitiveAt(int argCount) {
 
         // arrayIndex is (idx - 1), so byteIndex is 0-based
         if (arrayIndex >= totalBytes) {
+            primFailCode_ = PrimErrBadIndex_;
             if (GET_DEBUG_BOOL(PHARO_JIT_FAIL_REASONS)) {
                 static int cmf = 0;
                 if (++cmf <= 10)

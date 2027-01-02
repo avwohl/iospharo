@@ -1,0 +1,286 @@
+Class	Test	Cases	January 1	January 2	Last check
+AllTestFailTest	testFail1	1	SKIP	SKIP	Test fixture
+AllTestFailTest	testFail2	1	SKIP	SKIP	Test fixture
+AllTestFailTest	testFail3	1	SKIP	SKIP	Test fixture
+AllTestFailTest	testFail4	1	SKIP	SKIP	Test fixture
+CodeSimulationTest	testFailingPrimitiveStoresErrorCode	1	FAIL	PASS	Full suite
+DependencyTest	testDataIs10ThenIncrement	1	SKIP	SKIP	Test fixture
+DependencyTest	testDataIs11ThenIncrement	1	SKIP	SKIP	Test fixture
+DependencyTest	testDataIs12ThenIncrement	1	SKIP	SKIP	Test fixture
+DependencyTest	testDataIs13ThenIncrement	1	SKIP	SKIP	Test fixture
+DependencyTest	testDataIs14ThenIncrement	1	SKIP	SKIP	Test fixture
+DependencyTest	testDataIs15ThenIncrement	1	SKIP	SKIP	Test fixture
+EmptyTest	test1	1	SKIP	SKIP	Test fixture
+EmptyTest	test2	1	SKIP	SKIP	Test fixture
+EmptyTest	test3	1	SKIP	SKIP	Test fixture
+EmptyTest	test4	1	SKIP	SKIP	Test fixture
+FFIExternalStructurePlatformTest	testStructureHasCorrectOffsets32bits	1	SKIP	SKIP	Platform
+FFIExternalStructurePlatformTest	testStructureHasCorrectSize32bits	1	SKIP	SKIP	Platform
+FailThenPassTest	testFailAtFirstRunning	1	SKIP	SKIP	Test fixture
+FailThenPassTest	testPass	1	SKIP	SKIP	Test fixture
+GreenTest	testPass	1	SKIP	SKIP	Test fixture
+GreenTest	testPassAgain	1	SKIP	SKIP	Test fixture
+IceCherryPickBrowserTest	testWindowOnMethodConflict	1	SKIP	PASS	Iceberg package
+IceGitMergeTest	testMergeKeepsAnAddedPackage	1	FAIL	PASS	Full suite
+IceGitRepositoryWithSingleRemoteAndBranchWithSlashesTest	testPullKeepsAnAddedPackage	1	FAIL	PASS	Full suite
+IceGitRepositoryWithSingleRemoteTest	testPullKeepsAnAddedPackage	1	FAIL	PASS	Full suite
+IceLibGitIndexTestCase	testMergeKeepsAnAddedPackage	1	FAIL	PASS	Full suite
+IceMemoryRepositoryWithSingleRemoteTest	testPushPushesTags	1	SKIP	PASS	Iceberg package
+IceMultiplePackageLocalMemoryRepositoryTest	testDeleteRepositoryDeletesLocation	1	SKIP	PASS	Iceberg package
+IceMultiplePackageLocalMemoryRepositoryTest	testRepositoryHasProjectFile	1	SKIP	PASS	Iceberg package
+IceNewGitRepositoryTest	testAccessingNonExistingTagRaisesException	1	SKIP	PASS	Iceberg package
+IceNewGitRepositoryTest	testBranchAlreadyExistsErrorInformsExistingBranchName	1	SKIP	PASS	Iceberg package
+IceNewGitRepositoryTest	testCreateExistingBranchRaisesError	1	SKIP	PASS	Iceberg package
+IceNewGitRepositoryTest	testCreateExistingTagRaisesError	1	SKIP	PASS	Iceberg package
+IceNewGitRepositoryTest	testDeleteTagDoesNotListListsDeletedTag	1	SKIP	PASS	Iceberg package
+IceNewGitRepositoryTest	testListBranchesListsNewBranch	1	SKIP	PASS	Iceberg package
+IceNewGitRepositoryTest	testListBranchesListsNewBranchWithSlashes	1	SKIP	PASS	Iceberg package
+IceNewGitRepositoryTest	testListTagsListsNewTag	1	SKIP	PASS	Iceberg package
+IceNewGitRepositoryTest	testListTagsOfACommitWithNoTagsReturnsEmptyCollection	1	SKIP	PASS	Iceberg package
+IceNewGitRepositoryTest	testListTagsOfACommitWithTagsReturnsTagCollection	1	SKIP	PASS	Iceberg package
+IceNewGitRepositoryTest	testRepositoryHasProjectFile	1	SKIP	PASS	Iceberg package
+IceNewGitRepositoryTest	testSwitchToExistingBranchNameChangesRepositoryHead	1	SKIP	PASS	Iceberg package
+IceNewGitRepositoryTest	testSwitchToExistingBranchNameWithSlashesChangesRepositoryHead	1	SKIP	PASS	Iceberg package
+IceNewGitRepositoryTest	testTagAlreadyExistsErrorInformsExistingTagName	1	SKIP	PASS	Iceberg package
+IcePackageRenameTest	testCheckoutAllPackagesUndoesTheRename	1	FAIL	PASS	Full suite
+IcePackageRenameTest	testMergeAfterARenameListsTheOldPackage	1	FAIL	PASS	Full suite
+IceSinglePackageLocalMemoryRepositoryTest	testDeleteRepositoryDeletesLocation	1	SKIP	PASS	Iceberg package
+IceSinglePackageLocalMemoryRepositoryTest	testRepositoryHasProjectFile	1	SKIP	PASS	Iceberg package
+InstructionStreamTest	testSimulatePushFullClosureWithoutOuterContext	1	FAIL	PASS	Full suite
+IntegerTest	testCreationFromBytes1	1	SKIP	SKIP	Platform
+IntegerTest	testCreationFromBytes2	1	SKIP	SKIP	Platform
+IntegerTest	testCreationFromBytes3	1	SKIP	SKIP	Platform
+KMCombinationTest	testWindowsAndUnixMetaShouldBeCtrl	1	SKIP	SKIP	Platform
+LibTTYTest	test1	1	ERROR	PASS	Full suite
+LibTTYTest	test2	1	ERROR	PASS	Full suite
+LibTTYTest	test3	1	ERROR	PASS	Full suite
+LibTTYTest	test4	1	ERROR	PASS	Full suite
+LibTTYTest	test5	1	ERROR	PASS	Full suite
+LongTest	testIsTakingTooLong	1	SKIP	SKIP	Test fixture
+MorphicNativeWindowTest	testMaximizeWindow	1	SKIP	PASS	Interactive
+MorphicNativeWindowTest	testMinimizeWindow	1	SKIP	PASS	Interactive
+MorphicNativeWindowTest	testNewWindowDefaultsIsNotMaximize	1	SKIP	PASS	Interactive
+MorphicNativeWindowTest	testNewWindowDefaultsIsNotMinimized	1	SKIP	PASS	Interactive
+MorphicNativeWindowTest	testOpenKeepsTheEventLoop	1	SKIP	PASS	Interactive
+MorphicNativeWindowTest	testRestoreWindow	1	SKIP	PASS	Interactive
+MorphicWindowManagerTest	testDeleteAWindowAndTaskBarActualized	1	SKIP	PASS	Interactive
+MorphicWindowManagerTest	testDeleteAllWindowToLeftOfAWindow	1	SKIP	PASS	Interactive
+MorphicWindowManagerTest	testDeleteAllWindowToRightOfAWindow	1	SKIP	PASS	Interactive
+NavigationInteractionTest	testBrowseMethodViaImplementorActuallyBrowseTheClass	1	SKIP	PASS	Full suite
+OCIRBuilderTest	testPushFullClosureReceiverOnStack	1	FAIL	PASS	Full suite
+OCIRBuilderTest	testPushFullClosureReceiverOnStackWithCopiedValues	1	FAIL	PASS	Full suite
+OpenToolTest	testImplementorsOfAt	1	SKIP	PASS	Interactive
+OpenToolTest	testInspectArray	1	SKIP	PASS	Interactive
+OpenToolTest	testInspectClass	1	SKIP	PASS	Interactive
+OpenToolTest	testInspectDictionary	1	SKIP	PASS	Interactive
+OpenToolTest	testInspectInteger	1	SKIP	PASS	Interactive
+OpenToolTest	testInspectTraitClass	1	SKIP	PASS	Interactive
+OpenToolTest	testOpenBrowseOnClass	1	SKIP	PASS	Interactive
+OpenToolTest	testOpenBrowseOnInstalledTraitMethod	1	SKIP	PASS	Interactive
+OpenToolTest	testOpenBrowseOnMethod	1	SKIP	PASS	Interactive
+OpenToolTest	testOpenBrowseOnTraitMethod	1	SKIP	PASS	Interactive
+OpenToolTest	testSendersOfAt	1	SKIP	PASS	Interactive
+RTFFakeTestClassTest	testCallingSuperHelper	1	SKIP	SKIP	Test fixture
+RTFFakeTestClassTest	testFailingButNotConsideredAsRotten	1	SKIP	SKIP	Test fixture
+RTFFakeTestClassTest	testHelperHelperAssertHelper	1	SKIP	SKIP	Test fixture
+RTFFakeTestClassTest	testWithAssertionInHelperRun	1	SKIP	SKIP	Test fixture
+RTFFakeTestClassTest	testWithAssertionInSuperHelperRun	1	SKIP	SKIP	Test fixture
+RTFFakeTestClassTest	testWithAssertionRun	1	SKIP	SKIP	Test fixture
+RTFFakeTestClassTest	testWithHelperHelper	1	SKIP	SKIP	Test fixture
+RTFFakeTestClassTest	testWithNoAssertionInHelperRun	1	SKIP	SKIP	Test fixture
+RTFFakeTestClassTest	testWithNoAssertionInSuperHelperRun	1	SKIP	SKIP	Test fixture
+RTFFakeTestClassTest	testWithoutAssertionRun	1	SKIP	SKIP	Test fixture
+RedTest	testFail	1	SKIP	SKIP	Test fixture
+RedTest	testPass	1	SKIP	SKIP	Test fixture
+RedTest	testWithError	1	SKIP	SKIP	Test fixture
+SimulateMouseTest	testSimulateClick	1	SKIP	PASS	Interactive
+SimulateMouseTest	testSimulateMiddleClick	1	SKIP	PASS	Interactive
+SimulateMouseTest	testSimulateRightClick	1	SKIP	PASS	Interactive
+SpCodePresenterTest	testPropagateNaturalHeight	1	SKIP	PASS	Interactive
+SpCodePresenterTest	testPropagateNaturalHeightWithMultipleLines	1	SKIP	PASS	Interactive
+SpCodePresenterTest	testPropagateNaturalWidth	1	SKIP	PASS	Interactive
+SpMorphicBackendTest	testRunInUIProcessFromAnotherProcess	1	FAIL	PASS	Full suite
+SpMorphicBackendTest	testRunInUIProcessRaisesAnErrorWhenTheUIProcessIsBlocked	1	FAIL	PASS	Full suite
+SpTextPresenterTest	testPropagateNaturalHeight	1	SKIP	PASS	Interactive
+SpTextPresenterTest	testPropagateNaturalHeightWithMultipleLines	1	SKIP	PASS	Interactive
+SpTextPresenterTest	testPropagateNaturalWidth	1	SKIP	PASS	Interactive
+TFBasicTypeSizeTest	testSizeSignedLongWindows(#runner->[_]_in_TFTestCase_class>>#testParameters)	2	SKIP	SKIP	Platform
+TFBasicTypeSizeTest	testSizeUnsignedLongWindows(#runner->[_]_in_TFTestCase_class>>#testParameters)	2	SKIP	SKIP	Platform
+TFBasicTypeTest	testSignedLongWindows(#runner->[_]_in_TFTestCase_class>>#testParameters)	2	SKIP	SKIP	Platform
+TFBasicTypeTest	testUnsignedLongWindows(#runner->[_]_in_TFTestCase_class>>#testParameters)	2	SKIP	SKIP	Platform
+TFFunctionCallTest	testCallingFunctionWithW64CallingConvention(#runner->[_]_in_TFTestCase_class>>#testParameters)	2	SKIP	SKIP	Platform
+TFUFFIBasicTypeMarshallingInCallbacksTest	testChar(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingInCallbacksTest	testChar(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingInCallbacksTest	testDouble(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingInCallbacksTest	testDouble(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingInCallbacksTest	testFloat(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingInCallbacksTest	testFloat(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingInCallbacksTest	testPointer(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingInCallbacksTest	testPointer(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingInCallbacksTest	testSignedInt(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingInCallbacksTest	testSignedInt(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingInCallbacksTest	testSignedInt16(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingInCallbacksTest	testSignedInt16(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingInCallbacksTest	testSignedInt32(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingInCallbacksTest	testSignedInt32(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingInCallbacksTest	testSignedInt64(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingInCallbacksTest	testSignedInt64(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingInCallbacksTest	testSignedInt8(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingInCallbacksTest	testSignedInt8(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingInCallbacksTest	testSignedLong(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingInCallbacksTest	testSignedLong(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingInCallbacksTest	testSignedShort(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingInCallbacksTest	testSignedShort(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingInCallbacksTest	testUnsignedInt(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingInCallbacksTest	testUnsignedInt(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingInCallbacksTest	testUnsignedInt16(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingInCallbacksTest	testUnsignedInt16(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingInCallbacksTest	testUnsignedInt32(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingInCallbacksTest	testUnsignedInt32(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingInCallbacksTest	testUnsignedInt64(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingInCallbacksTest	testUnsignedInt64(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingInCallbacksTest	testUnsignedInt8(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingInCallbacksTest	testUnsignedInt8(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingInCallbacksTest	testUnsignedLong(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingInCallbacksTest	testUnsignedLong(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingInCallbacksTest	testUnsignedShort(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingInCallbacksTest	testUnsignedShort(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingTest	testSumDouble(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingTest	testSumDouble(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingTest	testSumFloat(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingTest	testSumFloat(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingTest	testSumSignedInt(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingTest	testSumSignedInt(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingTest	testSumSignedInt16(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingTest	testSumSignedInt16(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingTest	testSumSignedInt32(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingTest	testSumSignedInt32(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingTest	testSumSignedInt64(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingTest	testSumSignedInt64(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingTest	testSumSignedInt8(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingTest	testSumSignedInt8(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingTest	testSumSignedLong(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingTest	testSumSignedLong(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingTest	testSumSignedShort(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingTest	testSumSignedShort(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingTest	testSumUnsignedChar(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingTest	testSumUnsignedChar(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingTest	testSumUnsignedInt(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingTest	testSumUnsignedInt(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingTest	testSumUnsignedInt16(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingTest	testSumUnsignedInt16(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingTest	testSumUnsignedInt32(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingTest	testSumUnsignedInt32(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingTest	testSumUnsignedInt64(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingTest	testSumUnsignedInt64(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingTest	testSumUnsignedInt8(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingTest	testSumUnsignedInt8(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingTest	testSumUnsignedLong(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingTest	testSumUnsignedLong(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingTest	testSumUnsignedShort(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingTest	testSumUnsignedShort(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingTest	testUnrefPointer(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeMarshallingTest	testUnrefPointer(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIBasicTypeSizeTest	testSizeSignedLongWindows(#runner->[_]_in_TFTestCase_class>>#testParameters)	2	SKIP	SKIP	Platform
+TFUFFIBasicTypeSizeTest	testSizeUnsignedLongWindows(#runner->[_]_in_TFTestCase_class>>#testParameters)	2	SKIP	SKIP	Platform
+TFUFFICallbackTest	testCallbackInLoop(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFICallbackTest	testCallbackInLoop(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFICallbackTest	testCallbackInLoopUsingSubclassOfFFICallback(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFICallbackTest	testCallbackInLoopUsingSubclassOfFFICallback(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFICallbackTest	testCallbackInSingleFunction(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFICallbackTest	testCallbackInSingleFunction(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFICallbackTest	testCallbackInSingleFunctionUsingSubclassOfFFICallback(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFICallbackTest	testCallbackInSingleFunctionUsingSubclassOfFFICallback(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFICallbackTest	testCallbacksInOtherThread(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFICallbackTest	testCallbacksInOtherThread(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIConcurrencyTest	testConcurrentlyCompiling(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	TIMEOUT	PASS	Full suite
+TFUFFIConcurrencyTest	testConcurrentlyCompiling(#ffiLibrary->TFTestLibraryUsingWorker)	1	TIMEOUT	PASS	Full suite
+TFUFFIDerivedTypeMarshallingInCallbackTest	testMarshallingFalseArgument(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIDerivedTypeMarshallingInCallbackTest	testMarshallingFalseArgument(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIDerivedTypeMarshallingInCallbackTest	testMarshallingSize_t(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIDerivedTypeMarshallingInCallbackTest	testMarshallingSize_t(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIDerivedTypeMarshallingInCallbackTest	testMarshallingStringArgument(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIDerivedTypeMarshallingInCallbackTest	testMarshallingStringArgument(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIDerivedTypeMarshallingInCallbackTest	testMarshallingTrueArgument(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIDerivedTypeMarshallingInCallbackTest	testMarshallingTrueArgument(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIDerivedTypeMarshallingInCallbackTest	testSignedLongLong(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIDerivedTypeMarshallingInCallbackTest	testSignedLongLong(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIDerivedTypeMarshallingInCallbackTest	testUnsignedLongLong(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIDerivedTypeMarshallingInCallbackTest	testUnsignedLongLong(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIDerivedTypeMarshallingTest	testMarshallingByteArrayAsStringArgument(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIDerivedTypeMarshallingTest	testMarshallingByteArrayAsStringArgument(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIDerivedTypeMarshallingTest	testMarshallingByteArrayWillPinTheObject(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIDerivedTypeMarshallingTest	testMarshallingByteArrayWillPinTheObject(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIDerivedTypeMarshallingTest	testMarshallingFalseArgument(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIDerivedTypeMarshallingTest	testMarshallingFalseArgument(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIDerivedTypeMarshallingTest	testMarshallingFalseReturnValue(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIDerivedTypeMarshallingTest	testMarshallingFalseReturnValue(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIDerivedTypeMarshallingTest	testMarshallingOOP(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIDerivedTypeMarshallingTest	testMarshallingOOP(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIDerivedTypeMarshallingTest	testMarshallingOOPIsSameObject(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIDerivedTypeMarshallingTest	testMarshallingOOPIsSameObject(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIDerivedTypeMarshallingTest	testMarshallingSize_t(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIDerivedTypeMarshallingTest	testMarshallingSize_t(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIDerivedTypeMarshallingTest	testMarshallingSmalltalkStringReturnValueWithAlias(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIDerivedTypeMarshallingTest	testMarshallingSmalltalkStringReturnValueWithAlias(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIDerivedTypeMarshallingTest	testMarshallingStringArgument(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIDerivedTypeMarshallingTest	testMarshallingStringArgument(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIDerivedTypeMarshallingTest	testMarshallingStringReturnValue(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIDerivedTypeMarshallingTest	testMarshallingStringReturnValue(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIDerivedTypeMarshallingTest	testMarshallingStringReturnValueWithAlias(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIDerivedTypeMarshallingTest	testMarshallingStringReturnValueWithAlias(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIDerivedTypeMarshallingTest	testMarshallingTrueArgument(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIDerivedTypeMarshallingTest	testMarshallingTrueArgument(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIDerivedTypeMarshallingTest	testMarshallingTrueReturnValue(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIDerivedTypeMarshallingTest	testMarshallingTrueReturnValue(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIDerivedTypeMarshallingTest	testPointerConstantCorrectlyMarshalled(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIDerivedTypeMarshallingTest	testPointerConstantCorrectlyMarshalled(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIDerivedTypeMarshallingTest	testStringArgumentsAreReleasedIfNeeded(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIDerivedTypeMarshallingTest	testStringArgumentsAreReleasedIfNeeded(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIDerivedTypeMarshallingTest	testSumSignedLongLong(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIDerivedTypeMarshallingTest	testSumSignedLongLong(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIDerivedTypeMarshallingTest	testUnsignedSumLongLong(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIDerivedTypeMarshallingTest	testUnsignedSumLongLong(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIDerivedTypeSizeTest	testSizeSizeT(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIDerivedTypeSizeTest	testSizeSizeT(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIDifferentCallingConventionFunctionCallTest	testCallingFunctionWithW64CallingConvention(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	SKIP	SKIP	Platform
+TFUFFIDifferentCallingConventionFunctionCallTest	testCallingFunctionWithW64CallingConvention(#ffiLibrary->TFTestLibraryUsingWorker)	1	SKIP	SKIP	Platform
+TFUFFIFunctionCallTest	testCalloutWithManyArguments(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIFunctionCallTest	testCalloutWithManyArguments(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIFunctionCallTest	testLongCalloutDoesNotBlockImage(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIFunctionCallTest	testLongCalloutDoesNotBlockImage(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIFunctionCallTest	testShortCallout(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIFunctionCallTest	testShortCallout(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIMethodRegistryTest	testRegistryDoesNotRestoreUninstalledMethods(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIMethodRegistryTest	testRegistryDoesNotRestoreUninstalledMethods(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIStructuresTest	testNestedStructSize(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIStructuresTest	testNestedStructSize(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIStructuresTest	testPassingByParameterAStructInC(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIStructuresTest	testPassingByParameterAStructInC(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIStructuresTest	testPassingByParameterAStructInPharo(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIStructuresTest	testPassingByParameterAStructInPharo(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIStructuresTest	testPassingByReferenceAStructInArrayInC(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIStructuresTest	testPassingByReferenceAStructInArrayInC(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIStructuresTest	testPassingByReferenceAStructInArrayInPharo(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIStructuresTest	testPassingByReferenceAStructInArrayInPharo(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIStructuresTest	testPassingByReferenceAStructInC(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIStructuresTest	testPassingByReferenceAStructInC(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIStructuresTest	testPassingLongStructByCopyInC(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIStructuresTest	testPassingLongStructByCopyInC(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIStructuresTest	testPassingLongStructByCopyInPharo(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIStructuresTest	testPassingLongStructByCopyInPharo(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIStructuresTest	testPassingLongStructByReferenceInC(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIStructuresTest	testPassingLongStructByReferenceInC(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIStructuresTest	testPassingNestedStructByCopyInC(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIStructuresTest	testPassingNestedStructByCopyInC(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+TFUFFIStructuresTest	testReturningAnStruct(#ffiLibrary->TFTestLibraryUsingSameThreadRunner)	1	ERROR	PASS	Full suite
+TFUFFIStructuresTest	testReturningAnStruct(#ffiLibrary->TFTestLibraryUsingWorker)	1	ERROR	PASS	Full suite
+Win32WideStringTest	testCharactersAreEncodedInUnicode16Bits	1	SKIP	SKIP	Platform
+Win32WideStringTest	testConvertingInBothDirectionsGaveSameString	1	SKIP	SKIP	Platform
+Win32WideStringTest	testHandleIsAByteArray	1	SKIP	SKIP	Platform
+Win32WideStringTest	testUnderlayingByteArrayEndsInTwoZeros	1	SKIP	SKIP	Platform
+Win32WideStringTest	testUnderlayingByteArrayIsMultipleOf2	1	SKIP	SKIP	Platform
+WinPlatformTest	testGetTempPathFromTMP	1	SKIP	SKIP	Platform
+WindowsResolverTest	testResolveTempPathFromTMP	1	SKIP	SKIP	Platform
+YellowTest	testFail	1	SKIP	SKIP	Test fixture
+YellowTest	testPass	1	SKIP	SKIP	Test fixture

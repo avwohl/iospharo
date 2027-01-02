@@ -7219,3 +7219,199 @@ keep the example separate from the test that checks its behavior."
 					value: ((queries >> sel) sourceCode
 						copyReplaceAll: 'testExpectedFailure' with: 'expectedFailureExample') ] ] ] ].
 !
+
+"=== 45-iceberg-local-change-prompts.st ==="
+"00-header.st -- the helper blocks for the entries files of this directory.
+ scripts/gen-image-fixes.py puts this header in front of each entries file,
+ so an entries file holds entries only.
+
+ fix value: #Class value: #selector value: [ :source | <true when the defect
+     is in the current source> ] value: '<new source of the method>'.
+   Replaces one existing method.  Use #'Foo class' as the class symbol for a
+   class-side method.
+ add value: #Class value: #selector value: '<protocol>' value: '<source>'.
+   Compiles a method that the class does not have yet.
+ Each entry prints one line: FIXED, ADDED or SKIP with the reason."
+| fix add resolve |
+resolve := [ :clsName | | base |
+	(clsName endsWith: ' class')
+		ifTrue: [ base := Smalltalk globals at: (clsName allButLast: 6) asSymbol ifAbsent: [ nil ]. base ifNotNil: [ base class ] ]
+		ifFalse: [ Smalltalk globals at: clsName asSymbol ifAbsent: [ nil ] ] ].
+fix := [ :clsName :sel :guard :src | | cls |
+	cls := resolve value: clsName.
+	(cls notNil and: [ cls includesSelector: sel ])
+		ifFalse: [ Stdio stdout nextPutAll: 'SKIP ', clsName, '>>', sel, ' (absent)'; lf; flush ]
+		ifTrue: [
+			(guard value: (cls >> sel) sourceCode)
+				ifFalse: [ Stdio stdout nextPutAll: 'SKIP ', clsName, '>>', sel, ' (defect not present)'; lf; flush ]
+				ifTrue: [
+					cls compile: src classified: (cls >> sel) protocolName.
+					Stdio stdout nextPutAll: 'FIXED ', clsName, '>>', sel; lf; flush ] ] ].
+add := [ :clsName :sel :protocol :src | | cls |
+	cls := resolve value: clsName.
+	cls
+		ifNil: [ Stdio stdout nextPutAll: 'SKIP ', clsName, '>>', sel, ' (class absent)'; lf; flush ]
+		ifNotNil: [
+			(cls includesSelector: sel)
+				ifTrue: [ Stdio stdout nextPutAll: 'SKIP ', clsName, '>>', sel, ' (already present)'; lf; flush ]
+				ifFalse: [
+					cls compile: src classified: protocol.
+					Stdio stdout nextPutAll: 'ADDED ', clsName, '>>', sel; lf; flush ] ] ].
+
+"These tests create local changes on purpose. Answer the prompt only
+ for the operation under test. All checks on the new state still run."
+
+#(
+    (IceMergeTest testMergeKeepsAnAddedPackage 'self workingCopy mergeCommit: mergeCommit.')
+    (IceGitRepositoryWithSingleRemoteTest testPullKeepsAnAddedPackage 'self repository pullFrom: self remote.')
+    (IcePackageRenameTest testMergeAfterARenameListsTheOldPackage '(repository branchNamed: ''other'') merge.')
+    (IcePackageRenameTest testCheckoutAllPackagesUndoesTheRename 'repository checkoutAllPackages.')
+) do: [ :each |
+    | name selector call |
+    name := each first.
+    selector := each second.
+    call := each third.
+    (resolve value: name) ifNotNil: [ :cls |
+        (cls includesSelector: selector) ifTrue: [
+            | source index replacement |
+            source := (cls >> selector) sourceCode.
+            index := source findString: call startingAt: 1.
+            (selector = #testPullKeepsAnAddedPackage and: [ index > 0 ]) ifTrue: [
+                index := source findString: call startingAt: index + call size ].
+            replacement := '[ ', call allButLast, ' ]', String cr,
+                (selector = #testCheckoutAllPackagesUndoesTheRename
+                    ifTrue: [ '        on: MCMergeOrLoadWarning
+        do: [ :warning |
+            (warning versions size = 1 and: [
+                warning versions first package name asSymbol = self oldName asSymbol ])
+                ifFalse: [ warning pass ].
+            warning load ].' ]
+                    ifFalse: [ '        on: IceExperimentalFeature
+        do: [ :warning |
+            (warning messageText includesSubstring: ''merge when there is a dirty working copy'')
+                ifFalse: [ warning pass ].
+            warning resume ].' ]).
+            (index > 0 and: [ (source includesSubstring: 'on: IceExperimentalFeature') not and: [
+                (source includesSubstring: 'on: MCMergeOrLoadWarning') not ] ]) ifTrue: [
+                fix value: name value: selector value: [ :current | current = source ]
+                    value: (source copyReplaceFrom: index to: index + call size - 1 with: replacement) ] ] ] ].
+!
+
+"=== 46-spec-morphic-process.st ==="
+"00-header.st -- the helper blocks for the entries files of this directory.
+ scripts/gen-image-fixes.py puts this header in front of each entries file,
+ so an entries file holds entries only.
+
+ fix value: #Class value: #selector value: [ :source | <true when the defect
+     is in the current source> ] value: '<new source of the method>'.
+   Replaces one existing method.  Use #'Foo class' as the class symbol for a
+   class-side method.
+ add value: #Class value: #selector value: '<protocol>' value: '<source>'.
+   Compiles a method that the class does not have yet.
+ Each entry prints one line: FIXED, ADDED or SKIP with the reason."
+| fix add resolve |
+resolve := [ :clsName | | base |
+	(clsName endsWith: ' class')
+		ifTrue: [ base := Smalltalk globals at: (clsName allButLast: 6) asSymbol ifAbsent: [ nil ]. base ifNotNil: [ base class ] ]
+		ifFalse: [ Smalltalk globals at: clsName asSymbol ifAbsent: [ nil ] ] ].
+fix := [ :clsName :sel :guard :src | | cls |
+	cls := resolve value: clsName.
+	(cls notNil and: [ cls includesSelector: sel ])
+		ifFalse: [ Stdio stdout nextPutAll: 'SKIP ', clsName, '>>', sel, ' (absent)'; lf; flush ]
+		ifTrue: [
+			(guard value: (cls >> sel) sourceCode)
+				ifFalse: [ Stdio stdout nextPutAll: 'SKIP ', clsName, '>>', sel, ' (defect not present)'; lf; flush ]
+				ifTrue: [
+					cls compile: src classified: (cls >> sel) protocolName.
+					Stdio stdout nextPutAll: 'FIXED ', clsName, '>>', sel; lf; flush ] ] ].
+add := [ :clsName :sel :protocol :src | | cls |
+	cls := resolve value: clsName.
+	cls
+		ifNil: [ Stdio stdout nextPutAll: 'SKIP ', clsName, '>>', sel, ' (class absent)'; lf; flush ]
+		ifNotNil: [
+			(cls includesSelector: sel)
+				ifTrue: [ Stdio stdout nextPutAll: 'SKIP ', clsName, '>>', sel, ' (already present)'; lf; flush ]
+				ifFalse: [
+					cls compile: src classified: protocol.
+					Stdio stdout nextPutAll: 'ADDED ', clsName, '>>', sel; lf; flush ] ] ].
+
+"Run the UI tests on the Morphic process. The extra headless loop must
+ not take a deferred action while the Morphic process waits."
+
+(resolve value: #SpMorphicBackendTest) ifNotNil: [ :tests |
+    ((tests includesSelector: #setUp) and: [
+        (tests >> #setUp) sourceCode includesSubstring: 'self assert: backend isRunningInUIProcess' ]) ifTrue: [
+        add value: tests name value: #runCase value: 'running' value:
+'runCase
+    | loop failure |
+    (MorphicUIManager uiProcess isNil or: [ MorphicUIManager uiProcess == Processor activeProcess ])
+        ifTrue: [ ^ super runCase ].
+    loop := Smalltalk globals at: #FakeGUICycleLoop ifAbsent: [ nil ].
+    loop ifNotNil: [ loop suspend ].
+    [
+        SpMorphicBackend new runInUIProcess: [
+            [ super runCase ] on: Error, TestFailure, TestSkipped, Warning, Halt
+                do: [ :exception | failure := exception ] ] startingWithin: 3 seconds
+    ] ensure: [ loop ifNotNil: [ loop resume ] ].
+    failure ifNotNil: [ failure signal ]' ] ].
+!
+
+"=== 47-calypso-implementors.st ==="
+"00-header.st -- the helper blocks for the entries files of this directory.
+ scripts/gen-image-fixes.py puts this header in front of each entries file,
+ so an entries file holds entries only.
+
+ fix value: #Class value: #selector value: [ :source | <true when the defect
+     is in the current source> ] value: '<new source of the method>'.
+   Replaces one existing method.  Use #'Foo class' as the class symbol for a
+   class-side method.
+ add value: #Class value: #selector value: '<protocol>' value: '<source>'.
+   Compiles a method that the class does not have yet.
+ Each entry prints one line: FIXED, ADDED or SKIP with the reason."
+| fix add resolve |
+resolve := [ :clsName | | base |
+	(clsName endsWith: ' class')
+		ifTrue: [ base := Smalltalk globals at: (clsName allButLast: 6) asSymbol ifAbsent: [ nil ]. base ifNotNil: [ base class ] ]
+		ifFalse: [ Smalltalk globals at: clsName asSymbol ifAbsent: [ nil ] ] ].
+fix := [ :clsName :sel :guard :src | | cls |
+	cls := resolve value: clsName.
+	(cls notNil and: [ cls includesSelector: sel ])
+		ifFalse: [ Stdio stdout nextPutAll: 'SKIP ', clsName, '>>', sel, ' (absent)'; lf; flush ]
+		ifTrue: [
+			(guard value: (cls >> sel) sourceCode)
+				ifFalse: [ Stdio stdout nextPutAll: 'SKIP ', clsName, '>>', sel, ' (defect not present)'; lf; flush ]
+				ifTrue: [
+					cls compile: src classified: (cls >> sel) protocolName.
+					Stdio stdout nextPutAll: 'FIXED ', clsName, '>>', sel; lf; flush ] ] ].
+add := [ :clsName :sel :protocol :src | | cls |
+	cls := resolve value: clsName.
+	cls
+		ifNil: [ Stdio stdout nextPutAll: 'SKIP ', clsName, '>>', sel, ' (class absent)'; lf; flush ]
+		ifNotNil: [
+			(cls includesSelector: sel)
+				ifTrue: [ Stdio stdout nextPutAll: 'SKIP ', clsName, '>>', sel, ' (already present)'; lf; flush ]
+				ifFalse: [
+					cls compile: src classified: protocol.
+					Stdio stdout nextPutAll: 'ADDED ', clsName, '>>', sel; lf; flush ] ] ].
+
+"Pharo 15 opens a message list and returns a status symbol.
+Check both results and close only the windows that the test opens."
+(resolve value: #ClyBrowserMorph) ifNotNil: [ :browser |
+    ((browser includesSelector: #browseImplementorsOf:inNameResolver:) and: [
+        (browser >> #browseImplementorsOf:inNameResolver:) sourceCode includesSubstring: 'self spawnQueryBrowserOn: (ClyMessageImplementorsQuery of: aSymbol).' ]) ifTrue: [
+        fix value: #NavigationInteractionTest value: #testBrowseMethodViaImplementorActuallyBrowseTheClass
+            value: [ :source | (source includesSubstring: 'self skip.') and: [
+                source includesSubstring: 'res second equals: #NormalImplementorBrowse' ] ]
+            value: 'testBrowseMethodViaImplementorActuallyBrowseTheClass
+    | browser before opened |
+    browser := ClyFullBrowserMorph openOnClass: Object.
+    before := self currentWorld windowsSatisfying: [ :each | true ].
+    opened := [ self currentWorld windowsSatisfying: [ :each | (before includes: each) not ] ].
+    [
+        self assert: (browser browseImplementorsOf: #add: inNameResolver: Object)
+            equals: #NormalImplementorBrowse.
+        self denyEmpty: opened value
+    ] ensure: [
+        opened value do: #delete.
+        browser close ]' ] ].
+!
