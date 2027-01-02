@@ -71,6 +71,7 @@ def check(cli, arch, temp, archive, linux_release=False):
             raise RuntimeError(f"Unexpected CLI diagnostics: {stderr[-1000:]}")
         if "[JIT] Initialized:" not in run("42", "Object desktopSessionProbe", trace=True):
             raise RuntimeError("The packaged VM did not initialize its JIT")
+        run("true", "LGitLibrary uniqueInstance isAvailable")
         files += ["test_bitblt_depth_matrix.st", "test_pointsto.st", "test_directory_enumeration.st"]
         classes += " BitBltDepthMatrixTest ObjectPointsToTest DirectoryEnumerationTest"
         classes += " STONReaderTest STONWriterTest STONWriteReadTest STONJSONTest"

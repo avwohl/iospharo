@@ -30,7 +30,7 @@ install -Dm644 "$root/iospharo/Assets.xcassets/AppIcon.appiconset/icon_256x256.p
     "$stage/usr/share/icons/hicolor/256x256/apps/iospharo.png"
 cat "$root/LICENSE" "$root/THIRD_PARTY_LICENSES" > "$stage/usr/share/doc/iospharo/copyright"
 # Use the distribution's shared-library metadata for direct imports. Pharo
-# discovers SDL2, Cairo and FreeType at runtime, outside the ELF import table.
+# discovers SDL2, Cairo, FreeType and Iceberg's libgit2 at runtime.
 touch "$temp/debian/control"
 deps=$(cd "$temp" && dpkg-shlibdeps -O debian/iospharo/usr/lib/iospharo/* | sed -n 's/^shlibs:Depends=//p')
 test -n "$deps"
@@ -41,7 +41,7 @@ Section: devel
 Priority: optional
 Architecture: $arch
 Maintainer: iospharo contributors <avwohl@users.noreply.github.com>
-Depends: $deps, libsdl2-2.0-0, libcairo2, libfreetype6, libfontconfig1, ca-certificates, fonts-dejavu-core
+Depends: $deps, libsdl2-2.0-0, libcairo2, libfreetype6, libfontconfig1, libgit2-1.9 | libgit2-1.8 | libgit2-1.7 | libgit2-1.6 | libgit2-1.5, ca-certificates, fonts-dejavu-core
 Description: Pharo Smalltalk desktop and console
  Open, download or import Pharo images and run Smalltalk scripts.
 END

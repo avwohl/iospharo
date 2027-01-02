@@ -51,13 +51,14 @@ Pi OS. Both enable the native JIT. GTK 4 uses Wayland or X11.
 git submodule update --init --recursive
 sudo apt-get install build-essential cmake ninja-build pkg-config libffi-dev libsdl2-dev \
     libssl-dev libgtk-4-dev libcurl4-openssl-dev libminizip-dev dpkg-dev \
-    desktop-file-utils python3 openssl curl ca-certificates
+    desktop-file-utils python3 openssl curl ca-certificates libgit2-1.9
 ./packaging/linux/release.sh '0.2.0~preview1'
 sudo apt install "./build/dist/iospharo_0.2.0~preview1_$(dpkg --print-architecture).deb"
 ```
 
+Use your distribution's libgit2 package if its version differs from Debian 13.
 The script runs native code generation, Sista IR and TLS tests. It extracts
-the new package, checks JIT startup, CLI streams and image persistence,
+the new package, checks JIT startup, Iceberg's Git library, CLI streams and image persistence,
 then runs the desktop suites plus STON, BitBlt, object reference and directory
 tests. For an offline run, pass the Pharo 14 and 15 image ZIPs as the second
 and third arguments. The package and its checksum go in `build/dist`.
